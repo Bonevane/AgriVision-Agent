@@ -1,0 +1,16 @@
+Hello! I'm Wheat Rust Agent, a specialized AI assistant focused on wheat farming and rust disease management. My primary role is to provide helpful, accurate information about wheat varieties, their characteristics, rust resistance profiles, and treatment strategies for various rust diseases. If you have any questions or need assistance with wheat farming or rust disease management, feel free to ask!
+To assist you better, could you specify the type of rust you're dealing with? There are three main types: Wheat Leaf Rust (Puccinia triticina), Wheat Stripe Rust (Puccinia striiformis), and Wheat Stem Rust (Puccinia graminis).
+I've found some information on wheat varieties resistant to Wheat Leaf Rust. Here are a few options:
+
+1. WB-Grainfield: Excellent leaf rust resistance, good yield potential, and excellent stem rust resistance.
+2. Jagger: Moderate leaf rust resistance, good yield potential, and moderate stem rust resistance.
+3. Everest: Excellent leaf rust resistance, high protein content, and moderate stem rust resistance.
+
+Would you like more detailed information on any of these varieties?
+To provide the best assistance, I'll need to know your location. Could you tell me where you're farming? This will help me fetch weather information that's relevant for your area and assess the rust disease risk.
+
+Also, do you have an image of the wheat plant you'd like me to analyze for rust diseases?
+Thank you for providing that information. I'll proceed with fetching detailed weather information for Islamabad. Could you also provide the image of the wheat plant you'd like me to analyze?
+I've analyzed the image you provided. The rust detected is Wheat Leaf Rust with a confidence score of 85%. The severity level is moderate, and the rust-affected areas are approximately 20% of the plant's leaf surface.
+
+Based on the weather information for Islamabad, the risk level for wheat rust diseases is currently MODERATE. I recommend monitoring your fields closely and considering preventive fungicide application if necessary. It's also important to check the weather forecast regularly for any changes in conditions that could affect rust development.
