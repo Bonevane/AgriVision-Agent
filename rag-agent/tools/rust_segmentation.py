@@ -5,7 +5,7 @@ import os
 import json
 import requests
 import base64
-from PIL import Image, ImageDraw, ImageChops
+from PIL import Image, ImageDraw, ImageChops, ImageFilter
 import numpy as np
 import io
 
@@ -205,67 +205,131 @@ def create_overlay(original_image: Image.Image, mask_image: Image.Image) -> Imag
     return overlay_result.convert('RGB')
 
 
-def get_cobb_scale_severity(rust_percentage: float) -> dict:
+def get_cobb_scale_severity(rust_input) -> dict:
     """
-    Determine severity level based on the modified Cobb scale for wheat rust assessment.
-    
-    Based on Loegering's detailed outlines for recording stripe, stem and leaf rust
-    intensities in cereals. Uses intervals: Trace, 5, 10, 20, 40, 60, 100 percent infection.
-    
-    Args:
-        rust_percentage: Percentage of rust infection on the plants
-        
-    Returns:
-        Dictionary with severity level, scale value, and description
+    Determine Cobb scale severity and a heuristic field-response letter.
+
+    Accepts either a float (rust percentage) or the full statistics dictionary returned
+    by `calculate_rust_statistics`. Returns a dictionary with keys:
+      - level: human-readable severity band
+      - scale: Cobb scale string (Trace / 5% / 10% / ...)
+      - description: human-readable description
+      - field_response: one of O, R, MR, M, MS, S (or 'Unknown')
+      - combined_label: e.g. 'tR', '5MR', '60S'
+      - confidence: float 0..1 representing confidence in the field_response
+
+    Notes: this is a heuristic mapping using whatever stats are present. If only a
+    rust percentage is provided, field_response will be set to 'Unknown' and
+    confidence will be low.
     """
-    if rust_percentage == 0:
-        return {
-            "level": "HEALTHY", 
-            "scale": "0%",
-            "description": "No rust infection detected."
-        }
-    elif rust_percentage < 5:
-        return {
-            "level": "TRACE", 
-            "scale": "Trace",
-            "description": "Very small amount of rust present, difficult to estimate accurately but less than 5%."
-        }
-    elif rust_percentage < 10:
-        return {
-            "level": "VERY LOW", 
-            "scale": "5%",
-            "description": "About 5% of leaf area affected. Light infection, early intervention recommended."
-        }
-    elif rust_percentage < 20:
-        return {
-            "level": "LOW", 
-            "scale": "10%",
-            "description": "About 10% of leaf area affected. Moderate infection developing, treatment recommended."
-        }
-    elif rust_percentage < 40:
-        return {
-            "level": "MODERATE", 
-            "scale": "20%",
-            "description": "About 20% of leaf area affected. Significant infection, immediate treatment required."
-        }
-    elif rust_percentage < 60:
-        return {
-            "level": "HIGH", 
-            "scale": "40%",
-            "description": "About 40% of leaf area affected. Heavy infection, urgent treatment needed."
-        }
-    elif rust_percentage < 80:
-        return {
-            "level": "VERY HIGH", 
-            "scale": "60%",
-            "description": "About 60% of leaf area affected. Very heavy infection, emergency intervention required."
-        }
+    # Normalize input to stats dict
+    if isinstance(rust_input, dict):
+        stats = rust_input
+        rust_percentage = float(stats.get('rust_percentage', 0.0))
     else:
-        return {
-            "level": "SEVERE", 
-            "scale": "80-100%",
-            "description": "80-100% of leaf area affected. Extremely severe infection, crop loss imminent without immediate action."
-        }
+        rust_percentage = float(rust_input)
+        stats = {}
+
+    # Base Cobb scale mapping (same buckets used previously)
+    if rust_percentage == 0:
+        level = "HEALTHY"
+        scale = "0%"
+        description = "No rust infection detected."
+    elif rust_percentage < 5:
+        level = "TRACE"
+        scale = "Trace"
+        description = "Very small amount of rust present (<5%)."
+    elif rust_percentage < 10:
+        level = "VERY LOW"
+        scale = "5%"
+        description = "About 5% of leaf area affected."
+    elif rust_percentage < 20:
+        level = "LOW"
+        scale = "10%"
+        description = "About 10% of leaf area affected."
+    elif rust_percentage < 40:
+        level = "MODERATE"
+        scale = "20%"
+        description = "About 20% of leaf area affected."
+    elif rust_percentage < 60:
+        level = "HIGH"
+        scale = "40%"
+        description = "About 40% of leaf area affected."
+    elif rust_percentage < 80:
+        level = "VERY HIGH"
+        scale = "60%"
+        description = "About 60% of leaf area affected."
+    else:
+        level = "SEVERE"
+        scale = "80-100%"
+        description = "80-100% of leaf area affected."
+
+    # Heuristic field-response mapping using available stats
+    field_response = 'Unknown'
+    confidence = 0.25  # default low confidence when only percentage is available
+
+    # Prefer lesion/colour stats when available
+    lesion_count = stats.get('lesion_count')
+    mean_lesion_pct = stats.get('mean_lesion_area_pct')
+    median_lesion_pct = stats.get('median_lesion_area_pct')
+    largest_lesion_pct = stats.get('largest_lesion_area_pct')
+    ring_chlorosis = stats.get('ring_chlorosis_ratio')
+    ring_necrosis = stats.get('ring_necrosis_ratio')
+    pustule_density = stats.get('pustule_density_estimate')
+
+    if rust_percentage == 0:
+        field_response = 'O'
+        confidence = 0.9
+    elif lesion_count is None:
+        # Not enough lesion-level info — fallback
+        if rust_percentage < 5:
+            field_response = 'MR'  # conservative: moderately resistant
+            confidence = 0.35
+        elif rust_percentage < 20:
+            field_response = 'M'
+            confidence = 0.35
+        else:
+            field_response = 'MS' if rust_percentage < 60 else 'S'
+            confidence = 0.35
+    else:
+        # Use lesion-level cues to pick a field response
+        # Rule order: detect Resistant (R) first — necrosis/chlorosis dominant, few uredia
+        if (ring_necrosis is not None and ring_necrosis >= 0.4) and (pustule_density is None or pustule_density < 0.2):
+            field_response = 'R'
+            confidence = 0.8
+        # Moderately Resistant: small lesions, surrounding chlorosis/necrosis
+        elif mean_lesion_pct is not None and mean_lesion_pct < 0.05 and (ring_chlorosis or 0) >= 0.2:
+            field_response = 'MR'
+            confidence = 0.7
+        # Susceptible: large lesions, little chlorosis/necrosis
+        elif mean_lesion_pct is not None and mean_lesion_pct > 0.5 and (ring_chlorosis or 0) < 0.15:
+            field_response = 'S'
+            confidence = 0.8
+        # Moderately Susceptible: medium lesions, some chlorosis
+        elif mean_lesion_pct is not None and 0.05 <= mean_lesion_pct <= 0.5 and (ring_chlorosis or 0) >= 0.1:
+            field_response = 'MS'
+            confidence = 0.7
+        # Intermediate: mixed lesion sizes and mixed reactions
+        else:
+            field_response = 'M'
+            confidence = 0.5
+
+    # Build combined_label: use shorthand 't' for Trace
+    if scale == 'Trace':
+        combined = f"t{field_response}"
+    else:
+        # remove % or range suffix from scale for compact notation
+        scale_label = scale.replace('%', '')
+        combined = f"{scale_label}{field_response}"
+
+    return {
+        'level': level,
+        'scale': scale,
+        'description': description,
+        'field_response': field_response,
+        'combined_label': combined,
+        'confidence': round(float(confidence), 2)
+    }
 
 
 def calculate_rust_statistics(mask_image: Image.Image, original_image: Image.Image) -> dict:
