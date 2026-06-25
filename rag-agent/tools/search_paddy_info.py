@@ -1,7 +1,7 @@
 from langchain_core.tools import Tool
 # from core. import search_rice_varieties
 from core.retriever import get_chroma_retriever
-from langchain.schema import Document
+from langchain_core.documents import Document
 from typing import List, Optional
 import logging # Import logging
 

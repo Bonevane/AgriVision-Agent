@@ -1,4 +1,9 @@
 import os
+import sys
+
+# Ensure stdout supports UTF-8 for printing emojis on Windows
+if sys.stdout and hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8')
 import shutil
 import uuid
 from typing import Optional, TypedDict, Annotated
@@ -6,7 +11,7 @@ from dotenv import load_dotenv
 from langgraph.graph.message import add_messages
 from langchain_core.messages import AnyMessage, HumanMessage, AIMessage, ToolMessage
 from langchain_core.prompts import ChatPromptTemplate
-from langchain.chains.combine_documents import create_stuff_documents_chain
+from langchain_classic.chains.combine_documents import create_stuff_documents_chain
 from langchain_ollama import ChatOllama
 from langgraph.prebuilt import ToolNode, tools_condition
 from langgraph.graph import START, END, StateGraph

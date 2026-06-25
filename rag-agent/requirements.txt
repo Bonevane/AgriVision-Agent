@@ -1,46 +1,46 @@
 # Wheat Rust Agent Requirements
 # Core LangChain and LangGraph dependencies
-langchain==0.3.25
+langchain
 langchain-community
-langchain-core==0.3.58
-langgraph==0.4.1
-langchain-chroma==0.2.3
-chromadb==0.6.3
+langchain-core
+langgraph
+langchain-chroma
+chromadb
 
 # Google Gemini integration
 langchain-google-genai
 
 # Vector database and embeddings
-langchain-openai==0.3.16
-langchain-text-splitters==0.3.8
+langchain-openai
+langchain-text-splitters
 
 # Document processing
-pypdf==4.0.1
-python-docx==1.1.0
+pypdf
+python-docx
 
 # Web search
-duckduckgo-search
+ddgs
 
 # Utilities
-requests==2.32.3
-python-dotenv==1.1.0
-pydantic==2.11.4
-pandas==2.3.2
+requests
+python-dotenv
+pydantic
+pandas
 
 # Logging and monitoring
-structlog==23.2.0
+structlog
 
 # Image processing (for rust detection/segmentation)
-pillow==11.2.1
-opencv-python==4.9.0.80
+pillow
+opencv-python
 numpy
 
 # CLI interface
-click==8.1.8
-rich==14.0.0
+click
+rich
 
 # Additional dependencies
-openai==1.77.0
-tiktoken==0.9.0
-tenacity==9.1.2
-typing_extensions==4.13.2
+openai
+tiktoken
+tenacity
+typing_extensions

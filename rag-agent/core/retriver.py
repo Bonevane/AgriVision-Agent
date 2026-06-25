@@ -1,6 +1,6 @@
-from langchain.vectorstores import Chroma
-from langchain.embeddings import OpenAIEmbeddings
-from langchain.schema import Document
+from langchain_chroma import Chroma
+from langchain_openai.embeddings import OpenAIEmbeddings
+from langchain_core.documents import Document
 from typing import List, Optional
 
 def get_chroma_retriever(collection_name: str, top_k: int = 3):

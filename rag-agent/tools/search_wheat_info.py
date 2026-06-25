@@ -1,6 +1,6 @@
 from langchain_core.tools import tool
 from core.retriever import get_chroma_wheat_retriever
-from langchain.schema import Document
+from langchain_core.documents import Document
 from typing import List, Optional
 import logging
 

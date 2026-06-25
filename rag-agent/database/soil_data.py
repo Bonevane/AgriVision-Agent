@@ -1,7 +1,7 @@
 JAamalpur || Soil condition || Seasonal soil condition
 
 import datasets
-from langchain.docstore.document import Document, CSVLoader
+from langchain_core.documents import Document
 
 # Load the dataset
 guest_dataset = datasets.load_dataset("agents-course/unit3-invitees", split="train")
