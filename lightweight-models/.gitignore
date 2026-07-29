@@ -1,0 +1,16 @@
+# Generated training data (thousands of image/label files, regenerable from prepare_yolo_data.py)
+segmentation/*/yolo_data/
+segmentation/*/yolo_data_augmented/
+segmentation/*/*_data/
+
+# Training runs, checkpoints, logs (regenerable, large binary files)
+segmentation/*/runs/
+checkpoints/
+results/
+
+# Python
+__pycache__/
+*.pyc
+
+# Ultralytics local settings
+*.pt
