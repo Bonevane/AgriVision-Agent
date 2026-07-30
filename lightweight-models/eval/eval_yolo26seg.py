@@ -166,8 +166,7 @@ def main():
     print(f"  precision={p:.4f} recall={r:.4f} f1={f1:.4f} iou={iou:.4f}")
     print(f"  tp={seg_tp} fp={seg_fp} fn={seg_fn} tn={seg_tn}")
     print("\nFor reference -- Paper's DCFM (Table 4, RDM): F1=0.638, IoU=0.471")
-    print("This YOLO checkpoint is a SMOKE-TEST model (minimal training) -- expect much lower numbers.")
-    print("The point of this run is to confirm the eval harness itself works correctly, not to judge YOLO yet.")
+    print(f"This checkpoint reaches {100*f1/0.638:.1f}% of DCFM's F1 and {100*iou/0.471:.1f}% of DCFM's IoU.")
 
 
 if __name__ == "__main__":

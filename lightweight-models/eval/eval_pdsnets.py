@@ -14,6 +14,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
+import onnxruntime as ort
 import segmentation_models_pytorch as smp
 import torch
 from PIL import Image
@@ -49,6 +50,17 @@ def run_pdsnets_on_patch(model, device, patch_image: Image.Image) -> np.ndarray:
     return (probs > MASK_PRED_THRESHOLD).astype(np.uint8)
 
 
+def _sigmoid(x):
+    return 1.0 / (1.0 + np.exp(-x))
+
+
+def run_pdsnets_onnx_on_patch(session: ort.InferenceSession, patch_image: Image.Image) -> np.ndarray:
+    x = _image_transform(patch_image).unsqueeze(0).numpy()  # same preprocessing as the PyTorch path
+    logits = session.run(None, {"pixel_values": x})[0]
+    probs = _sigmoid(logits[0, 0])
+    return (probs > MASK_PRED_THRESHOLD).astype(np.uint8)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--vit-path", default="./crossvit/best_final.pth")
@@ -71,11 +83,29 @@ def main():
     if not pds_weights_path.exists():
         print(f"File not found: {pds_weights_path}")
         sys.exit(1)
+
+    is_onnx = pds_weights_path.suffix == ".onnx"
     device = torch.device(args.device)
-    model = smp.Linknet(encoder_name="resnet18", encoder_weights=None, in_channels=3, classes=1, activation=None)
-    model.load_state_dict(torch.load(str(pds_weights_path), map_location=device))
-    model = model.to(device)
-    model.eval()
+
+    if is_onnx:
+        print("  (.onnx detected -- running via ONNX Runtime, not PyTorch)")
+        ort_session = ort.InferenceSession(str(pds_weights_path), providers=["CPUExecutionProvider"])
+        model = None
+    else:
+        model = smp.Linknet(encoder_name="resnet18", encoder_weights=None, in_channels=3, classes=1, activation=None)
+        loaded = torch.load(str(pds_weights_path), map_location=device)
+        if isinstance(loaded, dict) and "model_state_dict" in loaded:
+            # last.pth-style wrapped resume checkpoint (also carries optimizer/scheduler state,
+            # epoch, best_val_loss -- only the weights matter for eval).
+            print(f"  (wrapped resume checkpoint: epoch={loaded.get('epoch')}, "
+                  f"best_val_loss={loaded.get('best_val_loss')}, "
+                  f"epochs_since_improvement={loaded.get('epochs_since_improvement')})")
+            model.load_state_dict(loaded["model_state_dict"])
+        else:
+            model.load_state_dict(loaded)  # plain state_dict, e.g. best.pth
+        model = model.to(device)
+        model.eval()
+        ort_session = None
 
     seg_tp = seg_fp = seg_fn = seg_tn = 0
     total_patches = 0
@@ -105,7 +135,11 @@ def main():
 
         pred_binaries = [np.zeros((PATCH_SIZE, PATCH_SIZE), dtype=np.uint8) for _ in patches]
         for i in rust_indices:
-            pred_binaries[i] = run_pdsnets_on_patch(model, device, patches[i])
+            pred_binaries[i] = (
+                run_pdsnets_onnx_on_patch(ort_session, patches[i])
+                if is_onnx
+                else run_pdsnets_on_patch(model, device, patches[i])
+            )
 
         img_tp = img_fp = img_fn = img_tn = 0
         for i in range(len(patches)):
@@ -142,6 +176,7 @@ def main():
     print(f"  precision={p:.4f} recall={r:.4f} f1={f1:.4f} iou={iou:.4f}")
     print(f"  tp={seg_tp} fp={seg_fp} fn={seg_fn} tn={seg_tn}")
     print("\nFor reference -- Paper's DCFM (Table 4, RDM): F1=0.638, IoU=0.471")
+    print(f"This checkpoint reaches {100*f1/0.638:.1f}% of DCFM's F1 and {100*iou/0.471:.1f}% of DCFM's IoU.")
 
 
 if __name__ == "__main__":
