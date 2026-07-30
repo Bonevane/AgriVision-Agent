@@ -1,0 +1,148 @@
+"""
+Scores a PDSNets (LinkNet+ResNet18) checkpoint on NWRD/test using the SAME
+protocol as Wheat-Agent-Backend/eval_table4_rdm.py -- see eval_yolo26seg.py
+for the detailed rationale (same verified classify step, same pixel-pooled
+scoring, DCFM's group step replaced with one-patch-at-a-time inference).
+
+Usage:
+    python eval_pdsnets.py --pds-weights ../segmentation/pdsnets/checkpoints/best.pth
+"""
+
+import argparse
+import os
+import sys
+from pathlib import Path
+
+import numpy as np
+import segmentation_models_pytorch as smp
+import torch
+from PIL import Image
+from torchvision import transforms
+
+LIGHTWEIGHT_MODELS_ROOT = Path(__file__).resolve().parents[1]
+RESEARCH_ROOT = LIGHTWEIGHT_MODELS_ROOT.parent
+WHEAT_AGENT_BACKEND = RESEARCH_ROOT / "Wheat-Agent-Backend"
+ORIGINAL_CWD = Path.cwd()
+
+sys.path.insert(0, str(LIGHTWEIGHT_MODELS_ROOT / "data"))
+from nwrd_patch_dataset import create_patches_original, PATCH_SIZE, GT_BINARIZE_THRESHOLD, RUST_PIXEL_COUNT_THRESHOLD  # noqa: E402
+
+os.chdir(WHEAT_AGENT_BACKEND)
+sys.path.insert(0, str(WHEAT_AGENT_BACKEND))
+import server_onnx as backend  # noqa: E402
+
+IMAGES_DIR = RESEARCH_ROOT / "NWRD" / "test" / "images"
+MASKS_DIR = RESEARCH_ROOT / "NWRD" / "test" / "masks"
+CONFIDENCE_THRESHOLD = 0.5
+MASK_PRED_THRESHOLD = 0.5
+
+IMAGENET_MEAN = [0.485, 0.456, 0.406]
+IMAGENET_STD = [0.229, 0.224, 0.225]
+_image_transform = transforms.Compose([transforms.ToTensor(), transforms.Normalize(mean=IMAGENET_MEAN, std=IMAGENET_STD)])
+
+
+def run_pdsnets_on_patch(model, device, patch_image: Image.Image) -> np.ndarray:
+    x = _image_transform(patch_image).unsqueeze(0).to(device)
+    with torch.no_grad():
+        logits = model(x)
+        probs = torch.sigmoid(logits)[0, 0].cpu().numpy()
+    return (probs > MASK_PRED_THRESHOLD).astype(np.uint8)
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--vit-path", default="./crossvit/best_final.pth")
+    parser.add_argument("--pds-weights", required=True)
+    parser.add_argument("--device", default="cpu")
+    args = parser.parse_args()
+    pds_weights_path = (ORIGINAL_CWD / args.pds_weights).resolve()
+
+    print(f"Loading ViT classifier (verified call chain): {args.vit_path}", flush=True)
+    ok = backend.load_models(
+        args.vit_path,
+        "./DCFM-master/best_ep12_Smeasure0.7256.pth",  # unused, matches verified call signature
+        use_onnx_flag=False,
+    )
+    if not ok:
+        print("Failed to load ViT model.")
+        sys.exit(1)
+
+    print(f"Loading PDSNets checkpoint: {pds_weights_path}", flush=True)
+    if not pds_weights_path.exists():
+        print(f"File not found: {pds_weights_path}")
+        sys.exit(1)
+    device = torch.device(args.device)
+    model = smp.Linknet(encoder_name="resnet18", encoder_weights=None, in_channels=3, classes=1, activation=None)
+    model.load_state_dict(torch.load(str(pds_weights_path), map_location=device))
+    model = model.to(device)
+    model.eval()
+
+    seg_tp = seg_fp = seg_fn = seg_tn = 0
+    total_patches = 0
+    total_gt_rust = 0
+    total_vit_rust = 0
+
+    for img_path in sorted(IMAGES_DIR.glob("*")):
+        mask_path = MASKS_DIR / f"{img_path.stem}.PNG"
+        if not mask_path.exists():
+            mask_path = MASKS_DIR / f"{img_path.stem}.png"
+
+        image = Image.open(img_path).convert("RGB")
+        mask = Image.open(mask_path)
+
+        coords = create_patches_original(image)
+        patches = [image.crop((x, y, x + PATCH_SIZE, y + PATCH_SIZE)) for x, y in coords]
+        mask_patches = [mask.crop((x, y, x + PATCH_SIZE, y + PATCH_SIZE)) for x, y in coords]
+
+        gt_binaries, gt_rust_flags = [], []
+        for mp in mask_patches:
+            arr = np.array(mp.convert("L"))
+            binary = (arr > GT_BINARIZE_THRESHOLD).astype(np.uint8)
+            gt_binaries.append(binary)
+            gt_rust_flags.append(int(binary.sum()) > RUST_PIXEL_COUNT_THRESHOLD)
+
+        rust_indices, _predictions = backend.classify_patches_with_vit(patches, CONFIDENCE_THRESHOLD)
+
+        pred_binaries = [np.zeros((PATCH_SIZE, PATCH_SIZE), dtype=np.uint8) for _ in patches]
+        for i in rust_indices:
+            pred_binaries[i] = run_pdsnets_on_patch(model, device, patches[i])
+
+        img_tp = img_fp = img_fn = img_tn = 0
+        for i in range(len(patches)):
+            gt_flat = gt_binaries[i].flatten()
+            pred_flat = pred_binaries[i].flatten()
+            img_tp += int(((gt_flat == 1) & (pred_flat == 1)).sum())
+            img_fp += int(((gt_flat == 0) & (pred_flat == 1)).sum())
+            img_fn += int(((gt_flat == 1) & (pred_flat == 0)).sum())
+            img_tn += int(((gt_flat == 0) & (pred_flat == 0)).sum())
+
+        n_gt_rust = sum(gt_rust_flags)
+        print(
+            f"{img_path.name}: patches={len(patches)} gt_rust={n_gt_rust} vit_rust={len(rust_indices)} "
+            f"| pixel tp={img_tp} fp={img_fp} fn={img_fn} tn={img_tn}",
+            flush=True,
+        )
+
+        seg_tp += img_tp
+        seg_fp += img_fp
+        seg_fn += img_fn
+        seg_tn += img_tn
+        total_patches += len(patches)
+        total_gt_rust += n_gt_rust
+        total_vit_rust += len(rust_indices)
+
+    p = seg_tp / (seg_tp + seg_fp) if (seg_tp + seg_fp) else 0.0
+    r = seg_tp / (seg_tp + seg_fn) if (seg_tp + seg_fn) else 0.0
+    f1 = 2 * p * r / (p + r) if (p + r) else 0.0
+    iou = seg_tp / (seg_tp + seg_fp + seg_fn) if (seg_tp + seg_fp + seg_fn) else 0.0
+
+    print(f"\nTOTAL: {total_patches} patches, {total_gt_rust} GT-rust, {total_vit_rust} ViT-predicted-rust")
+    print("Paper reports: 3508 patches (684 rust + 2824 non-rust)")
+    print("\nOVERALL (pixel-level, micro-averaged over whole test set):")
+    print(f"  precision={p:.4f} recall={r:.4f} f1={f1:.4f} iou={iou:.4f}")
+    print(f"  tp={seg_tp} fp={seg_fp} fn={seg_fn} tn={seg_tn}")
+    print("\nFor reference -- Paper's DCFM (Table 4, RDM): F1=0.638, IoU=0.471")
+
+
+if __name__ == "__main__":
+    main()
