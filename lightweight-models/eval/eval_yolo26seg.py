@@ -54,6 +54,18 @@ MASKS_DIR = RESEARCH_ROOT / "NWRD" / "test" / "masks"
 MASK_PRED_THRESHOLD = 0.5
 CONFIDENCE_THRESHOLD = 0.5
 
+# Verbatim scaling math from Wheat-Agent-Backend/server_onnx.py's
+# resize_image_max_dim -- the verified mechanism behind Status.md's existing
+# 2000px-vs-3000px DCFM/ViT comparison. Production always uses LANCZOS.
+def resize_image_max_dim(image: Image.Image, max_dim: int) -> Image.Image:
+    width, height = image.size
+    current_max = max(width, height)
+    if current_max <= max_dim:
+        return image
+    scale = max_dim / current_max
+    new_width, new_height = int(width * scale), int(height * scale)
+    return image.resize((new_width, new_height), Image.LANCZOS)
+
 
 def run_yolo_on_patch(yolo_model, patch_image: Image.Image) -> np.ndarray:
     """Returns a (PATCH_SIZE, PATCH_SIZE) uint8 binary mask -- the UNION of
@@ -82,6 +94,14 @@ def main():
         "numbers AND fails to unpickle under the current transformers version. Don't default to it.",
     )
     parser.add_argument("--yolo-weights", required=True)
+    parser.add_argument(
+        "--downscale-max-dim",
+        type=int,
+        default=0,
+        help="0 = full/native resolution (matches this project's verified Table 4 protocol). "
+        "2000 matches production's resize_image_max_dim default -- resizes BOTH image and mask "
+        "identically before patching, LANCZOS (production's only filter).",
+    )
     args = parser.parse_args()
     yolo_weights_path = (ORIGINAL_CWD / args.yolo_weights).resolve()
 
@@ -113,6 +133,10 @@ def main():
 
         image = Image.open(img_path).convert("RGB")
         mask = Image.open(mask_path)
+
+        if args.downscale_max_dim > 0:
+            image = resize_image_max_dim(image, args.downscale_max_dim)
+            mask = mask.resize(image.size, Image.NEAREST)
 
         coords = create_patches_original(image)
         patches = [image.crop((x, y, x + PATCH_SIZE, y + PATCH_SIZE)) for x, y in coords]

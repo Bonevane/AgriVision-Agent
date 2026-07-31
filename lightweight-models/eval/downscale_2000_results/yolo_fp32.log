@@ -1,0 +1,39 @@
+Loading ViT classifier (verified call chain): ./crossvit/best_final.pth
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Using device: cpu | inference_engine: PyTorch
+Loading weights:   0%|          | 0/200 [00:00<?, ?it/s]Loading weights: 100%|##########| 200/200 [00:00<00:00, 6930.96it/s]
+PyTorch ViT model loaded successfully from ./crossvit/best_final.pth
+PyTorch DCFM model loaded from ./DCFM-master/best_ep12_Smeasure0.7256.pth
+Loading YOLO26-seg checkpoint: C:\Users\HP\Desktop\Projects\Research\Lightweight-Models\segmentation\yolo26seg\runs\segment\runs\best_yolo_100.onnx
+PyTorch ViT classified 3 patches as rust out of 40 total patches
+Loading C:\Users\HP\Desktop\Projects\Research\Lightweight-Models\segmentation\yolo26seg\runs\segment\runs\best_yolo_100.onnx for ONNX Runtime inference...
+Using ONNX Runtime 1.20.1 with CPUExecutionProvider
+105.jpg: patches=40 gt_rust=16 vit_rust=3 | pixel tp=3004 fp=1968 fn=13216 tn=1988852
+PyTorch ViT classified 13 patches as rust out of 48 total patches
+123.jpg: patches=48 gt_rust=23 vit_rust=13 | pixel tp=14374 fp=4586 fn=52580 tn=2336908
+PyTorch ViT classified 6 patches as rust out of 40 total patches
+25.jpg: patches=40 gt_rust=14 vit_rust=6 | pixel tp=1717 fp=1176 fn=12426 tn=1991721
+PyTorch ViT classified 6 patches as rust out of 40 total patches
+29.jpg: patches=40 gt_rust=12 vit_rust=6 | pixel tp=3532 fp=317 fn=11287 tn=1991904
+PyTorch ViT classified 24 patches as rust out of 40 total patches
+62.jpg: patches=40 gt_rust=35 vit_rust=24 | pixel tp=8099 fp=4374 fn=38939 tn=1955628
+PyTorch ViT classified 20 patches as rust out of 40 total patches
+63.jpg: patches=40 gt_rust=30 vit_rust=20 | pixel tp=12920 fp=5427 fn=24170 tn=1964523
+PyTorch ViT classified 8 patches as rust out of 48 total patches
+67.jpg: patches=48 gt_rust=10 vit_rust=8 | pixel tp=15588 fp=7756 fn=9156 tn=2375948
+PyTorch ViT classified 7 patches as rust out of 48 total patches
+77.jpg: patches=48 gt_rust=14 vit_rust=7 | pixel tp=4563 fp=576 fn=8985 tn=2394324
+PyTorch ViT classified 4 patches as rust out of 48 total patches
+80.jpg: patches=48 gt_rust=9 vit_rust=4 | pixel tp=1734 fp=274 fn=7494 tn=2398946
+PyTorch ViT classified 11 patches as rust out of 48 total patches
+89.jpg: patches=48 gt_rust=29 vit_rust=11 | pixel tp=2456 fp=2724 fn=39327 tn=2363941
+
+TOTAL: 440 patches, 192 GT-rust, 102 ViT-predicted-rust
+Paper reports: 3508 patches (684 rust + 2824 non-rust)
+
+OVERALL (pixel-level, micro-averaged over whole test set):
+  precision=0.6997 recall=0.2381 f1=0.3553 iou=0.2160
+  tp=67987 fp=29178 fn=217580 tn=21762695
+
+For reference -- Paper's DCFM (Table 4, RDM): F1=0.638, IoU=0.471
+This checkpoint reaches 55.7% of DCFM's F1 and 45.9% of DCFM's IoU.

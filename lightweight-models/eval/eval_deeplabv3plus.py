@@ -41,6 +41,18 @@ IMAGENET_MEAN = [0.485, 0.456, 0.406]
 IMAGENET_STD = [0.229, 0.224, 0.225]
 _image_transform = transforms.Compose([transforms.ToTensor(), transforms.Normalize(mean=IMAGENET_MEAN, std=IMAGENET_STD)])
 
+# Verbatim scaling math from Wheat-Agent-Backend/server_onnx.py's
+# resize_image_max_dim -- the verified mechanism behind Status.md's existing
+# 2000px-vs-3000px DCFM/ViT comparison. Production always uses LANCZOS.
+def resize_image_max_dim(image: Image.Image, max_dim: int) -> Image.Image:
+    width, height = image.size
+    current_max = max(width, height)
+    if current_max <= max_dim:
+        return image
+    scale = max_dim / current_max
+    new_width, new_height = int(width * scale), int(height * scale)
+    return image.resize((new_width, new_height), Image.LANCZOS)
+
 
 def run_on_patch(model, device, patch_image: Image.Image) -> np.ndarray:
     x = _image_transform(patch_image).unsqueeze(0).to(device)
@@ -67,6 +79,14 @@ def main():
     parser.add_argument("--weights", required=True)
     parser.add_argument("--encoder", default="resnet50")
     parser.add_argument("--device", default="cpu")
+    parser.add_argument(
+        "--downscale-max-dim",
+        type=int,
+        default=0,
+        help="0 = full/native resolution (matches this project's verified Table 4 protocol). "
+        "2000 matches production's resize_image_max_dim default -- resizes BOTH image and mask "
+        "identically before patching, LANCZOS (production's only filter).",
+    )
     args = parser.parse_args()
     weights_path = (ORIGINAL_CWD / args.weights).resolve()
 
@@ -120,6 +140,10 @@ def main():
 
         image = Image.open(img_path).convert("RGB")
         mask = Image.open(mask_path)
+
+        if args.downscale_max_dim > 0:
+            image = resize_image_max_dim(image, args.downscale_max_dim)
+            mask = mask.resize(image.size, Image.NEAREST)
 
         coords = create_patches_original(image)
         patches = [image.crop((x, y, x + PATCH_SIZE, y + PATCH_SIZE)) for x, y in coords]
