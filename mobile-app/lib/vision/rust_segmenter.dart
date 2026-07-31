@@ -5,6 +5,8 @@ import 'package:flutter/foundation.dart' show compute;
 import 'package:flutter_onnxruntime/flutter_onnxruntime.dart';
 import 'package:image/image.dart' as img;
 
+import 'rust_mask_segmenter.dart';
+
 const _mean = [0.485, 0.456, 0.406];
 const _std = [0.229, 0.224, 0.225];
 
@@ -16,7 +18,7 @@ const _std = [0.229, 0.224, 0.225];
 /// produces one mask per patch, matching
 /// Wheat-Agent-Backend/server_onnx.py's run_dcfm_on_groups(), which takes
 /// the last of the model's 4 output heads and applies sigmoid.
-class RustSegmenter {
+class RustSegmenter implements RustMaskSegmenter {
   // Dynamically quantized with QUInt8 weights — see the note in
   // rust_classifier.dart for why (ConvInteger's uint8xuint8-only CPU
   // kernel vs. the original QInt8-weight quantization that crashed).
@@ -25,8 +27,10 @@ class RustSegmenter {
 
   OrtSession? _session;
 
+  @override
   bool get isLoaded => _session != null;
 
+  @override
   Future<void> load() async {
     final ort = OnnxRuntime();
     // useArena: false matches the backend's enable_cpu_mem_arena = False
@@ -42,6 +46,7 @@ class RustSegmenter {
     );
   }
 
+  @override
   Future<void> dispose() async {
     await _session?.close();
     _session = null;
@@ -50,6 +55,7 @@ class RustSegmenter {
   /// Runs co-saliency segmentation on a group of patches (max ~12, matching
   /// the backend's group_rust_patches). Returns one 224x224 sigmoid mask
   /// (row-major Float32List, values in [0,1]) per input patch.
+  @override
   Future<List<Float32List>> segmentGroup(List<img.Image> patches) async {
     final session = _session;
     if (session == null) {

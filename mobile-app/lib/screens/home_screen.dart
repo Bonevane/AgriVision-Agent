@@ -5,8 +5,10 @@ import '../llm/gemma_service.dart';
 import '../rag/wheat_rag_service.dart';
 import '../services/memory_monitor.dart';
 import '../vision/rust_classifier.dart';
-import '../vision/rust_segmenter.dart';
+import '../vision/rust_mask_segmenter.dart';
+import '../vision/segmentation_models.dart';
 import 'agent_tab.dart';
+import 'benchmark_tab.dart';
 import 'chat_tab.dart';
 import 'memory_detail_sheet.dart';
 import 'vision_tab.dart';
@@ -20,7 +22,8 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMixin {
   final _classifier = RustClassifier();
-  final _segmenter = RustSegmenter();
+  SegmentationModelId _selectedModel = SegmentationModelId.dcfm;
+  RustMaskSegmenter _segmenter = createSegmenter(SegmentationModelId.dcfm);
   final _gemma = GemmaService();
   final _rag = WheatRagService();
   late final _agent = WheatAgentService(
@@ -32,18 +35,28 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
 
   late final TabController _tabController;
   final _visionModelsLoaded = ValueNotifier<bool>(false);
-  bool _visionModelsBusy = false;
+  // ValueNotifier (not a plain bool) because _ModelPickerButton reads this
+  // directly to disable itself/show a spinner — a plain field mutated
+  // outside setState() would leave that button showing whatever value was
+  // true at the last actual rebuild (e.g. permanently "busy" from the
+  // initState()-time load) instead of reacting live.
+  final _visionModelsBusy = ValueNotifier<bool>(false);
 
-  // Tabs whose content needs the ViT+DCFM sessions resident: Vision (manual
-  // pipeline test) and Agent (analyze_wheat_image tool). Gemma Chat (RAG
-  // toggle only, no vision) doesn't need them.
+  String _segmenterLabel(SegmentationModelId id) => '${segmentationModelInfo(id).displayName} Segmenter';
+
+  // Tabs whose content needs the ViT+segmenter sessions resident: Vision
+  // (manual pipeline test) and Agent (analyze_wheat_image tool). Gemma Chat
+  // (RAG toggle only, no vision) doesn't need them, and Benchmark
+  // specifically must NOT have them resident -- it measures components
+  // against freshly-taken baselines, which anything already loaded would
+  // inflate. Leaving 3 out of this set is what unloads them on the way in.
   static const _visionTabIndexes = {0, 2};
 
   @override
   void initState() {
     super.initState();
     _memory.start();
-    _tabController = TabController(length: 3, vsync: this)
+    _tabController = TabController(length: 4, vsync: this)
       ..addListener(_handleTabChange);
     // Vision is the initially-selected tab — load its models up front.
     _loadVisionModels();
@@ -63,24 +76,62 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   // lifetime — they're only in memory while one of those tabs is active,
   // freeing that memory whenever you're on the Gemma Chat tab.
   Future<void> _loadVisionModels() async {
-    if (_visionModelsLoaded.value || _visionModelsBusy) return;
-    _visionModelsBusy = true;
-    await Future.wait([
-      _memory.trackLoad('ViT Classifier', _classifier.load),
-      _memory.trackLoad('DCFM Segmenter', _segmenter.load),
-    ]);
-    _visionModelsBusy = false;
+    if (_visionModelsLoaded.value || _visionModelsBusy.value) return;
+    _visionModelsBusy.value = true;
+    // Sequential, NOT Future.wait: MemoryMonitor.trackLoad attributes a
+    // component's memory by sampling whole-process RSS immediately before
+    // and after it loads, which is only meaningful if nothing else is
+    // concurrently allocating during that window. Loading both in parallel
+    // (the original code did this via Future.wait) let each one's native
+    // ONNX session creation bleed into the other's measurement window,
+    // making the "By component" breakdown's split between the two
+    // essentially arbitrary, even though the combined total was still
+    // roughly right.
+    await _memory.trackLoad('ViT Classifier', _classifier.load);
+    await _memory.trackLoad(_segmenterLabel(_selectedModel), _segmenter.load);
+    _visionModelsBusy.value = false;
     _visionModelsLoaded.value = true;
   }
 
   Future<void> _unloadVisionModels() async {
-    if (!_visionModelsLoaded.value || _visionModelsBusy) return;
-    _visionModelsBusy = true;
+    if (!_visionModelsLoaded.value || _visionModelsBusy.value) return;
+    _visionModelsBusy.value = true;
     await Future.wait([_classifier.dispose(), _segmenter.dispose()]);
     _memory.markUnloaded('ViT Classifier');
-    _memory.markUnloaded('DCFM Segmenter');
-    _visionModelsBusy = false;
+    _memory.markUnloaded(_segmenterLabel(_selectedModel));
+    _visionModelsBusy.value = false;
     _visionModelsLoaded.value = false;
+  }
+
+  // Swaps out the active segmentation-model implementation. If the vision
+  // sessions were loaded (Vision/Agent tab active), the old segmenter is
+  // disposed and the new one loaded in its place so the switch is visible
+  // immediately; otherwise it's left unloaded, same as any other model, and
+  // picked up by the next _loadVisionModels() call. _agent.segmenter is
+  // reassigned unconditionally so its analyze_wheat_image tool always uses
+  // whatever's currently selected, even if the agent was already built.
+  Future<void> _switchSegmentationModel(SegmentationModelId newId) async {
+    if (newId == _selectedModel || _visionModelsBusy.value) return;
+    final wasLoaded = _visionModelsLoaded.value;
+    _visionModelsBusy.value = true;
+    _visionModelsLoaded.value = false;
+
+    if (wasLoaded) {
+      await _segmenter.dispose();
+      _memory.markUnloaded(_segmenterLabel(_selectedModel));
+    }
+
+    setState(() {
+      _selectedModel = newId;
+      _segmenter = createSegmenter(newId);
+      _agent.segmenter = _segmenter;
+    });
+
+    if (wasLoaded) {
+      await _memory.trackLoad(_segmenterLabel(newId), _segmenter.load);
+    }
+    _visionModelsBusy.value = false;
+    _visionModelsLoaded.value = wasLoaded;
   }
 
   @override
@@ -89,6 +140,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     _classifier.dispose();
     _segmenter.dispose();
     _memory.dispose();
+    _visionModelsLoaded.dispose();
+    _visionModelsBusy.dispose();
     super.dispose();
   }
 
@@ -98,6 +151,14 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       appBar: AppBar(
         title: const Text('Wheat Rust Agent'),
         actions: [
+          ValueListenableBuilder<bool>(
+            valueListenable: _visionModelsBusy,
+            builder: (context, busy, _) => _ModelPickerButton(
+              selected: _selectedModel,
+              busy: busy,
+              onSelected: _switchSegmentationModel,
+            ),
+          ),
           Padding(
             padding: const EdgeInsets.only(right: 12),
             child: Center(child: _RamBadge(memory: _memory)),
@@ -105,10 +166,12 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         ],
         bottom: TabBar(
           controller: _tabController,
+          isScrollable: true,
           tabs: const [
             Tab(icon: Icon(Icons.grass), text: 'Vision'),
             Tab(icon: Icon(Icons.chat_bubble_outline), text: 'Gemma Chat'),
             Tab(icon: Icon(Icons.smart_toy), text: 'Agent'),
+            Tab(icon: Icon(Icons.speed), text: 'Benchmark'),
           ],
         ),
       ),
@@ -125,11 +188,83 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           VisionTab(
             classifier: _classifier,
             segmenter: _segmenter,
+            selectedModel: _selectedModel,
             modelsLoaded: _visionModelsLoaded,
           ),
           ChatTab(gemma: _gemma, rag: _rag, memory: _memory),
           AgentTab(gemma: _gemma, rag: _rag, agent: _agent),
+          BenchmarkTab(visionModelsLoaded: _visionModelsLoaded),
         ],
+      ),
+    );
+  }
+}
+
+/// Lets the user pick which of the 5 evaluated segmentation candidates
+/// (Status.md, "Lightweight Segmentation Candidates") the pipeline and the
+/// agent's analyze_wheat_image tool use. Swapping models triggers
+/// HomeScreen._switchSegmentationModel, which disposes the old ONNX
+/// session and loads the new one if the vision sessions are currently
+/// resident.
+class _ModelPickerButton extends StatelessWidget {
+  final SegmentationModelId selected;
+  final bool busy;
+  final ValueChanged<SegmentationModelId> onSelected;
+
+  const _ModelPickerButton({required this.selected, required this.busy, required this.onSelected});
+
+  @override
+  Widget build(BuildContext context) {
+    final info = segmentationModelInfo(selected);
+    return PopupMenuButton<SegmentationModelId>(
+      enabled: !busy,
+      onSelected: onSelected,
+      tooltip: 'Segmentation model',
+      itemBuilder: (context) => segmentationModels.map((m) {
+        return PopupMenuItem<SegmentationModelId>(
+          value: m.id,
+          child: Row(
+            children: [
+              Icon(
+                m.id == selected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
+                size: 18,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(m.displayName, style: const TextStyle(fontWeight: FontWeight.w600)),
+                    Text(
+                      '${m.gflops.toStringAsFixed(2)} GFLOPs · F1 ${m.f1.toStringAsFixed(3)} · '
+                      '${m.percentOfDcfmF1.toStringAsFixed(0)}% of DCFM',
+                      style: const TextStyle(fontSize: 11),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+      }).toList(),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (busy)
+              const SizedBox(
+                width: 14,
+                height: 14,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
+            else
+              const Icon(Icons.tune, size: 18),
+            const SizedBox(width: 6),
+            Text(info.displayName, style: const TextStyle(fontSize: 13)),
+          ],
+        ),
       ),
     );
   }

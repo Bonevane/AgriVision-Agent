@@ -4,9 +4,10 @@ import 'dart:typed_data';
 import 'package:flutter/foundation.dart' show compute;
 import 'package:image/image.dart' as img;
 
+import '../services/memory_probe.dart';
 import 'patch_grid.dart';
 import 'rust_classifier.dart';
-import 'rust_segmenter.dart';
+import 'rust_mask_segmenter.dart';
 
 class RustPipelineResult {
   final int totalPatches;
@@ -25,15 +26,35 @@ class RustPipelineResult {
       totalPatches == 0 ? 0 : rustPatchCount / totalPatches * 100;
 }
 
-/// Orchestrates the two-stage classify -> co-saliency-segment -> stitch
-/// pipeline, mirroring Wheat-Agent-Backend/server_onnx.py's
-/// inference_image(). Reports progress via [onLog] so a UI can show the
-/// same stage-by-stage log lines the backend prints.
+/// Orchestrates the two-stage classify -> segment -> stitch pipeline,
+/// mirroring Wheat-Agent-Backend/server_onnx.py's inference_image().
+/// Reports progress via [onLog] so a UI can show the same stage-by-stage
+/// log lines the backend prints.
+///
+/// [segmenter] can be any of the 5 evaluated candidates (see
+/// segmentation_models.dart) behind the shared [RustMaskSegmenter]
+/// interface. Patches are still batched in groups of up to [maxGroupSize]
+/// -- DCFM needs this (co-saliency cross-patch computation over a group),
+/// the other 4 candidates don't need grouping but batching them the same
+/// way is harmless and keeps this loop uniform across all 5.
 class RustPipeline {
-  final RustClassifier classifier;
-  final RustSegmenter segmenter;
+  static const phaseDecode = 'decode';
+  static const phasePatch = 'patch';
+  static const phaseClassify = 'classify';
+  static const phaseSegment = 'segment';
+  static const phaseStitch = 'stitch';
+  static const phaseOverlay = 'overlay';
 
-  RustPipeline({required this.classifier, required this.segmenter});
+  final RustClassifier classifier;
+  final RustMaskSegmenter segmenter;
+
+  /// Optional. When set, each stage below tags the native memory sampler
+  /// with its phase name, which is what makes per-phase memory (classify
+  /// vs segment in particular) separable after the fact. Purely
+  /// diagnostic: a null probe changes nothing about the run.
+  final MemoryProbe? probe;
+
+  RustPipeline({required this.classifier, required this.segmenter, this.probe});
 
   Future<RustPipelineResult> run(
     Uint8List imageBytes, {
@@ -46,6 +67,8 @@ class RustPipeline {
     int maxDim = 2000,
   }) async {
     void log(String m) => onLog?.call(m);
+
+    await probe?.setPhase(phaseDecode);
 
     // Decode + downscale run on a background isolate: a cubic resize of a
     // ~16MP photo is a heavy synchronous pure-Dart pixel loop, and doing it
@@ -71,6 +94,7 @@ class RustPipeline {
       order: img.ChannelOrder.rgb,
     );
 
+    await probe?.setPhase(phasePatch);
     log('Stage 1: creating patches (${decoded.width}x${decoded.height})...');
     final grid = createPatches(decoded, patchSize: patchSize, overlap: overlap);
     log('Created ${grid.patches.length} patches (${grid.rows}x${grid.cols} grid, step ${grid.stepSize})');
@@ -80,6 +104,7 @@ class RustPipeline {
     // a background isolate (see RustClassifier.classifyBatch) and a
     // MethodChannel round-trip, both of which have real per-call overhead
     // that dominates for something as small as a single 224x224 patch.
+    await probe?.setPhase(phaseClassify);
     log('Stage 1: classifying patches with ViT...');
     final rustIndices = <int>[];
     for (var i = 0; i < grid.patches.length; i += classifyBatchSize) {
@@ -95,11 +120,11 @@ class RustPipeline {
     log('Found ${rustIndices.length} rust patches out of ${grid.patches.length} total patches');
 
     // Fixed-size accumulator canvas (one width*height buffer regardless of
-    // patch count). Each DCFM group's masks are stitched in immediately
-    // after that group completes and then go out of scope, instead of
-    // collecting every group's masks in a list until the end — peak memory
-    // is "one group's worth of masks" (12 x 224x224 floats) rather than
-    // "every rust patch's mask" (which scales with image size).
+    // patch count). Each batch's masks are stitched in immediately after
+    // that batch completes and then go out of scope, instead of collecting
+    // every batch's masks in a list until the end — peak memory is "one
+    // batch's worth of masks" (12 x 224x224 floats) rather than "every rust
+    // patch's mask" (which scales with image size).
     final canvasWidth = decoded.width;
     final canvasHeight = decoded.height;
     final canvasResult = Float32List(canvasWidth * canvasHeight);
@@ -107,13 +132,14 @@ class RustPipeline {
     var groupCount = 0;
 
     if (rustIndices.isNotEmpty) {
-      log('Stage 2: running DCFM co-saliency segmentation on rust patches...');
+      await probe?.setPhase(phaseSegment);
+      log('Stage 2: running segmentation on rust patches...');
       for (var g = 0; g < rustIndices.length; g += maxGroupSize) {
         final end = min(g + maxGroupSize, rustIndices.length);
         final groupIndices = rustIndices.sublist(g, end);
         final groupPatches = groupIndices.map((i) => grid.patches[i]).toList();
         groupCount++;
-        log('  DCFM group $groupCount: ${groupPatches.length} patch(es)');
+        log('  Segmentation batch $groupCount: ${groupPatches.length} patch(es)');
 
         final masks = await segmenter.segmentGroup(groupPatches);
         _stitchGroupIntoCanvas(
@@ -128,12 +154,14 @@ class RustPipeline {
         // masks/groupPatches fall out of scope here and are eligible for
         // GC before the next group's patches are even decoded.
       }
+      await probe?.setPhase(phaseStitch);
       log('Stage 3: normalizing stitched mask...');
       _normalizeCanvas(canvasResult, canvasWeight);
     } else {
       log('No rust patches found, skipping segmentation');
     }
 
+    await probe?.setPhase(phaseOverlay);
     log('Stage 4: building overlay image...');
     final overlay = _buildOverlay(decoded, canvasResult);
 
@@ -145,9 +173,9 @@ class RustPipeline {
     );
   }
 
-  /// Accumulates one DCFM group's masks into the shared canvas. Overlapping
+  /// Accumulates one batch's masks into the shared canvas. Overlapping
   /// regions are summed here and divided by [_normalizeCanvas] once all
-  /// groups are in — this is a simplified version of the backend's
+  /// batches are in — this is a simplified version of the backend's
   /// stitch_patches(), which additionally feathers patch edges with a
   /// fade-weighted blend to hide seams.
   void _stitchGroupIntoCanvas(

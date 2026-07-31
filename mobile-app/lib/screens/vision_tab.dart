@@ -4,18 +4,21 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:image_picker/image_picker.dart';
 
 import '../vision/rust_classifier.dart';
+import '../vision/rust_mask_segmenter.dart';
 import '../vision/rust_pipeline.dart';
-import '../vision/rust_segmenter.dart';
+import '../vision/segmentation_models.dart';
 
 class VisionTab extends StatefulWidget {
   final RustClassifier classifier;
-  final RustSegmenter segmenter;
+  final RustMaskSegmenter segmenter;
+  final SegmentationModelId selectedModel;
   final ValueListenable<bool> modelsLoaded;
 
   const VisionTab({
     super.key,
     required this.classifier,
     required this.segmenter,
+    required this.selectedModel,
     required this.modelsLoaded,
   });
 
@@ -89,17 +92,19 @@ class _VisionTabState extends State<VisionTab> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   if (!modelsLoaded && !_running)
-                    const Padding(
-                      padding: EdgeInsets.only(bottom: 8),
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
                       child: Row(
                         children: [
-                          SizedBox(
+                          const SizedBox(
                             width: 16,
                             height: 16,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           ),
-                          SizedBox(width: 8),
-                          Text('Loading ViT + DCFM sessions...'),
+                          const SizedBox(width: 8),
+                          Text(
+                            'Loading ViT + ${segmentationModelInfo(widget.selectedModel).displayName} sessions...',
+                          ),
                         ],
                       ),
                     ),
@@ -154,9 +159,10 @@ class _VisionTabState extends State<VisionTab> {
           if (_result != null) ...[
             const SizedBox(height: 12),
             Text(
+              '${segmentationModelInfo(widget.selectedModel).displayName}: '
               '${_result!.rustPatchCount}/${_result!.totalPatches} patches rust '
               '(${_result!.rustPercentage.toStringAsFixed(1)}%), '
-              '${_result!.groupCount} DCFM group(s)',
+              '${_result!.groupCount} batch(es)',
               style: Theme.of(context).textTheme.bodyMedium,
             ),
             const SizedBox(height: 8),

@@ -4,8 +4,8 @@ import 'package:flutter_gemma/flutter_gemma.dart';
 
 import '../rag/wheat_rag_service.dart';
 import '../vision/rust_classifier.dart';
+import '../vision/rust_mask_segmenter.dart';
 import '../vision/rust_pipeline.dart';
-import '../vision/rust_segmenter.dart';
 import 'cobb_scale.dart';
 import 'weather_service.dart';
 import 'web_search_service.dart';
@@ -48,7 +48,10 @@ class AgentTurnResult {
 /// HTML scrape, the most brittle of the four — no official API backs it).
 class WheatAgentService {
   final RustClassifier classifier;
-  final RustSegmenter segmenter;
+  // Not final: HomeScreen swaps this in place when the user picks a
+  // different segmentation model, so the agent's analyze_wheat_image tool
+  // always uses whatever's currently selected in the Vision tab.
+  RustMaskSegmenter segmenter;
   final WheatRagService rag;
   final WeatherService _weather;
   final WebSearchService _webSearch;

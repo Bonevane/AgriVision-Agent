@@ -1,20 +1,18 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../services/battery_monitor.dart';
 import '../services/memory_monitor.dart';
+import '../services/memory_probe.dart';
 
-/// Bottom sheet opened by tapping the app bar's RAM badge. Shows the
-/// whole-process current/peak RSS (same numbers as the badge), a
-/// per-component breakdown (ViT classifier, DCFM segmenter, Gemma,
-/// EmbeddingGemma/RAG -- whichever have loaded so far this session), and a
-/// live instantaneous battery current/voltage/power reading.
+/// Bottom sheet opened by tapping the app bar's RAM badge.
 ///
-/// The battery reading is a whole-device signal, not per-component --
-/// there's no live in-app way to attribute power draw to a specific model
-/// the way the memory breakdown attributes RSS. Rigorous per-model power
-/// numbers require an offline Perfetto trace + Wattson analysis (see
-/// Status.md); this is a live "what's the device drawing right now" at a
-/// glance, useful while manually exercising one model at a time.
+/// This is a live at-a-glance view, NOT a measurement instrument. Numbers
+/// intended for publication come from the Benchmark tab, which runs a
+/// controlled protocol (isolation, fresh baselines, repeats, release
+/// verification). See MEMORY_METHODOLOGY.md for why that distinction
+/// matters and what each metric below does and doesn't capture.
 class MemoryDetailSheet extends StatefulWidget {
   final MemoryMonitor memory;
   const MemoryDetailSheet({super.key, required this.memory});
@@ -25,15 +23,31 @@ class MemoryDetailSheet extends StatefulWidget {
 
 class _MemoryDetailSheetState extends State<MemoryDetailSheet> {
   final _battery = BatteryMonitor();
+  final _probe = MemoryProbe();
+
+  MemorySnapshot _snapshot = MemorySnapshot.unavailable;
+  Timer? _snapshotTimer;
 
   @override
   void initState() {
     super.initState();
     _battery.start();
+    _refreshSnapshot();
+    // 1 s, not the 25 ms the native sampler uses: snapshot() includes
+    // Debug.getMemoryInfo(), which walks /proc/self/smaps and costs
+    // milliseconds. Fine on demand, not safe to poll hard.
+    _snapshotTimer = Timer.periodic(const Duration(seconds: 1), (_) => _refreshSnapshot());
+  }
+
+  Future<void> _refreshSnapshot() async {
+    final s = await _probe.snapshot();
+    if (!mounted) return;
+    setState(() => _snapshot = s);
   }
 
   @override
   void dispose() {
+    _snapshotTimer?.cancel();
     _battery.dispose();
     super.dispose();
   }
@@ -41,11 +55,12 @@ class _MemoryDetailSheetState extends State<MemoryDetailSheet> {
   @override
   Widget build(BuildContext context) {
     return DraggableScrollableSheet(
-      initialChildSize: 0.6,
+      initialChildSize: 0.7,
       minChildSize: 0.3,
-      maxChildSize: 0.9,
+      maxChildSize: 0.95,
       expand: false,
       builder: (context, scrollController) {
+        final s = _snapshot;
         return ListView(
           controller: scrollController,
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
@@ -62,41 +77,106 @@ class _MemoryDetailSheetState extends State<MemoryDetailSheet> {
               ),
             ),
             Text('Memory', style: Theme.of(context).textTheme.titleLarge),
+            const SizedBox(height: 4),
+            Text(
+              'Live view only. For citable per-model numbers use the Benchmark tab '
+              '(controlled protocol: isolation, fresh baselines, repeats, release checks).',
+              style: TextStyle(fontSize: 11, color: Colors.grey.shade600),
+            ),
             const SizedBox(height: 12),
-            ListenableBuilder(
-              listenable: Listenable.merge([
-                widget.memory.currentMb,
-                widget.memory.peakMb,
-              ]),
-              builder: (context, _) => Row(
+            if (!s.isAvailable)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 8),
+                child: Text('Native memory probe unavailable on this build.'),
+              )
+            else ...[
+              Row(
                 children: [
                   Expanded(
                     child: _StatTile(
-                      label: 'Current (whole process)',
-                      value: '${widget.memory.currentMb.value.toStringAsFixed(0)} MB',
+                      label: s.hasPss
+                          ? 'Total PSS — cite this one'
+                          : 'Total PSS — restricted on this OS',
+                      value: s.hasPss ? '${(s.totalPssKb / 1024).toStringAsFixed(0)} MB' : 'n/a',
+                      emphasise: s.hasPss,
                     ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: _StatTile(
-                      label: 'Peak this session',
-                      value: '${widget.memory.peakMb.value.toStringAsFixed(0)} MB',
+                      label: 'Native heap alloc (ONNX weights/arenas)',
+                      value: '${(s.nativeHeapAllocKb / 1024).toStringAsFixed(0)} MB',
+                      emphasise: true,
                     ),
                   ),
                 ],
               ),
-            ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(
+                    child: _StatTile(
+                      label: 'RSS (overstates: shared pages at full weight)',
+                      value: '${(s.rssKb / 1024).toStringAsFixed(0)} MB',
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: _StatTile(
+                      label: 'RSS anon (weights, excl. file-backed APK)',
+                      value: '${(s.rssAnonKb / 1024).toStringAsFixed(0)} MB',
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(
+                    child: _StatTile(
+                      label: 'Swapped out (excluded from RSS)',
+                      value: '${(s.swapKb / 1024).toStringAsFixed(0)} MB',
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: _StatTile(
+                      label: 'Graphics',
+                      value: s.graphicsKb < 0
+                          ? 'n/a'
+                          : '${(s.graphicsKb / 1024).toStringAsFixed(0)} MB',
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'PSS and RSS differ because RSS charges every shared page in full. '
+                'Swapped-out pages are counted in neither RSS figure, so RSS can '
+                'understate demand at the same time as it overstates footprint — which '
+                'is why the old RSS-only panel could not be trusted in either direction.',
+                style: TextStyle(fontSize: 11, color: Colors.grey.shade600),
+              ),
+            ],
             const SizedBox(height: 16),
-            Text(
-              'By component',
-              style: Theme.of(context).textTheme.titleMedium,
+            ListenableBuilder(
+              listenable: widget.memory.peakMb,
+              builder: (context, _) => _StatTile(
+                label: 'Peak RSS this session (500 ms poll — misses short spikes)',
+                value: '${widget.memory.peakMb.value.toStringAsFixed(0)} MB',
+              ),
             ),
+            const Divider(height: 32),
+            Text('Load-time deltas', style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 4),
             Text(
-              'RSS delta measured immediately before/after each component loads. '
-              'An approximation, not exact per-allocation accounting. Shows 0 '
-              'for anything not loaded yet this session.',
-              style: TextStyle(fontSize: 11, color: Colors.grey.shade600),
+              'INDICATIVE ONLY — do not cite. RSS delta across each component\'s first '
+              'load this session. Reliable only for the first component loaded into a '
+              'clean process: afterwards, Android\'s allocator may not have returned a '
+              'disposed component\'s pages, so the next "before" reading is already '
+              'polluted. Kept for components the Benchmark tab does not cover '
+              '(Gemma, RAG). For the segmenters and the ViT, use the Benchmark tab.',
+              style: TextStyle(fontSize: 11, color: Colors.orange.shade900),
             ),
             const SizedBox(height: 8),
             ListenableBuilder(
@@ -174,21 +254,23 @@ class _MemoryDetailSheetState extends State<MemoryDetailSheet> {
 class _StatTile extends StatelessWidget {
   final String label;
   final String value;
-  const _StatTile({required this.label, required this.value});
+  final bool emphasise;
+  const _StatTile({required this.label, required this.value, this.emphasise = false});
 
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.grey.shade100,
+        color: emphasise ? Colors.green.shade50 : Colors.grey.shade100,
         borderRadius: BorderRadius.circular(10),
+        border: emphasise ? Border.all(color: Colors.green.shade200) : null,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(value, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-          Text(label, style: TextStyle(fontSize: 11, color: Colors.grey.shade700)),
+          Text(label, style: TextStyle(fontSize: 10, color: Colors.grey.shade700)),
         ],
       ),
     );

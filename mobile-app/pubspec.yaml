@@ -72,6 +72,10 @@ flutter:
   assets:
     - assets/models/vit_model_quantized_mobile.onnx
     - assets/models/dcfm_model_dynamic_quantized_mobile.onnx
+    - assets/models/pdsnets_quantized_mobile.onnx
+    - assets/models/pidnet_quantized_mobile.onnx
+    - assets/models/deeplabv3plus_quantized_mobile.onnx
+    - assets/models/yolo26seg_quantized_mobile.onnx
     - assets/samples/wheat2.jpg
     - assets/rag/wheat_rust_treatment_expanded.csv
     - assets/rag/wheat_varieties_expanded.csv
