@@ -76,13 +76,17 @@ md("""## 6. Train
 - `efficientvit_b0.r224_in1k` (2.13M params)
 - `fastvit_t8.apple_in1k` (3.26M params)
 
-AdamW + weight decay + ReduceLROnPlateau + early stopping -- the segmentation candidates' proven
-regularization recipe, not the original ViT script's SGD/lr=3e-8 recipe (that was reverse-engineered
-to match the paper's own Table 2 hyperparameters for a full ViT-base fine-tune specifically, and
-already needed manual LR intervention -- see Status.md). These are much smaller backbones being
-fine-tuned from ImageNet init, a different problem.
+**Matches `hpc_training/train_vit.py`'s recipe** (SGD, weight_decay=0.001, batch_size=8, fixed 50
+epochs, CrossEntropyLoss, no LR scheduler, no early stopping) -- the methodology already verified
+to work on this exact task. One deliberate change from train_vit.py's own coded default: `lr=3e-5`,
+not `3e-8` -- Status.md's account of the ViT-base run found train_loss barely moved for ~25 epochs
+even after landing on this value, so 3e-5 is used as the starting point here instead of rediscovering
+the same stall from `3e-8`.
 
-`--drive-checkpoint-dir` copies `last.pth`/`best.pth` to Drive every epoch."""),
+**Watch the first few epochs' `train_loss`.** If it's still flat at 3e-5, stop the run and restart
+with a further bump (e.g. `--lr 3e-4`) rather than waiting out the full 50 epochs.
+
+`--drive-checkpoint-dir` copies `last.pth`/`best.pth`/`last_epoch.txt` to Drive every epoch."""),
 
 code("""TIMM_MODEL = 'efficientvit_b0.r224_in1k'  # <-- change this per run
 
@@ -94,12 +98,10 @@ DRIVE_CKPT_DIR = f'/content/drive/MyDrive/classifier_checkpoints/{model_slug}'
   --timm-model {TIMM_MODEL} \\
   --train-dir /content/wheat_cls/train/calssification \\
   --val-dir /content/wheat_cls/val/calssification \\
-  --epochs 100 \\
-  --batch 32 \\
-  --lr 1e-3 \\
-  --weight-decay 1e-4 \\
-  --lr-patience 5 \\
-  --patience 20 \\
+  --epochs 50 \\
+  --batch 8 \\
+  --lr 3e-5 \\
+  --weight-decay 0.001 \\
   --device cuda \\
   --out /content/checkpoints \\
   --drive-checkpoint-dir {DRIVE_CKPT_DIR}"""),
@@ -107,17 +109,20 @@ DRIVE_CKPT_DIR = f'/content/drive/MyDrive/classifier_checkpoints/{model_slug}'
 md("""## If the session disconnects mid-run
 
 1. Reconnect, re-run cells 1-5 (mount, unzip, install, sanity check, get the code back onto Colab).
-2. Re-run the training cell with `TIMM_MODEL` set the same, plus `--resume-from`:
+2. Check `{DRIVE_CKPT_DIR}/last_epoch.txt` for the last completed epoch number.
+3. Re-run training with `--resume-from` and `--start-epoch` (weights-only resume, same as
+   train_vit.py -- optimizer state was never saved, and this recipe has no scheduler state either way):
 
 ```
 !python /content/cls_code/train.py \\
   --timm-model efficientvit_b0.r224_in1k \\
   --train-dir /content/wheat_cls/train/calssification \\
   --val-dir /content/wheat_cls/val/calssification \\
-  --epochs 100 --batch 32 --device cuda \\
+  --epochs 50 --batch 8 --lr 3e-5 --weight-decay 0.001 --device cuda \\
   --out /content/checkpoints \\
   --drive-checkpoint-dir /content/drive/MyDrive/classifier_checkpoints/efficientvit_b0_r224_in1k \\
-  --resume-from /content/drive/MyDrive/classifier_checkpoints/efficientvit_b0_r224_in1k/last.pth
+  --resume-from /content/drive/MyDrive/classifier_checkpoints/efficientvit_b0_r224_in1k/last.pth \\
+  --start-epoch 23
 ```"""),
 
 md("""## 7. When done: download the checkpoint"""),
