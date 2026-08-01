@@ -76,32 +76,38 @@ md("""## 6. Train
 - `efficientvit_b0.r224_in1k` (2.13M params)
 - `fastvit_t8.apple_in1k` (3.26M params)
 
-**Matches `hpc_training/train_vit.py`'s recipe** (SGD, weight_decay=0.001, batch_size=8, fixed 50
-epochs, CrossEntropyLoss, no LR scheduler, no early stopping) -- the methodology already verified
-to work on this exact task. One deliberate change from train_vit.py's own coded default: `lr=3e-5`,
-not `3e-8` -- Status.md's account of the ViT-base run found train_loss barely moved for ~25 epochs
-even after landing on this value, so 3e-5 is used as the starting point here instead of rediscovering
-the same stall from `3e-8`.
+**Set `RECIPE` to `'sgd'` or `'adamw'`** -- `train.py` now supports both, each with its own
+defaults (no need to pass `--epochs`/`--batch`/`--lr`/`--weight-decay` by hand):
 
-**Watch the first few epochs' `train_loss`.** If it's still flat at 3e-5, stop the run and restart
-with a further bump (e.g. `--lr 3e-4`) rather than waiting out the full 50 epochs.
+- `sgd` (fixed LR, no scheduler, no early stopping, 50 epochs, lr=3e-5) -- matches
+  `hpc_training/train_vit.py`'s methodology, the recipe verified to work on this exact task.
+  `lr=3e-5` rather than train_vit.py's coded `3e-8`: Status.md's account of the ViT-base run found
+  train_loss barely moved for ~25 epochs even at that value, so 3e-5 is the starting point here
+  instead of rediscovering the same stall. **Watch the first few epochs' `train_loss`** -- if it's
+  still flat, stop and restart with a further bump (e.g. `--lr 3e-4`) rather than waiting out all 50.
+- `adamw` (AdamW + weight decay + ReduceLROnPlateau + early stopping, 100 epochs) -- the
+  segmentation candidates' recipe. Worth trying per-candidate rather than assuming one recipe wins
+  across the board: RepViT's full 50-epoch `sgd` run scored **F1=0.582**, actually *below* its own
+  2-epoch `adamw` smoke test (F1=0.601) -- for that architecture at least, `sgd` alone isn't the
+  answer. EfficientViT's `sgd` run, by contrast, has been climbing steadily (0.667 @ ep4 -> 0.691 @
+  ep26). Try both per candidate and compare.
 
-`--drive-checkpoint-dir` copies `last.pth`/`best.pth`/`last_epoch.txt` to Drive every epoch."""),
+`--drive-checkpoint-dir` copies `last.pth`/`best.pth`/`last_epoch.txt` to Drive every epoch. The
+checkpoint folder name includes the recipe, so `sgd` and `adamw` runs of the same model land in
+separate Drive folders instead of overwriting each other."""),
 
 code("""TIMM_MODEL = 'efficientvit_b0.r224_in1k'  # <-- change this per run
+RECIPE = 'sgd'  # <-- 'sgd' or 'adamw'
 
 import re
 model_slug = re.sub(r'[^a-zA-Z0-9_]', '_', TIMM_MODEL)
-DRIVE_CKPT_DIR = f'/content/drive/MyDrive/classifier_checkpoints/{model_slug}'
+DRIVE_CKPT_DIR = f'/content/drive/MyDrive/classifier_checkpoints/{model_slug}_{RECIPE}'
 
 !python /content/cls_code/train.py \\
   --timm-model {TIMM_MODEL} \\
   --train-dir /content/wheat_cls/train/calssification \\
   --val-dir /content/wheat_cls/val/calssification \\
-  --epochs 50 \\
-  --batch 8 \\
-  --lr 3e-5 \\
-  --weight-decay 0.001 \\
+  --recipe {RECIPE} \\
   --device cuda \\
   --out /content/checkpoints \\
   --drive-checkpoint-dir {DRIVE_CKPT_DIR}"""),
@@ -110,18 +116,19 @@ md("""## If the session disconnects mid-run
 
 1. Reconnect, re-run cells 1-5 (mount, unzip, install, sanity check, get the code back onto Colab).
 2. Check `{DRIVE_CKPT_DIR}/last_epoch.txt` for the last completed epoch number.
-3. Re-run training with `--resume-from` and `--start-epoch` (weights-only resume, same as
-   train_vit.py -- optimizer state was never saved, and this recipe has no scheduler state either way):
+3. Re-run training with the SAME `--recipe`, plus `--resume-from` and `--start-epoch` (weights-only
+   resume -- optimizer/scheduler state is never saved, so an `adamw` resume restarts its
+   ReduceLROnPlateau/early-stopping state from scratch rather than from where it left off):
 
 ```
 !python /content/cls_code/train.py \\
   --timm-model efficientvit_b0.r224_in1k \\
   --train-dir /content/wheat_cls/train/calssification \\
   --val-dir /content/wheat_cls/val/calssification \\
-  --epochs 50 --batch 8 --lr 3e-5 --weight-decay 0.001 --device cuda \\
+  --recipe sgd --device cuda \\
   --out /content/checkpoints \\
-  --drive-checkpoint-dir /content/drive/MyDrive/classifier_checkpoints/efficientvit_b0_r224_in1k \\
-  --resume-from /content/drive/MyDrive/classifier_checkpoints/efficientvit_b0_r224_in1k/last.pth \\
+  --drive-checkpoint-dir /content/drive/MyDrive/classifier_checkpoints/efficientvit_b0_r224_in1k_sgd \\
+  --resume-from /content/drive/MyDrive/classifier_checkpoints/efficientvit_b0_r224_in1k_sgd/last.pth \\
   --start-epoch 23
 ```"""),
 
@@ -139,9 +146,11 @@ python eval/eval_classifier.py --timm-model efficientvit_b0.r224_in1k --weights 
 Same protocol as the paper's Table 3 and this project's own retrained-ViT reproduction --
 directly comparable."""),
 
-md("""## 9. Repeat for the other 4 candidates
-Change `TIMM_MODEL` in the training cell and re-run cells 6-8. Data/code cells (1-5) don't need
-to be re-run in the same session."""),
+md("""## 9. Repeat for the other candidates (and the other recipe)
+Change `TIMM_MODEL` and/or `RECIPE` in the training cell and re-run cells 6-8. Data/code cells (1-5)
+don't need to be re-run in the same session. Since which recipe wins isn't the same answer for every
+architecture (see cell 6), it's worth running both recipes for a candidate before deciding it
+underperforms -- RepViT's `adamw` run hasn't been tried yet as of this writing."""),
 ]
 
 nb = {
