@@ -69,7 +69,7 @@ SEED = 42
 # at very different LR scales (SGD here is ~1000x smaller than AdamW's).
 RECIPE_DEFAULTS = {
     "sgd": dict(epochs=50, batch=8, lr=3e-5, weight_decay=0.001),
-    "adamw": dict(epochs=100, batch=32, lr=1e-3, weight_decay=1e-4),
+    "adamw": dict(epochs=100, batch=32, lr=1e-4, weight_decay=1e-4),
 }
 
 

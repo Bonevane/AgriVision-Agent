@@ -1,0 +1,157 @@
+# ViT-classifier replacement candidates — Table 3 results log
+
+Every checkpoint evaluated so far, across all 5 lightweight classifier
+candidates (MobileNetV4, RepViT, StarNet, EfficientViT, FastViT), scored
+via `eval/eval_classifier.py` against the **same held-out test set and
+protocol as the paper's Table 3** and this project's own retrained-ViT
+reproduction: `NWRD/test` (10 images, 3508 patches — 684 rust + 2824
+non-rust), `create_patches_original` patch grid, GT threshold >150 pixel
+count. Not the train or val split — see the "val vs test" clarification
+below.
+
+**Reference**: Paper's ViT-base — precision=0.879, recall=0.787, F1=0.830,
+accuracy=93.73%. This project's retrained ViT-base (`best_final.pth`) — see
+Status.md's Table 3 section.
+
+**Val vs test, for the record**: `train.py`'s own per-epoch printout
+(`train_acc=... val_acc=...`) is computed on the *val* split (5 held-out
+images, patch-level, unbalanced ~95 rust / ~1831 non-rust) — a fast
+in-training signal only. Every number in this file, by contrast, is from a
+separate `eval_classifier.py` run against the *test* split (10 different
+images, 3508 patches) — the only numbers directly comparable to the
+paper's Table 3 and to each other across checkpoints.
+
+## Training data
+
+Same verified `preprocess.py` pipeline used for the original ViT retrain:
+13,437 rust / 13,437 non-rust patches after augmentation + rebalancing
+(train), 95 rust / ~1831 non-rust (val, unaugmented) — exact match to the
+paper's Table 1 figures.
+
+## EfficientViT-B0 (`efficientvit_b0.r224_in1k`, 2.13M params)
+
+Recipe: `sgd` (train_vit.py methodology, lr=3e-5) for all epochs shown.
+
+| Checkpoint | Precision | Recall | **F1** | Accuracy |
+| :--- | ---: | ---: | ---: | ---: |
+| 2-epoch smoke (pre-`--recipe`, adamw-style) | — | — | 0.631 | 85.6% |
+| Epoch 4 | 0.757 | 0.596 | 0.667 | 88.4% |
+| Epoch 7 | 0.825 | 0.525 | 0.642 | 88.6% |
+| Epoch 15 | 0.726 | 0.640 | 0.681 | 88.3% |
+| **Epoch 26** | 0.786 | 0.617 | **0.691** | **89.3%** |
+
+Steady, clean climb across all epochs tested — the only candidate that has
+NOT shown the early-dip-then-recover pattern seen in the other four (see
+Findings below). Best result of any candidate so far.
+
+## RepViT-M0.9 (`repvit_m0_9.dist_300e_in1k`, 4.72M params)
+
+| Checkpoint | Recipe | Precision | Recall | **F1** | Accuracy |
+| :--- | :--- | ---: | ---: | ---: | ---: |
+| Untrained (pretrained backbone, random head, zero fine-tuning) | n/a | 0.156 | 0.275 | 0.199 | 56.9% |
+| 2-epoch smoke (pre-`--recipe`, adamw-style) | adamw | 0.898 | 0.452 | 0.601 | 88.3% |
+| 50-epoch (final) | sgd | 0.778 | 0.465 | 0.582 | 87.0% |
+| **Epoch 1 (best)** | adamw | 0.653 | 0.640 | **0.646** | 86.3% |
+| Epoch 2 (best) | adamw | 0.596 | 0.677 | 0.634 | 84.7% |
+| Epoch 3 (best) | adamw | 0.635 | 0.655 | 0.645 | 85.9% |
+| Epoch 6 (best) | adamw | 0.694 | 0.531 | 0.601 | 86.3% |
+| Epoch 14 (**last**, not best; val_loss=0.1322) | adamw | 0.572 | 0.535 | 0.553 | 83.1% |
+
+The untrained baseline confirms fine-tuning does real work (F1 0.199 →
+0.6+ within 1-2 epochs) — worth noting the untrained model scores *below*
+a trivial always-non-rust baseline (~80.5% accuracy, since the test set is
+80.5% non-rust), i.e. its random head is actively miscalibrated, not just
+uninformative.
+
+Peaks immediately at epoch 1 under `adamw`, then declines through epoch 14
+— including a case where a *lower* (better) val_loss at epoch 6 produced a
+*worse* test F1 than epoch 1's higher val_loss. See Findings.
+
+## MobileNetV4-Small (`mobilenetv4_conv_small.e2400_r224_in1k`, 2.50M params)
+
+| Checkpoint | Precision | Recall | **F1** | Accuracy |
+| :--- | ---: | ---: | ---: | ---: |
+| 2-epoch smoke (pre-`--recipe`, adamw-style) | 0.501 | 0.500 | 0.500 | 80.5% |
+| Epoch 15 | 0.423 | 0.365 | 0.392 | 77.9% |
+| Epoch 19 | 0.487 | 0.431 | 0.457 | 80.0% |
+| **Epoch 22** | 0.552 | 0.428 | **0.482** | **82.1%** |
+
+Dipped well below the smoke-test baseline by epoch 15, then climbing back
+(0.392 → 0.457 → 0.482) — hasn't yet recovered past the smoke test's 0.500.
+
+## StarNet-S1 (`starnet_s1.in1k`, 2.68M params)
+
+| Checkpoint | Precision | Recall | **F1** | Accuracy |
+| :--- | ---: | ---: | ---: | ---: |
+| 2-epoch smoke (pre-`--recipe`, adamw-style) | 0.671 | 0.414 | 0.512 | 84.6% |
+
+No further checkpoints evaluated yet.
+
+## FastViT-T8 (`fastvit_t8.apple_in1k`, 3.26M params)
+
+| Checkpoint | Precision | Recall | **F1** | Accuracy |
+| :--- | ---: | ---: | ---: | ---: |
+| 2-epoch smoke (pre-`--recipe`, adamw-style) | 0.588 | 0.608 | **0.598** | 84.1% |
+| Epoch 4 | 0.540 | 0.354 | 0.428 | 81.5% |
+| Epoch 8 | 0.770 | 0.308 | 0.441 | 84.7% |
+
+Same early-dip pattern as RepViT/MobileNetV4: both post-smoke checkpoints
+are below the smoke-test F1, with a sharp precision/recall imbalance by
+epoch 8 (high precision, low recall) reminiscent of RepViT's epoch-7 dip.
+
+## Best result per candidate so far
+
+| Candidate | Best F1 | Accuracy | Checkpoint |
+| :--- | ---: | ---: | :--- |
+| **EfficientViT-B0** | **0.691** | 89.3% | Epoch 26 (sgd) |
+| RepViT-M0.9 | 0.646 | 86.3% | Epoch 1 (adamw) |
+| FastViT-T8 | 0.598 | 84.1% | 2-epoch smoke |
+| StarNet-S1 | 0.512 | 84.6% | 2-epoch smoke (only one tested) |
+| MobileNetV4-Small | 0.500 | 80.5% | 2-epoch smoke |
+
+EfficientViT-B0 leads by a clear margin and is still climbing. Every other
+candidate's best result so far is still from very early training (epoch 1
+or the original 2-epoch smoke test) — none of RepViT/MobileNetV4/FastViT
+have yet produced a later checkpoint that beats their own early result.
+
+## Findings
+
+- **The paper's own baseline hasn't been approached yet.** Best result
+  (EfficientViT, F1=0.691) is 83% of the paper's ViT-base F1 (0.830) — real
+  progress, but a meaningful gap remains, and unlike EfficientViT the other
+  four candidates are well behind that.
+- **Val loss and test F1 are decoupling under `adamw`, not just plateauing
+  together.** RepViT epoch 6 had a *better* (lower) val_loss than epoch 1
+  but a *worse* test F1 (0.601 vs 0.646) — direct evidence that continuing
+  to optimize against the small (95-rust-patch) val set can produce
+  checkpoints that fit that val set's idiosyncrasies without improving
+  (and while actively hurting) generalization to the held-out test images.
+  This is consistent with the project-wide finding that ReduceLROnPlateau
+  hasn't been earning its keep (see memory: `feedback_reduce_lr_on_plateau_ineffective.md`).
+- **`sgd`'s tiny, momentum-free steps (lr=3e-5) act as an implicit brake**
+  that slows this same overfitting dynamic down rather than avoiding it —
+  EfficientViT's clean multi-epoch climb likely reflects not having reached
+  the overfitting point yet by epoch 26, not immunity to it.
+- **Early `adamw` checkpoints (epoch 1-3) aren't "undertrained" for this
+  task** — for RepViT they're the best results seen. Worth deliberately
+  checking early epochs rather than assuming later is better.
+- **MobileNetV4 and FastViT both show an early dip below their own
+  2-epoch smoke-test result**, then partial recovery (MobileNetV4) or a
+  precision/recall skew (FastViT) — same family of instability as RepViT's
+  adamw trajectory, just observed at different epoch numbers depending on
+  how these later runs' recipe/hyperparameters differ from the original
+  pre-`--recipe` smoke tests.
+
+## Caveats
+
+- All F1/accuracy figures are pooled (micro-averaged) over the whole
+  3508-patch test set, not averaged per-image.
+- "2-epoch smoke" rows predate the `--recipe` flag — they used the
+  original AdamW-based `train.py`, similar in spirit to but not
+  byte-identical in hyperparameters to the current `--recipe adamw`
+  defaults (lr was 1e-3 then, is 1e-4 now).
+- Checkpoint provenance (exact recipe/epoch) for some files was inferred
+  from filenames and confirmed against the eval script's own
+  `epoch=.../best_val_loss=...` printout where available; `best.pth`
+  checkpoints don't carry epoch metadata (only `last.pth` does), so their
+  epoch numbers come from the filename the checkpoint was downloaded as.
