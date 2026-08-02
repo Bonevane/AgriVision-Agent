@@ -94,10 +94,14 @@ No further checkpoints evaluated yet.
 | 2-epoch smoke (pre-`--recipe`, adamw-style) | 0.588 | 0.608 | **0.598** | 84.1% |
 | Epoch 4 | 0.540 | 0.354 | 0.428 | 81.5% |
 | Epoch 8 | 0.770 | 0.308 | 0.441 | 84.7% |
+| **Epoch 13** | 0.849 | 0.387 | **0.532** | **86.7%** |
 
-Same early-dip pattern as RepViT/MobileNetV4: both post-smoke checkpoints
-are below the smoke-test F1, with a sharp precision/recall imbalance by
-epoch 8 (high precision, low recall) reminiscent of RepViT's epoch-7 dip.
+Same early-dip pattern as RepViT/MobileNetV4, then recovering (0.428 →
+0.441 → 0.532), same as MobileNetV4's climb — still below the smoke test's
+0.598. Precision keeps climbing epoch over epoch (0.540 → 0.770 → 0.849)
+while recall stays low and roughly flat (0.354 → 0.308 → 0.387) — a
+persistent, not transient, precision/recall skew for this candidate so
+far, reminiscent of RepViT's epoch-7 dip.
 
 ## Best result per candidate so far
 
