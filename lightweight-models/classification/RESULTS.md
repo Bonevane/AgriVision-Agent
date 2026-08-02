@@ -95,14 +95,14 @@ No further checkpoints evaluated yet.
 | Epoch 4 | 0.540 | 0.354 | 0.428 | 81.5% |
 | Epoch 8 | 0.770 | 0.308 | 0.441 | 84.7% |
 | Epoch 13 | 0.849 | 0.387 | 0.532 | 86.7% |
-| **Epoch 20** | 0.790 | 0.456 | **0.578** | **87.0%** |
+| **Epoch 20 (peak)** | 0.790 | 0.456 | **0.578** | **87.0%** |
+| Epoch 47 | 0.761 | 0.446 | 0.562 | 86.5% |
 
-Same early-dip pattern as RepViT/MobileNetV4, then a clean, consistent
-recovery across 4→8→13→20 (0.428 → 0.441 → 0.532 → 0.578) — now nearly
-back to the smoke test's 0.598. The precision/recall skew flagged at
-epoch 13 (flat recall while precision climbed) eased at epoch 20 (recall
-0.387 → 0.456), so it looks like a transient dip after all, not a
-persistent ceiling.
+Early-dip pattern (epoch 4), then a clean recovery across 8→13→20
+(0.441 → 0.532 → 0.578, near the smoke test's 0.598), then a small
+pullback by epoch 47 (0.578 → 0.562) -- much milder than RepViT's
+late-training decline, but the same direction. Still hasn't beaten the
+original 2-epoch smoke test.
 
 ## Best result per candidate so far
 
