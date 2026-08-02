@@ -94,14 +94,15 @@ No further checkpoints evaluated yet.
 | 2-epoch smoke (pre-`--recipe`, adamw-style) | 0.588 | 0.608 | **0.598** | 84.1% |
 | Epoch 4 | 0.540 | 0.354 | 0.428 | 81.5% |
 | Epoch 8 | 0.770 | 0.308 | 0.441 | 84.7% |
-| **Epoch 13** | 0.849 | 0.387 | **0.532** | **86.7%** |
+| Epoch 13 | 0.849 | 0.387 | 0.532 | 86.7% |
+| **Epoch 20** | 0.790 | 0.456 | **0.578** | **87.0%** |
 
-Same early-dip pattern as RepViT/MobileNetV4, then recovering (0.428 →
-0.441 → 0.532), same as MobileNetV4's climb — still below the smoke test's
-0.598. Precision keeps climbing epoch over epoch (0.540 → 0.770 → 0.849)
-while recall stays low and roughly flat (0.354 → 0.308 → 0.387) — a
-persistent, not transient, precision/recall skew for this candidate so
-far, reminiscent of RepViT's epoch-7 dip.
+Same early-dip pattern as RepViT/MobileNetV4, then a clean, consistent
+recovery across 4→8→13→20 (0.428 → 0.441 → 0.532 → 0.578) — now nearly
+back to the smoke test's 0.598. The precision/recall skew flagged at
+epoch 13 (flat recall while precision climbed) eased at epoch 20 (recall
+0.387 → 0.456), so it looks like a transient dip after all, not a
+persistent ceiling.
 
 ## Best result per candidate so far
 
