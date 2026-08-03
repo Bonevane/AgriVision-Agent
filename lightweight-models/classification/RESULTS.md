@@ -37,12 +37,19 @@ Recipe: `sgd` (train_vit.py methodology, lr=3e-5) for all epochs shown.
 | 2-epoch smoke (pre-`--recipe`, adamw-style) | — | — | 0.631 | 85.6% |
 | Epoch 4 | 0.757 | 0.596 | 0.667 | 88.4% |
 | Epoch 7 | 0.825 | 0.525 | 0.642 | 88.6% |
+| **Epoch 11 (`_sgd`-labeled; run provenance vs. below unconfirmed)** | 0.793 | 0.633 | **0.704** | 89.6% |
 | Epoch 15 | 0.726 | 0.640 | 0.681 | 88.3% |
-| **Epoch 26** | 0.786 | 0.617 | **0.691** | **89.3%** |
+| Epoch 17 (`_sgd`-labeled) | 0.831 | 0.569 | 0.675 | 89.3% |
+| Epoch 26 | 0.786 | 0.617 | 0.691 | **89.3%** |
 
-Steady, clean climb across all epochs tested — the only candidate that has
-NOT shown the early-dip-then-recover pattern seen in the other four (see
-Findings below). Best result of any candidate so far.
+Best candidate overall (F1=0.704 @ epoch 11), but not a clean monotonic
+climb once epochs 11/17 are included -- looks more like a noisy plateau in
+the 0.64-0.70 range from epoch 7 onward. Checkpoints 11 and 17 came in
+explicitly `_sgd`-suffixed, unlike 4/7/15/26; whether they're the same
+continuous run or a separate restart is unconfirmed, which affects how
+strictly to read this as one trajectory. Either way this remains the
+strongest candidate and the only one that hasn't shown the sharp
+early-dip-then-recover pattern seen in the other four (see Findings).
 
 ## RepViT-M0.9 (`repvit_m0_9.dist_300e_in1k`, 4.72M params)
 
@@ -108,21 +115,23 @@ original 2-epoch smoke test.
 
 | Candidate | Best F1 | Accuracy | Checkpoint |
 | :--- | ---: | ---: | :--- |
-| **EfficientViT-B0** | **0.691** | 89.3% | Epoch 26 (sgd) |
+| **EfficientViT-B0** | **0.704** | 89.6% | Epoch 11 (sgd) |
 | RepViT-M0.9 | 0.646 | 86.3% | Epoch 1 (adamw) |
 | FastViT-T8 | 0.598 | 84.1% | 2-epoch smoke |
 | StarNet-S1 | 0.512 | 84.6% | 2-epoch smoke (only one tested) |
 | MobileNetV4-Small | 0.500 | 80.5% | 2-epoch smoke |
 
-EfficientViT-B0 leads by a clear margin and is still climbing. Every other
-candidate's best result so far is still from very early training (epoch 1
-or the original 2-epoch smoke test) — none of RepViT/MobileNetV4/FastViT
-have yet produced a later checkpoint that beats their own early result.
+EfficientViT-B0 leads by a clear margin, though its own trajectory turned
+out noisier than first thought (peak at epoch 11, not a clean climb to
+epoch 26 — see its section above). Every other candidate's best result so
+far is still from very early training (epoch 1 or the original 2-epoch
+smoke test) — none of RepViT/MobileNetV4/FastViT have yet produced a later
+checkpoint that beats their own early result.
 
 ## Findings
 
 - **The paper's own baseline hasn't been approached yet.** Best result
-  (EfficientViT, F1=0.691) is 83% of the paper's ViT-base F1 (0.830) — real
+  (EfficientViT, F1=0.704) is 85% of the paper's ViT-base F1 (0.830) — real
   progress, but a meaningful gap remains, and unlike EfficientViT the other
   four candidates are well behind that.
 - **Val loss and test F1 are decoupling under `adamw`, not just plateauing
