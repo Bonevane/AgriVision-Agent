@@ -98,14 +98,18 @@ Dipped well below the smoke-test baseline by epoch 15, then climbing back
 | Epoch 6 (sgd; filename labeled "7", verified via checkpoint metadata) | 0.526 | 0.480 | 0.502 | 81.4% |
 | Epoch 10 (sgd; filename labeled "11", verified) | 0.644 | 0.500 | 0.563 | 84.9% |
 | **Epoch 15 (sgd; filename labeled "16", verified)** | 0.759 | 0.482 | **0.590** | **86.9%** |
+| Epoch 23 (sgd; filename labeled "22", verified) | 0.752 | 0.480 | 0.586 | 86.8% |
 
 Sharp early dip below the smoke-test baseline (0.512 → 0.372 at epoch 3),
 then a clean, consistent recovery/climb through epoch 6 (0.502) → epoch 10
 (0.563) → epoch 15 (0.590) -- now well past the original smoke test, and
-so far the cleanest monotonic climb of any candidate (no dip once past
-epoch 3, unlike EfficientViT's noisy plateau). All four checkpoints so far
-have been off-by-one against their filenames (filename N = actual epoch
-N-1), confirming the value of the epoch-verification fix.
+the cleanest monotonic climb of any candidate (no dip once past epoch 3,
+unlike EfficientViT's noisy plateau) -- but epoch 23 comes in essentially
+flat against epoch 15 (0.590 → 0.586), suggesting the climb has plateaued
+rather than continuing. Checkpoint filenames have been unreliable in both
+directions: epochs 4/7/11/16 were each filename = actual epoch + 1, but
+epoch 22's filename is actual epoch − 1 (verified epoch 23) -- another
+reminder to trust the checkpoint's own metadata, not the filename.
 
 ## FastViT-T8 (`fastvit_t8.apple_in1k`, 3.26M params)
 
