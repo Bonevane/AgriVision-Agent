@@ -94,8 +94,12 @@ Dipped well below the smoke-test baseline by epoch 15, then climbing back
 | Checkpoint | Precision | Recall | **F1** | Accuracy |
 | :--- | ---: | ---: | ---: | ---: |
 | 2-epoch smoke (pre-`--recipe`, adamw-style) | 0.671 | 0.414 | 0.512 | 84.6% |
+| Epoch 3 (sgd; filename labeled "4", verified via checkpoint metadata) | 0.361 | 0.383 | 0.372 | 74.7% |
 
-No further checkpoints evaluated yet.
+Sharp early dip below the smoke-test baseline (0.512 → 0.372) -- precision
+collapsed (0.671 → 0.361), with heavy false-positive counts across most
+images. Same early-dip family as MobileNetV4/FastViT/RepViT, more severe
+here.
 
 ## FastViT-T8 (`fastvit_t8.apple_in1k`, 3.26M params)
 
