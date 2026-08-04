@@ -96,14 +96,16 @@ Dipped well below the smoke-test baseline by epoch 15, then climbing back
 | 2-epoch smoke (pre-`--recipe`, adamw-style) | 0.671 | 0.414 | 0.512 | 84.6% |
 | Epoch 3 (sgd; filename labeled "4", verified via checkpoint metadata) | 0.361 | 0.383 | 0.372 | 74.7% |
 | Epoch 6 (sgd; filename labeled "7", verified via checkpoint metadata) | 0.526 | 0.480 | 0.502 | 81.4% |
-| **Epoch 10 (sgd; filename labeled "11", verified)** | 0.644 | 0.500 | **0.563** | **84.9%** |
+| Epoch 10 (sgd; filename labeled "11", verified) | 0.644 | 0.500 | 0.563 | 84.9% |
+| **Epoch 15 (sgd; filename labeled "16", verified)** | 0.759 | 0.482 | **0.590** | **86.9%** |
 
 Sharp early dip below the smoke-test baseline (0.512 → 0.372 at epoch 3),
-then a clean recovery through epoch 6 (0.502) to epoch 10 (0.563), now
-beating the original smoke test -- same early-dip-then-recover pattern as
-MobileNetV4/FastViT. All three checkpoints so far have been off-by-one
-against their filenames (filename N = actual epoch N-1), confirming the
-value of the epoch-verification fix.
+then a clean, consistent recovery/climb through epoch 6 (0.502) → epoch 10
+(0.563) → epoch 15 (0.590) -- now well past the original smoke test, and
+so far the cleanest monotonic climb of any candidate (no dip once past
+epoch 3, unlike EfficientViT's noisy plateau). All four checkpoints so far
+have been off-by-one against their filenames (filename N = actual epoch
+N-1), confirming the value of the epoch-verification fix.
 
 ## FastViT-T8 (`fastvit_t8.apple_in1k`, 3.26M params)
 
@@ -129,7 +131,7 @@ original 2-epoch smoke test.
 | **EfficientViT-B0** | **0.704** | 89.6% | Epoch 11 (sgd) |
 | RepViT-M0.9 | 0.646 | 86.3% | Epoch 1 (adamw) |
 | FastViT-T8 | 0.598 | 84.1% | 2-epoch smoke |
-| StarNet-S1 | 0.563 | 84.9% | Epoch 10 (sgd) |
+| StarNet-S1 | 0.590 | 86.9% | Epoch 15 (sgd) |
 | MobileNetV4-Small | 0.500 | 80.5% | 2-epoch smoke |
 
 EfficientViT-B0 leads by a clear margin, though its own trajectory turned
