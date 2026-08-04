@@ -41,7 +41,9 @@ Recipe: `sgd` (train_vit.py methodology, lr=3e-5) for all epochs shown.
 | Epoch 15 | 0.726 | 0.640 | 0.681 | 88.3% |
 | Epoch 17 (`_sgd`-labeled) | 0.831 | 0.569 | 0.675 | 89.3% |
 | Epoch 26 | 0.786 | 0.617 | 0.691 | 89.3% |
-| Epoch 29 (`_sgd`-labeled) | 0.865 | 0.515 | 0.645 | **89.0%** |
+| Epoch 29 (`_sgd`-labeled) | 0.865 | 0.515 | 0.645 | 89.0% |
+| Epoch 8 (`_sgd_2`-labeled, restart run, verified via metadata) | 0.725 | 0.639 | 0.679 | 88.2% |
+| Epoch 29 (`_sgd_2`-labeled, restart run, verified; val_loss=0.2748) | 0.769 | 0.539 | 0.634 | **87.9%** |
 
 Best candidate overall (F1=0.704 @ epoch 11), but not a clean monotonic
 climb once epochs 11/17/29 are included -- looks more like a noisy plateau
@@ -50,9 +52,15 @@ toward epoch 7's level (highest precision seen for this candidate, 0.865,
 but recall collapsed to 0.515). Checkpoints 11/17/29 came in explicitly
 `_sgd`-suffixed, unlike 4/7/15/26; whether they're the same continuous run
 or a separate restart is unconfirmed, which affects how strictly to read
-this as one trajectory. Either way this remains the strongest candidate
-and the only one that hasn't shown the sharp early-dip-then-recover
-pattern seen in the other four (see Findings).
+this as one trajectory. A distinct `_sgd_2`-suffixed pair (epochs 8 and
+29, both with verified checkpoint metadata) confirms at least one genuine
+restart happened -- its epoch 29 (F1=0.634, val_loss=0.2748) differs from
+the earlier `_sgd` epoch 29 (F1=0.645, no verified val_loss), so these are
+different weights, not the same run re-downloaded. The `_sgd_2` run's own
+trajectory (0.679 @ epoch 8 → 0.634 @ epoch 29) shows the same noisy
+plateau/decline shape as the original run. Either way this remains the
+strongest candidate and the only one that hasn't shown the sharp
+early-dip-then-recover pattern seen in the other four (see Findings).
 
 ## RepViT-M0.9 (`repvit_m0_9.dist_300e_in1k`, 4.72M params)
 
