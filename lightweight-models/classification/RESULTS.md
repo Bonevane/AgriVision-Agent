@@ -164,8 +164,21 @@ checkpoint that beats their own early result.
   original AdamW-based `train.py`, similar in spirit to but not
   byte-identical in hyperparameters to the current `--recipe adamw`
   defaults (lr was 1e-3 then, is 1e-4 now).
-- Checkpoint provenance (exact recipe/epoch) for some files was inferred
-  from filenames and confirmed against the eval script's own
-  `epoch=.../best_val_loss=...` printout where available; `best.pth`
-  checkpoints don't carry epoch metadata (only `last.pth` does), so their
-  epoch numbers come from the filename the checkpoint was downloaded as.
+- **Confirmed bug, now fixed (train.py): every `best.pth` saved before this
+  fix carries NO epoch number.** `best.pth`'s save logic itself was always
+  correct (only overwrites on genuine `val_loss` improvement), but the
+  saved dict only ever included `model_state_dict`/`timm_model`/`recipe` --
+  no `epoch`, no `val_loss`. That means every "Epoch N" label on a
+  `best.pth`-derived row in this file (i.e. every row except the one
+  explicit `last_repvit_14_adamw` entry) is **whatever epoch number was
+  manually assigned at download time**, not something verified against the
+  checkpoint itself. If val_loss plateaued for a few epochs before a
+  download, the file silently contains an *earlier* epoch's weights under
+  a *later* epoch's label -- two different "epoch" filenames can even be
+  byte-identical weights. This is a strong candidate explanation for
+  EfficientViT's non-monotonic epoch-11/17 results (§ above) and for some
+  of the "noisy" swings logged for other candidates. `train.py` now saves
+  `epoch`/`val_loss` inside `best.pth` too, and `eval_classifier.py` prints
+  them at eval time -- future rows in this file are trustworthy; **rows
+  logged before this fix should be treated as "epoch label unverified,"
+  not as ground truth for training-curve shape.**

@@ -81,7 +81,19 @@ def main():
         model = timm.create_model(args.timm_model, pretrained=False, num_classes=2)
         loaded = torch.load(str(weights_path), map_location=device)
         if isinstance(loaded, dict) and "model_state_dict" in loaded:
-            print(f"  (wrapped checkpoint: epoch={loaded.get('epoch')}, best_val_loss={loaded.get('best_val_loss')})")
+            # last.pth carries "epoch"/"best_val_loss"; best.pth (post-fix)
+            # carries "epoch"/"val_loss" -- checked separately rather than
+            # printing a blanket "epoch=None" for a best.pth saved before
+            # this fix, which would look identical to one that's genuinely
+            # missing the data. If both are None, this checkpoint predates
+            # the fix and its filename's epoch number (if any) is unverified.
+            epoch = loaded.get("epoch")
+            val_loss = loaded.get("val_loss", loaded.get("best_val_loss"))
+            if epoch is not None:
+                print(f"  (wrapped checkpoint: epoch={epoch}, val_loss={val_loss})")
+            else:
+                print("  (wrapped checkpoint: no epoch metadata -- predates the best.pth epoch-tracking fix; "
+                      "any epoch number in this file's NAME is not verified against the checkpoint itself)")
             model.load_state_dict(loaded["model_state_dict"])
         else:
             model.load_state_dict(loaded)

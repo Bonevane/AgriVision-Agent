@@ -232,7 +232,16 @@ def main():
         if improved:
             best_val_loss = val_loss
             epochs_since_improvement = 0
-            torch.save({"model_state_dict": model.state_dict(), "timm_model": args.timm_model, "recipe": args.recipe},
+            # epoch/val_loss included so a downloaded best.pth carries proof
+            # of which epoch actually produced it -- without this, a
+            # best.pth grabbed after val_loss had already plateaued for a
+            # few epochs silently contains an EARLIER epoch's weights, with
+            # no way to tell from the file itself. Filename-based epoch
+            # tracking (e.g. "best_model_17.pth") was never reliable for
+            # this reason; eval_classifier.py now prints these fields so
+            # they're checkable at eval time instead of just trusted.
+            torch.save({"model_state_dict": model.state_dict(), "timm_model": args.timm_model, "recipe": args.recipe,
+                        "epoch": epoch, "val_loss": val_loss},
                         out_dir / "best.pth")
         else:
             epochs_since_improvement += 1
