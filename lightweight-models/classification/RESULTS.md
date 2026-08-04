@@ -153,6 +153,78 @@ far is still from very early training (epoch 1 or the original 2-epoch
 smoke test) — none of RepViT/MobileNetV4/FastViT have yet produced a later
 checkpoint that beats their own early result.
 
+## ONNX export & quantization (best 4 candidates)
+
+Same scripts/conventions as the ViT-base's own (`Wheat-Agent-Backend/export_onnx.py` /
+`quantize_onnx_mobile.py`, confirmed line-for-line): opset 14, `do_constant_folding=True`,
+`pixel_values`/`logits` I/O names, dynamic batch axis for export; `quantize_dynamic(...,
+weight_type=QuantType.QUInt8)` with no extra parameters for quantization.
+
+| Candidate | fp32 ONNX export | Quantized (QUInt8) | Failure mode |
+| :--- | ---: | ---: | :--- |
+| EfficientViT-B0 (ep11) | F1=0.704 (exactly lossless) | F1=0.323 | Collapse (near-constant "rust") |
+| RepViT-M0.9 (ep1, adamw) | F1=0.646 (exactly lossless) | F1=0.364 | Collapse (near-constant "rust") |
+| FastViT-T8 (ep20) | F1=0.578 (exactly lossless) | F1=0.356 | Collapse (near-constant "rust") |
+| StarNet-S1 (ep15) | F1=0.590 (exactly lossless) | F1=0.412 | Real but bounded degradation |
+
+**Every ONNX export was exactly lossless**, matching this project's consistent finding across
+every model type evaluated so far. **Quantization is a completely different story here than for
+the segmentation candidates** (which lost ≤0.3 F1 points, "essentially free") or for ViT-base
+itself (~1-2 F1 points, per Status.md, using this identical `quantize_dynamic`/QUInt8 call):
+EfficientViT, RepViT, and FastViT all collapse into predicting "rust" on nearly every patch
+(precision drops to ~0.20-0.23, recall rises to ~0.89-0.95). Five variants were tried on
+EfficientViT specifically to rule out a quantizer misconfiguration -- conv-only op selection,
+excluding the final classifier head, QInt8 (crashes outright with an unimplemented `ConvInteger`
+combo), per-channel weight scaling, and ONNX Runtime's recommended graph pre-processing step --
+all five converge to the identical degenerate result, so this isn't a tuning problem.
+
+The common factor across the three collapsing candidates: **all three use structural
+reparameterization** (train-time multi-branch convs algebraically fused into single branches at
+inference -- RepViT and FastViT's RepMixer blocks are explicitly this, EfficientViT-B0's graph
+shows the same "context_module" fused-branch pattern). StarNet, the one candidate that doesn't
+use this trick, degrades by a real but bounded amount instead of collapsing -- consistent with
+fused reparameterized conv weights having much wider per-channel dynamic range than a plain
+conv's, which dynamic (uncalibrated) INT8 quantization handles badly. **Conclusion: dynamic ONNX
+quantization is not currently viable for EfficientViT/RepViT/FastViT** as classifiers; static
+(calibrated) quantization was not attempted and might behave differently, but wasn't pursued
+given EfficientViT is staying on fp32 ONNX for now regardless.
+
+## Table 4 (full pipeline) — EfficientViT-B0 (ep11, fp32 ONNX) as classifier
+
+Same Table 4 protocol as `eval_table4_rdm.py` (native resolution, `create_patches_original`
+patch grid, GT threshold >150), with the classify step swapped from ViT-base to EfficientViT's
+fp32 ONNX export (exactly lossless vs. PyTorch, so this is a clean substitution) via the new
+`--classifier-onnx`/`--classifier-timm-model` flags added to all 4 DCFM-replacement `eval_*.py`
+scripts. Same segmenter checkpoints as Status.md's Final Comparison table (PDSNets ep7, PIDNet-S
+ep5, DeepLabV3+ ep12, YOLO26-seg final 100ep).
+
+| Segmenter | Form | Precision | Recall | **F1** | IoU | % of DCFM F1 (native) |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: |
+| PDSNets (ep7) | PyTorch | 0.6426 | 0.5161 | **0.5724** | 0.4010 | 89.7% |
+| PDSNets | ONNX quantized | 0.6443 | 0.5127 | 0.5710 | 0.3996 | 89.5% |
+| DeepLabV3+ (ep12) | PyTorch | 0.6586 | 0.4966 | **0.5662** | 0.3949 | 88.7% |
+| DeepLabV3+ | ONNX quantized | 0.6560 | 0.4970 | 0.5656 | 0.3943 | 88.6% |
+| PIDNet-S (ep5) | PyTorch | 0.6147 | 0.4856 | **0.5426** | 0.3723 | 85.0% |
+| PIDNet-S | ONNX quantized | 0.6144 | 0.4867 | 0.5431 | 0.3728 | 85.1% |
+| YOLO26-seg (100ep) | PyTorch | 0.6989 | 0.3989 | **0.5079** | 0.3404 | 79.6% |
+| YOLO26-seg | ONNX quantized | 0.6936 | 0.4017 | 0.5088 | 0.3412 | 79.7% |
+
+**Cost of swapping ViT-base for EfficientViT as the classifier** (vs. Status.md's Final
+Comparison table, same segmenter checkpoints, native resolution):
+
+| Segmenter | F1 w/ ViT-base | F1 w/ EfficientViT | Cost |
+| :--- | ---: | ---: | ---: |
+| PDSNets | 0.629 | 0.572 | -0.057 (-9.1%) |
+| DeepLabV3+ | 0.618 | 0.566 | -0.052 (-8.4%) |
+| PIDNet-S | 0.604 | 0.543 | -0.061 (-10.1%) |
+| YOLO26-seg | 0.546 | 0.508 | -0.038 (-7.0%) |
+
+Swapping to EfficientViT costs each segmenter roughly 7-10% of its Table 4 F1 -- proportional to
+EfficientViT's own weaker Table 3 score (0.704 vs. this project's retrained ViT-base's ~0.83) --
+and the segmenters' relative ranking is unchanged (PDSNets > DeepLabV3+ > PIDNet-S > YOLO26-seg)
+regardless of classifier. Segmenter quantization stays essentially free (≤0.2 F1 points) even
+under this weaker classifier, consistent with the segmentation-only quantization findings.
+
 ## Findings
 
 - **The paper's own baseline hasn't been approached yet.** Best result

@@ -28,6 +28,9 @@ ORIGINAL_CWD = Path.cwd()
 sys.path.insert(0, str(LIGHTWEIGHT_MODELS_ROOT / "data"))
 from nwrd_patch_dataset import create_patches_original, PATCH_SIZE, GT_BINARIZE_THRESHOLD, RUST_PIXEL_COUNT_THRESHOLD  # noqa: E402
 
+sys.path.insert(0, str(LIGHTWEIGHT_MODELS_ROOT / "eval"))
+from classifier_backend import load_onnx_classifier, classify_patches_onnx  # noqa: E402
+
 os.chdir(WHEAT_AGENT_BACKEND)
 sys.path.insert(0, str(WHEAT_AGENT_BACKEND))
 import server_onnx as backend  # noqa: E402
@@ -80,6 +83,18 @@ def main():
     parser.add_argument("--encoder", default="resnet50")
     parser.add_argument("--device", default="cpu")
     parser.add_argument(
+        "--classifier-onnx",
+        default=None,
+        help="Path to an alternative classifier's ONNX export (e.g. a quantized lightweight "
+        "candidate) to use INSTEAD of the default ViT-base classify step. Requires "
+        "--classifier-timm-model too, to resolve the correct preprocessing.",
+    )
+    parser.add_argument(
+        "--classifier-timm-model",
+        default=None,
+        help="timm model name for --classifier-onnx (e.g. efficientvit_b0.r224_in1k).",
+    )
+    parser.add_argument(
         "--downscale-max-dim",
         type=int,
         default=0,
@@ -90,15 +105,25 @@ def main():
     args = parser.parse_args()
     weights_path = (ORIGINAL_CWD / args.weights).resolve()
 
-    print(f"Loading ViT classifier (verified call chain): {args.vit_path}", flush=True)
-    ok = backend.load_models(
-        args.vit_path,
-        "./DCFM-master/best_ep12_Smeasure0.7256.pth",
-        use_onnx_flag=False,
-    )
-    if not ok:
-        print("Failed to load ViT model.")
-        sys.exit(1)
+    alt_classifier = None
+    if args.classifier_onnx:
+        if not args.classifier_timm_model:
+            print("--classifier-onnx requires --classifier-timm-model.")
+            sys.exit(1)
+        classifier_onnx_path = (ORIGINAL_CWD / args.classifier_onnx).resolve()
+        print(f"Loading alternative classifier: {args.classifier_timm_model} <- {classifier_onnx_path}", flush=True)
+        session, transform = load_onnx_classifier(str(classifier_onnx_path), args.classifier_timm_model)
+        alt_classifier = (session, transform)
+    else:
+        print(f"Loading ViT classifier (verified call chain): {args.vit_path}", flush=True)
+        ok = backend.load_models(
+            args.vit_path,
+            "./DCFM-master/best_ep12_Smeasure0.7256.pth",
+            use_onnx_flag=False,
+        )
+        if not ok:
+            print("Failed to load ViT model.")
+            sys.exit(1)
 
     print(f"Loading DeepLabV3+ checkpoint: {weights_path}", flush=True)
     if not weights_path.exists():
@@ -156,7 +181,11 @@ def main():
             gt_binaries.append(binary)
             gt_rust_flags.append(int(binary.sum()) > RUST_PIXEL_COUNT_THRESHOLD)
 
-        rust_indices, _predictions = backend.classify_patches_with_vit(patches, CONFIDENCE_THRESHOLD)
+        if alt_classifier:
+            session, transform = alt_classifier
+            rust_indices, _predictions = classify_patches_onnx(patches, session, transform, CONFIDENCE_THRESHOLD)
+        else:
+            rust_indices, _predictions = backend.classify_patches_with_vit(patches, CONFIDENCE_THRESHOLD)
 
         pred_binaries = [np.zeros((PATCH_SIZE, PATCH_SIZE), dtype=np.uint8) for _ in patches]
         for i in rust_indices:
