@@ -151,14 +151,17 @@ narrower layers (86M -> 5.52M, ~15.6x). Not reparameterized.
 | **Epoch 5 (sgd; verified via checkpoint metadata)** | 0.737 | 0.652 | **0.692** | 88.7% |
 | Epoch 7 (sgd; verified via checkpoint metadata) | 0.791 | 0.602 | 0.684 | 89.1% |
 | Epoch 15 (sgd; verified via checkpoint metadata) | 0.792 | 0.577 | 0.668 | 88.8% |
+| Epoch 25 (sgd; verified via checkpoint metadata) | 0.764 | 0.577 | 0.658 | 88.3% |
 
 Strongest 2-epoch smoke-test result of any candidate tried this session,
 beating EfficientViT's smoke test (0.631) -- climbed cleanly through
 epoch 5 (0.656 -> 0.661 -> 0.692, ViT-Tiny's peak so far), then a
-confirmed decline from epoch 7 onward (0.692 -> 0.684 -> 0.668) driven by
-steadily falling recall (0.652 -> 0.602 -> 0.577) even as precision has
-plateaued (~0.79). Same family of late-training decline seen in
-RepViT/MobileNetV4/FastViT, just starting from a much stronger peak.
+confirmed decline from epoch 7 onward (0.692 -> 0.684 -> 0.668 -> 0.658).
+Same family of late-training decline seen in RepViT/MobileNetV4/FastViT,
+just starting from a much stronger peak. Epoch 25's val_loss (0.1493) is
+still the lowest seen so far for this candidate even as its test F1 keeps
+falling -- another case of the val-loss/test-F1 decoupling documented in
+Findings below.
 
 ## ViT-Small/16 (`vit_small_patch16_224.augreg_in21k_ft_in1k`, 21.67M params)
 
