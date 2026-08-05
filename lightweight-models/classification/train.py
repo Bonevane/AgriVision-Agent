@@ -56,6 +56,7 @@ import argparse
 import shutil
 from pathlib import Path
 
+import numpy as np
 import timm
 import torch
 import torch.nn as nn
@@ -76,9 +77,20 @@ RECIPE_DEFAULTS = {
 def build_model_and_transforms(timm_model: str, pretrained: bool = True):
     model = timm.create_model(timm_model, pretrained=pretrained, num_classes=2)
     data_config = timm.data.resolve_data_config({}, model=model)
-    train_transform = timm.data.create_transform(**data_config, is_training=True)
-    eval_transform = timm.data.create_transform(**data_config, is_training=False)
-    return model, train_transform, eval_transform
+    # NOT is_training=True: timm's default training transform applies
+    # RandomResizedCrop(scale=(0.08, 1.0)), which crops a random 8-100% area
+    # of the patch and resizes it back up. Every patch's rust/non-rust label
+    # was fixed once, from the WHOLE patch, during offline preprocessing
+    # (see hpc_training/preprocess.py) -- a "rust" patch cropped down to a
+    # corner can easily show zero rust pixels while still being labeled
+    # rust, silently corrupting the label fresh every epoch. train_vit.py's
+    # own verified methodology uses a plain Resize+ToTensor with no random
+    # crop or color jitter, because augmentation diversity is already baked
+    # into the data once, offline (6 transforms per rust patch) -- it was
+    # never meant to be re-augmented on top at train time. Using the same
+    # deterministic eval-style transform for both here matches that.
+    transform = timm.data.create_transform(**data_config, is_training=False)
+    return model, transform, transform
 
 
 def main():
@@ -130,8 +142,11 @@ def main():
         drive_dir.mkdir(parents=True, exist_ok=True)
 
     torch.manual_seed(SEED)
+    np.random.seed(SEED)
     if torch.cuda.is_available():
         torch.cuda.manual_seed_all(SEED)
+        torch.backends.cudnn.deterministic = True
+        torch.backends.cudnn.benchmark = False
 
     device = torch.device(args.device)
 

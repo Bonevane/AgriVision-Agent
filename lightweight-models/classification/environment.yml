@@ -1,0 +1,16 @@
+name: wheat-classifiers-train
+channels:
+  - pytorch
+  - nvidia
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.10
+  - pytorch=2.7.1
+  - torchvision
+  - pytorch-cuda=12.1
+  - pip
+  - pip:
+      - timm
+      - numpy
+      - pillow

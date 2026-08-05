@@ -1,5 +1,29 @@
 # ViT-classifier replacement candidates — Table 3 results log
 
+**CONFIRMED BUG, now fixed, affecting every result below**: `train.py`'s
+`build_model_and_transforms()` used `timm.data.create_transform(...,
+is_training=True)` for the training transform, which applies
+`RandomResizedCrop(scale=(0.08, 1.0))` + `ColorJitter` -- cropping a random
+8-100% area of each patch and resizing it back up, every epoch. Every
+patch's rust/non-rust label was fixed once, from the *whole* patch, during
+offline preprocessing -- a "rust" patch cropped down to a corner can easily
+show zero rust pixels while still being labeled rust, silently corrupting
+labels fresh every epoch. `train_vit.py` (the paper's verified ViT-base
+retrain) uses a plain `Resize+ToTensor` with no crop or color jitter,
+because augmentation diversity is already baked into the data once, offline
+(6 transforms per rust patch) -- it was never meant to be re-augmented on
+top at train time. This plausibly explains the val-loss/test-F1 decoupling
+and early-peak-then-decline pattern observed across *every* candidate below
+(sgd and adamw alike, since the transform choice isn't tied to recipe) --
+train.py now uses the same deterministic eval-style transform for both
+train and val, matching train_vit.py's approach, and a full seeding block
+(`np.random.seed`, `cudnn.deterministic=True`, `cudnn.benchmark=False`)
+matching train_vit.py's was added at the same time. **Every full-training
+result below (everything past the "2-epoch smoke" rows) was produced under
+the buggy transform and should be treated as unreliable until re-verified
+under the fix** -- the 2-epoch smoke rows are far less affected (only 2
+epochs of corrupted-crop exposure) but weren't re-run either.
+
 Every checkpoint evaluated so far, across all 8 classifier candidates
 (MobileNetV4, RepViT, StarNet, EfficientViT, FastViT, ViT-Tiny, ViT-Small,
 SwiftFormer), scored
