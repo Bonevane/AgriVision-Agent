@@ -146,11 +146,15 @@ narrower layers (86M -> 5.52M, ~15.6x). Not reparameterized.
 
 | Checkpoint | Precision | Recall | **F1** | Accuracy |
 | :--- | ---: | ---: | ---: | ---: |
-| 2-epoch smoke | 0.681 | 0.632 | **0.656** | 87.1% |
+| 2-epoch smoke | 0.681 | 0.632 | 0.656 | 87.1% |
+| **Epoch 3 (sgd; verified via checkpoint metadata)** | 0.709 | 0.620 | **0.661** | **87.6%** |
 
 Strongest 2-epoch smoke-test result of any candidate tried this session,
-beating EfficientViT's smoke test (0.631) despite EfficientViT going on to
-reach F1=0.704 after full training. Worth prioritizing for full training.
+beating EfficientViT's smoke test (0.631) -- and continued to improve at
+epoch 3 (0.656 -> 0.661), with no sign yet of the early-dip pattern most
+other candidates showed. Currently the 2nd-best result of any candidate
+overall, behind only EfficientViT (0.704). Worth prioritizing for full
+training.
 
 ## ViT-Small/16 (`vit_small_patch16_224.augreg_in21k_ft_in1k`, 21.67M params)
 
@@ -184,7 +188,7 @@ ViT-Tiny/ViT-Small.
 | Candidate | Best F1 | Accuracy | Checkpoint |
 | :--- | ---: | ---: | :--- |
 | **EfficientViT-B0** | **0.704** | 89.6% | Epoch 11 (sgd) |
-| ViT-Tiny/16 | 0.656 | 87.1% | 2-epoch smoke (only one tested) |
+| ViT-Tiny/16 | 0.661 | 87.6% | Epoch 3 (sgd) |
 | RepViT-M0.9 | 0.646 | 86.3% | Epoch 1 (adamw) |
 | ViT-Small/16 | 0.645 | 86.4% | 2-epoch smoke (only one tested) |
 | FastViT-T8 | 0.598 | 84.1% | 2-epoch smoke |
