@@ -148,16 +148,17 @@ narrower layers (86M -> 5.52M, ~15.6x). Not reparameterized.
 | :--- | ---: | ---: | ---: | ---: |
 | 2-epoch smoke | 0.681 | 0.632 | 0.656 | 87.1% |
 | Epoch 3 (sgd; verified via checkpoint metadata) | 0.709 | 0.620 | 0.661 | 87.6% |
-| Epoch 5 (sgd; verified via checkpoint metadata) | 0.737 | 0.652 | **0.692** | 88.7% |
-| Epoch 7 (sgd; verified via checkpoint metadata) | 0.791 | 0.602 | 0.684 | **89.1%** |
+| **Epoch 5 (sgd; verified via checkpoint metadata)** | 0.737 | 0.652 | **0.692** | 88.7% |
+| Epoch 7 (sgd; verified via checkpoint metadata) | 0.791 | 0.602 | 0.684 | 89.1% |
+| Epoch 15 (sgd; verified via checkpoint metadata) | 0.792 | 0.577 | 0.668 | 88.8% |
 
 Strongest 2-epoch smoke-test result of any candidate tried this session,
 beating EfficientViT's smoke test (0.631) -- climbed cleanly through
-epoch 5 (0.656 -> 0.661 -> 0.692), then a small pullback at epoch 7
-(0.684) driven by falling recall (0.652 -> 0.602) even as precision kept
-rising (0.737 -> 0.791) and accuracy hit a new high (89.1%). Still 2nd
-overall behind only EfficientViT (0.704) -- too early to tell if this is
-a real turn or noise.
+epoch 5 (0.656 -> 0.661 -> 0.692, ViT-Tiny's peak so far), then a
+confirmed decline from epoch 7 onward (0.692 -> 0.684 -> 0.668) driven by
+steadily falling recall (0.652 -> 0.602 -> 0.577) even as precision has
+plateaued (~0.79). Same family of late-training decline seen in
+RepViT/MobileNetV4/FastViT, just starting from a much stronger peak.
 
 ## ViT-Small/16 (`vit_small_patch16_224.augreg_in21k_ft_in1k`, 21.67M params)
 
