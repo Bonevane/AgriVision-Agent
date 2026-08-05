@@ -73,8 +73,15 @@ md("""## 6. Train
 - `mobilenetv4_conv_small.e2400_r224_in1k` (2.50M params)
 - `repvit_m0_9.dist_300e_in1k` (4.72M params)
 - `starnet_s1.in1k` (2.68M params)
-- `efficientvit_b0.r224_in1k` (2.13M params)
+- `efficientvit_b0.r224_in1k` (2.13M params) -- current best, F1=0.704 (epoch 11, sgd)
 - `fastvit_t8.apple_in1k` (3.26M params)
+- `swiftformer_xs.dist_in1k` (3.03M params) -- weakest smoke test so far (F1=0.492), low priority
+- `vit_tiny_patch16_224.augreg_in21k_ft_in1k` (5.52M params) -- **same architecture as the paper's
+  ViT-base** (standard multi-head self-attention, not a CNN-hybrid), just much smaller (86M->5.5M).
+  Strongest smoke test of any candidate so far (F1=0.656) -- prioritize this for a full run.
+- `vit_small_patch16_224.augreg_in21k_ft_in1k` (21.67M params) -- same family as ViT-Tiny, 4x
+  larger. Smoke test (F1=0.645) landed almost identical to ViT-Tiny's despite the size difference,
+  so ViT-Tiny is the better size/accuracy tradeoff to try first.
 
 **Set `RECIPE` to `'sgd'` or `'adamw'`** -- `train.py` now supports both, each with its own
 defaults (no need to pass `--epochs`/`--batch`/`--lr`/`--weight-decay` by hand):
@@ -96,7 +103,7 @@ defaults (no need to pass `--epochs`/`--batch`/`--lr`/`--weight-decay` by hand):
 checkpoint folder name includes the recipe, so `sgd` and `adamw` runs of the same model land in
 separate Drive folders instead of overwriting each other."""),
 
-code("""TIMM_MODEL = 'efficientvit_b0.r224_in1k'  # <-- change this per run
+code("""TIMM_MODEL = 'vit_tiny_patch16_224.augreg_in21k_ft_in1k'  # <-- change this per run
 RECIPE = 'sgd'  # <-- 'sgd' or 'adamw'
 
 import re
