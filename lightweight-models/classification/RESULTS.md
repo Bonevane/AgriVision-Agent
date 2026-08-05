@@ -170,12 +170,16 @@ Same architecture family as ViT-Tiny/ViT-base, 4x larger than ViT-Tiny
 
 | Checkpoint | Precision | Recall | **F1** | Accuracy |
 | :--- | ---: | ---: | ---: | ---: |
-| 2-epoch smoke | 0.658 | 0.633 | **0.645** | 86.4% |
+| 2-epoch smoke | 0.658 | 0.633 | 0.645 | 86.4% |
+| **Epoch 4 (sgd; verified via checkpoint metadata)** | 0.784 | 0.575 | **0.663** | **88.6%** |
 
 Nearly identical to ViT-Tiny's smoke result (0.645 vs 0.656) despite 4x the
 parameters -- suggests ViT-Tiny already captures most of the available
-signal for this task at a fraction of the size. Still worth a full run for
-comparison, but ViT-Tiny is the more promising size/accuracy tradeoff.
+signal for this task at a fraction of the size. Epoch 4 improved cleanly
+(0.645 -> 0.663), driven by a large precision jump (0.658 -> 0.784) at
+some cost to recall (0.633 -> 0.575), but still trails ViT-Tiny's own
+epoch-5 peak (0.692) at a much smaller size. ViT-Tiny remains the more
+promising size/accuracy tradeoff.
 
 ## SwiftFormer-XS (`swiftformer_xs.dist_in1k`, 3.03M params)
 
@@ -197,7 +201,7 @@ ViT-Tiny/ViT-Small.
 | **EfficientViT-B0** | **0.704** | 89.6% | Epoch 11 (sgd) |
 | ViT-Tiny/16 | 0.692 | 88.7% | Epoch 5 (sgd) |
 | RepViT-M0.9 | 0.646 | 86.3% | Epoch 1 (adamw) |
-| ViT-Small/16 | 0.645 | 86.4% | 2-epoch smoke (only one tested) |
+| ViT-Small/16 | 0.663 | 88.6% | Epoch 4 (sgd) |
 | FastViT-T8 | 0.598 | 84.1% | 2-epoch smoke |
 | StarNet-S1 | 0.590 | 86.9% | Epoch 15 (sgd) |
 | SwiftFormer-XS | 0.492 | 80.8% | 2-epoch smoke (only one tested) |
