@@ -1,0 +1,11 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Model: swiftformer_xs.dist_in1k -- 3.03M params -- recipe=sgd epochs=2 batch=8 lr=3e-05 weight_decay=0.001
+train patches: 26874, val patches: 1926
+epoch 1/2: train_loss=0.6367 train_acc=0.6455 val_loss=0.4561 val_acc=0.8879 lr=3.00e-05 (improved)
+Model: swiftformer_xs.dist_in1k -- 3.03M params -- recipe=sgd epochs=2 batch=8 lr=3e-05 weight_decay=0.001
+Resuming weights from checkpoints_smoke/swiftformer_xs/last.pth
+  restored best_val_loss=inf, epochs_since_improvement=0
+train patches: 26874, val patches: 1926
+epoch 2/2: train_loss=0.5727 train_acc=0.7140 val_loss=0.3715 val_acc=0.9013 lr=3.00e-05 (improved)
+
+Done. Best val loss: 0.3715. Checkpoints in checkpoints_smoke\swiftformer_xs

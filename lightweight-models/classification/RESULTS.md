@@ -1,7 +1,8 @@
 # ViT-classifier replacement candidates — Table 3 results log
 
-Every checkpoint evaluated so far, across all 5 lightweight classifier
-candidates (MobileNetV4, RepViT, StarNet, EfficientViT, FastViT), scored
+Every checkpoint evaluated so far, across all 8 classifier candidates
+(MobileNetV4, RepViT, StarNet, EfficientViT, FastViT, ViT-Tiny, ViT-Small,
+SwiftFormer), scored
 via `eval/eval_classifier.py` against the **same held-out test set and
 protocol as the paper's Table 3** and this project's own retrained-ViT
 reproduction: `NWRD/test` (10 images, 3508 patches — 684 rust + 2824
@@ -136,14 +137,59 @@ pullback by epoch 47 (0.578 → 0.562) -- much milder than RepViT's
 late-training decline, but the same direction. Still hasn't beaten the
 original 2-epoch smoke test.
 
+## ViT-Tiny/16 (`vit_tiny_patch16_224.augreg_in21k_ft_in1k`, 5.52M params)
+
+Not a CNN-hybrid like the other five -- the SAME architecture as the paper's
+ViT-base (`google/vit-base-patch16-224`: 16x16 patch embedding, standard
+multi-head self-attention, LayerNorm/GELU transformer blocks), just fewer/
+narrower layers (86M -> 5.52M, ~15.6x). Not reparameterized.
+
+| Checkpoint | Precision | Recall | **F1** | Accuracy |
+| :--- | ---: | ---: | ---: | ---: |
+| 2-epoch smoke | 0.681 | 0.632 | **0.656** | 87.1% |
+
+Strongest 2-epoch smoke-test result of any candidate tried this session,
+beating EfficientViT's smoke test (0.631) despite EfficientViT going on to
+reach F1=0.704 after full training. Worth prioritizing for full training.
+
+## ViT-Small/16 (`vit_small_patch16_224.augreg_in21k_ft_in1k`, 21.67M params)
+
+Same architecture family as ViT-Tiny/ViT-base, 4x larger than ViT-Tiny
+(86M -> 21.67M, ~4x reduction from ViT-base). Not reparameterized.
+
+| Checkpoint | Precision | Recall | **F1** | Accuracy |
+| :--- | ---: | ---: | ---: | ---: |
+| 2-epoch smoke | 0.658 | 0.633 | **0.645** | 86.4% |
+
+Nearly identical to ViT-Tiny's smoke result (0.645 vs 0.656) despite 4x the
+parameters -- suggests ViT-Tiny already captures most of the available
+signal for this task at a fraction of the size. Still worth a full run for
+comparison, but ViT-Tiny is the more promising size/accuracy tradeoff.
+
+## SwiftFormer-XS (`swiftformer_xs.dist_in1k`, 3.03M params)
+
+Additive attention (no softmax/matmul), no branch fusion -- like StarNet,
+not reparameterized, so expected to quantize reasonably given that pattern.
+
+| Checkpoint | Precision | Recall | **F1** | Accuracy |
+| :--- | ---: | ---: | ---: | ---: |
+| 2-epoch smoke | 0.508 | 0.478 | **0.492** | 80.8% |
+
+Weakest smoke test of any candidate tried this session -- below MobileNetV4
+(0.500) and StarNet (0.512). Lower priority for further training than
+ViT-Tiny/ViT-Small.
+
 ## Best result per candidate so far
 
 | Candidate | Best F1 | Accuracy | Checkpoint |
 | :--- | ---: | ---: | :--- |
 | **EfficientViT-B0** | **0.704** | 89.6% | Epoch 11 (sgd) |
+| ViT-Tiny/16 | 0.656 | 87.1% | 2-epoch smoke (only one tested) |
 | RepViT-M0.9 | 0.646 | 86.3% | Epoch 1 (adamw) |
+| ViT-Small/16 | 0.645 | 86.4% | 2-epoch smoke (only one tested) |
 | FastViT-T8 | 0.598 | 84.1% | 2-epoch smoke |
 | StarNet-S1 | 0.590 | 86.9% | Epoch 15 (sgd) |
+| SwiftFormer-XS | 0.492 | 80.8% | 2-epoch smoke (only one tested) |
 | MobileNetV4-Small | 0.500 | 80.5% | 2-epoch smoke |
 
 EfficientViT-B0 leads by a clear margin, though its own trajectory turned
