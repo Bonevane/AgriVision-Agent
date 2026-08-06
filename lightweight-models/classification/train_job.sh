@@ -29,7 +29,17 @@ export PYTHONNOUSERSITE=True
 . $ANACONDA_HOME/etc/profile.d/conda.sh
 conda activate "$HOME/.conda/envs/wheat-classifiers-train"
 echo "Active conda env: ${CONDA_DEFAULT_ENV}"
-echo "DEBUG: which python: $(which python)"
+
+# conda activate is unreliable in this cluster's batch (sbatch) execution
+# context specifically -- $CONDA_DEFAULT_ENV gets set correctly, but
+# `which python` still resolves to the base miniforge3 module install
+# rather than this env, even when activating by full path (confirmed:
+# works fine interactively on the login node, fails only in sbatch jobs
+# on compute nodes -- something in the batch shell's PATH setup wins
+# over conda's). Bypassing PATH resolution entirely by calling this env's
+# python binary directly, below, sidesteps the issue regardless of cause.
+PYTHON_BIN="$HOME/.conda/envs/wheat-classifiers-train/bin/python"
+echo "DEBUG: using python binary directly: $PYTHON_BIN"
 
 TIMM_MODELS=(
   "mobilenetv4_conv_small.e2400_r224_in1k"
@@ -58,7 +68,7 @@ mkdir -p "$OUT"
 
 echo "Task $SLURM_ARRAY_TASK_ID: training $TIMM_MODEL (sgd recipe) -> $OUT"
 
-python train.py \
+"$PYTHON_BIN" train.py \
   --timm-model "$TIMM_MODEL" \
   --recipe sgd \
   --device cuda \
