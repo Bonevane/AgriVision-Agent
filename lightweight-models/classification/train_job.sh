@@ -27,8 +27,9 @@ module load cudnn/latest
 module load miniforge3/latest
 export PYTHONNOUSERSITE=True
 . $ANACONDA_HOME/etc/profile.d/conda.sh
-conda activate wheat-classifiers-train
+conda activate "$HOME/.conda/envs/wheat-classifiers-train"
 echo "Active conda env: ${CONDA_DEFAULT_ENV}"
+echo "DEBUG: which python: $(which python)"
 
 TIMM_MODELS=(
   "mobilenetv4_conv_small.e2400_r224_in1k"
