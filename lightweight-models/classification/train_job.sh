@@ -5,7 +5,7 @@
 #SBATCH --chdir /home/gaz46xel/wheat/Research/Lightweight-Models/classification
 #SBATCH -o train_%A_%a.out
 #SBATCH -e train_%A_%a.err
-#SBATCH --gres=gpu:a30:1
+#SBATCH --gres=gpu:v100:1
 #SBATCH --cpus-per-task=16
 #SBATCH --mem=64G
 #SBATCH --time=08:00:00
