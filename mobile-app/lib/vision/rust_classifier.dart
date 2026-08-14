@@ -5,24 +5,44 @@ import 'package:flutter/foundation.dart' show compute;
 import 'package:flutter_onnxruntime/flutter_onnxruntime.dart';
 import 'package:image/image.dart' as img;
 
-const _mean = [0.485, 0.456, 0.406];
-const _std = [0.229, 0.224, 0.225];
-
-/// Wraps the quantized ViT rust classifier (vit_model_quantized.onnx).
+/// Wraps a quantized ViT-family rust classifier (ViT-base or the ViT-Tiny
+/// replacement candidate -- see classifier_models.dart for the selectable
+/// variants).
 ///
-/// Input: 'pixel_values' float32 [batch, 3, 224, 224], ImageNet-normalized.
-/// Output: 'logits' float32 [batch, 2] -> softmax gives [non_rust, rust].
-/// Matches the preprocessing in Wheat-Agent-Backend/server_onnx.py.
+/// Input: 'pixel_values' float32 [batch, 3, 224, 224], normalized with this
+/// instance's [mean]/[std]. Output: 'logits' float32 [batch, 2] -> softmax
+/// gives [non_rust, rust].
+///
+/// CONFIRMED BUG, fixed Aug 2026: this class used to hardcode ImageNet
+/// normalization stats ([0.485,0.456,0.406]/[0.229,0.224,0.225]) for every
+/// classifier, with a comment claiming it matched
+/// Wheat-Agent-Backend/server_onnx.py. It didn't -- server_onnx.py's
+/// classify_patches_with_vit calls the real HF ViTImageProcessor object
+/// (google/vit-base-patch16-224), whose actual image_mean/image_std are
+/// [0.5,0.5,0.5]/[0.5,0.5,0.5] (confirmed directly against the loaded
+/// processor, not assumed). timm's resolve_data_config for the ViT-Tiny
+/// candidate resolves to the same [0.5,0.5,0.5] constants. The ImageNet
+/// stats were never correct for either variant -- this had been silently
+/// degrading the shipped ViT-base classifier's on-device accuracy.
 class RustClassifier {
   // Dynamically quantized with QUInt8 (not QInt8) weights, via
-  // Wheat-Agent-Backend/quantize_onnx_mobile.py. ConvInteger's CPU kernel
-  // historically only implements uint8(activation) x uint8(weight); the
-  // original vit_model_quantized.onnx used QInt8 weights, producing an
-  // unsupported uint8xint8 ConvInteger node that crashed on Android with
+  // Wheat-Agent-Backend/quantize_onnx_mobile.py (ViT-base) /
+  // Lightweight-Models/classification/quantize_onnx.py (ViT-Tiny), same
+  // convention. ConvInteger's CPU kernel historically only implements
+  // uint8(activation) x uint8(weight); QInt8 weights produce an unsupported
+  // uint8xint8 ConvInteger node that crashed on Android with
   // ORT_NOT_IMPLEMENTED. QUInt8 weights keep it in the always-supported
   // uint8xuint8 combination, at the same INT8 size/speed benefit.
-  static const _assetPath = 'assets/models/vit_model_quantized_mobile.onnx';
+  final String assetPath;
+  final List<double> mean;
+  final List<double> std;
   static const inputSize = 224;
+
+  RustClassifier({
+    this.assetPath = 'assets/models/vit_model_quantized_mobile.onnx',
+    this.mean = const [0.5, 0.5, 0.5],
+    this.std = const [0.5, 0.5, 0.5],
+  });
 
   OrtSession? _session;
 
@@ -38,7 +58,7 @@ class RustClassifier {
     // memory use ~27x (200MB -> 6GB). Disabling it trades a little
     // allocation overhead per call for memory that's actually released.
     _session = await ort.createSessionFromAsset(
-      _assetPath,
+      assetPath,
       options: OrtSessionOptions(useArena: false),
     );
   }
@@ -103,7 +123,7 @@ class RustClassifier {
 
     final input = await compute(
       _chwNormalizeBatch,
-      _ChwNormalizeBatchRequest(rgbBytesPerPatch, inputSize),
+      _ChwNormalizeBatchRequest(rgbBytesPerPatch, inputSize, mean, std),
     );
 
     final batch = patches.length;
@@ -148,18 +168,25 @@ class RustClassifier {
 
 /// Request payload for [_chwNormalizeBatch]. Only TypedData/primitive
 /// fields, so it crosses cleanly into the background isolate spawned by
-/// compute().
+/// compute(). mean/std travel with the request (not a module-level
+/// constant) since different RustClassifier instances (ViT-base vs
+/// ViT-Tiny) can be normalized differently in principle, even though both
+/// currently resolve to the same [0.5,0.5,0.5] -- see classifier_models.dart.
 class _ChwNormalizeBatchRequest {
   final List<Uint8List> rgbBytesPerPatch;
   final int size;
-  const _ChwNormalizeBatchRequest(this.rgbBytesPerPatch, this.size);
+  final List<double> mean;
+  final List<double> std;
+  const _ChwNormalizeBatchRequest(this.rgbBytesPerPatch, this.size, this.mean, this.std);
 }
 
 /// Top-level (not a class method) so compute() can run it in a spawned
-/// isolate. Converts a batch of HWC-RGB uint8 patches into one
-/// ImageNet-normalized, batch-major CHW float32 tensor.
+/// isolate. Converts a batch of HWC-RGB uint8 patches into one normalized,
+/// batch-major CHW float32 tensor using request.mean/request.std.
 Float32List _chwNormalizeBatch(_ChwNormalizeBatchRequest request) {
   final size = request.size;
+  final mean = request.mean;
+  final std = request.std;
   final patchFloats = 3 * size * size;
   final input = Float32List(request.rgbBytesPerPatch.length * patchFloats);
   var offset = 0;
@@ -168,7 +195,7 @@ Float32List _chwNormalizeBatch(_ChwNormalizeBatchRequest request) {
       for (var y = 0; y < size; y++) {
         for (var x = 0; x < size; x++) {
           final pixelByte = bytes[(y * size + x) * 3 + c];
-          input[offset++] = (pixelByte / 255.0 - _mean[c]) / _std[c];
+          input[offset++] = (pixelByte / 255.0 - mean[c]) / std[c];
         }
       }
     }

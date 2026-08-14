@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:image_picker/image_picker.dart';
 
+import '../vision/classifier_models.dart';
 import '../vision/rust_classifier.dart';
 import '../vision/rust_mask_segmenter.dart';
 import '../vision/rust_pipeline.dart';
@@ -11,6 +12,7 @@ import '../vision/segmentation_models.dart';
 class VisionTab extends StatefulWidget {
   final RustClassifier classifier;
   final RustMaskSegmenter segmenter;
+  final ClassifierModelId selectedClassifier;
   final SegmentationModelId selectedModel;
   final ValueListenable<bool> modelsLoaded;
 
@@ -18,6 +20,7 @@ class VisionTab extends StatefulWidget {
     super.key,
     required this.classifier,
     required this.segmenter,
+    required this.selectedClassifier,
     required this.selectedModel,
     required this.modelsLoaded,
   });
@@ -33,6 +36,13 @@ class _VisionTabState extends State<VisionTab> {
   final _logs = <String>[];
   final _scrollController = ScrollController();
 
+  // Defaults to native resolution (0 = no downscale), unlike RustPipeline.run's
+  // own default of 2000 (the production app default) -- this tab is also used
+  // for accuracy/power testing against this project's native-resolution
+  // protocol (classification/RESULTS.md, Status.md's Table 3/4), where a
+  // silent 2000px downscale would misrepresent both accuracy and power
+  // numbers. Matches BenchmarkTab's own checkbox, just opposite default.
+  bool _downscaleTo2000 = false;
   bool _running = false;
   RustPipelineResult? _result;
 
@@ -68,7 +78,11 @@ class _VisionTabState extends State<VisionTab> {
         classifier: widget.classifier,
         segmenter: widget.segmenter,
       );
-      final result = await pipeline.run(bytes, onLog: _log);
+      final result = await pipeline.run(
+        bytes,
+        onLog: _log,
+        maxDim: _downscaleTo2000 ? 2000 : 0,
+      );
       setState(() => _result = result);
     } catch (e, st) {
       _log('ERROR: $e');
@@ -103,7 +117,8 @@ class _VisionTabState extends State<VisionTab> {
                           ),
                           const SizedBox(width: 8),
                           Text(
-                            'Loading ViT + ${segmentationModelInfo(widget.selectedModel).displayName} sessions...',
+                            'Loading ${classifierModelInfo(widget.selectedClassifier).displayName} + '
+                            '${segmentationModelInfo(widget.selectedModel).displayName} sessions...',
                           ),
                         ],
                       ),
@@ -131,7 +146,18 @@ class _VisionTabState extends State<VisionTab> {
               );
             },
           ),
-          const SizedBox(height: 12),
+          CheckboxListTile(
+            contentPadding: EdgeInsets.zero,
+            dense: true,
+            title: const Text(
+              'Downscale to 2000px (production default) — unchecked runs at '
+              'native resolution, matching this project\'s Table 3/4 protocol',
+              style: TextStyle(fontSize: 12),
+            ),
+            value: _downscaleTo2000,
+            onChanged: _running ? null : (v) => setState(() => _downscaleTo2000 = v ?? false),
+          ),
+          const SizedBox(height: 4),
           if (_running) const LinearProgressIndicator(),
           const SizedBox(height: 12),
           Expanded(
@@ -159,6 +185,7 @@ class _VisionTabState extends State<VisionTab> {
           if (_result != null) ...[
             const SizedBox(height: 12),
             Text(
+              '${classifierModelInfo(widget.selectedClassifier).displayName} + '
               '${segmentationModelInfo(widget.selectedModel).displayName}: '
               '${_result!.rustPatchCount}/${_result!.totalPatches} patches rust '
               '(${_result!.rustPercentage.toStringAsFixed(1)}%), '

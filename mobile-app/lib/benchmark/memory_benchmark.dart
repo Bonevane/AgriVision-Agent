@@ -4,8 +4,8 @@ import 'dart:typed_data';
 import 'package:image/image.dart' as img;
 
 import '../services/memory_probe.dart';
+import '../vision/classifier_models.dart';
 import '../vision/patch_grid.dart';
-import '../vision/rust_classifier.dart';
 import '../vision/rust_pipeline.dart';
 import '../vision/segmentation_models.dart';
 
@@ -166,6 +166,7 @@ class AggregateStats {
 }
 
 class PipelineRunReport {
+  final String classifierModel;
   final String segmenterModel;
   final List<PhaseStats> phases;
   final int totalMs;
@@ -173,6 +174,7 @@ class PipelineRunReport {
   final int rustPatches;
 
   const PipelineRunReport({
+    required this.classifierModel,
     required this.segmenterModel,
     required this.phases,
     required this.totalMs,
@@ -188,6 +190,7 @@ class PipelineRunReport {
   }
 
   Map<String, dynamic> toJson() => {
+        'classifierModel': classifierModel,
         'segmenterModel': segmenterModel,
         'totalMs': totalMs,
         'totalPatches': totalPatches,
@@ -202,6 +205,7 @@ class BenchmarkReport {
   final int samplingIntervalMs;
   final int segmentGroupSize;
   final int classifyBatchSize;
+  final int maxDim;
   final List<ComponentMeasurement> measurements;
   final List<AggregateStats> aggregates;
   final List<PipelineRunReport> pipelineRuns;
@@ -212,6 +216,7 @@ class BenchmarkReport {
     required this.samplingIntervalMs,
     required this.segmentGroupSize,
     required this.classifyBatchSize,
+    required this.maxDim,
     required this.measurements,
     required this.aggregates,
     required this.pipelineRuns,
@@ -223,6 +228,7 @@ class BenchmarkReport {
         'samplingIntervalMs': samplingIntervalMs,
         'segmentGroupSize': segmentGroupSize,
         'classifyBatchSize': classifyBatchSize,
+        'maxDim': maxDim == 0 ? 'native (no downscale)' : maxDim,
         'methodology': 'See MEMORY_METHODOLOGY.md. Primary metric is native heap allocation '
             '(Debug.getNativeHeapAllocatedSize). staticHeap = weights resident when idle; '
             'inferDelta = transient activation working set while running at the batch sizes '
@@ -246,10 +252,10 @@ class BenchmarkReport {
     }
     if (pipelineRuns.isNotEmpty) {
       b.writeln();
-      b.writeln('segmenter_model,phase,duration_ms,heap_baseline_mb,heap_peak_mb,heap_delta_mb,rss_peak_mb');
+      b.writeln('classifier_model,segmenter_model,phase,duration_ms,heap_baseline_mb,heap_peak_mb,heap_delta_mb,rss_peak_mb');
       for (final r in pipelineRuns) {
         for (final p in r.phases) {
-          b.writeln('${r.segmenterModel},${p.phase},${p.durationMs},'
+          b.writeln('${r.classifierModel},${r.segmenterModel},${p.phase},${p.durationMs},'
               '${(p.nativeHeapBaselineKb / 1024).toStringAsFixed(1)},'
               '${(p.nativeHeapPeakKb / 1024).toStringAsFixed(1)},'
               '${(p.nativeHeapDeltaKb / 1024).toStringAsFixed(1)},'
@@ -275,20 +281,30 @@ class MemoryBenchmark {
   /// Matches RustPipeline's classifyBatchSize.
   final int classifyBatchSize;
 
+  /// Max image dimension before downscaling, matching RustPipeline.run()'s
+  /// own parameter. 2000 matches the production default; 0 disables
+  /// downscaling entirely (native resolution).
+  final int maxDim;
+
   MemoryBenchmark({
     required this.probe,
     this.settle = const Duration(milliseconds: 700),
     this.samplingIntervalMs = MemoryProbe.defaultIntervalMs,
     this.segmentGroupSize = 12,
     this.classifyBatchSize = 8,
+    this.maxDim = 2000,
   });
 
   Future<BenchmarkReport> run({
     required List<SegmentationModelId> models,
     required Uint8List? sampleImage,
     int repeats = 3,
-    bool includeClassifier = true,
+    List<ClassifierModelId> classifiers = const [ClassifierModelId.vitBase],
     bool includePipelinePhases = true,
+    // Which classifier the pipeline-phase runs use (one run per selected
+    // segmenter, not a full classifier x segmenter cross product -- keeps
+    // battery/time cost bounded for a device-based benchmark session).
+    ClassifierModelId pipelineClassifierId = ClassifierModelId.vitBase,
     void Function(String message)? onLog,
   }) async {
     void log(String m) => onLog?.call(m);
@@ -300,16 +316,18 @@ class MemoryBenchmark {
       log('Preparing representative patches from sample image...');
       patches = _preparePatches(sampleImage, max(segmentGroupSize, classifyBatchSize));
       log('Prepared ${patches.length} patches (224x224), '
-          'segment group=$segmentGroupSize, classify batch=$classifyBatchSize');
+          'segment group=$segmentGroupSize, classify batch=$classifyBatchSize, '
+          'maxDim=${maxDim == 0 ? "native (no downscale)" : maxDim}');
     }
 
-    if (includeClassifier) {
-      log('=== ViT classifier, isolated, $repeats run(s) ===');
+    for (final classifierId in classifiers) {
+      final info = classifierModelInfo(classifierId);
+      log('=== ${info.displayName}, isolated, $repeats run(s) ===');
       for (var i = 1; i <= repeats; i++) {
-        final classifier = RustClassifier();
+        final classifier = createClassifier(classifierId);
         final batch = patches?.take(classifyBatchSize).toList();
         final m = await _measureComponent(
-          component: 'ViT Classifier',
+          component: info.displayName,
           run: i,
           load: classifier.load,
           dispose: classifier.dispose,
@@ -352,6 +370,7 @@ class MemoryBenchmark {
         log('=== ${info.displayName}, full pipeline w/ phase tagging ===');
         final r = await measurePipelinePhases(
           modelId: id,
+          classifierId: pipelineClassifierId,
           imageBytes: sampleImage,
           onLog: (m) => log('  $m'),
         );
@@ -372,6 +391,7 @@ class MemoryBenchmark {
       samplingIntervalMs: samplingIntervalMs,
       segmentGroupSize: segmentGroupSize,
       classifyBatchSize: classifyBatchSize,
+      maxDim: maxDim,
       measurements: measurements,
       aggregates: aggregates,
       pipelineRuns: pipelineRuns,
@@ -391,14 +411,14 @@ class MemoryBenchmark {
 
   /// Reproduces the pipeline's own preprocessing so the patches fed to the
   /// models here are the same size and provenance as in production: decode,
-  /// downscale to maxDim 2000, then tile on the same 224/32 grid.
+  /// downscale to [maxDim] (0 = native resolution, no downscale), then tile
+  /// on the same 224/32 grid.
   List<img.Image> _preparePatches(Uint8List bytes, int count) {
     final decoded = img.decodeImage(bytes);
     if (decoded == null) return const [];
     var image = decoded;
-    const maxDim = 2000;
     final currentMax = max(image.width, image.height);
-    if (currentMax > maxDim) {
+    if (maxDim > 0 && currentMax > maxDim) {
       final scale = maxDim / currentMax;
       image = img.copyResize(
         image,
@@ -475,9 +495,10 @@ class MemoryBenchmark {
   Future<PipelineRunReport> measurePipelinePhases({
     required SegmentationModelId modelId,
     required Uint8List imageBytes,
+    ClassifierModelId classifierId = ClassifierModelId.vitBase,
     void Function(String message)? onLog,
   }) async {
-    final classifier = RustClassifier();
+    final classifier = createClassifier(classifierId);
     final segmenter = createSegmenter(modelId);
     await classifier.load();
     await segmenter.load();
@@ -486,7 +507,7 @@ class MemoryBenchmark {
     await probe.startSampling(intervalMs: samplingIntervalMs);
     final sw = Stopwatch()..start();
     final pipeline = RustPipeline(classifier: classifier, segmenter: segmenter, probe: probe);
-    final result = await pipeline.run(imageBytes, onLog: onLog);
+    final result = await pipeline.run(imageBytes, onLog: onLog, maxDim: maxDim);
     sw.stop();
     final samples = await probe.stopSampling();
 
@@ -494,6 +515,7 @@ class MemoryBenchmark {
     await segmenter.dispose();
 
     return PipelineRunReport(
+      classifierModel: classifierModelInfo(classifierId).displayName,
       segmenterModel: segmentationModelInfo(modelId).displayName,
       phases: MemoryProbe.analyzePhases(samples),
       totalMs: sw.elapsedMilliseconds,

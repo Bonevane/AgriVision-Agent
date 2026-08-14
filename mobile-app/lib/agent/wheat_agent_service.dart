@@ -47,10 +47,11 @@ class AgentTurnResult {
 /// get_weather_info (Nominatim + Open-Meteo), and web_search (DuckDuckGo
 /// HTML scrape, the most brittle of the four — no official API backs it).
 class WheatAgentService {
-  final RustClassifier classifier;
-  // Not final: HomeScreen swaps this in place when the user picks a
-  // different segmentation model, so the agent's analyze_wheat_image tool
-  // always uses whatever's currently selected in the Vision tab.
+  // Not final: HomeScreen swaps these in place when the user picks a
+  // different classifier/segmentation model, so the agent's
+  // analyze_wheat_image tool always uses whatever's currently selected in
+  // the Vision tab.
+  RustClassifier classifier;
   RustMaskSegmenter segmenter;
   final WheatRagService rag;
   final WeatherService _weather;

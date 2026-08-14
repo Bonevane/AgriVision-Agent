@@ -7,6 +7,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../benchmark/memory_benchmark.dart';
 import '../services/memory_probe.dart';
+import '../vision/classifier_models.dart';
 import '../vision/rust_pipeline.dart';
 import '../vision/segmentation_models.dart';
 
@@ -21,7 +22,13 @@ class BenchmarkTab extends StatefulWidget {
   /// than silently producing wrong numbers.
   final ValueListenable<bool> visionModelsLoaded;
 
-  const BenchmarkTab({super.key, required this.visionModelsLoaded});
+  /// Whichever classifier is currently active in the app-bar picker.
+  /// Pipeline-phase runs (one per selected segmenter) use this classifier --
+  /// isolated-component runs use whatever's checked in the classifier
+  /// selector below instead, independent of this.
+  final ClassifierModelId selectedClassifier;
+
+  const BenchmarkTab({super.key, required this.visionModelsLoaded, required this.selectedClassifier});
 
   @override
   State<BenchmarkTab> createState() => _BenchmarkTabState();
@@ -34,9 +41,11 @@ class _BenchmarkTabState extends State<BenchmarkTab> {
   final _logs = <String>[];
   final _scrollController = ScrollController();
   final _selected = <SegmentationModelId>{...SegmentationModelId.values};
+  final _selectedClassifiers = <ClassifierModelId>{...ClassifierModelId.values};
 
   int _repeats = 3;
   bool _includePipelinePhases = true;
+  bool _downscaleTo2000 = true;
   bool _running = false;
   BenchmarkReport? _report;
   String? _exportPath;
@@ -67,11 +76,13 @@ class _BenchmarkTabState extends State<BenchmarkTab> {
     });
     try {
       final sample = await rootBundle.load(_samplePath);
-      final benchmark = MemoryBenchmark(probe: _probe);
+      final benchmark = MemoryBenchmark(probe: _probe, maxDim: _downscaleTo2000 ? 2000 : 0);
       final report = await benchmark.run(
         models: SegmentationModelId.values.where(_selected.contains).toList(),
         sampleImage: sample.buffer.asUint8List(),
         repeats: _repeats,
+        classifiers: ClassifierModelId.values.where(_selectedClassifiers.contains).toList(),
+        pipelineClassifierId: widget.selectedClassifier,
         includePipelinePhases: _includePipelinePhases,
         onLog: _log,
       );
@@ -130,6 +141,20 @@ class _BenchmarkTabState extends State<BenchmarkTab> {
                     style: TextStyle(fontSize: 12),
                   ),
                 ),
+              _ClassifierSelector(
+                selected: _selectedClassifiers,
+                enabled: !_running,
+                onToggle: (id, on) =>
+                    setState(() => on ? _selectedClassifiers.add(id) : _selectedClassifiers.remove(id)),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Pipeline-phase runs use the currently active classifier '
+                '(${classifierModelInfo(widget.selectedClassifier).displayName}, app-bar picker) -- '
+                'isolated component runs above use whichever classifier(s) are checked.',
+                style: TextStyle(fontSize: 11, color: Colors.grey.shade600),
+              ),
+              const SizedBox(height: 8),
               _ModelSelector(
                 selected: _selected,
                 enabled: !_running,
@@ -161,11 +186,24 @@ class _BenchmarkTabState extends State<BenchmarkTab> {
                   ),
                 ],
               ),
+              CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                dense: true,
+                title: const Text(
+                  'Downscale to 2000px (production default) — uncheck for native resolution',
+                  style: TextStyle(fontSize: 12),
+                ),
+                value: _downscaleTo2000,
+                onChanged:
+                    _running ? null : (v) => setState(() => _downscaleTo2000 = v ?? true),
+              ),
               Row(
                 children: [
                   Expanded(
                     child: ElevatedButton.icon(
-                      onPressed: (_running || blocked || _selected.isEmpty) ? null : _run,
+                      onPressed: (_running || blocked || _selected.isEmpty || _selectedClassifiers.isEmpty)
+                          ? null
+                          : _run,
                       icon: const Icon(Icons.play_arrow),
                       label: const Text('Run benchmark'),
                     ),
@@ -227,6 +265,29 @@ class _BenchmarkTabState extends State<BenchmarkTab> {
           ),
         );
       },
+    );
+  }
+}
+
+class _ClassifierSelector extends StatelessWidget {
+  final Set<ClassifierModelId> selected;
+  final bool enabled;
+  final void Function(ClassifierModelId id, bool on) onToggle;
+
+  const _ClassifierSelector({required this.selected, required this.enabled, required this.onToggle});
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(
+      spacing: 6,
+      runSpacing: 0,
+      children: classifierModels.map((m) {
+        return FilterChip(
+          label: Text(m.displayName, style: const TextStyle(fontSize: 12)),
+          selected: selected.contains(m.id),
+          onSelected: enabled ? (on) => onToggle(m.id, on) : null,
+        );
+      }).toList(),
     );
   }
 }
@@ -327,7 +388,8 @@ class _ResultsTables extends StatelessWidget {
               dataRowMinHeight: 28,
               dataRowMaxHeight: 34,
               columns: const [
-                DataColumn(label: Text('Model', style: TextStyle(fontSize: 12))),
+                DataColumn(label: Text('Classifier', style: TextStyle(fontSize: 12))),
+                DataColumn(label: Text('Segmenter', style: TextStyle(fontSize: 12))),
                 DataColumn(label: Text('Classify peak', style: TextStyle(fontSize: 12))),
                 DataColumn(label: Text('Classify ms', style: TextStyle(fontSize: 12))),
                 DataColumn(label: Text('Segment peak', style: TextStyle(fontSize: 12))),
@@ -339,6 +401,7 @@ class _ResultsTables extends StatelessWidget {
                 final s = r.phase(RustPipeline.phaseSegment);
                 String mb(int? kb) => kb == null ? '-' : (kb / 1024).toStringAsFixed(1);
                 return DataRow(cells: [
+                  DataCell(Text(r.classifierModel, style: const TextStyle(fontSize: 12))),
                   DataCell(Text(r.segmenterModel, style: const TextStyle(fontSize: 12))),
                   DataCell(Text(mb(c?.nativeHeapPeakKb), style: const TextStyle(fontSize: 12))),
                   DataCell(Text('${c?.durationMs ?? 0}', style: const TextStyle(fontSize: 12))),

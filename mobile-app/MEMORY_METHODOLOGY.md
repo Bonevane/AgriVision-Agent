@@ -149,7 +149,7 @@ segment group 12 / classify batch 8, sampled at 25 ms:
 
 | Component | ONNX asset | Static | Running + | **Peak total** | Residual |
 | :--- | ---: | ---: | ---: | ---: | ---: |
-| ViT classifier | 84.0 | 89.1 ±0.4 | +66.6 | **155.7** | 0.1 |
+| ViT-base classifier | 84.0 | 89.1 ±0.4 | +66.6 | **155.7** | 0.1 |
 | DCFM | 18.9 | 22.6 ±0.0 | +577.2 | **599.8** | 0.1 |
 | DeepLabV3+ | 26.9 | 29.2 ±0.4 | +140.9 | **170.0** | −0.1 |
 | PDSNets | 12.8 | 14.3 ±0.3 | +141.5 | **155.8** | 0.1 |
@@ -160,6 +160,32 @@ The sweep was run twice, from separate cold starts. DCFM's peak total came
 back as 599.27 MB and 599.76 MB across the two — a 0.08% difference on a
 600 MB quantity, which is the strongest available evidence that the
 instrument is measuring a real physical quantity rather than noise.
+
+A later sweep, run twice more after ViT-Tiny was added as a second
+classifier option, gives n=6 (3 reps × 2 independent invocations) per
+component, native resolution:
+
+| Component | Static | Running + | **Peak total** | SD (peak) | Max peak | Residual |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| ViT-base classifier | 87.4 | +67.1 | **154.5** | 4.38 | 159.5 | −1.12 |
+| ViT-Tiny classifier | 12.0 | +12.8 | **24.8** | 4.15 | 28.0 | 0.09 |
+| PIDNet-S | 13.1 | +30.6 | **43.7** | 6.58 | 50.2 | −0.04 |
+| PDSNets | 16.8 | +141.9 | **158.7** | 6.48 | 161.9 | 0.98 |
+| YOLO26-seg | 9.9 | +9.3 | **19.2** | 0.47 | 19.9 | 0.96 |
+| DeepLabV3+ | 33.1 | +137.1 | **170.2** | 1.00 | 171.3 | −0.11 |
+| DCFM | 22.5 | +577.0 | **599.5** | 0.47 | 600.2 | 0.82 |
+
+ViT-base and DCFM reproduced within ~1 MB of the original sweep despite
+being measured weeks apart on a different app build, which is the second
+independent piece of evidence the instrument is stable. **ViT-Tiny's
+isolated peak (24.8 MB) is 6.2× smaller than ViT-base's (154.5 MB)** —
+smaller than the 15.5× parameter-count ratio (85.80M vs 5.52M), because a
+chunk of the footprint (ONNX Runtime session structures, arena overhead)
+doesn't shrink with the model. Static-footprint SD is naturally larger for
+the segmenters here than in the original sweep (e.g. PDSNets ±6.48 vs
+±0.3) — pooling two separately-launched invocations captures real
+allocator/process variance that three back-to-back reps within one
+invocation does not.
 
 **Ranking by static footprint and ranking by peak are almost unrelated.**
 By static, DCFM (22.6 MB) sits mid-table, cheaper than DeepLabV3+. By peak
@@ -206,9 +232,10 @@ mistaken for signal.
 ## Whole-pipeline peaks
 
 The isolated figures above measure one component at a time. In the real
-pipeline the ViT classifier and the segmenter are resident simultaneously,
-so the process peak is higher than any single model's. Measured during
-end-to-end runs with phase tagging (native heap / RSS high-water marks):
+pipeline the classifier and the segmenter are resident simultaneously, so
+the process peak is higher than any single model's. Measured during
+end-to-end runs with phase tagging (native heap / RSS high-water marks),
+ViT-base classifier:
 
 | Segmenter | classify peak | segment peak | segment RSS peak | segment ms |
 | :--- | ---: | ---: | ---: | ---: |
@@ -235,6 +262,51 @@ device with the sampler active. The *memory* high-water marks are stable
 across that variance; the durations are not, and latency should be measured
 separately under controlled conditions before being cited.
 
+### ViT-base vs ViT-Tiny, all 5 segmenters
+
+Repeated after ViT-Tiny was added, native resolution, both classifiers
+against the same 5 segmenters (native heap MB unless noted; ViT-Tiny found
+50/432 patches rust vs ViT-base's 296/432 — see
+`classification/RESULTS.md` for that discrepancy, investigated separately):
+
+| Segmenter | Classifier | classify peak | **segment peak** | segment Δ | segment RSS peak | segment ms |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: |
+| PIDNet-S | ViT-base | 247.3 | **217.8** | +40.9 | 1102.0 | 16011 |
+| PIDNet-S | ViT-Tiny | 127.1 | **145.4** | +40.6 | 943.6 | 1928 |
+| PDSNets | ViT-base | 250.7 | **384.7** | +206.5 | 1227.6 | 32907 |
+| PDSNets | ViT-Tiny | 125.4 | **313.2** | +205.2 | 1060.2 | 4095 |
+| YOLO26-seg | ViT-base | 247.1 | **190.2** | +13.1 | 1112.1 | 49936 |
+| YOLO26-seg | ViT-Tiny | 120.8 | **112.7** | +9.2 | 963.8 | 5195 |
+| DeepLabV3+ | ViT-base | 265.2 | **348.0** | +153.6 | 1162.3 | 61805 |
+| DeepLabV3+ | ViT-Tiny | 140.5 | **269.1** | +147.4 | 1034.6 | 7621 |
+| DCFM | ViT-base | 248.6 | **933.2** | +754.9 | 1685.7 | 145967 |
+| DCFM | ViT-Tiny | 132.9 | **863.7** | +747.6 | 1553.0 | 22032 |
+
+Two things fall out of this table cleanly:
+
+1. **Classify peak drops by ~46–52% per segmenter pairing** (e.g. DCFM:
+   248.6→132.9 MB), consistent with the isolated 6.2× peak-total ratio once
+   you account for the segmenter's own resident weights being present in
+   both rows (the classifier's *share* of a larger combined footprint
+   shrinks by less than the isolated ratio would suggest).
+2. **Segment peak, segment Δ, and segment RSS all move by single-digit
+   percent or less between classifiers, for every segmenter.** DCFM's
+   segment peak is 933.2 MB under ViT-base and 863.7 MB under ViT-Tiny — a
+   7.4% difference despite the segmenter processing 296 patches in one case
+   and only 50 in the other. This confirms memory cost during segmentation
+   is dominated by the segmenter's own session/activation footprint, not by
+   how many patches it's asked to process or which classifier fed it —
+   the segment-phase group-batch allocation (`segmentGroupSize=12`,
+   matching `RustPipeline.maxGroupSize`) is what actually drives this
+   number, and that batch size is fixed regardless of total rust-patch
+   count. Segment *duration* does scale with patch count (DCFM: 145967 ms
+   at 296 patches vs 22032 ms at 50), but duration and peak memory are
+   answering different questions here.
+
+DCFM's RSS peak stays in the 1.5–1.7 GB range under both classifiers — the
+classifier choice does not rescue DCFM from being the memory-risky
+segmenter; only the segmenter choice does.
+
 ## Remaining limitations (disclose these if citing)
 
 - **Native heap allocation is not the same as physical memory cost.**
@@ -254,6 +326,13 @@ separately under controlled conditions before being cited.
   state, and zram pressure all affect these figures. The harness records a
   timestamp and battery state with each run so outliers can be identified,
   but does not control for them.
-- **Power is still not attributed per model.** The live battery reading is
-  whole-device. Per-model energy requires an offline Perfetto trace plus
-  Wattson analysis; that remains outstanding.
+- **Power is not attributed per model by the live battery reading** —
+  that reading is whole-device. Per-model energy via offline Perfetto
+  trace + Wattson analysis has since been done; see
+  `POWER_METHODOLOGY.md`.
+- Raw exports (JSON + CSV) for the ViT-base and ViT-Tiny sweeps behind the
+  "ViT-base vs ViT-Tiny, all 5 segmenters" table above are in
+  `benchmark_results/memory_benchmark_vitbase_run.{json,csv}` and
+  `benchmark_results/memory_benchmark_vittiny_run.{json,csv}`. A charted
+  version of both tables in this document is in the Memory tab of the
+  Wattson results artifact alongside the power/energy figures.

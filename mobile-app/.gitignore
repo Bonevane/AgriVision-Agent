@@ -44,3 +44,11 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 /android/build/
+
+# Perfetto trace captures (Wattson power measurement scratch output --
+# hundreds of MB per capture, not meant to live in git; see
+# POWER_METHODOLOGY.md for how these are produced)
+*.perfetto-trace
+wattson_trace.cfg
+memory_benchmark_native_res.csv
+memory_benchmark_native_res.json

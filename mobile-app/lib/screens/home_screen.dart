@@ -4,6 +4,7 @@ import '../agent/wheat_agent_service.dart';
 import '../llm/gemma_service.dart';
 import '../rag/wheat_rag_service.dart';
 import '../services/memory_monitor.dart';
+import '../vision/classifier_models.dart';
 import '../vision/rust_classifier.dart';
 import '../vision/rust_mask_segmenter.dart';
 import '../vision/segmentation_models.dart';
@@ -21,7 +22,8 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMixin {
-  final _classifier = RustClassifier();
+  ClassifierModelId _selectedClassifier = ClassifierModelId.vitBase;
+  RustClassifier _classifier = createClassifier(ClassifierModelId.vitBase);
   SegmentationModelId _selectedModel = SegmentationModelId.dcfm;
   RustMaskSegmenter _segmenter = createSegmenter(SegmentationModelId.dcfm);
   final _gemma = GemmaService();
@@ -43,6 +45,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   final _visionModelsBusy = ValueNotifier<bool>(false);
 
   String _segmenterLabel(SegmentationModelId id) => '${segmentationModelInfo(id).displayName} Segmenter';
+  String _classifierLabel(ClassifierModelId id) => '${classifierModelInfo(id).displayName} Classifier';
 
   // Tabs whose content needs the ViT+segmenter sessions resident: Vision
   // (manual pipeline test) and Agent (analyze_wheat_image tool). Gemma Chat
@@ -87,7 +90,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     // making the "By component" breakdown's split between the two
     // essentially arbitrary, even though the combined total was still
     // roughly right.
-    await _memory.trackLoad('ViT Classifier', _classifier.load);
+    await _memory.trackLoad(_classifierLabel(_selectedClassifier), _classifier.load);
     await _memory.trackLoad(_segmenterLabel(_selectedModel), _segmenter.load);
     _visionModelsBusy.value = false;
     _visionModelsLoaded.value = true;
@@ -97,10 +100,37 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     if (!_visionModelsLoaded.value || _visionModelsBusy.value) return;
     _visionModelsBusy.value = true;
     await Future.wait([_classifier.dispose(), _segmenter.dispose()]);
-    _memory.markUnloaded('ViT Classifier');
+    _memory.markUnloaded(_classifierLabel(_selectedClassifier));
     _memory.markUnloaded(_segmenterLabel(_selectedModel));
     _visionModelsBusy.value = false;
     _visionModelsLoaded.value = false;
+  }
+
+  // Mirrors _switchSegmentationModel exactly, for the classifier instead of
+  // the segmenter. _agent.classifier is reassigned unconditionally so its
+  // analyze_wheat_image tool always uses whatever's currently selected.
+  Future<void> _switchClassifierModel(ClassifierModelId newId) async {
+    if (newId == _selectedClassifier || _visionModelsBusy.value) return;
+    final wasLoaded = _visionModelsLoaded.value;
+    _visionModelsBusy.value = true;
+    _visionModelsLoaded.value = false;
+
+    if (wasLoaded) {
+      await _classifier.dispose();
+      _memory.markUnloaded(_classifierLabel(_selectedClassifier));
+    }
+
+    setState(() {
+      _selectedClassifier = newId;
+      _classifier = createClassifier(newId);
+      _agent.classifier = _classifier;
+    });
+
+    if (wasLoaded) {
+      await _memory.trackLoad(_classifierLabel(newId), _classifier.load);
+    }
+    _visionModelsBusy.value = false;
+    _visionModelsLoaded.value = wasLoaded;
   }
 
   // Swaps out the active segmentation-model implementation. If the vision
@@ -153,6 +183,14 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         actions: [
           ValueListenableBuilder<bool>(
             valueListenable: _visionModelsBusy,
+            builder: (context, busy, _) => _ClassifierPickerButton(
+              selected: _selectedClassifier,
+              busy: busy,
+              onSelected: _switchClassifierModel,
+            ),
+          ),
+          ValueListenableBuilder<bool>(
+            valueListenable: _visionModelsBusy,
             builder: (context, busy, _) => _ModelPickerButton(
               selected: _selectedModel,
               busy: busy,
@@ -188,13 +226,82 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           VisionTab(
             classifier: _classifier,
             segmenter: _segmenter,
+            selectedClassifier: _selectedClassifier,
             selectedModel: _selectedModel,
             modelsLoaded: _visionModelsLoaded,
           ),
           ChatTab(gemma: _gemma, rag: _rag, memory: _memory),
           AgentTab(gemma: _gemma, rag: _rag, agent: _agent),
-          BenchmarkTab(visionModelsLoaded: _visionModelsLoaded),
+          BenchmarkTab(visionModelsLoaded: _visionModelsLoaded, selectedClassifier: _selectedClassifier),
         ],
+      ),
+    );
+  }
+}
+
+/// Lets the user pick which classifier (ViT-base, or the ViT-Tiny
+/// replacement candidate -- Lightweight-Models/classification/RESULTS.md)
+/// the pipeline and the agent's analyze_wheat_image tool use. Mirrors
+/// _ModelPickerButton exactly; swapping triggers
+/// HomeScreen._switchClassifierModel.
+class _ClassifierPickerButton extends StatelessWidget {
+  final ClassifierModelId selected;
+  final bool busy;
+  final ValueChanged<ClassifierModelId> onSelected;
+
+  const _ClassifierPickerButton({required this.selected, required this.busy, required this.onSelected});
+
+  @override
+  Widget build(BuildContext context) {
+    final info = classifierModelInfo(selected);
+    return PopupMenuButton<ClassifierModelId>(
+      enabled: !busy,
+      onSelected: onSelected,
+      tooltip: 'Classifier model',
+      itemBuilder: (context) => classifierModels.map((m) {
+        return PopupMenuItem<ClassifierModelId>(
+          value: m.id,
+          child: Row(
+            children: [
+              Icon(
+                m.id == selected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
+                size: 18,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(m.displayName, style: const TextStyle(fontWeight: FontWeight.w600)),
+                    Text(
+                      '${m.paramsM.toStringAsFixed(2)}M params · F1 ${m.f1.toStringAsFixed(3)} (native, quantized)',
+                      style: const TextStyle(fontSize: 11),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+      }).toList(),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (busy)
+              const SizedBox(
+                width: 14,
+                height: 14,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
+            else
+              const Icon(Icons.psychology, size: 18),
+            const SizedBox(width: 6),
+            Text(info.displayName, style: const TextStyle(fontSize: 13)),
+          ],
+        ),
       ),
     );
   }

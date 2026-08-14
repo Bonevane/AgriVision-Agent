@@ -1,0 +1,44 @@
+component,runs,static_mb,sd_static_mb,infer_delta_mb,peak_total_mb,max_peak_total_mb,infer_delta_rss_mb,residual_mb,load_ms,infer_ms
+ViT-Base (main),3,86.44,4.47,66.55,153.00,159.53,88.57,-2.00,323,1161
+ViT-Tiny,3,13.17,3.36,11.54,24.71,27.72,32.93,-0.09,199,239
+DCFM (baseline),3,22.44,0.29,576.69,599.13,599.54,589.53,-0.36,120,3659
+PDSNets,3,18.93,7.58,136.73,155.66,161.50,145.52,1.64,98,709
+PIDNet-S,3,14.36,3.56,27.77,42.14,50.21,62.18,-0.14,150,307
+DeepLabV3+,3,36.94,13.40,133.77,170.72,171.28,146.07,0.08,116,1169
+YOLO26-seg,3,10.10,0.32,8.83,18.93,19.24,68.76,0.15,174,744
+
+classifier_model,segmenter_model,phase,duration_ms,heap_baseline_mb,heap_peak_mb,heap_delta_mb,rss_peak_mb
+ViT-Base (main),DCFM (baseline),idle,0,178.2,178.2,0.0,616.8
+ViT-Base (main),DCFM (baseline),decode,1281,178.4,179.2,0.8,787.9
+ViT-Base (main),DCFM (baseline),patch,947,177.2,182.0,4.8,876.4
+ViT-Base (main),DCFM (baseline),classify,49393,178.3,248.6,70.4,938.5
+ViT-Base (main),DCFM (baseline),segment,145967,178.3,933.2,754.9,1685.7
+ViT-Base (main),DCFM (baseline),stitch,27,187.2,187.3,0.1,958.3
+ViT-Base (main),DCFM (baseline),overlay,6375,185.4,242.3,56.9,1100.9
+ViT-Base (main),PDSNets,idle,0,176.2,176.2,0.0,634.2
+ViT-Base (main),PDSNets,decode,3279,175.8,177.7,1.9,844.8
+ViT-Base (main),PDSNets,patch,2097,177.0,177.1,0.2,882.5
+ViT-Base (main),PDSNets,classify,122073,176.0,250.7,74.7,925.8
+ViT-Base (main),PDSNets,segment,32907,178.2,384.7,206.5,1227.6
+ViT-Base (main),PDSNets,stitch,28,179.3,179.3,0.0,936.1
+ViT-Base (main),PDSNets,overlay,6182,179.3,236.7,57.4,1089.6
+ViT-Base (main),PIDNet-S,idle,0,174.7,174.7,0.0,637.9
+ViT-Base (main),PIDNet-S,decode,3121,174.8,176.2,1.3,847.2
+ViT-Base (main),PIDNet-S,patch,2672,176.0,176.0,0.0,889.7
+ViT-Base (main),PIDNet-S,classify,121997,175.4,247.3,71.9,921.4
+ViT-Base (main),PIDNet-S,segment,16011,176.9,217.8,40.9,1102.0
+ViT-Base (main),PIDNet-S,stitch,29,177.6,177.6,0.0,1027.3
+ViT-Base (main),PIDNet-S,overlay,6161,177.6,234.8,57.1,1179.2
+ViT-Base (main),DeepLabV3+,idle,0,194.6,194.6,0.0,641.6
+ViT-Base (main),DeepLabV3+,decode,3139,194.8,195.3,0.5,838.1
+ViT-Base (main),DeepLabV3+,patch,2044,194.0,194.0,0.0,888.3
+ViT-Base (main),DeepLabV3+,classify,122702,193.3,265.2,71.9,948.8
+ViT-Base (main),DeepLabV3+,segment,61805,194.4,348.0,153.6,1162.3
+ViT-Base (main),DeepLabV3+,stitch,27,196.0,196.0,0.0,1020.0
+ViT-Base (main),DeepLabV3+,overlay,6150,196.0,253.2,57.2,1162.0
+ViT-Base (main),YOLO26-seg,decode,3187,175.7,177.1,1.3,810.7
+ViT-Base (main),YOLO26-seg,patch,2059,175.1,175.1,0.0,880.3
+ViT-Base (main),YOLO26-seg,classify,140738,174.7,247.1,72.4,908.6
+ViT-Base (main),YOLO26-seg,segment,49936,177.1,190.2,13.1,1112.1
+ViT-Base (main),YOLO26-seg,stitch,53,179.7,180.2,0.5,970.7
+ViT-Base (main),YOLO26-seg,overlay,8494,180.2,236.8,56.6,1130.7
