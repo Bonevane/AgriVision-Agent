@@ -14,6 +14,7 @@ factored out so it can be shared instead of duplicated across 4 files.
 import numpy as np
 import onnxruntime as ort
 import timm
+from torchvision import transforms as torchvision_transforms
 
 
 def _softmax(logits: np.ndarray) -> np.ndarray:
@@ -23,11 +24,25 @@ def _softmax(logits: np.ndarray) -> np.ndarray:
 
 def load_onnx_classifier(onnx_path: str, timm_model_name: str):
     """Returns (session, transform) -- transform resolved from the timm
-    model's own pretrained config, same as eval_classifier.py."""
+    model's own pretrained config, same as eval_classifier.py.
+
+    Matches classification/train.py's build_model_and_transforms() (post
+    resize/crop fix, Aug 2026): direct resize to the model's own target
+    size, own mean/std, no separate crop step -- NOT timm's own
+    is_training=False transform, which resizes up past the target size then
+    center-crops back down. See eval_classifier.py's matching comment for
+    why that crop step is wrong for patches already at the model's input
+    size. Scoring a fix-retrained checkpoint with the old crop transform
+    here would silently reintroduce the same train/eval mismatch."""
     ref_model = timm.create_model(timm_model_name, pretrained=False, num_classes=2)
     data_config = timm.data.resolve_data_config({}, model=ref_model)
-    transform = timm.data.create_transform(**data_config, is_training=False)
     del ref_model
+    target_size = data_config["input_size"][-1]  # square H==W for all 8 candidates
+    transform = torchvision_transforms.Compose([
+        torchvision_transforms.Resize((target_size, target_size), interpolation=torchvision_transforms.InterpolationMode.BICUBIC),
+        torchvision_transforms.ToTensor(),
+        torchvision_transforms.Normalize(mean=data_config["mean"], std=data_config["std"]),
+    ])
     session = ort.InferenceSession(str(onnx_path), providers=["CPUExecutionProvider"])
     return session, transform
 

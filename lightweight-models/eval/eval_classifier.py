@@ -34,6 +34,7 @@ import onnxruntime as ort
 import timm
 import torch
 from PIL import Image
+from torchvision import transforms as torchvision_transforms
 
 LIGHTWEIGHT_MODELS_ROOT = Path(__file__).resolve().parents[1]
 RESEARCH_ROOT = LIGHTWEIGHT_MODELS_ROOT.parent
@@ -70,8 +71,22 @@ def main():
     print(f"Resolving preprocessing for {args.timm_model}...", flush=True)
     ref_model = timm.create_model(args.timm_model, pretrained=False, num_classes=2)
     data_config = timm.data.resolve_data_config({}, model=ref_model)
-    transform = timm.data.create_transform(**data_config, is_training=False)
     del ref_model
+    # Matches classification/train.py's build_model_and_transforms() (post
+    # resize/crop fix, Aug 2026): direct resize to the model's own target
+    # size, own mean/std, no separate crop step. NOT timm's own
+    # is_training=False transform -- that resizes UP past the target size
+    # then center-crops back down, which is wrong for patches that already
+    # come out of nwrd_patch_dataset.py at exactly the model's input size.
+    # Scoring a fix-retrained checkpoint with the old crop transform here
+    # would silently reintroduce the same train/eval mismatch from the
+    # opposite direction.
+    target_size = data_config["input_size"][-1]  # square H==W for all 8 candidates
+    transform = torchvision_transforms.Compose([
+        torchvision_transforms.Resize((target_size, target_size), interpolation=torchvision_transforms.InterpolationMode.BICUBIC),
+        torchvision_transforms.ToTensor(),
+        torchvision_transforms.Normalize(mean=data_config["mean"], std=data_config["std"]),
+    ])
 
     print(f"Loading {'ONNX' if is_onnx else 'PyTorch'} weights: {weights_path}", flush=True)
     if is_onnx:

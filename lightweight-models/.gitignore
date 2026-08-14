@@ -11,9 +11,20 @@ classification/checkpoints*/
 checkpoints/
 results/
 
+# Trained checkpoints and ONNX exports living directly in segmentation/*/ or
+# classification/onnx_exports/ (not just under checkpoints*/) -- some are
+# 100MB-1GB+, over GitHub's hard per-file limit. Regenerable from training
+# scripts / export_onnx.py; not meant to live in git history.
+*.pth
+classification/onnx_exports/*.onnx
+
 # Python
 __pycache__/
 *.pyc
+.venv/
 
 # Ultralytics local settings / downloaded pretrained weights
 *.pt
+
+# macOS
+.DS_Store

@@ -61,6 +61,7 @@ import timm
 import torch
 import torch.nn as nn
 from torch.utils.data import DataLoader
+from torchvision import transforms
 
 from dataset import RustPatchClassificationDataset
 
@@ -83,13 +84,26 @@ def build_model_and_transforms(timm_model: str, pretrained: bool = True):
     # was fixed once, from the WHOLE patch, during offline preprocessing
     # (see hpc_training/preprocess.py) -- a "rust" patch cropped down to a
     # corner can easily show zero rust pixels while still being labeled
-    # rust, silently corrupting the label fresh every epoch. train_vit.py's
-    # own verified methodology uses a plain Resize+ToTensor with no random
-    # crop or color jitter, because augmentation diversity is already baked
-    # into the data once, offline (6 transforms per rust patch) -- it was
-    # never meant to be re-augmented on top at train time. Using the same
-    # deterministic eval-style transform for both here matches that.
-    transform = timm.data.create_transform(**data_config, is_training=False)
+    # rust, silently corrupting the label fresh every epoch.
+    #
+    # NOT timm's own is_training=False eval transform either: that resizes UP
+    # past the target size (e.g. 224 -> 248 for ViT-Tiny, 235 for EfficientViT,
+    # 284 for FastViT) then center-crops back down -- a resize-then-crop
+    # "test-time zoom" meant for raw images larger than the model's input
+    # size. Our patches are ALREADY exactly the model's target size (224x224,
+    # or 256x256 for FastViT) straight out of nwrd_patch_dataset.py's
+    # create_patches_original -- there's nothing to crop away, and doing it
+    # anyway measurably hurts: eval-time removal of just this crop step gave
+    # +0.004 to +0.050 F1 across all 8 candidates (ViT-Tiny: 0.698 -> 0.745,
+    # Aug 2026 session). Matches train_vit.py's own plain Resize+ToTensor (no
+    # crop) for the verified ViT-base retrain. Model's own mean/std are kept
+    # as-is -- only the crop is removed, not normalization.
+    target_size = data_config["input_size"][-1]  # square H==W for all 8 candidates
+    transform = transforms.Compose([
+        transforms.Resize((target_size, target_size), interpolation=transforms.InterpolationMode.BICUBIC),
+        transforms.ToTensor(),
+        transforms.Normalize(mean=data_config["mean"], std=data_config["std"]),
+    ])
     return model, transform, transform
 
 

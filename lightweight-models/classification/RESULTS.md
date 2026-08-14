@@ -46,12 +46,82 @@ separate `eval_classifier.py` run against the *test* split (10 different
 images, 3508 patches) — the only numbers directly comparable to the
 paper's Table 3 and to each other across checkpoints.
 
+**SECOND CONFIRMED BUG, now fixed (Aug 2026 session), affecting every result
+below except the "fix-retrained" rows in the section right after this one**:
+even after the `RandomResizedCrop` bug above was fixed, `train.py`'s
+`build_model_and_transforms()` still used `timm.data.create_transform(...,
+is_training=False)` for its (now-deterministic) transform. That eval-style
+timm transform doesn't just resize to the model's target size -- it resizes
+UP past it (e.g. 224 -> 248 for ViT-Tiny, 235 for EfficientViT, 284 for
+FastViT) then center-crops back down, a "test-time zoom" meant for raw
+images larger than the model's input. Every patch here is already exactly
+the model's target size straight out of `create_patches_original` -- there
+is nothing to crop away, and doing it anyway measurably hurts: an eval-time-
+only test (old checkpoints, transform swapped just at scoring time) found
++0.004 to +0.050 F1 across all 8 candidates. `train.py`'s
+`build_model_and_transforms()` now does a direct `Resize` to the model's own
+target size (own mean/std, bicubic, no crop) for both train and eval,
+matching `train_vit.py`'s plain `Resize+ToTensor` approach. **A second,
+independent copy of the same bug was found and fixed in the same session**:
+`eval/eval_classifier.py` and `eval/classifier_backend.py` (shared by all 4
+Table 4 scripts) each built their own transform the same buggy way,
+independently of `train.py` -- meaning even a checkpoint trained under the
+fixed pipeline would have been silently scored with the old mismatched
+crop transform. Both eval-side copies now match `train.py`'s fixed logic
+exactly. **Practical consequence of the eval-side bug**: this session's
+first fix-retrained-MobileNetV4 measurement (F1=0.565) was scored before
+this second bug was caught, and was wrong -- the correct, fixed-both-ends
+number is F1=0.604 (see next section).
+
 ## Training data
 
 Same verified `preprocess.py` pipeline used for the original ViT retrain:
 13,437 rust / 13,437 non-rust patches after augmentation + rebalancing
 (train), 95 rust / ~1831 non-rust (val, unaugmented) — exact match to the
 paper's Table 1 figures.
+
+## Resize/crop transform fix — full retrain results (Aug 2026)
+
+All 8 candidates retrained from scratch (50 epochs, `sgd` recipe, same
+hyperparameters as before) with the resize/crop fix in place on the HPC
+cluster, then scored with the also-now-fixed `eval_classifier.py`. Compared
+against (1) each candidate's pre-fix best F1 from the sections below, and
+(2) an eval-only estimate (old pre-fix checkpoints, just the crop step
+removed at scoring time -- no retrain) that turned out to be an unreliable
+predictor for 2 of the 8 candidates.
+
+| Candidate | Pre-fix F1 | Eval-only estimate | **Fix-retrained F1** | Δ vs pre-fix | Epoch |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| **ViT-Tiny/16** | 0.698 | 0.745 | **0.756** | **+0.058** | 10 |
+| ViT-Small/16 | 0.669 | 0.720 | 0.716 | +0.047 | 17 |
+| SwiftFormer-XS | 0.654 | 0.661 | 0.684 | +0.030 | 47 |
+| EfficientViT-B0 | 0.690 | 0.702 | 0.682 | −0.008 | 34 |
+| StarNet-S1 | 0.594 | 0.644 | 0.646 | +0.052 | 9 |
+| RepViT-M0.9 | 0.633 | 0.637 | 0.644 | +0.011 | 49 |
+| MobileNetV4-Small | 0.547 | 0.587 | 0.604 | +0.057 | 29 |
+| FastViT-T8 | 0.625 | 0.672 | 0.572 | −0.053 | 40 |
+
+(Precision/recall/accuracy for the fix-retrained checkpoints: ViT-Tiny
+0.844/0.686/91.4%; ViT-Small 0.795/0.652/89.9%; SwiftFormer 0.857/0.569/89.7%;
+EfficientViT 0.838/0.575/89.5%; StarNet 0.744/0.570/87.8%; RepViT
+0.879/0.509/89.1%; MobileNetV4 0.707/0.526/86.5%; FastViT 0.632/0.522/84.7%.
+All epoch numbers are from verified checkpoint metadata.)
+
+**New leader: ViT-Tiny/16 at F1=0.756**, up from a pre-fix best of 0.698 and
+now only 0.074 F1 behind the paper's ViT-base (0.830) -- the closest this
+project has gotten. **The eval-only estimate was not a reliable predictor of
+retrain outcomes for every candidate**: it correctly signaled direction for
+6/8, but EfficientViT (predicted +0.012, actual −0.008) and FastViT
+(predicted +0.048, actual **−0.053**) both got *worse* from a real retrain
+despite the crop-removal estimate predicting gains for both. FastViT's drop
+is large enough to put it in last place, below MobileNetV4 (previously the
+weakest candidate). Since the eval-only test only measures removing a
+mismatch penalty on an already-converged checkpoint, it can't capture how
+differently each architecture's optimization landscape behaves when trained
+under the new geometry from epoch 0 -- for EfficientViT and FastViT
+specifically, apparently worse. **ViT-Tiny is now the recommended
+classifier candidate** going forward, used for the updated Table 4 results
+below.
 
 ## EfficientViT-B0 (`efficientvit_b0.r224_in1k`, 2.13M params)
 
@@ -223,9 +293,32 @@ ViT-Tiny/ViT-Small.
 
 ## Best result per candidate so far
 
+**Superseded by the resize/crop fix retrain above (Aug 2026) -- kept below
+as the pre-fix historical record.** Current leaderboard:
+
 | Candidate | Best F1 | Accuracy | Checkpoint |
 | :--- | ---: | ---: | :--- |
-| **EfficientViT-B0** | **0.704** | 89.6% | Epoch 11 (sgd) |
+| **ViT-Tiny/16** | **0.756** | 91.4% | Epoch 10 (sgd, fix-retrained) |
+| ViT-Small/16 | 0.716 | 89.9% | Epoch 17 (sgd, fix-retrained) |
+| SwiftFormer-XS | 0.684 | 89.7% | Epoch 47 (sgd, fix-retrained) |
+| EfficientViT-B0 | 0.682 | 89.5% | Epoch 34 (sgd, fix-retrained) |
+| StarNet-S1 | 0.646 | 87.8% | Epoch 9 (sgd, fix-retrained) |
+| RepViT-M0.9 | 0.644 | 89.1% | Epoch 49 (sgd, fix-retrained) |
+| MobileNetV4-Small | 0.604 | 86.5% | Epoch 29 (sgd, fix-retrained) |
+| FastViT-T8 | 0.572 | 84.7% | Epoch 40 (sgd, fix-retrained) |
+
+**ViT-Tiny/16 is the recommended classifier candidate**: best F1, and
+architecturally identical to the paper's ViT-base (same attention-only
+transformer, no reparameterization to complicate ONNX quantization the way
+EfficientViT/RepViT/FastViT's fused branches do), just ~15.5x fewer
+parameters (5.52M vs 85.80M).
+
+Pre-fix historical record (superseded, epoch labels see individual caveats
+above):
+
+| Candidate | Best F1 | Accuracy | Checkpoint |
+| :--- | ---: | ---: | :--- |
+| EfficientViT-B0 | 0.704 | 89.6% | Epoch 11 (sgd) |
 | ViT-Tiny/16 | 0.692 | 88.7% | Epoch 5 (sgd) |
 | RepViT-M0.9 | 0.646 | 86.3% | Epoch 1 (adamw) |
 | ViT-Small/16 | 0.663 | 88.6% | Epoch 4 (sgd) |
@@ -234,7 +327,7 @@ ViT-Tiny/ViT-Small.
 | SwiftFormer-XS | 0.492 | 80.8% | 2-epoch smoke (only one tested) |
 | MobileNetV4-Small | 0.500 | 80.5% | 2-epoch smoke |
 
-EfficientViT-B0 leads by a clear margin, though its own trajectory turned
+EfficientViT-B0 led by a clear margin under this pre-fix data, though its own trajectory turned
 out noisier than first thought (peak at epoch 11, not a clean climb —
 epoch 29 fell back to 0.645, see its section above). Every other candidate's best result so
 far is still from very early training (epoch 1 or the original 2-epoch
@@ -277,6 +370,52 @@ quantization is not currently viable for EfficientViT/RepViT/FastViT** as classi
 (calibrated) quantization was not attempted and might behave differently, but wasn't pursued
 given EfficientViT is staying on fp32 ONNX for now regardless.
 
+**Note:** the table above predates the resize/crop fix and used a mix of pre-fix checkpoints (not
+all fully-verified epochs). Superseded by the full re-run below.
+
+## ONNX export & quantization -- all 8 candidates, fix-retrained (Aug 2026)
+
+Every candidate's fix-retrained `best.pth` (the same 8 checkpoints scored in the "Resize/crop
+transform fix" section above) exported to fp32 ONNX and quantized (QUInt8, same
+`quantize_dynamic` call as above), then scored with the fixed `eval_classifier.py`.
+
+| Candidate | fp32 ONNX F1 | Quantized F1 | Δ | Quantized P / R | Verdict |
+| :--- | ---: | ---: | ---: | :--- | :--- |
+| **ViT-Tiny/16** | 0.756 (exactly lossless) | **0.752** | −0.004 | 0.814 / 0.699 | Essentially free |
+| ViT-Small/16 | 0.716 (exactly lossless) | 0.687 | −0.029 | 0.800 / 0.602 | Small, real cost |
+| SwiftFormer-XS | 0.684 (exactly lossless) | 0.566 | −0.118 | 0.484 / 0.681 | Bounded degradation |
+| StarNet-S1 | 0.646 (exactly lossless) | 0.404 | −0.242 | 0.365 / 0.452 | Bounded degradation |
+| RepViT-M0.9 | 0.644 (exactly lossless) | 0.467 | −0.177 | 0.346 / 0.718 | Degraded, not full collapse |
+| EfficientViT-B0 | 0.682 (exactly lossless) | 0.301 | −0.381 | 0.210 / 0.532 | Collapse |
+| FastViT-T8 | 0.572 (exactly lossless) | 0.335 | −0.237 | 0.230 / 0.618 | Collapse |
+| MobileNetV4-Small | 0.604 (exactly lossless) | 0.325 | −0.279 | 0.194 / 0.993 | Collapse (near-constant "rust") |
+
+**Every fp32 ONNX export is exactly lossless again** -- each number matches its PyTorch Table 3
+score from the section above exactly, extending the pattern to all 8 fix-retrained checkpoints,
+no exceptions.
+
+**The reparameterization pattern from the pre-fix "best 4" batch holds, with one new data point.**
+ViT-Tiny and ViT-Small (plain ViT attention, no reparameterization) barely move --
+ViT-Tiny's −0.004 is the best quantization result of any classifier candidate measured so far,
+better even than StarNet's old "bounded degradation" case. EfficientViT and FastViT collapse
+again (precision ~0.21-0.23, recall ~0.53-0.62 -- a milder recall than the pre-fix batch's
+~0.89-0.95 but the same underlying signature: quantization pushes the decision boundary toward
+predicting "rust" almost everywhere). **New finding: MobileNetV4-Small also collapses**
+(precision=0.194, recall=0.993 -- the most extreme collapse of any candidate, worse than
+EfficientViT/FastViT), despite not being in the original three "explicitly reparameterized"
+architectures identified pre-fix (RepViT/FastViT RepMixer, EfficientViT's fused context module).
+MobileNetV4's UIB (Universal Inverted Bottleneck) blocks can include fused/reparameterizable conv
+variants depending on configuration -- plausible same mechanism, but this hasn't been confirmed
+by inspecting the actual exported graph the way the original three were, so treat "MobileNetV4 is
+reparameterized" as a hypothesis matching the empirical signature, not a verified fact yet.
+StarNet and SwiftFormer (both explicitly non-reparameterized) land in between -- real degradation
+but not collapse, matching their pre-fix behavior pattern.
+
+**Practical conclusion, updated: dynamic ONNX quantization is viable for ViT-Tiny and ViT-Small
+only**, of all 8 candidates tested. This is a strong additional point in ViT-Tiny's favor as the
+recommended classifier -- it's the one candidate where going quantized costs almost nothing on
+top of already being the most accurate.
+
 ## Table 4 (full pipeline) — EfficientViT-B0 (ep11, fp32 ONNX) as classifier
 
 Same Table 4 protocol as `eval_table4_rdm.py` (native resolution, `create_patches_original`
@@ -313,12 +452,70 @@ and the segmenters' relative ranking is unchanged (PDSNets > DeepLabV3+ > PIDNet
 regardless of classifier. Segmenter quantization stays essentially free (≤0.2 F1 points) even
 under this weaker classifier, consistent with the segmentation-only quantization findings.
 
+## Table 4 (full pipeline) — ViT-Tiny/16 (fix-retrained ep10, fp32 ONNX) as classifier
+
+Same Table 4 protocol as the EfficientViT section above (native resolution, `create_patches_original`
+patch grid, GT threshold >150, identical segmenter checkpoints: PDSNets ep7, PIDNet-S ep5,
+DeepLabV3+ ep12, YOLO26-seg final 100ep), classify step swapped to ViT-Tiny's fix-retrained
+(epoch 10) fp32 ONNX export -- exactly lossless vs. PyTorch (see Table 3 section above), so this
+is a clean substitution, run through both now-fixed `classifier_backend.py` and the 4 `eval_*.py`
+scripts.
+
+| Segmenter | Precision | Recall | **F1** | IoU | % of DCFM F1 (native) |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| DCFM (baseline, ep12) | 0.5791 | 0.6364 | **0.6064** | 0.4351 | 95.1% |
+| PDSNets (ep7) | 0.6753 | 0.5468 | **0.6043** | 0.4329 | 94.7% |
+| DeepLabV3+ (ep12) | 0.6885 | 0.5271 | **0.5971** | 0.4256 | 93.6% |
+| PIDNet-S (ep5) | 0.6507 | 0.5173 | **0.5764** | 0.4049 | 90.3% |
+| YOLO26-seg (100ep) | 0.7051 | 0.4208 | **0.5271** | 0.3578 | 82.6% |
+
+DCFM's row above was added later than the other four (`eval_table4_rdm.py` had no
+classifier-swap support until then -- added the same `--classifier-onnx`/`--classifier-timm-model`
+flags the other 4 `eval_*.py` scripts already had, routed through the same fixed
+`classifier_backend.py`; DCFM itself is still loaded/run exactly as in the original ViT-base
+protocol, only the classify step changes). Notably, ViT-Tiny flagged only 556/3508 test-set
+patches as rust vs. 684 ground-truth (81%) -- the same under-triggering seen on the mobile app's
+`wheat2.jpg` demo image (296 vs 50 patches for ViT-base vs ViT-Tiny), now confirmed on the full
+NWRD test set. F1 stays competitive anyway because DCFM correctly rejects many misclassified
+patches rather than blindly trusting the classifier label, the same compensation dynamic already
+documented for the original ViT-base pipeline (see Status.md's per-image `67.jpg` analysis).
+
+**ViT-Tiny beats EfficientViT as a classifier substitute on every segmenter**, and by a wide
+margin -- not a marginal edge:
+
+| Segmenter | F1 w/ ViT-base (orig) | F1 w/ EfficientViT | F1 w/ **ViT-Tiny** | Cost vs ViT-base (EfficientViT) | Cost vs ViT-base (**ViT-Tiny**) |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| DCFM | 0.638 | not run | **0.6064** | not run | **−0.032 (−4.9%)** |
+| PDSNets | 0.629 | 0.5724 | **0.6043** | −0.057 (−9.1%) | **−0.025 (−3.9%)** |
+| DeepLabV3+ | 0.618 | 0.5662 | **0.5971** | −0.052 (−8.4%) | **−0.021 (−3.4%)** |
+| PIDNet-S | 0.604 | 0.5426 | **0.5764** | −0.061 (−10.1%) | **−0.028 (−4.6%)** |
+| YOLO26-seg | 0.546 | 0.5079 | **0.5271** | −0.038 (−7.0%) | **−0.019 (−3.5%)** |
+
+Swapping ViT-base for ViT-Tiny costs each segmenter roughly **3.4-4.9%** of its Table 4 F1
+(DCFM at the high end) -- **less than half of EfficientViT's 7-10% cost** where EfficientViT was
+run at all -- consistent with ViT-Tiny's own Table 3 lead over EfficientViT (0.756 vs 0.682)
+after the resize/crop fix. Segmenter ranking is unchanged (DCFM > PDSNets > DeepLabV3+ > PIDNet-S
+> YOLO26-seg) regardless of classifier, same as under EfficientViT and ViT-base. **ViT-Tiny is
+now the recommended lightweight classifier for the full pipeline**, superseding EfficientViT in
+that role -- at ~15.5x fewer parameters than ViT-base (5.52M vs 85.80M) and no reparameterization
+to complicate future ONNX quantization attempts the way EfficientViT/RepViT/FastViT's fused
+branches do (see the quantization section above). Quantized-ViT-Tiny Table 4 numbers haven't been
+run yet -- see Caveats.
+
 ## Findings
 
-- **The paper's own baseline hasn't been approached yet.** Best result
-  (EfficientViT, F1=0.704) is 85% of the paper's ViT-base F1 (0.830) — real
-  progress, but a meaningful gap remains, and unlike EfficientViT the other
-  four candidates are well behind that.
+- **The paper's own baseline still hasn't been reached, but the gap has
+  closed significantly.** Current best (ViT-Tiny, fix-retrained, F1=0.756)
+  is 91% of the paper's ViT-base F1 (0.830), up from the pre-fix best of 85%
+  (EfficientViT, F1=0.704) — real progress, but a meaningful gap remains.
+- **The resize/crop transform fix helped 6 of 8 candidates but hurt 2**
+  (EfficientViT and FastViT both scored worse after a full retrain than
+  their pre-fix best, despite an eval-only estimate predicting gains for
+  both — see the dedicated section above). Removing a mismatch penalty on
+  an already-converged checkpoint doesn't reliably predict how an
+  architecture's optimization behaves when trained under the new geometry
+  from epoch 0 — worth re-checking with an eval-only estimate before
+  assuming a training fix will help every candidate the same way.
 - **Val loss and test F1 are decoupling under `adamw`, not just plateauing
   together.** RepViT epoch 6 had a *better* (lower) val_loss than epoch 1
   but a *worse* test F1 (0.601 vs 0.646) — direct evidence that continuing
@@ -367,3 +564,20 @@ under this weaker classifier, consistent with the segmentation-only quantization
   them at eval time -- future rows in this file are trustworthy; **rows
   logged before this fix should be treated as "epoch label unverified,"
   not as ground truth for training-curve shape.**
+- **ViT-Tiny hasn't been quantization-tested since becoming the recommended
+  candidate.** The dynamic-INT8 quantization table above only covers the
+  pre-fix "best 4" (EfficientViT/RepViT/FastViT/StarNet); ViT-Tiny wasn't
+  in that batch. Table 4 numbers above for ViT-Tiny are fp32 ONNX only --
+  no quantized row yet, so the "essentially free" quantization cost seen
+  for the segmenters themselves doesn't yet have a matching confirmed
+  number for a quantized ViT-Tiny classifier stage.
+- **Only 1 of 8 fix-retrained checkpoints (MobileNetV4) has independent
+  cross-verification that the training-side fix was actually in place
+  before the run that produced it** (`train.py`'s `build_model_and_transforms`
+  diff was reviewed and matched byte-for-byte, and the fix-retrained
+  MobileNetV4 checkpoint's own epoch/val_loss metadata is consistent with a
+  fresh run). The other 7 candidates' fix-retrained checkpoints were pulled
+  and scored on trust that the same cluster-side edit was in place for all
+  8 array-job tasks -- plausible given they share one `train.py` file and
+  one `sbatch` submission, but not independently confirmed per-candidate
+  the way MobileNetV4 was.

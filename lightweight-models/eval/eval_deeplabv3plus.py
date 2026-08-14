@@ -47,6 +47,14 @@ _image_transform = transforms.Compose([transforms.ToTensor(), transforms.Normali
 # Verbatim scaling math from Wheat-Agent-Backend/server_onnx.py's
 # resize_image_max_dim -- the verified mechanism behind Status.md's existing
 # 2000px-vs-3000px DCFM/ViT comparison. Production always uses LANCZOS.
+def desaturate_patch(patch: Image.Image) -> Image.Image:
+    """Strips hue/saturation, keeping only luminance -- replicated back to 3
+    channels so model input shape/normalization are unaffected. Used to test
+    whether a model's accuracy collapses without color, i.e. whether it's
+    effectively just a hue detector."""
+    return patch.convert("L").convert("RGB")
+
+
 def resize_image_max_dim(image: Image.Image, max_dim: int) -> Image.Image:
     width, height = image.size
     current_max = max(width, height)
@@ -102,7 +110,26 @@ def main():
         "2000 matches production's resize_image_max_dim default -- resizes BOTH image and mask "
         "identically before patching, LANCZOS (production's only filter).",
     )
+    parser.add_argument(
+        "--desaturate",
+        action="store_true",
+        help="Shorthand for --desaturate-classifier AND --desaturate-segmenter (both stages).",
+    )
+    parser.add_argument(
+        "--desaturate-classifier",
+        action="store_true",
+        help="Strip hue/saturation from patches before the classify step only (segment step still "
+        "sees full color). Isolates whether the classifier specifically depends on hue.",
+    )
+    parser.add_argument(
+        "--desaturate-segmenter",
+        action="store_true",
+        help="Strip hue/saturation from patches before the segment step only (classify step still "
+        "sees full color). Isolates whether DeepLabV3+ specifically depends on hue.",
+    )
     args = parser.parse_args()
+    desat_classifier = args.desaturate or args.desaturate_classifier
+    desat_segmenter = args.desaturate or args.desaturate_segmenter
     weights_path = (ORIGINAL_CWD / args.weights).resolve()
 
     alt_classifier = None
@@ -172,6 +199,8 @@ def main():
 
         coords = create_patches_original(image)
         patches = [image.crop((x, y, x + PATCH_SIZE, y + PATCH_SIZE)) for x, y in coords]
+        classify_patches = [desaturate_patch(p) for p in patches] if desat_classifier else patches
+        segment_patches = [desaturate_patch(p) for p in patches] if desat_segmenter else patches
         mask_patches = [mask.crop((x, y, x + PATCH_SIZE, y + PATCH_SIZE)) for x, y in coords]
 
         gt_binaries, gt_rust_flags = [], []
@@ -183,14 +212,14 @@ def main():
 
         if alt_classifier:
             session, transform = alt_classifier
-            rust_indices, _predictions = classify_patches_onnx(patches, session, transform, CONFIDENCE_THRESHOLD)
+            rust_indices, _predictions = classify_patches_onnx(classify_patches, session, transform, CONFIDENCE_THRESHOLD)
         else:
-            rust_indices, _predictions = backend.classify_patches_with_vit(patches, CONFIDENCE_THRESHOLD)
+            rust_indices, _predictions = backend.classify_patches_with_vit(classify_patches, CONFIDENCE_THRESHOLD)
 
         pred_binaries = [np.zeros((PATCH_SIZE, PATCH_SIZE), dtype=np.uint8) for _ in patches]
         for i in rust_indices:
             pred_binaries[i] = (
-                run_onnx_on_patch(ort_session, patches[i]) if is_onnx else run_on_patch(model, device, patches[i])
+                run_onnx_on_patch(ort_session, segment_patches[i]) if is_onnx else run_on_patch(model, device, segment_patches[i])
             )
 
         img_tp = img_fp = img_fn = img_tn = 0
