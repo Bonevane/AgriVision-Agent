@@ -116,7 +116,7 @@ class AugAttentionModule(nn.Module):
         attention_sort = torch.sort(attention_bmm, dim=-1, descending=True)[1]
         attention_sort = torch.sort(attention_sort, dim=-1)[1]
         #####
-        attention_positive_num = torch.ones_like(attention).cuda()
+        attention_positive_num = torch.ones_like(attention)
         attention_positive_num[attention_bmm < 0] = 0
         att_pos_mask = attention_positive_num.clone()
         attention_positive_num = torch.sum(attention_positive_num, dim=-1, keepdim=True).expand_as(attention_sort)
@@ -176,7 +176,7 @@ class AttLayer(nn.Module):
         # seeds = torch.gather(norm, 2, max_indices).unsqueeze(-1)
         x_w = x_w.unsqueeze(1)
         x_w_max = torch.max(x_w, -1).values.unsqueeze(2).expand_as(x_w)
-        mask = torch.zeros_like(x_w).cuda()
+        mask = torch.zeros_like(x_w)
         mask[x_w == x_w_max] = 1
         mask = mask.view(B, 1, H5, W5)
         seeds = norm0 * mask

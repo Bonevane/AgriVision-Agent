@@ -19,7 +19,7 @@ transformations = transforms.Compose([
     transforms.ToTensor()            
 ])
 
-test_ds = NWRD(root_dir="/scratch/wej36how/Datasets/NWRDProcessed/test/calssification", train=False, transform=transformations)
+test_ds = NWRD(root_dir="/media/tukl/aab43c5c-a42e-46d5-affb-0a14d0d1a0b8/tukl/Hirra_Anwar/NWRD_f/Dataset_June_24/EF_test/calssification", train=False, transform=transformations)
 
 
 test_loader = DataLoader(test_ds, batch_size=1, shuffle=False)
@@ -30,7 +30,7 @@ model.classifier = torch.nn.Linear(768,2)
 model.to(device)
 
 
-model_weights = torch.load('./22.pth') 
+model_weights = torch.load('./crossvit/nwrdf_15.pth') 
 model.load_state_dict(model_weights.state_dict())
 
 criterion = torch.nn.CrossEntropyLoss()
@@ -45,6 +45,10 @@ false_negatives = 0
 rust_dir = "./results/nwrd22/rust"
 fn_dir = "./results/nwrd22/fn"
 fp_dir = "./results/nwrd22/fp"
+
+os.makedirs(rust_dir, exist_ok=True)
+os.makedirs(fn_dir, exist_ok=True)
+os.makedirs(fp_dir, exist_ok=True)
 
 img_paths = test_ds.images
 count=0

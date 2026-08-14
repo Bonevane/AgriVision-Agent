@@ -64,8 +64,8 @@ class VGG_Backbone(nn.Module):
             nn.Linear(4096, 1000),
         )
         
-        # pre_train = torch.load(os.path.dirname(__file__) + '/vgg16-397923af.pth')
-        pre_train = torch.load("/scratch/wej36how/codes/DCFM-master/vgg16-397923af.pth")
+        vgg_path = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'vgg16-397923af.pth'))
+        pre_train = torch.load(vgg_path, map_location='cpu', weights_only=False)
         self._initialize_weights(pre_train)
 
     def forward(self, x):

@@ -1,0 +1,21 @@
+2026-07-15 17:50:07,251 INFO    MainThread:29160 [wandb_setup.py:_flush():81] Current SDK version is 0.28.0
+2026-07-15 17:50:07,252 INFO    MainThread:29160 [wandb_setup.py:_flush():81] Configure stats pid to 29160
+2026-07-15 17:50:07,252 INFO    MainThread:29160 [wandb_setup.py:_flush():81] Loading settings from environment variables
+2026-07-15 17:50:07,252 INFO    MainThread:29160 [wandb_init.py:setup_run_log_directory():725] Logging user logs to C:\Users\HP\Desktop\Projects\Research\Wheat-Agent-Backend\hpc_training\wandb\offline-run-20260715_175007-bljoto42\logs\debug.log
+2026-07-15 17:50:07,252 INFO    MainThread:29160 [wandb_init.py:setup_run_log_directory():726] Logging internal logs to C:\Users\HP\Desktop\Projects\Research\Wheat-Agent-Backend\hpc_training\wandb\offline-run-20260715_175007-bljoto42\logs\debug-internal.log
+2026-07-15 17:50:07,253 INFO    MainThread:29160 [wandb_init.py:init():768] calling init triggers
+2026-07-15 17:50:07,253 INFO    MainThread:29160 [wandb_init.py:init():773] wandb.init called with sweep_config: {}
+config: {'_wandb': {}}
+2026-07-15 17:50:07,253 INFO    MainThread:29160 [wandb_init.py:init():816] starting backend
+2026-07-15 17:50:09,824 INFO    MainThread:29160 [wandb_init.py:init():831] sending inform_init request
+2026-07-15 17:50:10,008 INFO    MainThread:29160 [wandb_init.py:init():836] backend started and connected
+2026-07-15 17:50:10,009 INFO    MainThread:29160 [wandb_init.py:init():906] updated telemetry
+2026-07-15 17:50:10,053 INFO    MainThread:29160 [wandb_init.py:init():929] communicating run to backend with 90.0 second timeout
+2026-07-15 17:50:10,059 INFO    MainThread:29160 [wandb_init.py:init():974] starting run threads in backend
+2026-07-15 17:50:10,400 INFO    MainThread:29160 [wandb_run.py:_console_start():2523] atexit reg
+2026-07-15 17:50:10,400 INFO    MainThread:29160 [wandb_run.py:_redirect():2373] redirect: wrap_raw
+2026-07-15 17:50:10,401 INFO    MainThread:29160 [wandb_run.py:_redirect():2442] Wrapping output streams.
+2026-07-15 17:50:10,401 INFO    MainThread:29160 [wandb_run.py:_redirect():2465] Redirects installed.
+2026-07-15 17:50:10,407 INFO    MainThread:29160 [wandb_init.py:init():1012] run started, returning control to user process
+2026-07-15 17:55:54,352 INFO    wandb-AsyncioManager-main:29160 [service_client.py:_forward_responses():122] Reached EOF.
+2026-07-15 17:55:54,352 INFO    wandb-AsyncioManager-main:29160 [mailbox.py:close():154] Closing mailbox, abandoning 0 handles.
