@@ -40,7 +40,7 @@ if not os.path.exists(UPLOAD_FOLDER):
 # )
 
 llm = ChatOllama(
-    model="llama3-groq-tool-use",
+    model="gemma4:e2b-it-qat",
     temperature=0.1
 )
 

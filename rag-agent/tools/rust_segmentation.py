@@ -59,7 +59,7 @@ def rust_segmentation_tool(image_path: str) -> str:
             logger.info(f"Sending image to segmentation endpoint: {SEGMENTATION_ENDPOINT}")
             
             # Make request to segmentation endpoint
-            response = requests.post(SEGMENTATION_ENDPOINT, files=files, data=data, timeout=60)
+            response = requests.post(SEGMENTATION_ENDPOINT, files=files, data=data, timeout=300)
             
             if response.status_code != 200:
                 error_msg = f"Segmentation API request failed with status code: {response.status_code}"

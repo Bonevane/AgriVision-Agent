@@ -10,6 +10,9 @@ chromadb
 # Google Gemini integration
 langchain-google-genai
 
+# Ollama integration
+langchain-ollama
+
 # Vector database and embeddings
 langchain-openai
 langchain-text-splitters

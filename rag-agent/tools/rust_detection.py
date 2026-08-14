@@ -48,7 +48,7 @@ def rust_detection_tool(image_path: str) -> str:
             logger.info(f"Sending image to classification endpoint: {CLASSIFICATION_ENDPOINT}")
             
             # Make request to classification endpoint
-            response = requests.post(CLASSIFICATION_ENDPOINT, files=files, data=data, timeout=60)
+            response = requests.post(CLASSIFICATION_ENDPOINT, files=files, data=data, timeout=300)
             
             if response.status_code != 200:
                 error_msg = f"Classification API request failed with status code: {response.status_code}"

@@ -30,3 +30,7 @@ env/
 
 # Folders
 downloads/
+uploads/
+
+# macOS
+.DS_Store
