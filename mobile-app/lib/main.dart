@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_gemma/flutter_gemma.dart';
-import 'package:flutter_gemma_embeddings/flutter_gemma_embeddings.dart';
 import 'package:flutter_gemma_litertlm/flutter_gemma_litertlm.dart';
 import 'package:flutter_gemma_rag_qdrant/flutter_gemma_rag_qdrant.dart';
 
@@ -11,7 +10,14 @@ void main() {
 
   FlutterGemma.initialize(
     inferenceEngines: const [LiteRtLmEngine()],
-    embeddingBackends: const [LiteRtEmbeddingBackend()],
+    // No embeddingBackends: embeddings run on MiniLM via onnxruntime
+    // (see rag/minilm_embedder.dart). flutter_gemma's LiteRT embedder is
+    // SentencePiece-only with Gemma token ids hardcoded, so a WordPiece model
+    // cannot load through it -- and EmbeddingGemma would need a gated download
+    // with an HF token baked into the binary.
+    //
+    // WheatRagService drives its own QdrantVectorStore so it can declare the
+    // FilterSchema the region gate depends on.
     vectorStore: QdrantVectorStore(),
   );
 

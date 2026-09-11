@@ -2,6 +2,8 @@ import 'dart:math';
 
 import 'package:flutter_gemma/flutter_gemma.dart';
 
+import 'minilm_embedder.dart';
+
 class ScrSegment {
   final String id;
   final String condensedContent;
@@ -20,12 +22,16 @@ class ScrSegment {
 /// finer-grained score. Shrinks prompt size without a separate re-ranker
 /// model.
 ///
-/// The paper windows over sentences; our corpus is CSV-derived
-/// "column: value" lines rather than prose, so windows are built over lines
-/// instead of punctuation-delimited sentences — that's the natural
-/// granularity of this data.
+/// Granularity is chosen per chunk. rag_v4 has two shapes:
+///   * prose rows (topic + a paragraph of claim text) -> window over SENTENCES,
+///     as the paper specifies;
+///   * structured table rows ("column: value" per line) -> window over LINES,
+///     which is the natural unit there.
+/// Windowing prose over lines would be a no-op (a paragraph is one line), and
+/// windowing a table row over sentences would merge unrelated fields, so the
+/// unit is selected from the chunk's own shape rather than fixed.
 class SelectiveContentReduction {
-  final EmbeddingModel embeddingModel;
+  final MiniLmEmbedder embeddingModel;
   const SelectiveContentReduction(this.embeddingModel);
 
   Future<List<ScrSegment>> reduce(
@@ -35,34 +41,29 @@ class SelectiveContentReduction {
     int contextPad = 1,
   }) async {
     final segments = <ScrSegment>[];
+    final shortChunks = <RetrievalResult>[];
 
     for (final doc in retrieved) {
-      final lines = doc.content
-          .split('\n')
-          .where((l) => l.trim().isNotEmpty)
-          .toList(growable: false);
+      final units = _segment(doc.content);
 
-      if (lines.length <= windowSize) {
-        // Too short to window meaningfully — keep the whole chunk.
-        segments.add(ScrSegment(
-          id: doc.id,
-          condensedContent: doc.content,
-          score: doc.similarity,
-        ));
+      if (units.length <= windowSize) {
+        // Too short to window. Score it the SAME way as a window rather than
+        // passing doc.similarity through: whole-document similarity and
+        // max-over-windows similarity are different distributions, and mixing
+        // them in one sort systematically ranks long chunks above short ones
+        // regardless of relevance.
+        shortChunks.add(doc);
         continue;
       }
 
       final windows = <String>[];
       final windowStarts = <int>[];
-      for (var i = 0; i + windowSize <= lines.length; i++) {
-        windows.add(lines.sublist(i, i + windowSize).join('\n'));
+      for (var i = 0; i + windowSize <= units.length; i++) {
+        windows.add(units.sublist(i, i + windowSize).join(' '));
         windowStarts.add(i);
       }
 
-      final windowEmbeddings = await embeddingModel.generateEmbeddings(
-        windows,
-        taskType: TaskType.retrievalDocument,
-      );
+      final windowEmbeddings = await embeddingModel.embedBatch(windows);
 
       var bestWindow = 0;
       var bestScore = double.negativeInfinity;
@@ -77,17 +78,50 @@ class SelectiveContentReduction {
       final start = windowStarts[bestWindow];
       final end = start + windowSize;
       final padStart = max(0, start - contextPad);
-      final padEnd = min(lines.length, end + contextPad);
+      final padEnd = min(units.length, end + contextPad);
 
       segments.add(ScrSegment(
         id: doc.id,
-        condensedContent: lines.sublist(padStart, padEnd).join('\n'),
+        condensedContent: units.sublist(padStart, padEnd).join(' '),
         score: bestScore,
       ));
     }
 
+    // Score the un-windowed chunks on the same scale before ranking.
+    if (shortChunks.isNotEmpty) {
+      final embeddings = await embeddingModel.embedBatch(
+        shortChunks.map((d) => d.content).toList(),
+      );
+      for (var i = 0; i < shortChunks.length; i++) {
+        segments.add(ScrSegment(
+          id: shortChunks[i].id,
+          condensedContent: shortChunks[i].content,
+          score: _cosineSimilarity(queryEmbedding, embeddings[i]),
+        ));
+      }
+    }
+
     segments.sort((a, b) => b.score.compareTo(a.score));
     return segments;
+  }
+
+  /// Splits a chunk into scoring units: lines for "column: value" table rows,
+  /// sentences for prose.
+  static List<String> _segment(String content) {
+    final lines = content
+        .split('\n')
+        .map((l) => l.trim())
+        .where((l) => l.isNotEmpty)
+        .toList(growable: false);
+    final looksTabular = lines.length > 2 &&
+        lines.where((l) => RegExp(r'^[a-z_]+:\s').hasMatch(l)).length >
+            lines.length / 2;
+    if (looksTabular) return lines;
+    return content
+        .split(RegExp(r'(?<=[.!?])\s+|\n'))
+        .map((s) => s.trim())
+        .where((s) => s.isNotEmpty)
+        .toList(growable: false);
   }
 
   double _cosineSimilarity(List<double> a, List<double> b) {
