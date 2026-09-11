@@ -21,11 +21,12 @@ Curation rules applied (see README.md for the rationale):
 """
 
 import csv
+import json
 import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
-FIELDS = ["id", "candidate_id", "topic", "content", "source_name",
+FIELDS = ["id", "category", "candidate_id", "topic", "content", "source_name",
           "source_url", "confidence", "region_scope", "transfers_to_pakistan"]
 
 # The deployment target is PAKISTAN. Much of the best-sourced material is Indian Punjab
@@ -239,12 +240,6 @@ CORPUS["epidemiology_races"] = [
      "High (fetched first-hand). Corrects the PstS1/PstS2 mix-up in rag_v3_cited, and resolves the apparent "
      "'East African origin' conflict noted on the lineages entry: PstS1 is the East African lineage and PstS2 is "
      "derived from it by mutation.", "Global"),
-    (142, "Global susceptibility shift",
-     "Stripe rust now threatens as much as 88 percent of the world's wheat production, a sharp increase driven by the "
-     "spread of aggressive, temperature-adapted races into regions that were previously too warm for the disease.",
-     ("Beddow et al. 2015, Nature Plants",
-      "https://www.nature.com/articles/nplants2015132"),
-     "High (figure confirmed via multiple independent reports of the paper; journal page login-gated)", "Global"),
     (143, "Why single-gene resistance does not last",
      "All-stage resistance genes provide strong early-stage protection from infection; however, due to strong "
      "selection pressure, new pathotypes appear rapidly that overcome these genes, making them often short-lived. In "
@@ -344,49 +339,9 @@ CORPUS["resistant_varieties_genes"] = [
      ("Review of APR genes in wheat (PMC9437451)", "https://pmc.ncbi.nlm.nih.gov/articles/PMC9437451/"),
      "High (gene clusters and their multi-pathogen partial resistance quoted verbatim, fetched first-hand. Replaces "
      "an UNSOURCED placeholder.)", "Global"),
-    (166, "Kenya/CIMMYT line Kasuku (triple rust resistance)",
-     "Kasuku, a high-yielding wheat variety from Kenya, was developed and released by CIMMYT in 2016 and by the Kenya "
-     "Agricultural and Livestock Research Organization (KALRO) in 2018. It stands out for triple rust resistance -- "
-     "leaf rust, stripe rust and stem rust -- across diverse environments in both Mexico and Kenya. A recombinant "
-     "inbred line population from Kasuku crossed with the triple-rust-susceptible line Apav#1 identified four major "
-     "resistance loci.",
-     ("Plants (MDPI) — Genetic Dissection of Triple Rust Resistance in Kasuku (PMC11990868)",
-      "https://pmc.ncbi.nlm.nih.gov/articles/PMC11990868/"),
-     "High (peer-reviewed source, cross-confirmed)", "Kenya, Mexico"),
-    (75, "New resistance source: Pakistani landrace PI 388060",
-     "Fifty wheat landraces were evaluated against eight stripe rust races from different areas of Pakistan at the "
-     "seedling stage, and the landrace PI 388060 -- originating from Punjab, Pakistan -- was identified as resistant "
-     "to all of these races. It is a candidate source of new resistance for breeding programmes rather than a variety "
-     "a farmer can plant today.",
-     ("New source of resistance to stripe rust in wheat landrace PI388060",
-      "https://www.researchgate.net/publication/336818053_New_source_of_resistance_to_stripe_rust_in_wheat_landrace_PI388060_originated_from_Punjab_Pakistan"),
-     "Medium (recovered via search snippet; publisher page returned 403)", "Pakistan"),
-    (121, "Gene pyramiding as a breeding strategy",
-     "Single all-stage resistance genes provide strong early-stage protection, but under strong selection pressure "
-     "new pathotypes appear rapidly that overcome them, making them often short-lived. Adult-plant resistance genes "
-     "instead provide partial but long-lasting resistance, which makes them more durable and valuable. Modern "
-     "durable-resistance breeding therefore stacks several loci in one variety: the Kenyan/CIMMYT variety Kasuku, for "
-     "example, carries four major loci -- QLrYrSr.cim-1BL (Lr46/Yr29/Sr58), QLrYr.cim-2AS (Yr17/Lr37), "
-     "QLrYr.cim-3AL and QLrYrSr.cim-6AL. Genetic resistance costs the farmer nothing extra at the point of use; it is "
-     "carried in the seed.",
-     PLANTS26,
-     "High (durability rationale quoted verbatim from PMC13074340; the Kasuku loci are quoted from PMC11990868, both "
-     "fetched first-hand. Replaces an UNSOURCED placeholder.)", "Global"),
 ]
 
 CORPUS["varieties_regional"] = [
-    # --- Pakistan / South Asia (target region) ---
-    (71, "Pakistan: PARC-developed wheat varieties",
-     "The Pakistan Agricultural Research Council (PARC) has contributed to the development of wheat varieties "
-     "including Saryab-92, Kohsar-95, Margalla-99, Wafaq-01, NARC-2009, Tejaban-10, NARC-2011 and Pakistan-2013. Note "
-     "that this is a list of PARC-developed varieties; it is not by itself a statement that each one is currently "
-     "resistant to stripe rust, which must be checked against current local race surveys.",
-     PK_OVERVIEW, "Medium (search snippet; publisher page 403). Resistance NOT asserted beyond source.", "Pakistan"),
-    (72, "Pakistan: recommended varieties for irrigated Punjab",
-     "For the irrigated area of Punjab, Pakistan, PARC has recommended wheat varieties including Uqaab-2000, "
-     "Farid-2006, Mairag-2008 (also written Mairaj-2008) and Lasani-2008. As above, this reflects a recommendation "
-     "list rather than a verified current stripe rust rating for each variety.",
-     PK_OVERVIEW, "Medium (search snippet; publisher page 403)", "Punjab, Pakistan (irrigated)"),
     (73, "Pakistan: BARS-09 for rainfed (barani) Punjab",
      "BARS-09 (line 99FJ03) is a high yielding, rust resistant wheat variety for rainfed areas of Punjab, Pakistan, "
      "developed at the Barani Agricultural Research Station, Fatehjang. It was found resistant to both yellow and "
@@ -497,13 +452,6 @@ CORPUS["varieties_regional"] = [
      "Fund. Two further resistant lines from ICARDA were released in Ethiopia in 2011.",
      CIMMYT_ETH, "High (full article fetched and confirmed)", "Ethiopia"),
     # --- CIMMYT international germplasm (corrected legacy rows) ---
-    (94, "CIMMYT: Attila",
-     "Attila is a CIMMYT spring wheat derived from Seri M82 and a sister line to PBW 343. It is well documented as a "
-     "carrier of the 2NS/2AS translocation from Aegilops ventricosa, which carries Lr37, Yr17 and Sr38 together as a "
-     "linked block.",
-     ("Variety and translocation record (PMC7680939)",
-      "https://pmc.ncbi.nlm.nih.gov/articles/PMC7680939/"),
-     "High (gene claim verified; release year not independently pinned)", "Global / CIMMYT germplasm"),
     (95, "CIMMYT: Pavon 76 carries the Lr46/Yr29 slow-rusting locus",
      "In QTL mapping of Pavon 76, SSR marker barc80 mapped to the 1B linkage group; barc80 was earlier reported to be "
      "linked to the adult plant resistance gene Lr46 located on chromosome 1BL. Lr46/Yr29/Pm39 is a pleiotropic gene "
@@ -555,13 +503,6 @@ CORPUS["varieties_regional"] = [
      "my own earlier draft's Lr34/Yr18 claim -- the OSU page names no resistance genes at all, and rates stripe rust "
      "resistance as intermediate rather than resistant.",
      "United States (southern Great Plains)"),
-    (84, "North America: Glenn",
-     "Glenn is a hard red spring wheat released by North Dakota State University in 2005. Its documented leaf rust "
-     "gene is Lr21 (with Sr33 in repulsion). Earlier entries claiming Lr16/Lr23/Yr5/Sr24 were incorrect; no stripe "
-     "rust (Yr) gene is documented for Glenn.",
-     ("Registration of 'Glenn' wheat",
-      "https://www.researchgate.net/publication/43287913_Registration_of_'Glenn'_wheat"),
-     "High (institution and year confirmed exactly; genes corrected)", "United States (northern Plains)"),
     (80, "North America: TAM 112 is susceptible to stripe rust",
      "TAM 112 (Reg. No. CV-1101, PI 643143), a hard red winter wheat, was developed and released by Texas A&M "
      "AgriLife Research in 2005. Based on natural field infection across 2007-2011, TAM 112 is susceptible to stripe "
@@ -1278,6 +1219,45 @@ CORPUS["pakistan_agronomy"] = [
       "Faisalabad)",
       "https://sabraojournal.org/wp-content/uploads/2023/06/SABRAO-J-Breed-Genet-55-3-749-759-MS22-168.pdf"), "High (fetched first-hand). Confirms that the Cobb's scale rows in this corpus are the correct scale for "
      "interpreting Pakistani variety data.", "Pakistan"),
+    (275, "Pakistan: Akbar-2019 -- the dominant irrigated Punjab variety",
+     "Akbar-2019 was approved in 2019 and developed by the Wheat Research Institute, Ayub Agricultural Research "
+     "Institute (AARI), Faisalabad, for irrigated areas of Punjab, Pakistan. Rust resistance index (RRI) is 7.42 "
+     "against yellow rust and 8.97 against leaf rust -- both above the desirable threshold of 7. It matures in "
+     "140-145 days, is medium tall (115-120 cm), semi-erect with a tapering head and whitish straw colour, and has "
+     "good tillering capacity (380-430 tillers/m2). Grain quality: 1000-kernel weight 40-42 g, protein 12.5-14.9%, "
+     "starch 53.7-55.8%, gluten 25.0-30.0%. It out-yielded checks Faisalabad-08 by 1.44% and Galaxy-13 by 4.28% in "
+     "provincial trials (2015-16), and Faisalabad-08 by 7.05% (2016-17) and 1.40% (2017-18) nationally.",
+     ("Journal of Agricultural Research — AKBAR-2019: a new high yielding and rust resistant bread wheat variety "
+      "for irrigated areas of Punjab, Pakistan (Wheat Research Institute, AARI Faisalabad)",
+      "http://jaragri.com/jar/index.php/jar/article/view/263"),
+     "High (fetched first-hand). PAKISTAN-NATIVE and the highest-value variety row in this corpus -- Akbar-2019 is "
+     "reported to cover a very large share of Pakistan's wheat area. Its RRI of 7.42 for yellow rust is directly "
+     "comparable with BARS-09's, using the same index documented elsewhere in this corpus. The source lists test "
+     "weight as '71.4-76.4 kg/ha', which is almost certainly kg/hl (hectolitre weight) mis-stated in the original; "
+     "it is omitted here rather than reproduced.", "Irrigated Punjab, Pakistan"),
+    (276, "Pakistan: Dilkash-20 -- durable adult-plant rust resistance",
+     "Dilkash-20 was developed by the Wheat Research Institute (WRI), Faisalabad, and approved by the Punjab Seed "
+     "Council for general cultivation. It is medium height (105-115 cm), semi-erect, produces about 425 tillers per "
+     "m2, takes 119 days to heading and 145-150 days to maturity. It possesses effectual, durable resistance against "
+     "brown and yellow rusts based on ADULT PLANT RESISTANCE genes -- the durable kind rather than short-lived "
+     "all-stage resistance. It out-yielded Faisalabad-08 and Punjab-11 by 10.86% and 10.40% in station trials, a "
+     "check by 4.06% provincially, and checks by 17.40% and 12.03% in national trials (2018-19 and 2019-20).",
+     ("SABRAO J. Breed. Genet. — DILKASH-20: a newly approved wheat variety recommended for Punjab, Pakistan, "
+      "with supreme yielding potential and disease resistance (Wheat Research Institute, Faisalabad)",
+      "https://sabraojournal.org/dilkash-20-newly-approved-wheat-variety-recommended-punjab-pakistan-supreme-yielding-potential-disease-resistance/"),
+     "High (fetched first-hand). PAKISTAN-NATIVE. Note the variety is named Dilkash-20 but the source gives Punjab "
+     "Seed Council approval as 2023 -- likely the candidate-line year versus the approval year; both are recorded "
+     "rather than reconciled. No numeric RRI is given in the source.", "Punjab, Pakistan"),
+    (277, "Pakistan: the check varieties, and what they signal",
+     "Pakistani national and provincial wheat yield trials measure new candidates against a standing set of check "
+     "varieties: Faisalabad-08 (the most frequently used), Galaxy-13, Punjab-11, Ghazi-19 and Pak-13. A variety "
+     "being used as a check means it is the incumbent being replaced, not that it is currently recommended. "
+     "Faisalabad-08 in particular appears as the check in the Akbar-2019, Dilkash-20 and MH-21 release papers alike, "
+     "and separate field studies record it under heavy yellow rust pressure -- so a farmer still growing "
+     "Faisalabad-08 should treat replacement as the live question.",
+     ("Composed from the Akbar-2019, Dilkash-20 and MH-21 release papers, all read first-hand", ""),
+     "High as a synthesis; each underlying variety row is independently verified. Useful because it converts a list "
+     "of trial checks into an actionable signal about which varieties are ageing out.", "Punjab, Pakistan"),
     (274, "Pakistan: current released varieties and the Faisalabad-08 benchmark",
      "The Wheat Research Institute, AARI Faisalabad has released varieties including Anaj-17, Akbar-19, Dilkash-20, "
      "Subhani-21, MH-21 and Arooj-2022. Faisalabad-08 remains the standard CHECK variety in Pakistani national and "
@@ -1473,6 +1453,29 @@ REJECTED = [
      "unsupported, and a durum with no stripe rust data earns no place in this corpus."),
 ]
 
+# Closed out after the verification pass: these five could not be sourced and
+# were rejected on the user's go-ahead rather than left quarantined indefinitely.
+REJECTED += [
+    (142, "v3_cited", "Global susceptibility shift (88% of world wheat)", "Unverifiable in the cited paper",
+     "Beddow et al. 2015 (Nature Plants) is login-gated and was not among the supplied PDFs; the 88% figure is "
+     "widely requoted but was never seen in the paper itself. The corpus already carries verified global loss "
+     "figures (5.47 Mt / USD 979M per year; the 3.2%/62.7% exposure split) that serve the same purpose."),
+    (71, "v4_new", "Pakistan: PARC-developed wheat varieties", "Source unreachable + superseded",
+     "ResearchGate 403 throughout. Superseded by Qamar et al. 2014 (Pak. J. Bot. 46(2)), supplied as a PDF and "
+     "verified, which gives marker-confirmed Lr34/Yr18 carriers for Pakistan -- strictly better than an "
+     "unqualified list of released variety names."),
+    (72, "v4_new", "Pakistan: recommended varieties for irrigated Punjab", "Source unreachable + superseded",
+     "Same ResearchGate source and same situation as candidate 71; likewise superseded by the Pak. J. Bot. "
+     "marker data and by the Pakistani variety table (Akbar-2019, Dilkash-20, MH-21, BARS-09)."),
+    (94, "v1_v2_variety", "CIMMYT: Attila", "Source not machine-readable",
+     "CROPSCI-57-02-789.pdf is image-based; text extraction returns binary noise and no OCR was available. "
+     "Attila is CIMMYT germplasm not grown in the target region, so the row was not worth an OCR pass."),
+    (84, "v1_v2_variety", "North America: Glenn", "No gene data located",
+     "No Glenn registration was among the supplied PDFs. The prior finding stands and is recorded in this file: "
+     "Glenn is documented for Lr21, not the Lr16/Lr23/Yr5/Sr24 claimed in rag_v1/v2, and no Yr gene is "
+     "documented for it. Not grown in the target region."),
+]
+
 # Candidates folded into another kept entry rather than carried as their own row.
 MERGED = [
     (59, "WSU/USDA-ARS stripe rust forecasting programme", "monitoring_forecasting_01",
@@ -1515,7 +1518,7 @@ VERIFIED_SOURCES = {
 
 
 # Candidates verified from the PDFs supplied in Content/ and extracted locally.
-PDF_VERIFIED = {270, 271, 272, 273, 274, 129, 63, 75, 102, 73, 97, 79, 62, 100, 95, 81, 200, 201, 202, 203, 204, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 250, 251, 252, 253, 230, 231, 232, 233, 234, 235, 240, 241, 242, 243, 244, 245, 246, 260, 261, 262, 263, 264, 265, 266}
+PDF_VERIFIED = {270, 271, 272, 273, 274, 275, 276, 277, 129, 63, 75, 102, 73, 97, 79, 62, 100, 95, 81, 200, 201, 202, 203, 204, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 250, 251, 252, 253, 230, 231, 232, 233, 234, 235, 240, 241, 242, 243, 244, 245, 246, 260, 261, 262, 263, 264, 265, 266}
 
 
 def _is_verified(url):
@@ -1525,11 +1528,74 @@ def _is_verified(url):
     return any(key.startswith(v) or v in key for v in VERIFIED_SOURCES)
 
 
+
+# ---------------------------------------------------------------------------
+# Stable id allocation.
+#
+# Ids must never change once published: an eval set references them for
+# context_recall, and the app surfaces them as citations. Deriving an id from
+# ANYTHING contextual -- row position, position among same-candidate rows,
+# category membership -- means the id moves when an unrelated row is added,
+# quarantined, rejected or recategorised. Both earlier schemes had this bug.
+#
+# So ids are allocated once, from a registry keyed on data intrinsic to the
+# row (its staging candidate_id plus its topic), and persisted. Serials are
+# never reused, so a retired id cannot silently come back pointing at
+# different content.
+# ---------------------------------------------------------------------------
+REGISTRY_PATH = os.path.join(HERE, "id_registry.json")
+
+
+def _norm_topic(t):
+    return " ".join(t.lower().split())
+
+
+def _load_registry():
+    if not os.path.exists(REGISTRY_PATH):
+        return {"next_serial": 1, "ids": {}}
+    with open(REGISTRY_PATH, encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def _save_registry(reg):
+    reg["ids"] = dict(sorted(reg["ids"].items(), key=lambda kv: kv[1]))
+    with open(REGISTRY_PATH, "w", encoding="utf-8") as fh:
+        json.dump(reg, fh, indent=2, ensure_ascii=False)
+        fh.write("\n")
+
+
+def _allocate(reg, cand, topic, claimed, stats):
+    """Return the stable id for this row, allocating one if it is new."""
+    key = f"{cand}|{_norm_topic(topic)}"
+    if key in reg["ids"]:
+        claimed.add(key)
+        return reg["ids"][key]
+    # Topic was probably reworded: adopt an unclaimed registered entry for the
+    # same candidate_id rather than burning a new serial and breaking refs.
+    for k, v in reg["ids"].items():
+        if k.split("|", 1)[0] == str(cand) and k not in claimed:
+            reg["ids"].pop(k)
+            reg["ids"][key] = v
+            claimed.add(key)
+            stats["adopted"].append((v, topic))
+            return v
+    serial = reg["next_serial"]
+    reg["next_serial"] = serial + 1
+    rid = f"rv4_{serial:04d}"
+    reg["ids"][key] = rid
+    claimed.add(key)
+    stats["new"].append((rid, topic))
+    return rid
+
+
 def write_corpus():
     """Verified rows go to the corpus files. Everything else is quarantined to
     pending_verification.csv so it cannot be ingested by accident."""
     manifest = []
     pending = []
+    reg = _load_registry()
+    claimed = set()
+    stats = {"new": [], "adopted": []}
     for name, rows in CORPUS.items():
         path = os.path.join(HERE, f"{name}.csv")
         kept = 0
@@ -1539,7 +1605,8 @@ def write_corpus():
             for i, (cand, topic, content, src, conf, scope) in enumerate(rows, start=1):
                 src_name, src_url = src
                 rec = {
-                    "id": f"{name}_{i:02d}",
+                    "id": _allocate(reg, cand, topic, claimed, stats),
+                    "category": name,
                     "candidate_id": cand,
                     "topic": topic,
                     "content": " ".join(content.split()),
@@ -1555,6 +1622,15 @@ def write_corpus():
                 else:
                     pending.append(rec)
         manifest.append((name, kept))
+
+    retired = [k for k in reg["ids"] if k not in claimed]
+    _save_registry(reg)
+    if stats["new"]:
+        print(f"  id registry: {len(stats['new'])} new id(s) allocated")
+    if stats["adopted"]:
+        print(f"  id registry: {len(stats['adopted'])} id(s) kept across a topic reword")
+    if retired:
+        print(f"  id registry: {len(retired)} id(s) RETIRED (row gone) - serials not reused")
 
     with open(os.path.join(HERE, "pending_verification.csv"), "w",
               newline="", encoding="utf-8") as fh:
