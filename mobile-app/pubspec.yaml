@@ -39,8 +39,8 @@ dependencies:
   image_picker: ^1.2.3
   image: ^4.9.1
   flutter_gemma_litertlm: ^1.0.2
-  flutter_gemma_embeddings: ^1.0.1
   flutter_gemma_rag_qdrant: ^1.1.0
+  crypto: ^3.0.3
   csv: ^8.0.0
   path_provider: ^2.1.6
   http: ^1.6.0
@@ -48,6 +48,8 @@ dependencies:
   geolocator: ^14.0.3
 dev_dependencies:
   flutter_test:
+    sdk: flutter
+  integration_test:
     sdk: flutter
 
   # The "flutter_lints" package below contains a set of recommended lints to
@@ -77,9 +79,12 @@ flutter:
     - assets/models/pidnet_quantized_mobile.onnx
     - assets/models/deeplabv3plus_quantized_mobile.onnx
     - assets/models/yolo26seg_quantized_mobile.onnx
+    - assets/models/minilm_l6_v2_qint8.onnx
     - assets/samples/wheat2.jpg
-    - assets/rag/wheat_rust_treatment_expanded.csv
-    - assets/rag/wheat_varieties_expanded.csv
+    # rag_v4 corpus (Wheat-Agent/Dataset/rag_v4) - directory asset, picks up
+    # every CSV so adding a category file needs no pubspec change.
+    - assets/rag/minilm_vocab.txt
+    - assets/rag/v4/
   # - images/a_dot_burr.jpeg
   #   - images/a_dot_ham.jpeg
 

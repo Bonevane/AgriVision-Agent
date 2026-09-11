@@ -92,7 +92,7 @@ class _ChatTabState extends State<ChatTab> {
     });
     try {
       await widget.memory.trackLoad(
-        'EmbeddingGemma (RAG)',
+        'MiniLM-L6-v2 (RAG)',
         () => widget.rag.ensureReady(
           onLog: (m) => setState(() => _ragStatus = m),
         ),
