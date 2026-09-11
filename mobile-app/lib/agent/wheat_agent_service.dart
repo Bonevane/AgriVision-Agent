@@ -336,21 +336,51 @@ class WheatAgentService {
         }
 
       case 'get_weather_info':
-        final location = args['location']?.toString() ?? '';
+        var location = args['location']?.toString().trim() ?? '';
+        // A small on-device model often fills an optional argument with a
+        // placeholder rather than omitting it. Geocoding "current location"
+        // through Nominatim returns nonsense or nothing, so treat these as
+        // "use the device" instead of as a place name.
+        const placeholders = {
+          'current location', 'my location', 'current', 'here', 'device',
+          'my current location', 'user location', 'unknown', 'n/a', 'null',
+        };
+        if (placeholders.contains(location.toLowerCase())) location = '';
+
         try {
           if (location.isEmpty) {
             // No location named — this is a phone, so try the device's own
             // GPS first rather than making the LLM ask the user to type one
             // (which is desktop's only option, lacking that hardware).
             onProgress?.call('Getting your current location...');
-            final report = await _weather.getWeatherReportForCurrentLocation();
+            LocationFailure? failure;
+            final report = await _weather.getWeatherReportForCurrentLocation(
+              onFailure: (r) => failure = r,
+            );
             if (report != null) return _ToolOutcome({'report': report});
-            return const _ToolOutcome({
-              'error':
-                  "Could not access the device's location (permission "
-                  'denied or location services are off). Ask the user '
-                  'which city/region to check weather for.',
-            });
+            // Report WHY, so the model can say something useful and the user
+            // is not asked to type a location when they already granted
+            // permission and the real problem was a slow GPS fix.
+            final message = switch (failure) {
+              LocationFailure.servicesOff =>
+                'Location services are switched off on the device. Ask the '
+                    'user to turn on Location in system settings, or to name '
+                    'a city/region instead.',
+              LocationFailure.denied =>
+                'The user declined the location permission. Ask which '
+                    'city/region to check weather for.',
+              LocationFailure.deniedForever =>
+                'Location permission is permanently denied for this app. Ask '
+                    'the user to enable it in system settings, or to name a '
+                    'city/region instead.',
+              LocationFailure.timedOut =>
+                'The device could not get a GPS fix in time — this is common '
+                    'indoors and is not a permission problem. Ask the user to '
+                    'try again outdoors, or to name a city/region.',
+              _ => 'Could not read the device location. Ask the user which '
+                  'city/region to check weather for.',
+            };
+            return _ToolOutcome({'error': message});
           }
           onProgress?.call('Looking up coordinates for "$location"...');
           final report = await _weather.getWeatherReport(location);

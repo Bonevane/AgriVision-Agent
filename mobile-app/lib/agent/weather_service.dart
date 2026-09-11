@@ -1,7 +1,17 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
+
+/// Why the device could not be located, so the agent can tell the user
+/// something actionable instead of one catch-all message.
+///
+/// The previous version collapsed every failure into "permission denied or
+/// location services are off", which made a GPS timeout indoors
+/// indistinguishable from a real denial — the user sees the app ask for a
+/// location even though they granted permission, with no way to tell why.
+enum LocationFailure { servicesOff, denied, deniedForever, timedOut, unknown }
 
 /// Ports the desktop agent's `tools/weather.py` — free, keyless geocoding
 /// (Nominatim) + weather (Open-Meteo) APIs, plus the same rust-disease risk
@@ -67,27 +77,54 @@ class WeatherService {
     }
   }
 
-  /// Returns the device's current GPS coordinates, or null if location
-  /// services are off or permission is denied — the caller should fall back
-  /// to asking the user for a location name in that case, not throw.
-  Future<({double lat, double lon})?> getDeviceLocation() async {
-    if (!await Geolocator.isLocationServiceEnabled()) return null;
+  /// Returns the device's coordinates, or the reason it could not.
+  Future<({double lat, double lon})?> getDeviceLocation({
+    void Function(LocationFailure reason)? onFailure,
+  }) async {
+    if (!await Geolocator.isLocationServiceEnabled()) {
+      // Distinct from permission: the user can have granted the app location
+      // access while the OS location toggle is off entirely.
+      onFailure?.call(LocationFailure.servicesOff);
+      return null;
+    }
 
     var permission = await Geolocator.checkPermission();
     if (permission == LocationPermission.denied) {
       permission = await Geolocator.requestPermission();
     }
-    if (permission == LocationPermission.denied ||
-        permission == LocationPermission.deniedForever) {
+    if (permission == LocationPermission.denied) {
+      onFailure?.call(LocationFailure.denied);
       return null;
+    }
+    if (permission == LocationPermission.deniedForever) {
+      onFailure?.call(LocationFailure.deniedForever);
+      return null;
+    }
+
+    // Try the cached fix FIRST. getCurrentPosition waits for a fresh satellite
+    // fix, which routinely exceeds any sane timeout indoors or on a cold GPS —
+    // the single most common reason a permission-granted device still fails to
+    // locate. For weather over a whole district, a fix from a few minutes ago
+    // is as good as a new one.
+    try {
+      final last = await Geolocator.getLastKnownPosition();
+      if (last != null) return (lat: last.latitude, lon: last.longitude);
+    } catch (_) {
+      // Fall through to a live fix.
     }
 
     try {
       final position = await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(accuracy: LocationAccuracy.medium),
-      ).timeout(const Duration(seconds: 15));
+        // `reduced`/city-block accuracy is satisfied far faster than `medium`
+        // and is ample for a weather lookup.
+        locationSettings: const LocationSettings(accuracy: LocationAccuracy.low),
+      ).timeout(const Duration(seconds: 20));
       return (lat: position.latitude, lon: position.longitude);
+    } on TimeoutException {
+      onFailure?.call(LocationFailure.timedOut);
+      return null;
     } catch (_) {
+      onFailure?.call(LocationFailure.unknown);
       return null;
     }
   }
@@ -152,8 +189,10 @@ class WeatherService {
   /// Same report, but for the device's current GPS location instead of a
   /// typed name. Returns null if location services/permission aren't
   /// available — the caller should fall back to asking for a location name.
-  Future<String?> getWeatherReportForCurrentLocation() async {
-    final coords = await getDeviceLocation();
+  Future<String?> getWeatherReportForCurrentLocation({
+    void Function(LocationFailure reason)? onFailure,
+  }) async {
+    final coords = await getDeviceLocation(onFailure: onFailure);
     if (coords == null) return null;
     final name = await _reverseGeocode(coords.lat, coords.lon) ?? 'your current location';
     try {
