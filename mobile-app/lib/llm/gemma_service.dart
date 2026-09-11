@@ -15,6 +15,12 @@ import 'resumable_downloader.dart';
 /// https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm
 class GemmaService {
   static const _modelFileName = 'gemma-4-E2B-it.litertlm';
+
+  /// Exact size of the published checkpoint, from the Hugging Face API.
+  /// Used to reject a truncated file on disk: without this, a partial
+  /// download that was renamed into place is installed on every launch and
+  /// fails at FFI init rather than re-downloading.
+  static const _expectedBytes = 2588147712;
   static const modelUrl =
       'https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/resolve/main/$_modelFileName';
 
@@ -34,6 +40,17 @@ class GemmaService {
   }) async {
     final appDir = await getApplicationDocumentsDirectory();
     final downloadPath = '${appDir.path}/downloads/$_modelFileName';
+
+    final existing = File(downloadPath);
+    if (await existing.exists()) {
+      final size = await existing.length();
+      if (size != _expectedBytes) {
+        // Truncated or corrupt from an earlier interrupted run. Existence
+        // alone is not proof of a usable model, and keeping it would make the
+        // failure permanent because the download is skipped every time.
+        await existing.delete();
+      }
+    }
 
     if (!await File(downloadPath).exists()) {
       await ResumableDownloader().download(

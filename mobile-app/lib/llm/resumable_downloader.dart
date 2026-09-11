@@ -123,6 +123,20 @@ class ResumableDownloader {
       await sink.flush();
       await sink.close();
 
+      // Verify the transfer actually completed. A dropped connection can end
+      // the response stream cleanly instead of throwing, in which case the
+      // loop above simply exits early. Without this check the truncated .part
+      // is renamed over the destination and reported as a success, and the
+      // caller then installs a partial model -- which surfaces much later and
+      // far less helpfully as "All FFI backends failed. Model may be invalid".
+      final onDisk = await partFile.length();
+      if (totalBytes > 0 && onDisk != totalBytes) {
+        throw StateError(
+          'Incomplete download: got $onDisk of $totalBytes bytes. '
+          'Retrying will resume from the partial file.',
+        );
+      }
+
       onProgress?.call(ResumableDownloadProgress(
         bytesDownloaded: received,
         totalBytes: totalBytes > 0 ? totalBytes : received,
