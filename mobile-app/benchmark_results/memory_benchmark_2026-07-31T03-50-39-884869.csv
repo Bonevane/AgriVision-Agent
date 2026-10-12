@@ -1,0 +1,41 @@
+component,runs,static_mb,sd_static_mb,infer_delta_mb,peak_total_mb,max_peak_total_mb,infer_delta_rss_mb,residual_mb,load_ms,infer_ms
+ViT Classifier,3,89.14,0.36,66.60,155.74,160.21,80.14,0.05,334,1144
+DCFM (baseline),3,22.57,0.04,577.19,599.76,599.99,597.79,0.10,122,4005
+PDSNets,3,14.27,0.31,141.53,155.80,161.70,168.28,0.07,78,840
+PIDNet-S,3,12.22,0.27,25.31,37.53,38.20,64.01,-0.02,140,403
+DeepLabV3+,3,29.17,0.35,140.85,170.03,171.52,160.83,-0.13,119,1329
+YOLO26-seg,3,10.22,0.09,8.73,18.95,19.40,43.40,0.42,192,1112
+
+segmenter_model,phase,duration_ms,heap_baseline_mb,heap_peak_mb,heap_delta_mb,rss_peak_mb
+DCFM (baseline),idle,0,174.9,174.9,0.0,624.3
+DCFM (baseline),decode,11462,175.1,177.8,2.7,826.6
+DCFM (baseline),patch,222,176.4,176.4,0.0,710.3
+DCFM (baseline),classify,9389,175.1,247.5,72.5,794.6
+DCFM (baseline),segment,35315,175.6,978.3,802.7,1505.3
+DCFM (baseline),overlay,1121,180.9,192.1,11.3,757.7
+PDSNets,decode,16953,171.3,174.7,3.4,844.9
+PDSNets,patch,356,170.2,170.2,0.0,704.6
+PDSNets,classify,13937,170.2,241.6,71.4,803.4
+PDSNets,segment,6246,171.8,379.7,207.9,961.5
+PDSNets,stitch,0,172.5,172.5,0.0,798.7
+PDSNets,overlay,1010,172.5,184.2,11.7,834.6
+PIDNet-S,idle,0,169.4,169.4,0.0,618.9
+PIDNet-S,decode,14744,169.5,170.1,0.6,799.4
+PIDNet-S,patch,396,168.3,168.3,0.0,730.2
+PIDNet-S,classify,16678,168.3,239.3,71.0,795.3
+PIDNet-S,segment,3574,168.9,211.2,42.3,841.0
+PIDNet-S,stitch,0,168.6,168.6,0.0,724.1
+PIDNet-S,overlay,1011,168.6,181.0,12.4,759.0
+DeepLabV3+,idle,0,186.3,186.3,0.0,664.4
+DeepLabV3+,decode,18604,186.5,187.3,0.8,867.2
+DeepLabV3+,patch,438,185.3,185.3,0.0,709.9
+DeepLabV3+,classify,18629,185.3,257.4,72.2,801.5
+DeepLabV3+,segment,14405,186.7,333.9,147.2,954.0
+DeepLabV3+,stitch,0,187.8,187.8,0.0,766.2
+DeepLabV3+,overlay,1035,187.7,199.1,11.5,799.6
+YOLO26-seg,idle,0,168.1,168.1,0.0,669.8
+YOLO26-seg,decode,19626,168.3,171.8,3.5,870.0
+YOLO26-seg,patch,467,167.0,167.0,0.0,710.9
+YOLO26-seg,classify,17896,167.0,238.2,71.2,786.6
+YOLO26-seg,segment,10252,168.2,178.2,10.0,835.6
+YOLO26-seg,overlay,1434,167.9,180.5,12.6,777.2

@@ -1,0 +1,129 @@
+import 'dart:io';
+
+import 'package:flutter_gemma/flutter_gemma.dart';
+import 'package:path_provider/path_provider.dart';
+
+import 'resumable_downloader.dart';
+
+/// Wraps on-device Gemma inference via LiteRT-LM.
+///
+/// Call [FlutterGemma.initialize] with the LiteRtLmEngine once in main()
+/// before using this class. The model itself is downloaded once (2.59GB
+/// for the generic CPU/GPU Gemma 4 E2B checkpoint) and cached on-device.
+/// Chipset-specific variants (Snapdragon/Tensor/Intel) are also published
+/// in the same repo and are worth switching to for a real device later:
+/// https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm
+class GemmaService {
+  static const _modelFileName = 'gemma-4-E2B-it.litertlm';
+
+  /// Exact size of the published checkpoint, from the Hugging Face API.
+  /// Used to reject a truncated file on disk: without this, a partial
+  /// download that was renamed into place is installed on every launch and
+  /// fails at FFI init rather than re-downloading.
+  static const _expectedBytes = 2588147712;
+  static const modelUrl =
+      'https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/resolve/main/$_modelFileName';
+
+  InferenceChat? _chat;
+
+  /// Downloads the model with real HTTP Range-based resume instead of
+  /// flutter_gemma's built-in downloader — that downloader deliberately
+  /// disables pause/resume for any huggingface.co URL
+  /// (`allowPause = !isHuggingFaceUrl`, no public override), so combined
+  /// with a hard connection timeout, a multi-GB HF download restarts from
+  /// byte zero on every retry no matter how fast the connection is. This
+  /// downloads to local storage ourselves (resuming a partial file across
+  /// retries), then hands the finished file to flutter_gemma via
+  /// `.fromFile()` instead of `.fromNetwork()`.
+  Future<void> ensureModelInstalled({
+    void Function(ResumableDownloadProgress progress)? onProgress,
+  }) async {
+    final appDir = await getApplicationDocumentsDirectory();
+    final downloadPath = '${appDir.path}/downloads/$_modelFileName';
+
+    final existing = File(downloadPath);
+    if (await existing.exists()) {
+      final size = await existing.length();
+      if (size != _expectedBytes) {
+        // Truncated or corrupt from an earlier interrupted run. Existence
+        // alone is not proof of a usable model, and keeping it would make the
+        // failure permanent because the download is skipped every time.
+        await existing.delete();
+      }
+    }
+
+    if (!await File(downloadPath).exists()) {
+      await ResumableDownloader().download(
+        url: modelUrl,
+        destinationPath: downloadPath,
+        onProgress: onProgress,
+      );
+    }
+
+    // Always call install(), even when the file is already on disk — do not
+    // gate this on FlutterGemma.isModelInstalled(). flutter_gemma's own
+    // active-model restore on a fresh app process only checks its canonical
+    // per-model directory (getTargetPath), not the external_paths registry
+    // our .fromFile() install uses, so on every cold start the in-memory
+    // active model silently stays unset even though isModelInstalled()
+    // correctly returns true. install() is safe to call every time: it
+    // skips the download when the repository already has the file
+    // registered (see inference_installation_builder.dart) and always
+    // re-runs setActiveModel(), which is exactly what re-establishes the
+    // pointer this process needs.
+    //
+    // fileType defaults to ModelFileType.task if not set explicitly, even
+    // for a .litertlm file — it is NOT inferred from the file extension.
+    // Getting this wrong leaves an unusable install: only LiteRtLmEngine is
+    // registered (see main.dart) and it can't serve a model tagged
+    // ModelFileType.task, so getActiveModel() fails with "No inference
+    // engine can handle this model" even though the bytes are on disk.
+    //
+    // modelType must be gemma4, not gemmaIt, even though this model is also
+    // used for the plain (non-agentic) Gemma Chat tab — this is the actual
+    // FFI model's bound identity (createChat()'s own modelType param can't
+    // override it later), and FfiInferenceModel.createSession() only
+    // serializes tools into the native tool-calling grammar
+    // `if (modelType == ModelType.gemma4 && tools.isNotEmpty)`. Installed as
+    // gemmaIt, WheatAgentService's tools were silently never passed to the
+    // native side at all — the model fell back to a legacy JSON-prompt-
+    // injection path and its raw tool-call text leaked into chat output
+    // instead of being parsed as a FunctionCallResponse.
+    await FlutterGemma.installModel(
+      modelType: ModelType.gemma4,
+      fileType: ModelFileType.litertlm,
+    ).fromFile(downloadPath).install();
+  }
+
+  Future<void> startChat({int maxTokens = 2048}) async {
+    final model = await FlutterGemma.getActiveModel(maxTokens: maxTokens);
+    _chat = await model.createChat();
+  }
+
+  /// Sends [prompt] (optionally with vision-pipeline context prepended)
+  /// and returns the model's full text response.
+  Future<String> ask(String prompt) async {
+    final chat = _chat;
+    if (chat == null) {
+      throw StateError('startChat() must be called before ask()');
+    }
+    await chat.addQueryChunk(Message.text(text: prompt, isUser: true));
+    final response = await chat.generateChatResponse();
+    if (response is TextResponse) {
+      return response.token;
+    }
+    throw StateError('Expected a text response, got ${response.runtimeType}');
+  }
+
+  String buildDiagnosisPrompt({
+    required bool isRust,
+    required double confidence,
+  }) {
+    final finding = isRust
+        ? 'wheat rust was detected with ${(confidence * 100).toStringAsFixed(1)}% confidence'
+        : 'no wheat rust was detected (${(confidence * 100).toStringAsFixed(1)}% confidence in healthy tissue)';
+    return 'A vision model just analyzed a wheat leaf image and found: $finding. '
+        'Briefly explain what this means for the farmer and, if rust was found, '
+        'suggest a general next step. Keep it to 3-4 sentences.';
+  }
+}
