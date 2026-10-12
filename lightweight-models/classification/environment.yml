@@ -1,0 +1,20 @@
+name: wheat-classifiers-train
+channels:
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.10
+  - pip
+  - pip:
+      # Installing PyTorch via pip's official CUDA wheel index rather than
+      # conda's pytorch-cuda metapackage: the conda solver silently
+      # resolved a CPU-only build on this cluster ("Torch not compiled
+      # with CUDA enabled" at runtime, despite pytorch-cuda=12.1 being
+      # specified) -- this index guarantees the CUDA 12.1 build directly,
+      # no solver ambiguity.
+      - --extra-index-url https://download.pytorch.org/whl/cu121
+      - torch==2.7.1
+      - torchvision
+      - timm
+      - numpy
+      - pillow

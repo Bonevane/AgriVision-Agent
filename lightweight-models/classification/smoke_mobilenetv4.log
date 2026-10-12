@@ -1,0 +1,7 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Model: mobilenetv4_conv_small.e2400_r224_in1k -- 2.50M params
+train patches: 26874, val patches: 1926
+epoch 1/2: train_loss=0.7515 train_acc=0.6597 val_loss=0.4580 val_acc=0.8853 lr=1.00e-03 (improved)
+epoch 2/2: train_loss=0.5407 train_acc=0.7390 val_loss=0.8325 val_acc=0.8572 lr=1.00e-03 (no improvement, 1 in a row)
+
+Done. Best val loss: 0.4580. Checkpoints in checkpoints_smoke\mobilenetv4

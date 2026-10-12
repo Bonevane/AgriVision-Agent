@@ -1,0 +1,7 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Model: vit_tiny_patch16_224.augreg_in21k_ft_in1k -- 5.52M params -- recipe=sgd epochs=2 batch=8 lr=3e-05 weight_decay=0.001
+train patches: 26874, val patches: 1926
+epoch 1/2: train_loss=0.5560 train_acc=0.7183 val_loss=0.2628 val_acc=0.9211 lr=3.00e-05 (improved)
+epoch 2/2: train_loss=0.4415 train_acc=0.8029 val_loss=0.2599 val_acc=0.9159 lr=3.00e-05 (improved)
+
+Done. Best val loss: 0.2599. Checkpoints in checkpoints_smoke\vit_tiny
