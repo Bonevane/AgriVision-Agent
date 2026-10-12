@@ -1,0 +1,25 @@
+# Not part of the code repo
+FYP/
+SAgrIoT/
+Literature/
+data/nwrd-hpc/
+
+# OS / editor
+.DS_Store
+~$*
+.idea/
+.vscode/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+
+# Model weights and large artifacts (kept locally, not in git)
+*.pth
+*.pt
+lightweight-models/segmentation/deeplabv3plus/deeplabv3plus.onnx
