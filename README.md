@@ -13,9 +13,11 @@ into the folders below.
 | `rag-agent/` | Desktop RAG agent, knowledge base (`Dataset/rag_v4`) and evaluation set | `Wheat-Agent` (fork of Saim-Kaleem/Wheat-Agent) |
 | `mobile-app/` | Flutter Android app (on-device vision + RAG) | `wheat_agent_mobile` |
 | `data/nwrd/` | NWRD dataset, original split (used by the Table 3/4 evals) | `NWRD` |
-| `data/nwrdf/` | NWRD re-split 85/5/10 | `NWRDF` |
+| `data/nwrd-hpc/` | NWRD train/val (85/5) read by `lightweight-models/data/nwrd_patch_dataset.py` | `NWRD_raw_for_hpc` |
 
-Not tracked (kept locally only): `data/nwrd-hpc/` (training copy for HPC), model weights (`*.pth`,
+Datasets are stored with Git LFS: run `git lfs install` once before cloning.
+
+Not tracked (kept locally only): `data/nwrdf/` (an unused re-split), model weights (`*.pth`,
 `*.pt`, `segmentation-baseline/onnx_models/`), `FYP/`, `Literature/`, `SAgrIoT/`.
 
 ## Setup
