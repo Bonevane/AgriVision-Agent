@@ -1,0 +1,30 @@
+Hello! I have analyzed the image you provided of your wheat plant.
+
+Based on my analysis, here is a summary of what I found:
+
+**Disease Detected:** Potential Wheat Rust (Mixed signals) with a **SEVERE** infection level.
+
+**Detailed Analysis:**
+*   The initial detection indicated rust presence with a confidence score of 71.3%.
+*   The detailed segmentation analysis confirms that **80-100% of the leaf area is affected**, which corresponds to an extremely severe severity level on the Cobb scale. This means immediate intervention is required to prevent significant crop loss.
+
+**Next Steps for Management:**
+
+Given the high severity, I strongly recommend we move immediately to treatment and prevention strategies.
+
+To provide you with the most effective advice, could you please tell me:
+
+1.  **What specific type of rust are you primarily concerned about?** (e.g., Wheat Leaf Rust, Stripe Rust, or Stem Rust).
+2.  **Where is your farm located?** (This will help me check the current weather conditions and assess the risk level.)
+
+Once I have this information, I can use my tools to provide you with specific treatment recommendations and a plan for managing this severe outbreak. We need to act quickly!
+Hello! Thank you for providing the image and the initial analysis summary.
+
+The detailed segmentation analysis confirms a **SEVERE** infection level, with **80-100% of the leaf area affected**, which is indeed an extremely serious situation requiring immediate action.
+
+To provide you with the most accurate and effective treatment plan, I still need two crucial pieces of information:
+
+1.  **What specific type of rust are you primarily concerned about?** (e.g., Wheat Leaf Rust, Stripe Rust, or Stem Rust). Knowing this will allow me to target the correct management strategies.
+2.  **Where is your farm located?** (This will help me check the current weather conditions and assess the risk level for that specific region.)
+
+Once you provide these details, I can immediately use my tools to retrieve specific treatment recommendations and a comprehensive prevention strategy tailored to your situation. We need to act quickly!

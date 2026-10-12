@@ -1,0 +1,180 @@
+candidate_id,decision,v4_ids,topic,reason
+43,KEPT,fungicide_treatment_01,FRAC Group 3 — DMI / triazole fungicides,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+44,KEPT,fungicide_treatment_02,FRAC Group 11 — QoI / strobilurin fungicides,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+45,KEPT,fungicide_treatment_03,FRAC Group 7 — SDHI / carboxamide fungicides,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+46,KEPT,fungicide_treatment_04,"Rotating modes of action, not brand names",Retained; see the confidence column in the corpus file for what was corrected or stripped.
+47,KEPT,fungicide_treatment_12,Pakistan field trial: fungicide rates and relative performance,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+48,KEPT,fungicide_treatment_13,Punjab (India) advisory rates for yellow rust,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+49,KEPT,fungicide_treatment_09,Why the flag leaf is the timing anchor,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+50,REJECTED,,Drone/aerial spray coverage,"Out of scope. Verified, but general spray-technology guidance rather than stripe rust knowledge; adds retrieval noise for a farmer-facing rust assistant."
+51,KEPT,economics_decisions_01,Economic threshold for a spray decision,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+52,KEPT,economics_decisions_02,Yield benefit from fungicide varies enormously,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+53,REJECTED,,Break-even spray formula,"Unverifiable + wrong currency context. Source URL redirects to an index page; search surfaced a different K-State example with conflicting figures ($4/bu, $30/acre, 7.5 bu/acre vs the row's $12/bu, $28/acre, 3.3 bu/acre). US-dollar worked example is not usable for the target region anyway."
+54,REJECTED,,"Stripe-rust-only global loss, cited to CIMMYT","Citation does not support the claim. The CIMMYT article gives only a combined three-rust figure. The 5.47 Mt / $979M numbers do not appear there. Those figures ARE verbatim-confirmed in PMC13074340, so the fact is kept via candidate 159 with the correct citation."
+55,KEPT,economics_decisions_04,Global annual loss from all three wheat rusts,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+56,REJECTED,,Recommended global R&D investment ($108M/yr),"Out of scope. Verified, but research-funding policy is not something a farmer-facing assistant should retrieve on."
+57,KEPT,economics_decisions_05,How much of the world's wheat is exposed,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+58,REJECTED,,China 2017 loss of 1.5 billion kg,"Unverifiable. APS journal returned 403. The same paper's actual figures, recovered separately (candidate 160), differ from what was attributed to it, so nothing from this citation is trusted."
+59,MERGED,monitoring_forecasting_01,WSU/USDA-ARS stripe rust forecasting programme,"Duplicate of candidate 163, which describes the same programme with a fuller verbatim quote. Kept as one forecasting-methodology entry instead of two near-identical ones."
+60,KEPT,disease_biology_07,Weather conditions that trigger an infection event,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+61,KEPT,monitoring_forecasting_03,How accurate weather-threshold forecasting is,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+62,KEPT,monitoring_forecasting_04,Early warning systems for smallholder farmers,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+63,KEPT,biological_cultural_control_05,Nitrogen rate is a real tradeoff,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+64,KEPT,biological_cultural_control_07,Intercropping and nitrogen level together,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+65,REJECTED,,Bacillus subtilis E1R-j,"Unverifiable. Paywalled, no abstract accessible. Biocontrol is already covered by the fully-verified Pakistani endophyte study (candidates 66-68) and a general B. subtilis entry."
+66,KEPT,biological_cultural_control_01,Pakistani endophytic bacteria at seedling stage,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+67,KEPT,biological_cultural_control_02,The same strains at adult-plant stage,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+68,KEPT,biological_cultural_control_03,Protective beats curative for biological control too,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+69,REJECTED,,Serenade ASO / QST 713 commercial product,Unverifiable + names a commercial product. MDPI page returned 403 and search results conflated several different papers. Naming a specific commercial product on an unverified efficacy claim is the highest-risk kind of row in this corpus.
+70,REJECTED,,AMF + Trichoderma combination,Unverifiable. Same inaccessible meta-analysis as candidate 69; no reliable snippet attributable to this paper.
+71,KEPT,varieties_regional_04,Pakistan: cultivars confirmed to carry the durable Lr34/Yr18 locus,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+71,REJECTED,,Pakistan: PARC-developed wheat varieties,"Source unreachable + superseded. ResearchGate 403 throughout. Superseded by Qamar et al. 2014 (Pak. J. Bot. 46(2)), supplied as a PDF and verified, which gives marker-confirmed Lr34/Yr18 carriers for Pakistan -- strictly better than an unqualified list of released variety names."
+72,KEPT,varieties_regional_05,Pakistan: low frequency of durable resistance is the underlying problem,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+72,REJECTED,,Pakistan: recommended varieties for irrigated Punjab,"Source unreachable + superseded. Same ResearchGate source and same situation as candidate 71; likewise superseded by the Pak. J. Bot. marker data and by the Pakistani variety table (Akbar-2019, Dilkash-20, MH-21, BARS-09)."
+73,KEPT,varieties_regional_01,Pakistan: BARS-09 for rainfed (barani) Punjab,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+74,REJECTED,,Six varieties resistant to multiple pathotypes,"Unsourced variety-resistance claim. The staging sheet itself flags that this list may come from a different paper than the one cited, and searches did not corroborate it. This is exactly the failure mode that made v1/v2's variety data unreliable."
+75,KEPT,resistant_varieties_genes_07,New resistance source: Pakistani landrace PI 388060,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+76,REJECTED,,Ug99 background,"Wrong pathogen + citation does not support claim. Stem rust, not stripe rust. The cited CIMMYT page contains none of the specific claims (Sr31, >90% susceptibility, spread to Yemen/Iran)."
+77,REJECTED,,Kenya Ug99 fungicide trial,"Wrong pathogen. Stem rust trial. Tebuconazole is relevant to stripe rust, but this trial's results are not stripe rust evidence and would be misleading if retrieved as such."
+78,REJECTED,,Integrated management principle from stem rust literature,Redundant + wrong-pathogen sourcing. The IPM principle is retained as a general entry (candidate 120) without borrowing a stem rust citation for it.
+79,KEPT,varieties_regional_13,North America: Jagger carries 2NS with Lr37,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+80,KEPT,varieties_regional_15,North America: TAM 112 is susceptible to stripe rust,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+81,KEPT,varieties_regional_14,North America: Duster has only intermediate stripe rust resistance,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+82,REJECTED,,WB-Grainfield,"No gene data + internal tension. Release year unconfirmed, no gene IDs found, and the published leaf rust rating (7/9, fairly susceptible) conflicts with the claimed Lr26."
+83,REJECTED,,Everest,"Institution and year both wrong, no gene data. Kansas State 2009, not Colorado State 2012. With the gene claims unsupported too, nothing usable remains."
+84,REJECTED,,North America: Glenn,"No gene data located. No Glenn registration was among the supplied PDFs. The prior finding stands and is recorded in this file: Glenn is documented for Lr21, not the Lr16/Lr23/Yr5/Sr24 claimed in rag_v1/v2, and no Yr gene is documented for it. Not grown in the target region."
+85,REJECTED,,Faller,"No rust gene data. Institution and year confirmed, but Faller is documented for Fhb1 Fusarium head blight resistance, not the claimed rust genes. Nothing to assert either way."
+86,REJECTED,,Prosper,"Wrong year, no gene data. Released 2011, not 2014; only qualitative disease-resistance language documented."
+87,REJECTED,,SY Soren,"No gene data. Only vendor disease ratings found, no gene IDs to confirm or deny."
+88,REJECTED,,WB9507,"Contradicted. Extension sources say growers should be vigilant about spraying for stripe rust on WB9507 and that it lacks strong stripe rust resistance, directly contradicting the claimed Yr5. Not retained even as a susceptible check, being a US spring wheat of no relevance to the target region."
+89,REJECTED,,Desert King,"Institution and year both wrong. CIMMYT/INIA germplasm released via UC Davis around 2005, not Arizona Crop Improvement 2010. Gene claims unsupported."
+90,REJECTED,,Canada: Strongfield (durum),"Source gives no rust data at all. The CFIA registration was fetched first-hand and confirms the breeder (Agriculture & Agri-Food Canada, Swift Current), application 2003-04-17 and grant of rights 2005-05-13 -- so rag_v1/v2's '2002' is wrong. But the record contains NO rust resistance ratings and NO gene identifiers; it only notes that leaf and stem rust reactions were assessed in a rust nursery near Glenlea, Manitoba. The Lr46/Yr29 and QTL claims are therefore unsupported, and a durum with no stripe rust data earns no place in this corpus."
+91,REJECTED,,Brigade,"Institution unverified. A real durum named Brigade exists but appears to be an AAFC release, not NDSU. No registration found to settle it."
+92,REJECTED,,Divide,"No gene data. Institution and year check out, but no Lr/Yr/Sr genes are documented for Divide itself."
+93,REJECTED,,Alkabo,"Contradicted + wrong year. Released 2005, not 2012, and a rust race isolated from Alkabo was virulent against the very gene (Lr14a) the row claims protects it."
+94,REJECTED,,CIMMYT: Attila,"Source not machine-readable. CROPSCI-57-02-789.pdf is image-based; text extraction returns binary noise and no OCR was available. Attila is CIMMYT germplasm not grown in the target region, so the row was not worth an OCR pass."
+95,KEPT,varieties_regional_11,CIMMYT: Pavon 76 carries the Lr46/Yr29 slow-rusting locus,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+96,REJECTED,,Seri 82,Unresolved gene conflict. One source attributes Yr2/Yr7/Yr9; the claimed Lr34/Lr13 could be neither confirmed nor denied.
+97,KEPT,varieties_regional_12,CIMMYT: Borlaug100,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+98,REJECTED,,Kiran,"Variety not confirmed to exist as described. No AARI 'Kiran' release in 1991 could be found, only a 'Kiran-95' in a different context, and no gene data at all."
+99,KEPT,varieties_regional_03,Pakistan: Inqilab-91 has broken down and is banned in places,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+100,KEPT,varieties_regional_02,"Pakistan: measured yellow rust severity on named varieties (NWFP, 2007)",Retained; see the confidence column in the corpus file for what was corrected or stripped.
+101,KEPT,varieties_regional_06,India: PBW 343,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+102,KEPT,varieties_regional_07; varieties_regional_08,India: HD 2967 is susceptible to stripe rust,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+103,REJECTED,,India/CIMMYT: Sonalika,"Source gives no rust data at all. The CIMMYT article was fetched first-hand and confirms Sonalika as a Green Revolution semi-dwarf, 'the most widely grown variety during this period', very early maturing, and 'still grown in India today'. But it says nothing whatsoever about rust resistance or susceptibility. The row existed only to serve as a susceptible reference variety, and that is precisely the claim the source does not support. Worth re-adding if a source with an actual rust rating is found -- it is still grown, so farmers may still ask about it."
+104,KEPT,fungicide_treatment_14,How to read fungicide efficacy ratings,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+105,KEPT,fungicide_treatment_15,Triazole (FRAC 3) products rated Excellent against stripe rust,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+106,KEPT,fungicide_treatment_17,Strobilurin (FRAC 11) products against stripe rust,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+107,KEPT,fungicide_treatment_19,Mixed-mode pre-mix products rated Very Good against stripe rust,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+109,KEPT,fungicide_treatment_20,Applying US efficacy ratings outside the US,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+111,KEPT,fungicide_treatment_16,Triazole (FRAC 3) products rated Very Good against stripe rust,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+112,REJECTED,,Mancozeb + Metalaxyl for stripe rust,"Chemistry wrong. Metalaxyl is a phenylamide targeting oomycetes (late blight, downy mildews), a different kingdom from Puccinia. Real product, wrong disease -- recommending it for stripe rust would waste a farmer's money."
+113,KEPT,fungicide_treatment_18,Mixed-mode pre-mix products rated Excellent against stripe rust,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+115,REJECTED,,stem_rust: propiconazole + cyproconazole,Out of scope (stem rust). The actives are covered by the stripe rust entries; the stem-rust framing and its unsourced numbers are not carried over.
+116,REJECTED,,stem_rust: epoxiconazole,Out of scope (stem rust). Epoxiconazole is retained within the pyraclostrobin pre-mix entry; the standalone stem rust row is not.
+117,REJECTED,,stem_rust: trifloxystrobin + propiconazole,Out of scope (stem rust). The trifloxystrobin + tebuconazole pre-mix is retained via the sourced Punjab advisory instead.
+118,REJECTED,,stem_rust: bixafen + prothioconazole (Ug99),"Out of scope + internally contradictory. Lists Sr31 as a resistance gene in a row whose own note calls for Sr31-independent deployment, Sr31 being the gene Ug99 is famous for defeating."
+119,REJECTED,,stem_rust: tebuconazole + azoxystrobin,Out of scope (stem rust). Both actives are already covered in the stripe rust entries.
+120,KEPT,biological_cultural_control_11,Integrated rust management,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+121,KEPT,resistant_varieties_genes_08,Gene pyramiding as a breeding strategy,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+122,KEPT,biological_cultural_control_04,Bacillus subtilis and other bacterial biocontrol agents,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+123,KEPT,biological_cultural_control_10,Cultural control practices,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+124,KEPT,resistant_varieties_genes_09,Adult-plant (durable) resistance strategy,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+125,KEPT,fungicide_treatment_05,Fungicide resistance management in practice,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+126,KEPT,monitoring_forecasting_05,Why scouting intervals must be short,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+127,KEPT,biological_cultural_control_06,Nitrogen management practice,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+128,KEPT,disease_biology_01,Causal organism,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+129,KEPT,disease_biology_02,Life cycle and alternate host,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+130,KEPT,disease_biology_03,Spore dispersal distances,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+131,KEPT,disease_biology_04,Temperature range for infection and development,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+132,KEPT,disease_biology_05,Infection cycle speed,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+133,KEPT,disease_biology_06,Where new-season inoculum comes from,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+134,KEPT,symptoms_diagnosis_01,Early symptoms,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+135,KEPT,symptoms_diagnosis_02,The characteristic striping pattern,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+136,KEPT,symptoms_diagnosis_04,Spread to other plant parts in severe infections,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+137,KEPT,symptoms_diagnosis_05,Telling stripe rust apart from leaf rust,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+138,KEPT,symptoms_diagnosis_06,Telling stripe rust apart from stem rust,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+139,KEPT,epidemiology_races_01,"Aggressive thermotolerant lineages (PstS1, PstS2, Warrior, Kranich)",Retained; see the confidence column in the corpus file for what was corrected or stripped.
+140,KEPT,epidemiology_races_02,Spread history of PstS1 versus PstS2,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+141,REJECTED,,PstS2 virulence gene list,"Likely wrong gene list. Claims virulence to Yr2/6/7/8/9/25; independent snippets of the same paper instead report Yr1, Yr17, Yr32. Cannot be resolved without the paywalled full text."
+142,REJECTED,,Global susceptibility shift (88% of world wheat),Unverifiable in the cited paper. Beddow et al. 2015 (Nature Plants) is login-gated and was not among the supplied PDFs; the 88% figure is widely requoted but was never seen in the paper itself. The corpus already carries verified global loss figures (5.47 Mt / USD 979M per year; the 3.2%/62.7% exposure split) that serve the same purpose.
+143,KEPT,epidemiology_races_03,Why single-gene resistance does not last,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+144,KEPT,monitoring_forecasting_02,Worked example of a seasonal forecast output,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+145,KEPT,resistant_varieties_genes_01,All-stage resistance versus adult-plant resistance,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+146,REJECTED,,CIMMYT '1-2 seedling + 2-3 APR genes',Specific figure unverifiable. Source is real but paywalled; the precise gene counts could not be confirmed. The durable-stacking principle is retained without the invented precision.
+147,KEPT,resistant_varieties_genes_03,Pleiotropic multi-disease APR gene clusters,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+148,KEPT,resistant_varieties_genes_04,CIMMYT line Mucuy,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+149,KEPT,resistant_varieties_genes_05,CIMMYT line Kijil,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+150,KEPT,epidemiology_races_04,Resistance ratings are time- and region-dependent,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+151,KEPT,fungicide_treatment_06,Strobilurins are best used preventively,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+152,KEPT,fungicide_treatment_07,"Triazoles have curative activity, but preventive timing still wins",Retained; see the confidence column in the corpus file for what was corrected or stripped.
+153,KEPT,fungicide_treatment_08,Application timing and protection window,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+154,REJECTED,,Protection duration by number of modes of action,"Unsourced numbers. The cited WSU URL is a file-listing page with no prose. The '3 weeks, plus 7-10 days' figures have no traceable origin."
+155,REJECTED,,Winter wheat prophylactic application guidance,"Unsourced + superseded. Same file-listing page. Superseded by candidate 156, which is a verbatim WSU decision rule."
+156,KEPT,fungicide_treatment_10,Variety-rating-based spray decision rule,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+157,KEPT,biological_cultural_control_09,Planting date,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+158,KEPT,biological_cultural_control_08,Control volunteer wheat and grassy weeds (the green bridge),Retained; see the confidence column in the corpus file for what was corrected or stripped.
+159,KEPT,economics_decisions_03,Global annual loss from stripe rust,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+160,REJECTED,,Global percentage yield loss estimates,"Citation mismatch. The cited paper is a China-specific cultivar trial, not a global estimate study, and its real figures (32% two-year mean; 21.5-69.9% for susceptible cultivars) differ from the claimed global 18-21.5% / regional 10.1-28.1%. Those real figures were only recoverable from secondary sources, so nothing is carried forward."
+161,KEPT,economics_decisions_06,How bad a local epidemic can get,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+162,KEPT,economics_decisions_07,Regional loss examples,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+163,KEPT,monitoring_forecasting_01,How regional forecasting works,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+164,REJECTED,,Kenya: Robin (KALRO),"Weak source. A farming blog that could not be fetched, making a variety resistance claim. Below the evidentiary bar applied to every other variety row here."
+165,REJECTED,,Kenya: Njoro 2 (KALRO),"Weak source + wrong pathogen. Same blog source, and the claim is stem rust resistance."
+166,KEPT,resistant_varieties_genes_06,Kenya/CIMMYT line Kasuku (triple rust resistance),Retained; see the confidence column in the corpus file for what was corrected or stripped.
+167,KEPT,varieties_regional_10,Ethiopia: Kakaba and Danda'a released after the 2010 epidemic,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+168,KEPT,economics_decisions_08,The cost of responding with chemicals alone,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+169,KEPT,varieties_regional_09,India: DBW 187 (Karan Vandana),Retained; see the confidence column in the corpus file for what was corrected or stripped.
+170,REJECTED,,India: DBW 222 (Karan Narendra),"Citation does not support the claim. The source states resistance to BROWN rust only and never mentions stripe rust, Karnal bunt or loose smut. The stripe rust claim -- the only reason to include the row -- is unsupported."
+171,REJECTED,,China: Yr-gene pyramiding combinations,"Strong citation mismatch. The cited paper covers 82 Xinjiang cultivars and different genes entirely (Yr29, Yr39, Yr46, Yr69, YrTr1). The row's Sichuan Chuanyu-series claims and specific gene pairings appear nowhere in it. The general gene-stacking principle is retained via candidates 143/147/121."
+172,KEPT,symptoms_diagnosis_03,Field identification procedure,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+173,KEPT,disease_biology_08; resistant_varieties_genes_02; fungicide_treatment_11,Dew period requirement,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+200,KEPT,severity_assessment_01,The modified Cobb's scale -- how rust severity is scored,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+201,KEPT,severity_assessment_02,How to read a rust score like '60S' or '10R',Retained; see the confidence column in the corpus file for what was corrected or stripped.
+202,KEPT,severity_assessment_03,"How often to score, and what the numbers mean in practice",Retained; see the confidence column in the corpus file for what was corrected or stripped.
+203,KEPT,severity_assessment_04,Pakistan's Relative Resistance Index (RRI),Retained; see the confidence column in the corpus file for what was corrected or stripped.
+204,KEPT,severity_assessment_05,Variety resistance rating scale (1-9),Retained; see the confidence column in the corpus file for what was corrected or stripped.
+210,KEPT,spray_operations_01,How much water to mix -- the missing number,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+211,KEPT,spray_operations_02,Local brand names -- Indian Punjab,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+212,KEPT,spray_operations_03,Local brand names and doses -- Pakistan,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+213,KEPT,spray_operations_04,Seed treatment options,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+214,KEPT,spray_operations_05,"Spray only the affected patches, and do not spray too early or too late",Retained; see the confidence column in the corpus file for what was corrected or stripped.
+215,KEPT,spray_operations_06,Pre-harvest interval for South Asian labels is NOT established in this corpus,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+216,KEPT,spray_operations_07,A verified pre-harvest interval for propiconazole on wheat,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+217,KEPT,spray_operations_08,How often to scout -- twice a week from tillering,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+218,KEPT,spray_operations_09,An incidence-based spray threshold,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+219,KEPT,spray_operations_10,One spray or two on a susceptible variety,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+220,KEPT,spray_operations_11,How real is fungicide resistance in the rusts?,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+221,KEPT,spray_operations_16,PPE and re-entry guidance is NOT established in this corpus,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+230,KEPT,variety_agronomy_01,Sowing window and why sowing date matters,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+231,KEPT,variety_agronomy_02,Seed rate,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+232,KEPT,variety_agronomy_03,Varieties to be careful with -- yellow rust,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+233,KEPT,variety_agronomy_04,Varieties resistant to yellow rust,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+234,KEPT,variety_agronomy_05,Grow more than one variety,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+235,KEPT,variety_agronomy_06,Variety agronomy verified elsewhere in this corpus,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+240,KEPT,general_agronomy_08,Basal fertiliser at sowing -- irrigated wheat,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+241,KEPT,general_agronomy_09,Nitrogen top-dressing and the Leaf Colour Chart,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+242,KEPT,general_agronomy_10,Fertiliser for rainfed (barani) wheat,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+243,KEPT,general_agronomy_11,"Micronutrients -- zinc, sulphur and manganese",Retained; see the confidence column in the corpus file for what was corrected or stripped.
+244,KEPT,general_agronomy_12,Weed control -- Phalaris minor and wild oats,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+245,KEPT,general_agronomy_13,Weed control -- mixed grass and broadleaf infestation,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+246,KEPT,general_agronomy_14,November sowing checklist and rainfed/durum variety choice,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+250,KEPT,spray_operations_12,Registered pre-harvest intervals for wheat yellow rust in India,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+251,KEPT,spray_operations_13,"Propiconazole's registered wheat claim in India is Karnal bunt, not rust",Retained; see the confidence column in the corpus file for what was corrected or stripped.
+252,KEPT,spray_operations_14,Registered drone application volume,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+253,KEPT,spray_operations_15,Registered seed treatments for wheat in India,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+260,KEPT,general_agronomy_01,PAU's in-season yellow rust advisory -- the operational protocol,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+261,KEPT,general_agronomy_02,Irrigation schedule through the season,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+262,KEPT,general_agronomy_03,Manganese deficiency -- how to recognise and treat it,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+263,KEPT,general_agronomy_04,Sulphur deficiency -- how to recognise and treat it,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+264,KEPT,general_agronomy_05,Aphids -- economic threshold and treatment,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+265,KEPT,general_agronomy_06,Flag smut -- rogue and burn,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+266,KEPT,general_agronomy_07,Very late sowing -- the January cut-off,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+270,KEPT,pakistan_agronomy_01,Pakistan: optimum wheat sowing date and the cost of delay,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+271,KEPT,pakistan_agronomy_02,Pakistan: seed rate and fertiliser dose from AARI trials,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+272,KEPT,pakistan_agronomy_03,"Pakistan: MH-21, a current rust-resistant released variety",Retained; see the confidence column in the corpus file for what was corrected or stripped.
+273,KEPT,pakistan_agronomy_04,Pakistan: rust screening is done on the modified Cobb's scale by CDRI/NARC,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+274,KEPT,pakistan_agronomy_08,Pakistan: current released varieties and the Faisalabad-08 benchmark,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+275,KEPT,pakistan_agronomy_05,Pakistan: Akbar-2019 -- the dominant irrigated Punjab variety,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+276,KEPT,pakistan_agronomy_06,Pakistan: Dilkash-20 -- durable adult-plant rust resistance,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+277,KEPT,pakistan_agronomy_07,"Pakistan: the check varieties, and what they signal",Retained; see the confidence column in the corpus file for what was corrected or stripped.

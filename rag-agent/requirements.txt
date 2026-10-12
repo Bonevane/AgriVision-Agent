@@ -1,0 +1,49 @@
+# Wheat Rust Agent Requirements
+# Core LangChain and LangGraph dependencies
+langchain
+langchain-community
+langchain-core
+langgraph
+langchain-chroma
+chromadb
+
+# Google Gemini integration
+langchain-google-genai
+
+# Ollama integration
+langchain-ollama
+
+# Vector database and embeddings
+langchain-openai
+langchain-text-splitters
+
+# Document processing
+pypdf
+python-docx
+
+# Web search
+ddgs
+
+# Utilities
+requests
+python-dotenv
+pydantic
+pandas
+
+# Logging and monitoring
+structlog
+
+# Image processing (for rust detection/segmentation)
+pillow
+opencv-python
+numpy
+
+# CLI interface
+click
+rich
+
+# Additional dependencies
+openai
+tiktoken
+tenacity
+typing_extensions
