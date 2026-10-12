@@ -23,7 +23,7 @@ class PatchGrid {
 }
 
 /// Tiles [image] into overlapping patchSize x patchSize crops, matching
-/// Wheat-Agent-Backend/server_onnx.py's create_patches().
+/// segmentation-baseline/server_onnx.py's create_patches().
 PatchGrid createPatches(
   img.Image image, {
   int patchSize = 224,

@@ -16,7 +16,7 @@ import 'package:image/image.dart' as img;
 /// CONFIRMED BUG, fixed Aug 2026: this class used to hardcode ImageNet
 /// normalization stats ([0.485,0.456,0.406]/[0.229,0.224,0.225]) for every
 /// classifier, with a comment claiming it matched
-/// Wheat-Agent-Backend/server_onnx.py. It didn't -- server_onnx.py's
+/// segmentation-baseline/server_onnx.py. It didn't -- server_onnx.py's
 /// classify_patches_with_vit calls the real HF ViTImageProcessor object
 /// (google/vit-base-patch16-224), whose actual image_mean/image_std are
 /// [0.5,0.5,0.5]/[0.5,0.5,0.5] (confirmed directly against the loaded
@@ -26,8 +26,8 @@ import 'package:image/image.dart' as img;
 /// degrading the shipped ViT-base classifier's on-device accuracy.
 class RustClassifier {
   // Dynamically quantized with QUInt8 (not QInt8) weights, via
-  // Wheat-Agent-Backend/quantize_onnx_mobile.py (ViT-base) /
-  // Lightweight-Models/classification/quantize_onnx.py (ViT-Tiny), same
+  // segmentation-baseline/quantize_onnx_mobile.py (ViT-base) /
+  // lightweight-models/classification/quantize_onnx.py (ViT-Tiny), same
   // convention. ConvInteger's CPU kernel historically only implements
   // uint8(activation) x uint8(weight); QInt8 weights produce an unsupported
   // uint8xint8 ConvInteger node that crashed on Android with

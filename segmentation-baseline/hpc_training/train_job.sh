@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #SBATCH -J vit-nwrd-retrain
 #SBATCH -N 1
-#SBATCH --chdir /home/USERNAME/wheat/Wheat-Agent-Backend/hpc_training
+#SBATCH --chdir /home/USERNAME/wheat/segmentation-baseline/hpc_training
 #SBATCH -o train_%j.out
 #SBATCH -e train_%j.err
 #SBATCH --gres=gpu:a30:1

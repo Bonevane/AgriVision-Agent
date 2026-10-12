@@ -1,7 +1,7 @@
 import 'rust_classifier.dart';
 
 /// The main ViT-base classifier plus the lightweight replacement candidate
-/// evaluated in Lightweight-Models/classification/RESULTS.md against the
+/// evaluated in lightweight-models/classification/RESULTS.md against the
 /// paper's Table 3 protocol. Numbers below are each variant's quantized-ONNX
 /// (mobile) form at NATIVE resolution -- the app's own Table 3 protocol,
 /// matching classification/RESULTS.md and Status.md's Table 3 section. Not

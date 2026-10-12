@@ -2,7 +2,7 @@
 Exports a fine-tuned lightweight classifier checkpoint to ONNX.
 
 Conventions matched to the rest of this project's export scripts
-(Wheat-Agent-Backend/export_onnx.py, segmentation/*/export_onnx.py):
+(segmentation-baseline/export_onnx.py, segmentation/*/export_onnx.py):
 opset 14, do_constant_folding=True, dynamic batch axis.
 
 Usage:

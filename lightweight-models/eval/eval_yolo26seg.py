@@ -1,6 +1,6 @@
 """
 Scores a YOLO26-seg checkpoint on NWRD/test using the SAME protocol as
-Wheat-Agent-Backend/eval_table4_rdm.py (the verified Table 4 reproduction),
+segmentation-baseline/eval_table4_rdm.py (the verified Table 4 reproduction),
 so results are directly comparable to DCFM's numbers:
   - Same patch grid (create_patches_original, boundary patches discarded)
   - Same GT threshold (>150)
@@ -32,9 +32,9 @@ from PIL import Image
 
 LIGHTWEIGHT_MODELS_ROOT = Path(__file__).resolve().parents[1]
 RESEARCH_ROOT = LIGHTWEIGHT_MODELS_ROOT.parent
-WHEAT_AGENT_BACKEND = RESEARCH_ROOT / "Wheat-Agent-Backend"
+WHEAT_AGENT_BACKEND = RESEARCH_ROOT / "segmentation-baseline"
 ORIGINAL_CWD = Path.cwd()  # captured before the chdir below -- relative CLI args (e.g. --yolo-weights)
-                           # are resolved against THIS, not the post-chdir Wheat-Agent-Backend cwd.
+                           # are resolved against THIS, not the post-chdir segmentation-baseline cwd.
 
 sys.path.insert(0, str(LIGHTWEIGHT_MODELS_ROOT / "data"))
 from nwrd_patch_dataset import create_patches_original, PATCH_SIZE, GT_BINARIZE_THRESHOLD, RUST_PIXEL_COUNT_THRESHOLD  # noqa: E402
@@ -43,7 +43,7 @@ sys.path.insert(0, str(LIGHTWEIGHT_MODELS_ROOT / "eval"))
 from classifier_backend import load_onnx_classifier, classify_patches_onnx  # noqa: E402
 
 # server_onnx.py has relative-path assumptions (model paths like
-# "./crossvit/..."), so we chdir into Wheat-Agent-Backend to exactly match
+# "./crossvit/..."), so we chdir into segmentation-baseline to exactly match
 # how the verified eval scripts (eval_true_protocol.py / eval_table4_rdm.py)
 # are actually run, rather than risk an unverified variation.
 os.chdir(WHEAT_AGENT_BACKEND)
@@ -52,12 +52,12 @@ import server_onnx as backend  # noqa: E402
 
 from ultralytics import YOLO  # noqa: E402
 
-IMAGES_DIR = RESEARCH_ROOT / "NWRD" / "test" / "images"
-MASKS_DIR = RESEARCH_ROOT / "NWRD" / "test" / "masks"
+IMAGES_DIR = RESEARCH_ROOT / "data" / "nwrd" / "test" / "images"
+MASKS_DIR = RESEARCH_ROOT / "data" / "nwrd" / "test" / "masks"
 MASK_PRED_THRESHOLD = 0.5
 CONFIDENCE_THRESHOLD = 0.5
 
-# Verbatim scaling math from Wheat-Agent-Backend/server_onnx.py's
+# Verbatim scaling math from segmentation-baseline/server_onnx.py's
 # resize_image_max_dim -- the verified mechanism behind Status.md's existing
 # 2000px-vs-3000px DCFM/ViT comparison. Production always uses LANCZOS.
 def desaturate_patch(patch: Image.Image) -> Image.Image:

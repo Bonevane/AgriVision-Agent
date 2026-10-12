@@ -1,5 +1,5 @@
 """
-Parameterized port of dataset_preprocessing.ipynb (Wheat-Agent-Backend root),
+Parameterized port of dataset_preprocessing.ipynb (segmentation-baseline root),
 the original authors' own patch-generation / rust-split / augmentation
 pipeline, adapted to run non-interactively as a SLURM batch job instead of a
 notebook with manually-run cells.

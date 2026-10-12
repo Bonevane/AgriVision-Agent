@@ -1,6 +1,6 @@
 """
 Compares model variants on the real, locally-available NWRD test set
-(../NWRD/test/{images,masks}), reusing server_onnx.py's actual production
+(../data/nwrd/test/{images,masks}), reusing server_onnx.py's actual production
 inference pipeline (load_models/inference_image) rather than reimplementing
 classify+segment+stitch — this evaluates the exact same code path serving
 the desktop app/mobile agent, just pointed at different model files and
@@ -63,8 +63,8 @@ from sklearn.metrics import f1_score, jaccard_score, precision_score, recall_sco
 import server_onnx as backend
 
 REPO_ROOT = Path(__file__).parent
-NWRD_TEST_IMAGES = REPO_ROOT.parent / "NWRD" / "test" / "images"
-NWRD_TEST_MASKS = REPO_ROOT.parent / "NWRD" / "test" / "masks"
+NWRD_TEST_IMAGES = REPO_ROOT.parent / "data" / "nwrd" / "test" / "images"
+NWRD_TEST_MASKS = REPO_ROOT.parent / "data" / "nwrd" / "test" / "masks"
 RESULTS_PATH = REPO_ROOT / "eval_results_mobile_vs_desktop.json"
 
 VARIANTS = {

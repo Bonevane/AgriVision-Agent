@@ -116,7 +116,7 @@ def quantize_dcfm_static(input_model, output_model, calibration_dir, batch_size=
 if __name__ == '__main__':
     # Define paths
     onnx_dir = "./onnx_models"
-    calibration_dir = "../NWRD/test/images"
+    calibration_dir = "../data/nwrd/test/images"
     
     vit_in = os.path.join(onnx_dir, "vit_model.onnx")
     vit_out = os.path.join(onnx_dir, "vit_model_quantized.onnx")

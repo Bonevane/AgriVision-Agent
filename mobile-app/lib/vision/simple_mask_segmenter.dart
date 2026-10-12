@@ -14,14 +14,14 @@ const _std = [0.229, 0.224, 0.225];
 /// all share the same shape: input 'pixel_values' float32
 /// [batch,3,224,224], ImageNet-normalized (identical preprocessing to
 /// RustClassifier/RustSegmenter — verified against
-/// Lightweight-Models/eval/eval_{pdsnets,pidnet,deeplabv3plus}.py), output
+/// lightweight-models/eval/eval_{pdsnets,pidnet,deeplabv3plus}.py), output
 /// 'mask_logits' float32 [batch,1,H,W] raw logits needing sigmoid.
 ///
 /// PIDNet-S's output is 1/8 input resolution (28x28, matching its export's
 /// documented raw-output convention) and needs bilinear upsampling back to
 /// 224x224 — pass [outputSize] 28 and this class does that upsample the
 /// same way (bilinear, align_corners=false) as
-/// Lightweight-Models/eval/eval_pidnet.py's F.interpolate call. PDSNets and
+/// lightweight-models/eval/eval_pidnet.py's F.interpolate call. PDSNets and
 /// DeepLabV3+ already output at full 224x224, so [outputSize] is 224 (no
 /// upsampling needed) for those.
 class SimpleMaskSegmenter implements RustMaskSegmenter {

@@ -91,7 +91,7 @@ class _TableSpec {
   });
 }
 
-/// Loads the rag_v4 corpus (Wheat-Agent/Dataset/rag_v4) bundled under
+/// Loads the rag_v4 corpus (rag-agent/Dataset/rag_v4) bundled under
 /// assets/rag/v4/.
 ///
 /// Replaces the v2 expanded CSVs. Two schema differences matter:

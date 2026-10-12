@@ -1,6 +1,6 @@
 """
 Exports a PIDNet-S checkpoint to ONNX. Conventions matched to
-Wheat-Agent-Backend/export_onnx.py / ../pdsnets/export_onnx.py: opset 14,
+segmentation-baseline/export_onnx.py / ../pdsnets/export_onnx.py: opset 14,
 do_constant_folding=True, dynamic batch axis.
 
 Exports the RAW model output (1/8 input resolution, e.g. 28x28 for a

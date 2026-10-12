@@ -32,13 +32,13 @@ GT threshold >150, same checkpoints as `classification/RESULTS.md`).
 - **`eval_pdsnets.py` had no `--use-onnx` flag** (hardcoded
   `use_onnx_flag=False`) and used `args.vit_path` as a raw string without
   resolving it against the original working directory before the
-  script's own `os.chdir()` to `Wheat-Agent-Backend` — a relative path
+  script's own `os.chdir()` to `segmentation-baseline` — a relative path
   typed from outside that directory silently resolved to a
   nonexistent file, and `server_onnx.load_models()` swallows a
   missing ViT path with no error, just leaves `vit_model=None`
   (`classify_patches_with_vit` then silently treats every patch as rust).
   Both gaps fixed: added `--use-onnx`, and vit-path is now documented as
-  relative to `Wheat-Agent-Backend/` (matching the script's own default),
+  relative to `segmentation-baseline/` (matching the script's own default),
   not the caller's cwd.
 - **Every non-desaturated (colored) baseline below was re-verified against
   its previously-published F1 before trusting the corresponding

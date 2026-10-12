@@ -1,7 +1,7 @@
 """
 Exports the PDSNets (LinkNet+ResNet18) checkpoint to ONNX.
 
-Conventions matched to Wheat-Agent-Backend/export_onnx.py for consistency
+Conventions matched to segmentation-baseline/export_onnx.py for consistency
 with how ViT/DCFM were exported: opset 14, do_constant_folding=True, dynamic
 batch axis.
 

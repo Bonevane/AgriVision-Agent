@@ -1,6 +1,6 @@
 # RAG Dataset v3 (cited) — Wheat Stripe/Yellow Rust
 
-First installment of a properly-sourced expansion of the RAG knowledge base, built specifically around **wheat stripe/yellow rust** (*Puccinia striiformis* f. sp. *tritici*), matching the vision pipeline's actual target disease (confirmed directly from `Wheat-Agent-Backend/README.md`: *"Semantic segmentation of wheat yellow/stripe rust disease images"*) rather than wheat rust generically.
+First installment of a properly-sourced expansion of the RAG knowledge base, built specifically around **wheat stripe/yellow rust** (*Puccinia striiformis* f. sp. *tritici*), matching the vision pipeline's actual target disease (confirmed directly from `segmentation-baseline/README.md`: *"Semantic segmentation of wheat yellow/stripe rust disease images"*) rather than wheat rust generically.
 
 Unlike `rag_v2`, every row here has a `source_name` + `source_url` column pointing at a real, checkable source (CABI Compendium, CIMMYT-affiliated research, Washington State University's stripe rust extension program, Crop Protection Network, peer-reviewed journal articles). Numeric/quantitative claims (yield loss percentages, temperature ranges, protection durations) are cited to a specific source, not the "illustrative, rounded" style `rag_v2`'s own README explicitly disclaims for its numeric fields.
 

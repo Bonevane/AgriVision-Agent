@@ -3,7 +3,7 @@ NWRD patch + ground-truth-mask dataset for training/evaluating standalone
 segmentation candidates (PDSNets, PIDNet-LW, YOLO26-seg, ...).
 
 Patch-generation logic ported verbatim from
-`../../Wheat-Agent-Backend/eval_true_protocol.py`'s `create_patches_original` --
+`../../segmentation-baseline/eval_true_protocol.py`'s `create_patches_original` --
 the verified-correct core (reproduces the paper's exact Table 1 counts: 3508
 total / 684 rust / 2824 non-rust on NWRD/test). Ported rather than imported
 directly so this module has no dependency on server_onnx.py / the ViT-DCFM
@@ -28,9 +28,9 @@ PATCH_SIZE = 224
 GT_BINARIZE_THRESHOLD = 150
 RUST_PIXEL_COUNT_THRESHOLD = 150
 
-REPO_ROOT = Path(__file__).resolve().parents[2]  # .../Research
-NWRD_ROOT = REPO_ROOT / "NWRD"
-NWRD_HPC_ROOT = REPO_ROOT / "NWRD_raw_for_hpc"
+REPO_ROOT = Path(__file__).resolve().parents[2]  # repo root
+NWRD_ROOT = REPO_ROOT / "data" / "nwrd"
+NWRD_HPC_ROOT = REPO_ROOT / "data" / "nwrd-hpc"
 
 
 def create_patches_original(image: Image.Image):
@@ -63,7 +63,7 @@ class NWRDPatchSegDataset(Dataset):
     """One item = one 224x224 patch + its binary rust mask (0/1 float tensor).
 
     split: 'train' | 'val' | 'test'. 'train' and 'val' read from
-    NWRD_raw_for_hpc/{train,val} (the already-correctly-split 85/5 raw
+    data/nwrd-hpc/{train,val} (the already-correctly-split 85/5 raw
     images from the earlier ViT retrain work), NOT from
     NWRD_original_from123server/train+val_90images -- that folder is the
     UNSPLIT 90-image pool and contains all 5 val images too (confirmed by

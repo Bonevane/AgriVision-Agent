@@ -4,7 +4,7 @@ import json
 import base64
 
 url = "http://localhost:8000/segment"
-image_path = r"c:\Users\HP\Desktop\Projects\Wheat-Agent\wheat.jpg"
+image_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "rag-agent", "wheat.jpg")
 
 if not os.path.exists(image_path):
     print(f"Error: Test image not found at {image_path}")

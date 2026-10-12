@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #SBATCH -J wheat-preprocess
 #SBATCH -N 1
-#SBATCH --chdir /home/USERNAME/wheat/Wheat-Agent-Backend/hpc_training
+#SBATCH --chdir /home/USERNAME/wheat/segmentation-baseline/hpc_training
 #SBATCH -o preprocess_%j.out
 #SBATCH -e preprocess_%j.err
 #SBATCH --cpus-per-task=16

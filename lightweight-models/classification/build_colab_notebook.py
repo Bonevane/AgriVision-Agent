@@ -60,7 +60,7 @@ for split, root in [('train', train_root), ('val', val_root)]:
     print(f'{split}: rust={n_rust} non_rust={n_non_rust}')"""),
 
 md("""## 5. Get the code onto Colab
-Upload `dataset.py` and `train.py` (from `Lightweight-Models/classification/`) into a folder here,
+Upload `dataset.py` and `train.py` (from `lightweight-models/classification/`) into a folder here,
 e.g. `/content/cls_code/`."""),
 
 code("""import sys
@@ -171,7 +171,7 @@ nb = {
     "nbformat_minor": 5,
 }
 
-out = r"C:\Users\HP\Desktop\Projects\Research\Lightweight-Models\classification\colab_train_classifiers.ipynb"
+out = r"C:\Users\HP\Desktop\Projects\Research\lightweight-models\classification\colab_train_classifiers.ipynb"
 with open(out, "w", encoding="utf-8") as f:
     json.dump(nb, f, indent=1)
 print("saved:", out)

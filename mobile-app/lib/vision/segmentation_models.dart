@@ -3,7 +3,7 @@ import 'rust_segmenter.dart';
 import 'simple_mask_segmenter.dart';
 import 'yolo_segmenter.dart';
 
-/// The 5 segmentation candidates evaluated in Lightweight-Models against
+/// The 5 segmentation candidates evaluated in lightweight-models against
 /// DCFM's Table 4 protocol (Status.md, "Lightweight Segmentation
 /// Candidates"). All numbers below are the quantized-ONNX (mobile) form's
 /// measured results, since that's what's bundled here.

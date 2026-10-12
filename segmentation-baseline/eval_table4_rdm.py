@@ -9,8 +9,8 @@ eval_true_protocol.py:
     exactly, confirmed by exact patch-count match).
   - GT rust-patch label: > 150 rust pixels (grayscale > 150), strict,
     matching the notebook's rust_threshold logic.
-  - Test images: ../NWRD/test (confirmed to reproduce the paper's Table 1
-    counts; ../NWRDF/test does NOT -- see conversation).
+  - Test images: ../data/nwrd/test (confirmed to reproduce the paper's Table 1
+    counts; ../data/nwrdf/test does NOT -- see conversation).
 
 Pipeline (paper Algorithm 1 / Section 3.3):
   1. Classify every patch with the fixed ViT (server_onnx.py's do_rescale
@@ -46,10 +46,10 @@ import server_onnx as backend
 
 REPO_ROOT = Path(__file__).parent
 ORIGINAL_CWD = Path.cwd()
-IMAGES_DIR = REPO_ROOT.parent / "NWRD" / "test" / "images"
-MASKS_DIR = REPO_ROOT.parent / "NWRD" / "test" / "masks"
+IMAGES_DIR = REPO_ROOT.parent / "data" / "nwrd" / "test" / "images"
+MASKS_DIR = REPO_ROOT.parent / "data" / "nwrd" / "test" / "masks"
 
-sys.path.insert(0, str(REPO_ROOT.parent / "Lightweight-Models" / "eval"))
+sys.path.insert(0, str(REPO_ROOT.parent / "lightweight-models" / "eval"))
 from classifier_backend import load_onnx_classifier, classify_patches_onnx  # noqa: E402
 
 PATCH_SIZE = 224

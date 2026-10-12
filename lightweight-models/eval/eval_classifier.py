@@ -1,7 +1,7 @@
 """
 Scores a lightweight classifier candidate (MobileNetV4, RepViT, StarNet,
 EfficientViT, FastViT) on NWRD/test using the SAME verified Table 3
-protocol as Wheat-Agent-Backend/eval_true_protocol.py: same patch grid
+protocol as segmentation-baseline/eval_true_protocol.py: same patch grid
 (create_patches_original, boundary patches discarded), same GT threshold
 (>150 pixel count), same scoring (precision/recall/f1/accuracy pooled over
 the whole test set).
@@ -42,8 +42,8 @@ RESEARCH_ROOT = LIGHTWEIGHT_MODELS_ROOT.parent
 sys.path.insert(0, str(LIGHTWEIGHT_MODELS_ROOT / "data"))
 from nwrd_patch_dataset import create_patches_original, PATCH_SIZE, GT_BINARIZE_THRESHOLD, RUST_PIXEL_COUNT_THRESHOLD  # noqa: E402
 
-IMAGES_DIR = RESEARCH_ROOT / "NWRD" / "test" / "images"
-MASKS_DIR = RESEARCH_ROOT / "NWRD" / "test" / "masks"
+IMAGES_DIR = RESEARCH_ROOT / "data" / "nwrd" / "test" / "images"
+MASKS_DIR = RESEARCH_ROOT / "data" / "nwrd" / "test" / "masks"
 CONFIDENCE_THRESHOLD = 0.5
 
 

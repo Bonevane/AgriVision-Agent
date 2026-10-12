@@ -27,7 +27,7 @@ class RustPipelineResult {
 }
 
 /// Orchestrates the two-stage classify -> segment -> stitch pipeline,
-/// mirroring Wheat-Agent-Backend/server_onnx.py's inference_image().
+/// mirroring segmentation-baseline/server_onnx.py's inference_image().
 /// Reports progress via [onLog] so a UI can show the same stage-by-stage
 /// log lines the backend prints.
 ///

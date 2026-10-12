@@ -1,6 +1,6 @@
 """
 Augmentation recipe ported verbatim from
-Wheat-Agent-Backend/hpc_training/preprocess.py (itself a faithful, verified
+segmentation-baseline/hpc_training/preprocess.py (itself a faithful, verified
 port of dataset_preprocessing.ipynb -- the original authors' own notebook).
 Reused rather than reimplemented so results match exactly: 6 transforms --
 horizontal flip, vertical flip, horizontal shear (45deg), vertical shear

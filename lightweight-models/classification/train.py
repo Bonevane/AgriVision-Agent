@@ -11,7 +11,7 @@ different architectures/repos with different I/O shapes.
 
 Two selectable recipes via --recipe:
 
-  sgd (default) -- matches Wheat-Agent-Backend/hpc_training/train_vit.py's
+  sgd (default) -- matches segmentation-baseline/hpc_training/train_vit.py's
     methodology (SGD, weight_decay=0.001, batch_size=8, fixed 50 epochs,
     no LR scheduler, no early stopping), the recipe verified to work on
     this exact task. lr=3e-5 by default, not train_vit.py's coded 3e-8 --

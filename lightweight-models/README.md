@@ -1,12 +1,12 @@
 # Lightweight Models — Novelty Workstreams
 
 This folder holds all the "make it smaller" research that sits on top of the reproduced
-RDM pipeline in `../Wheat-Agent-Backend`. It is deliberately kept separate from that repo
+RDM pipeline in `../segmentation-baseline`. It is deliberately kept separate from that repo
 (which stays scoped to "the paper's pipeline + its verified eval scripts") so this novelty
 work doesn't get mixed into what is otherwise a fork of the paper's own GitHub repo.
 
 **Version control**: this folder is its own git repo (`git init` done, initial commits made).
-`Wheat-Agent-Backend` is a separate git repo (remote: `DLL-NWRD/Co-salient-feature-extraction-for-WRD`).
+`segmentation-baseline` is a separate git repo (remote: `DLL-NWRD/Co-salient-feature-extraction-for-WRD`).
 `Research/` itself is still not a repo. Generated training data (`*_data/`, `*_data_augmented/`),
 training runs/checkpoints, and downloaded pretrained weights are gitignored — only source code
 and small verification artifacts (comparison images) are tracked.
@@ -93,14 +93,14 @@ accuracy/GFLOPs tradeoff.
 ## Classification candidates (`classification/`) — not started
 
 MobileNetV4, RepViT, FastViT, EfficientViT identified as candidates. Lower priority — the
-retrained ViT-base (`../Wheat-Agent-Backend/crossvit/best_final.pth`) already tracks the paper's
+retrained ViT-base (`../segmentation-baseline/crossvit/best_final.pth`) already tracks the paper's
 numbers closely, so there's no urgent case to replace it yet.
 
 ## LLM/VLM distillation (`llm_distillation/`) — not started, but is the actual thesis novelty
 
 Distill/fine-tune a small model (leading candidate: LFM2.5-VL-450M) on synthetic
 (question, retrieved-context, answer) triples generated from the verified RAG corpus
-(`../Wheat-Agent/Dataset/rag_staging`), using Gemma 4 E2B as teacher/data-generator. Evaluated
+(`../rag-agent/Dataset/rag_staging`), using Gemma 4 E2B as teacher/data-generator. Evaluated
 via RAGAS against the teacher. **Open decision, blocks the data-generation design**: text-only
 LLM distillation (matches the current chat tab) vs. true image-grounded VLM distillation
 (model reasons directly over the leaf photo, not just a rust/no-rust label).
@@ -109,12 +109,12 @@ LLM distillation (matches the current chat tab) vs. true image-grounded VLM dist
 
 Reuses the same dataset already verified elsewhere in this project — does **not** duplicate it.
 `data/nwrd_patch_dataset.py` provides `NWRDPatchSegDataset(split, rust_only)`:
-- `train`/`val` read from `../NWRD_raw_for_hpc/{train,val}` (the already-correctly-split 85/5
+- `train`/`val` read from `../data/nwrd-hpc/{train,val}` (the already-correctly-split 85/5
   raw images). **Not** from `NWRD/NWRD_original_from123server/train+val_90images` — that folder
   is the *unsplit* 90-image pool and contains all 5 val images too (confirmed by direct overlap
   check) — using it for `train` would leak validation images into training. This was an actual
   bug caught and fixed during this work, not a hypothetical.
-- `test` reads from `../NWRD/test` — the verified split.
+- `test` reads from `../data/nwrd/test` — the verified split.
 - Patch generation is a verbatim port of `eval_true_protocol.py`/`eval_table4_rdm.py`'s own
   `create_patches_original` (non-overlapping 224x224 grid, discard boundary patches, GT
   threshold >150, rust-patch threshold >150 strict) — the only parts of `server_onnx.py` proven
@@ -146,7 +146,7 @@ TP/FP/FN/TN pooled over the whole test set. The only thing that changes per cand
 replaces DCFM's `group_rust_patches`/`run_dcfm_on_groups` step — a plain one-patch-at-a-time
 call to that candidate's own model.
 
-**Known gotcha, already hit once**: default to `../Wheat-Agent-Backend/crossvit/best_final.pth`
+**Known gotcha, already hit once**: default to `../segmentation-baseline/crossvit/best_final.pth`
 for `--vit-path`, not `nwrdf_15.pth`. The latter is the original shipped checkpoint — already
 established elsewhere in this project as not reproducing the paper's numbers, and it also fails
 to unpickle under the current `transformers` 5.14.0 (pickled against older/incompatible internal

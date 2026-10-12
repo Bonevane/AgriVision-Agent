@@ -1,6 +1,6 @@
 """
 Scores a PDSNets (LinkNet+ResNet18) checkpoint on NWRD/test using the SAME
-protocol as Wheat-Agent-Backend/eval_table4_rdm.py -- see eval_yolo26seg.py
+protocol as segmentation-baseline/eval_table4_rdm.py -- see eval_yolo26seg.py
 for the detailed rationale (same verified classify step, same pixel-pooled
 scoring, DCFM's group step replaced with one-patch-at-a-time inference).
 
@@ -22,7 +22,7 @@ from torchvision import transforms
 
 LIGHTWEIGHT_MODELS_ROOT = Path(__file__).resolve().parents[1]
 RESEARCH_ROOT = LIGHTWEIGHT_MODELS_ROOT.parent
-WHEAT_AGENT_BACKEND = RESEARCH_ROOT / "Wheat-Agent-Backend"
+WHEAT_AGENT_BACKEND = RESEARCH_ROOT / "segmentation-baseline"
 ORIGINAL_CWD = Path.cwd()
 
 sys.path.insert(0, str(LIGHTWEIGHT_MODELS_ROOT / "data"))
@@ -35,8 +35,8 @@ os.chdir(WHEAT_AGENT_BACKEND)
 sys.path.insert(0, str(WHEAT_AGENT_BACKEND))
 import server_onnx as backend  # noqa: E402
 
-IMAGES_DIR = RESEARCH_ROOT / "NWRD" / "test" / "images"
-MASKS_DIR = RESEARCH_ROOT / "NWRD" / "test" / "masks"
+IMAGES_DIR = RESEARCH_ROOT / "data" / "nwrd" / "test" / "images"
+MASKS_DIR = RESEARCH_ROOT / "data" / "nwrd" / "test" / "masks"
 CONFIDENCE_THRESHOLD = 0.5
 MASK_PRED_THRESHOLD = 0.5
 
@@ -44,7 +44,7 @@ IMAGENET_MEAN = [0.485, 0.456, 0.406]
 IMAGENET_STD = [0.229, 0.224, 0.225]
 _image_transform = transforms.Compose([transforms.ToTensor(), transforms.Normalize(mean=IMAGENET_MEAN, std=IMAGENET_STD)])
 
-# Verbatim scaling math from Wheat-Agent-Backend/server_onnx.py's
+# Verbatim scaling math from segmentation-baseline/server_onnx.py's
 # resize_image_max_dim -- the verified mechanism behind Status.md's existing
 # 2000px-vs-3000px DCFM/ViT comparison. Production always uses LANCZOS, so
 # that's the only filter this supports (no --resize-filter option -- that

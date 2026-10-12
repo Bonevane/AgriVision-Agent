@@ -336,7 +336,7 @@ checkpoint that beats their own early result.
 
 ## ONNX export & quantization (best 4 candidates)
 
-Same scripts/conventions as the ViT-base's own (`Wheat-Agent-Backend/export_onnx.py` /
+Same scripts/conventions as the ViT-base's own (`segmentation-baseline/export_onnx.py` /
 `quantize_onnx_mobile.py`, confirmed line-for-line): opset 14, `do_constant_folding=True`,
 `pixel_values`/`logits` I/O names, dynamic batch axis for export; `quantize_dynamic(...,
 weight_type=QuantType.QUInt8)` with no extra parameters for quantization.

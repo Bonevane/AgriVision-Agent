@@ -81,7 +81,7 @@ flutter:
     - assets/models/yolo26seg_quantized_mobile.onnx
     - assets/models/minilm_l6_v2_qint8.onnx
     - assets/samples/wheat2.jpg
-    # rag_v4 corpus (Wheat-Agent/Dataset/rag_v4) - directory asset, picks up
+    # rag_v4 corpus (rag-agent/Dataset/rag_v4) - directory asset, picks up
     # every CSV so adding a category file needs no pubspec change.
     - assets/rag/minilm_vocab.txt
     - assets/rag/v4/

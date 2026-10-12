@@ -5,7 +5,7 @@ import time
 
 url_classify = "http://localhost:8001/classify"
 url_segment = "http://localhost:8001/segment"
-image_path = r"c:\Users\HP\Desktop\Projects\Research\Wheat-Agent\wheat.jpg"
+image_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "rag-agent", "wheat.jpg")
 
 if not os.path.exists(image_path):
     print(f"Error: Test image not found at {image_path}")

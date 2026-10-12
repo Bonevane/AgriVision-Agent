@@ -7,7 +7,7 @@
 # cluster only -- that env's cu121 wheel index and conda deps aren't
 # relevant here since eval never trains anything and this Mac has no CUDA.
 #
-# Setup (from Lightweight-Models/):
+# Setup (from lightweight-models/):
 #   python3 -m venv .venv
 #   ./.venv/bin/pip install -r eval/requirements-mac.txt
 #
@@ -32,3 +32,5 @@ uvicorn==0.39.0
 python-multipart==0.0.20
 psutil==7.2.2
 onnx==1.19.1  # needed by ../classification/export_onnx.py and quantize_onnx.py, not by the eval scripts themselves
+transformers==4.47.1  # ViT classifier in segmentation-baseline/server_onnx.py (used by every Table 4 eval)
+pandas==2.3.3

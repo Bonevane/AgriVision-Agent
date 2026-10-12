@@ -23,8 +23,8 @@ from pathlib import Path
 import server_onnx as backend
 
 REPO_ROOT = Path(__file__).parent
-IMAGES_DIR = REPO_ROOT.parent / "NWRD" / "test" / "images"
-MASKS_DIR = REPO_ROOT.parent / "NWRD" / "test" / "masks"
+IMAGES_DIR = REPO_ROOT.parent / "data" / "nwrd" / "test" / "images"
+MASKS_DIR = REPO_ROOT.parent / "data" / "nwrd" / "test" / "masks"
 
 PATCH_SIZE = 224
 GT_BINARIZE_THRESHOLD = 150

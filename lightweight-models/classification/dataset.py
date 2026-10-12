@@ -1,8 +1,8 @@
 """
 Rust/non-rust patch classification dataset -- reads the rust/ + non_rust/
-folders produced by Wheat-Agent-Backend/hpc_training/preprocess.py (the
+folders produced by segmentation-baseline/hpc_training/preprocess.py (the
 verified port of dataset_preprocessing.ipynb), same folder layout as
-Wheat-Agent-Backend/crossvit/NWRD_dataset.py's NWRD class.
+segmentation-baseline/crossvit/NWRD_dataset.py's NWRD class.
 
 Deliberately a fresh implementation rather than importing NWRD_dataset.py
 directly: that module hardcodes a torchvision Resize((224,224)) + ToTensor

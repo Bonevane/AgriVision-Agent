@@ -2,7 +2,7 @@
 Dynamic INT8 quantization of the PDSNets ONNX export.
 
 Uses QUInt8 (not the default QInt8), matching
-Wheat-Agent-Backend/quantize_onnx_mobile.py's established convention -- QInt8
+segmentation-baseline/quantize_onnx_mobile.py's established convention -- QInt8
 weights produce an unsupported uint8xint8 ConvInteger combination that
 crashed on Android's onnxruntime mobile build for the ViT model; QUInt8
 avoids that at the same size/speed benefit. Applying the same fix

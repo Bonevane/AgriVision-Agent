@@ -22,7 +22,7 @@ import 'rust_mask_segmenter.dart';
 ///   output1: [1, 32, 56, 56] -- mask prototypes.
 ///
 /// A 0.25 confidence cutoff is applied here to match
-/// Lightweight-Models/eval/eval_yolo26seg.py's run_yolo_on_patch(), which
+/// lightweight-models/eval/eval_yolo26seg.py's run_yolo_on_patch(), which
 /// calls Ultralytics' model.predict() with its default conf=0.25 --
 /// verified directly (a real NWRD test patch that scored 0 boxes through
 /// predict() had its highest raw ONNX-graph detection at conf=0.19, i.e.

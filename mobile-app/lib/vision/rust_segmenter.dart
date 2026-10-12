@@ -16,7 +16,7 @@ const _std = [0.229, 0.224, 0.225];
 /// DCFM is a *co-saliency* model: its 'x' input takes a batch of related
 /// patches (a "group" of rust-classified patches from the same image) and
 /// produces one mask per patch, matching
-/// Wheat-Agent-Backend/server_onnx.py's run_dcfm_on_groups(), which takes
+/// segmentation-baseline/server_onnx.py's run_dcfm_on_groups(), which takes
 /// the last of the model's 4 output heads and applies sigmoid.
 class RustSegmenter implements RustMaskSegmenter {
   // Dynamically quantized with QUInt8 weights — see the note in

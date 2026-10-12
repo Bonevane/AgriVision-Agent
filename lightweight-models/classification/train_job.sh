@@ -2,7 +2,7 @@
 #SBATCH -J classifier-sgd-train
 #SBATCH --array=0-7
 #SBATCH -N 1
-#SBATCH --chdir /home/gaz46xel/wheat/Research/Lightweight-Models/classification
+#SBATCH --chdir /home/gaz46xel/wheat/Research/lightweight-models/classification
 #SBATCH -o train_%A_%a.out
 #SBATCH -e train_%A_%a.err
 #SBATCH --gres=gpu:v100:1
@@ -58,7 +58,7 @@ MODEL_SLUG=$(echo "$TIMM_MODEL" | sed 's/[^a-zA-Z0-9_]/_/g')
 # BEFORE submitting this job (once, manually -- not here, since 8 array
 # tasks unzipping the same 2GB archive concurrently on a shared filesystem
 # risks two tasks writing the same file at once):
-#   cd /home/gaz46xel/wheat/Research/Lightweight-Models/classification
+#   cd /home/gaz46xel/wheat/Research/lightweight-models/classification
 #   unzip -q classification_shared_data.zip -d shared_data
 # Produces shared_data/{train,val}/calssification, matching train.py's own
 # default --train-dir/--val-dir -- no absolute path needed below.

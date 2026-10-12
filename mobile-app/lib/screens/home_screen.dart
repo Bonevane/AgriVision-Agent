@@ -240,7 +240,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
 }
 
 /// Lets the user pick which classifier (ViT-base, or the ViT-Tiny
-/// replacement candidate -- Lightweight-Models/classification/RESULTS.md)
+/// replacement candidate -- lightweight-models/classification/RESULTS.md)
 /// the pipeline and the agent's analyze_wheat_image tool use. Mirrors
 /// _ModelPickerButton exactly; swapping triggers
 /// HomeScreen._switchClassifierModel.

@@ -41,8 +41,8 @@ from PIL import Image
 import server_onnx as backend
 
 REPO_ROOT = Path(__file__).parent
-NWRD_TEST_IMAGES = REPO_ROOT.parent / "NWRD" / "test" / "images"
-NWRD_TEST_MASKS = REPO_ROOT.parent / "NWRD" / "test" / "masks"
+NWRD_TEST_IMAGES = REPO_ROOT.parent / "data" / "nwrd" / "test" / "images"
+NWRD_TEST_MASKS = REPO_ROOT.parent / "data" / "nwrd" / "test" / "masks"
 RESULTS_PATH = REPO_ROOT / "eval_results_paper_protocol.json"
 
 VARIANTS = {
