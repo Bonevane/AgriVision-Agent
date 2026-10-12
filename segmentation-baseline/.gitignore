@@ -1,0 +1,17 @@
+# Trained checkpoints, ONNX exports, pretrained weights (regenerable, large
+# binary files -- some 100MB-1GB+, over GitHub's hard per-file limit).
+*.pth
+onnx_models/
+crossvit/*.pth
+
+# DCFM co-saliency map outputs (regenerable eval artifacts)
+CoSODmaps/
+results/
+
+# Python
+__pycache__/
+*.pyc
+.cache/
+
+# macOS
+.DS_Store

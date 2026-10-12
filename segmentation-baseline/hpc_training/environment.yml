@@ -1,0 +1,19 @@
+name: wheat-vit-train
+channels:
+  - pytorch
+  - nvidia
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.10
+  - pytorch=2.7.1
+  - torchvision
+  - pytorch-cuda=12.1
+  - pip
+  - pip:
+      - transformers==4.47.1
+      - opencv-python
+      - numpy
+      - pillow
+      - tqdm
+      - wandb

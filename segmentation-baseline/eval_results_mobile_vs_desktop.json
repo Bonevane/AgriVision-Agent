@@ -1,0 +1,232 @@
+{
+  "full_precision__downscale0": {
+    "n_images": 10,
+    "n_images_with_rust_in_gt": 10,
+    "segmentation": {
+      "precision": 0.3592628107286569,
+      "recall": 0.7269378665409156,
+      "f1": 0.44705235805573534,
+      "iou": 0.30401025714736984
+    },
+    "classification": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "accuracy": 1.0,
+      "tp": 10,
+      "fp": 0,
+      "tn": 0,
+      "fn": 0
+    },
+    "avg_inference_time_sec": 331.52021315097807,
+    "variant": "full_precision",
+    "downscale_max_dim": 0
+  },
+  "mobile_quantized__downscale0": {
+    "n_images": 10,
+    "n_images_with_rust_in_gt": 10,
+    "segmentation": {
+      "precision": 0.35997362252758436,
+      "recall": 0.7143541689893761,
+      "f1": 0.44445862429501737,
+      "iou": 0.3016382418514062
+    },
+    "classification": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "accuracy": 1.0,
+      "tp": 10,
+      "fp": 0,
+      "tn": 0,
+      "fn": 0
+    },
+    "avg_inference_time_sec": 318.8180708169937,
+    "variant": "mobile_quantized",
+    "downscale_max_dim": 0
+  },
+  "full_precision__downscale2000": {
+    "variant": "full_precision",
+    "downscale_max_dim": 2000,
+    "n_images": 10,
+    "n_images_with_rust_in_gt": 10,
+    "segmentation": {
+      "precision": 0.4528230514173771,
+      "recall": 0.6415744544305522,
+      "f1": 0.49998264138443826,
+      "iou": 0.34124220960653695
+    },
+    "classification": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "accuracy": 1.0,
+      "tp": 10,
+      "fp": 0,
+      "tn": 0,
+      "fn": 0
+    },
+    "avg_inference_time_sec": 58.57996747493744
+  },
+  "mobile_quantized__downscale2000": {
+    "variant": "mobile_quantized",
+    "downscale_max_dim": 2000,
+    "n_images": 10,
+    "n_images_with_rust_in_gt": 10,
+    "segmentation": {
+      "precision": 0.45152584443258226,
+      "recall": 0.637306957522964,
+      "f1": 0.49602615516018345,
+      "iou": 0.3376059837551567
+    },
+    "classification": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "accuracy": 1.0,
+      "tp": 10,
+      "fp": 0,
+      "tn": 0,
+      "fn": 0
+    },
+    "avg_inference_time_sec": 72.16247940063477
+  },
+  "pytorch__downscale0": {
+    "variant": "pytorch",
+    "downscale_max_dim": 0,
+    "n_images": 10,
+    "n_images_with_rust_in_gt": 10,
+    "segmentation": {
+      "precision": 0.3592628903932247,
+      "recall": 0.7269378665409156,
+      "f1": 0.44705240490546155,
+      "iou": 0.3040103057717524
+    },
+    "classification": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "accuracy": 1.0,
+      "tp": 10,
+      "fp": 0,
+      "tn": 0,
+      "fn": 0
+    },
+    "avg_inference_time_sec": 530.6769282579422
+  },
+  "pytorch__downscale2000": {
+    "variant": "pytorch",
+    "downscale_max_dim": 2000,
+    "n_images": 10,
+    "n_images_with_rust_in_gt": 10,
+    "segmentation": {
+      "precision": 0.47109624006356654,
+      "recall": 0.4341405115728434,
+      "f1": 0.40121194895181356,
+      "iou": 0.26792676316702724
+    },
+    "classification": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "accuracy": 1.0,
+      "tp": 10,
+      "fp": 0,
+      "tn": 0,
+      "fn": 0
+    },
+    "avg_inference_time_sec": 32.288102865219116
+  },
+  "mobile_quantized__downscale500": {
+    "variant": "mobile_quantized",
+    "downscale_max_dim": 500,
+    "n_images": 10,
+    "n_images_with_rust_in_gt": 10,
+    "segmentation": {
+      "precision": 0.20996904952268908,
+      "recall": 0.11893223378497568,
+      "f1": 0.1010904619575737,
+      "iou": 0.06230193587069825
+    },
+    "classification": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "accuracy": 1.0,
+      "tp": 10,
+      "fp": 0,
+      "tn": 0,
+      "fn": 0
+    },
+    "avg_inference_time_sec": 3.3193239688873293
+  },
+  "mobile_quantized__downscale800": {
+    "variant": "mobile_quantized",
+    "downscale_max_dim": 800,
+    "n_images": 10,
+    "n_images_with_rust_in_gt": 10,
+    "segmentation": {
+      "precision": 0.43773662668619034,
+      "recall": 0.2832843454456155,
+      "f1": 0.2811904415236809,
+      "iou": 0.17556940158497722
+    },
+    "classification": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "accuracy": 1.0,
+      "tp": 10,
+      "fp": 0,
+      "tn": 0,
+      "fn": 0
+    },
+    "avg_inference_time_sec": 6.611718392372131
+  },
+  "mobile_quantized__downscale1200": {
+    "variant": "mobile_quantized",
+    "downscale_max_dim": 1200,
+    "n_images": 10,
+    "n_images_with_rust_in_gt": 10,
+    "segmentation": {
+      "precision": 0.4644199486303636,
+      "recall": 0.4620155136805376,
+      "f1": 0.4201500647342723,
+      "iou": 0.275786372014782
+    },
+    "classification": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "accuracy": 1.0,
+      "tp": 10,
+      "fp": 0,
+      "tn": 0,
+      "fn": 0
+    },
+    "avg_inference_time_sec": 18.265748476982118
+  },
+  "mobile_quantized__downscale1500": {
+    "variant": "mobile_quantized",
+    "downscale_max_dim": 1500,
+    "n_images": 10,
+    "n_images_with_rust_in_gt": 10,
+    "segmentation": {
+      "precision": 0.4632962778476418,
+      "recall": 0.5299734610772862,
+      "f1": 0.4497790786321366,
+      "iou": 0.29768509726394504
+    },
+    "classification": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "accuracy": 1.0,
+      "tp": 10,
+      "fp": 0,
+      "tn": 0,
+      "fn": 0
+    },
+    "avg_inference_time_sec": 26.747125697135925
+  }
+}
