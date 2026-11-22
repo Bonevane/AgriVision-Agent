@@ -1,0 +1,228 @@
+# The triage model's classes: what the app shows, and where it sends the photo.
+#
+# route:
+#   rust_pipeline  -> the app's existing segmentation + Cobb severity + rule-based advice
+#   advice_card    -> label + the short advice in advice.json
+#   reject         -> "please retake: one leaf, close up"
+#
+# A class with no training images is dropped automatically, so this list can be longer
+# than what the first datasets cover.
+#
+# `ur` names are a first draft and MUST be checked by a native speaker (and the
+# agronomist for disease names) before the app shows them.
+#
+# `patterns` are lowercase regexes matched against a source's folder name (after
+# replacing "_", "-" and "." with spaces). The first class whose crop matches the
+# source's crop and whose pattern matches wins. Put specific patterns before generic ones.
+
+crop_patterns:          # used when a source has crop: null
+  wheat: '\bwheat\b'
+  rice: '\b(rice|paddy)\b'
+  maize: '\b(maize|corn)\b'
+  cotton: '\bcotton\b'
+  sugarcane: '\bsugar ?cane\b'
+
+classes:
+  # ---- wheat ----
+  - id: wheat__yellow_rust
+    crop: wheat
+    en: Wheat yellow (stripe) rust
+    ur: گندم کی پیلی کنگی
+    route: rust_pipeline
+    patterns: ['yellow ?rust', 'stripe ?rust']
+  - id: wheat__brown_rust
+    crop: wheat
+    en: Wheat brown (leaf) rust
+    ur: گندم کی بھوری کنگی
+    route: advice_card
+    patterns: ['brown ?rust', 'leaf ?rust']
+  - id: wheat__stem_rust
+    crop: wheat
+    en: Wheat black (stem) rust
+    ur: گندم کی کالی کنگی
+    route: advice_card
+    patterns: ['black ?rust', 'stem ?rust']
+  - id: wheat__aphid
+    crop: wheat
+    en: Wheat aphid
+    ur: گندم کا سست تیلا
+    route: advice_card
+    patterns: ['aphid']
+  - id: wheat__mite
+    crop: wheat
+    en: Wheat mite
+    ur: گندم کی جوں
+    route: advice_card
+    patterns: ['\bmite']
+  - id: wheat__stem_fly
+    crop: wheat
+    en: Wheat stem fly
+    ur: گندم کی تنے کی مکھی
+    route: advice_card
+    patterns: ['stem ?fly']
+  - id: wheat__septoria
+    crop: wheat
+    en: Wheat septoria leaf blotch
+    ur: گندم کا سیپٹوریا
+    route: advice_card
+    patterns: ['septoria']
+  - id: wheat__nitrogen_deficiency
+    crop: wheat
+    en: Wheat nitrogen deficiency
+    ur: گندم میں نائٹروجن کی کمی
+    route: advice_card
+    patterns: ['nitrogen', '\bn ?def']
+  - id: wheat__smut
+    crop: wheat
+    en: Wheat smut or bunt
+    ur: گندم کی کانگیاری
+    route: advice_card
+    patterns: ['smut', 'bunt']
+  - id: wheat__healthy
+    crop: wheat
+    en: Healthy wheat
+    ur: صحت مند گندم
+    route: advice_card
+    patterns: ['healthy', 'control', 'normal']
+
+  # ---- cotton ----
+  - id: cotton__bollworm
+    crop: cotton
+    en: Cotton bollworm
+    ur: کپاس کی امریکن سنڈی
+    route: advice_card
+    patterns: ['bollworm']
+  - id: cotton__mealybug
+    crop: cotton
+    en: Cotton mealybug
+    ur: کپاس کی سفید جوں (مِیلی بگ)
+    route: advice_card
+    patterns: ['mealy ?bug']
+  - id: cotton__thrips
+    crop: cotton
+    en: Cotton thrips
+    ur: کپاس کا تھرپس
+    route: advice_card
+    patterns: ['thrip']
+  - id: cotton__fusarium_wilt
+    crop: cotton
+    en: Cotton fusarium wilt
+    ur: کپاس کا مرجھاؤ
+    route: advice_card
+    patterns: ['fusarium', 'wilt']
+  - id: cotton__leaf_curl
+    crop: cotton
+    en: Cotton leaf curl virus
+    ur: کپاس کا پتہ مروڑ وائرس
+    route: advice_card
+    patterns: ['curl']
+  - id: cotton__diseased
+    crop: cotton
+    en: Diseased cotton (unspecified)
+    ur: بیمار کپاس
+    route: advice_card
+    patterns: ['diseas']
+  - id: cotton__healthy
+    crop: cotton
+    en: Healthy cotton
+    ur: صحت مند کپاس
+    route: advice_card
+    patterns: ['healthy', 'fresh']
+
+  # ---- rice ----
+  - id: rice__blast
+    crop: rice
+    en: Rice blast
+    ur: دھان کا جھلساؤ (بلاسٹ)
+    route: advice_card
+    patterns: ['blast']
+  - id: rice__brown_spot
+    crop: rice
+    en: Rice brown spot
+    ur: دھان کے بھورے دھبے
+    route: advice_card
+    patterns: ['brown ?spot']
+  - id: rice__bacterial_blight
+    crop: rice
+    en: Rice bacterial leaf blight
+    ur: دھان کا بیکٹیریل جھلساؤ
+    route: advice_card
+    patterns: ['bacterial', 'blight']
+  - id: rice__healthy
+    crop: rice
+    en: Healthy rice
+    ur: صحت مند دھان
+    route: advice_card
+    patterns: ['healthy']
+
+  # ---- maize ----
+  - id: maize__leaf_blight
+    crop: maize
+    en: Maize leaf blight
+    ur: مکئی کا پتوں کا جھلساؤ
+    route: advice_card
+    patterns: ['blight']
+  - id: maize__rust
+    crop: maize
+    en: Maize rust
+    ur: مکئی کی کنگی
+    route: advice_card
+    patterns: ['rust']
+  - id: maize__leaf_spot
+    crop: maize
+    en: Maize grey leaf spot
+    ur: مکئی کے پتوں کے دھبے
+    route: advice_card
+    patterns: ['spot']
+  - id: maize__healthy
+    crop: maize
+    en: Healthy maize
+    ur: صحت مند مکئی
+    route: advice_card
+    patterns: ['healthy']
+
+  # ---- sugarcane ----
+  - id: sugarcane__red_rot
+    crop: sugarcane
+    en: Sugarcane red rot
+    ur: گنے کا سرخ سڑاؤ
+    route: advice_card
+    patterns: ['red ?rot']
+  - id: sugarcane__mosaic
+    crop: sugarcane
+    en: Sugarcane mosaic
+    ur: گنے کا موزیک
+    route: advice_card
+    patterns: ['mosaic']
+  - id: sugarcane__rust
+    crop: sugarcane
+    en: Sugarcane rust
+    ur: گنے کی کنگی
+    route: advice_card
+    patterns: ['rust']
+  - id: sugarcane__yellow_leaf
+    crop: sugarcane
+    en: Sugarcane yellow leaf
+    ur: گنے کے پیلے پتے
+    route: advice_card
+    patterns: ['yellow']
+  - id: sugarcane__dried
+    crop: sugarcane
+    en: Dried sugarcane leaves
+    ur: گنے کے سوکھے پتے
+    route: advice_card
+    patterns: ['dried', 'dry']
+  - id: sugarcane__healthy
+    crop: sugarcane
+    en: Healthy sugarcane
+    ur: صحت مند گنا
+    route: advice_card
+    patterns: ['healthy']
+
+  # ---- everything else ----
+  - id: other__not_a_leaf
+    crop: other
+    en: Not a crop leaf
+    ur: یہ فصل کا پتہ نہیں
+    route: reject
+    patterns: []

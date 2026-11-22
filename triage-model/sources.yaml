@@ -1,0 +1,148 @@
+# Where each dataset comes from and how its folders map to our classes.
+#
+# Every source is unpacked to data/raw/<id>/ (download.py does it, or you do it by hand
+# for `fetch: manual`). build_dataset.py then treats the name of the folder an image
+# sits in as its source label, and maps it to a class in classes.yaml using:
+#   1. `map:` below (exact source label -> class id), then
+#   2. `crop:` + the shared patterns in classes.yaml (e.g. "yellow" -> wheat__yellow_rust),
+#   3. otherwise the folder is reported as UNMAPPED and skipped. Add it to `map:` and rerun.
+#
+# `field: true` = photos taken in real fields with phones/cameras (counted in the
+# field-only score). `split: test` = keep the whole source out of training, so the test
+# set measures how well the model handles a dataset it has never seen.
+#
+# Labels below were written from the dataset pages; the real folder names are only
+# known after download. Check UNMAPPED output and fix `map:` before training.
+
+sources:
+  - id: wheat_gts
+    name: Wheat Plant Diseases Dataset (gts.ai, Zenodo 15056571)
+    url: https://gts.ai/dataset-download/wheat-plant-diseases-dataset/
+    licence: CC BY 4.0
+    fetch: manual   # Zenodo holds only a PDF; download the images from gts.ai
+    crop: wheat
+    field: true
+    split: both
+    map: {}
+
+  - id: wheat_iari_n
+    name: Wheat nitrogen deficiency and leaf rust (IARI, Mendeley th422bg4yd)
+    url: https://data.mendeley.com/datasets/th422bg4yd/1
+    licence: CC BY 4.0
+    fetch: manual   # "Download All" on the page
+    crop: wheat
+    field: true
+    split: both
+    map: {}
+
+  - id: wheat_ethiopia
+    name: Wheat Leaf Dataset (Holeta, Ethiopia, Mendeley wgd66f8n6h)
+    url: https://data.mendeley.com/datasets/wgd66f8n6h/1
+    licence: CC BY 4.0
+    fetch: manual
+    crop: wheat
+    field: true
+    split: test     # small, real-farm, different country: held out as an unseen-source test
+    map: {}
+
+  - id: wheat_cgiar
+    name: CGIAR Computer Vision for Crop Disease (ICLR 2020)
+    url: https://www.kaggle.com/datasets/shadabhussain/cgiar-computer-vision-for-crop-disease
+    licence: check on Kaggle before use
+    fetch: kaggle
+    kaggle: shadabhussain/cgiar-computer-vision-for-crop-disease
+    crop: wheat
+    field: true
+    split: both
+    map: {}
+
+  - id: cotton_punjab
+    name: Cotton Crop Diseases, Southern Punjab (Zenodo 17011709)
+    url: https://zenodo.org/records/17011709
+    licence: CC BY 4.0
+    fetch: zenodo
+    zenodo: "17011709"
+    crop: cotton
+    field: true
+    split: both
+    map: {}
+
+  - id: cotton_sindh
+    name: Cotton leaves, Shaheed Benazirabad (Mendeley nmjxz73z6y)
+    url: https://data.mendeley.com/datasets/nmjxz73z6y/1
+    licence: CC BY 4.0
+    fetch: manual
+    crop: cotton
+    field: true
+    split: test     # Pakistani cotton from a different province: unseen-source test
+    map: {}
+
+  - id: sugarcane
+    name: Sugarcane Disease Dataset (Mendeley 7fbnxcbnhp)
+    url: https://data.mendeley.com/datasets/7fbnxcbnhp/1
+    licence: CC BY 4.0
+    fetch: manual
+    crop: sugarcane
+    field: true
+    split: both
+    map: {}
+
+  - id: multi15
+    name: 15 Crop and 45 Disease and Healthy (Mendeley 8fr7grr73p)
+    url: https://data.mendeley.com/datasets/8fr7grr73p/1
+    licence: CC BY 4.0
+    fetch: manual
+    crop: null      # several crops: folder names must say the crop (see `crop_patterns` in classes.yaml)
+    field: false    # mixes field photos with public lab sets
+    split: both
+    only_crops: [wheat, rice, maize, cotton, sugarcane]
+    map: {}
+
+  - id: multi20k
+    name: 20k+ Multi-Class Crop Disease Images (Kaggle)
+    url: https://www.kaggle.com/datasets/jawadali1045/20k-multi-class-crop-disease-images
+    licence: check on Kaggle before use
+    fetch: kaggle
+    kaggle: jawadali1045/20k-multi-class-crop-disease-images
+    crop: null
+    field: false    # provenance not stated; treat as non-field until checked
+    split: both
+    only_crops: [wheat, rice, maize, cotton, sugarcane]
+    map: {}
+
+  - id: plantdoc
+    name: PlantDoc (web images, 13 species)
+    url: https://github.com/pratikkayal/PlantDoc-Dataset
+    licence: CC BY 4.0
+    fetch: git
+    git: https://github.com/pratikkayal/PlantDoc-Dataset.git
+    crop: null
+    field: true
+    split: test     # field-like photos of other crops: tests "other crop" routing
+    only_crops: [maize]
+    map: {}
+
+  - id: nwrd
+    name: NWRD (ours), stripe rust field photos
+    url: ../data/nwrd
+    licence: ours
+    fetch: local
+    local: ../data/nwrd
+    crop: wheat
+    field: true
+    split: both
+    # NWRD is a segmentation set: every full image shows stripe rust.
+    whole_source_class: wheat__yellow_rust
+    image_glob: "**/images/*"
+    map: {}
+
+  - id: negatives
+    name: Non-leaf photos (people, ground, sky, tools, animals)
+    url: see README, "not_a_leaf images"
+    licence: per source; keep a list in data/raw/negatives/SOURCES.txt
+    fetch: manual
+    crop: null
+    field: true
+    split: both
+    whole_source_class: other__not_a_leaf
+    map: {}

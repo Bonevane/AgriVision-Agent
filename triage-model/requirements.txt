@@ -1,0 +1,10 @@
+# Python 3.9+. Same versions as lightweight-models/eval/requirements-mac.txt where shared.
+torch==2.8.0
+torchvision==0.23.0
+timm==1.0.28
+onnx==1.19.1
+onnxruntime==1.19.2
+pillow==11.3.0
+numpy==2.0.2
+pyyaml==6.0.3
+requests==2.32.5

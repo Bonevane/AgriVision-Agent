@@ -12,6 +12,7 @@ into the folders below.
 | `lightweight-models/` | Lightweight classifiers and segmenters, training, ONNX export, evaluation | `Lightweight-Models` |
 | `rag-agent/` | Legacy desktop RAG agent; its knowledge base (`Dataset/rag_v4`) and evaluation set | `Wheat-Agent` (fork of Saim-Kaleem/Wheat-Agent) |
 | `mobile-app/` | Flutter Android app (on-device vision + RAG), research and farmer builds | `wheat_agent_mobile` |
+| `triage-model/` | Crop + disease triage classifier that routes photos to the rust pipeline (see its README) | new |
 | `data/nwrd/` | NWRD dataset, original split (used by the Table 3/4 evals) | `NWRD` |
 | `data/nwrd-hpc/` | NWRD train/val (85/5) read by `lightweight-models/data/nwrd_patch_dataset.py` | `NWRD_raw_for_hpc` |
 

@@ -1,0 +1,30 @@
+{
+ "input_name": "pixel_values",
+ "output_name": "logits",
+ "layout": "NCHW",
+ "dtype": "float32",
+ "width": 224,
+ "height": 224,
+ "resize": "bilinear, whole image, no crop, aspect not kept",
+ "scale": "divide by 255",
+ "mean": [
+  0.485,
+  0.456,
+  0.406
+ ],
+ "std": [
+  0.229,
+  0.224,
+  0.225
+ ],
+ "color": "RGB",
+ "retake_threshold": 0.5,
+ "model": "mobilenetv3_small_050 (untrained)",
+ "quantization": "dynamic",
+ "dummy": true,
+ "parity": {
+  "images": 4,
+  "fp32_onnx_max_abs_diff": 1.4901161193847656e-08,
+  "int8_top1_agreement": 1.0
+ }
+}
