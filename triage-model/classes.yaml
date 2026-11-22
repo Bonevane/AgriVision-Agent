@@ -60,6 +60,12 @@ classes:
     ur: گندم کی تنے کی مکھی
     route: advice_card
     patterns: ['stem ?fly']
+  - id: wheat__powdery_mildew
+    crop: wheat
+    en: Wheat powdery mildew
+    ur: گندم کی سفوفی پھپھوندی
+    route: advice_card
+    patterns: ['powdery', 'mildew']
   - id: wheat__septoria
     crop: wheat
     en: Wheat septoria leaf blotch

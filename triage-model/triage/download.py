@@ -169,6 +169,12 @@ def fetch_kaggle(src: Source, dest: Path) -> None:
     _unzip_all(dest)
 
 
+def fetch_hf(src: Source, dest: Path) -> None:
+    from huggingface_hub import snapshot_download
+    snapshot_download(repo_id=src.raw["hf"], repo_type="dataset", local_dir=str(dest / "repo"))
+    _unzip_all(dest)
+
+
 def fetch_local(src: Source, dest: Path) -> None:
     target = (ROOT / src.raw["local"]).resolve()
     if not target.exists():
@@ -196,7 +202,7 @@ def main() -> None:
         print(f"[{src.fetch}] {src.id}: {src.name}")
         try:
             {"zenodo": fetch_zenodo, "git": fetch_git, "kaggle": fetch_kaggle, "local": fetch_local,
-             "coco": fetch_coco}.get(
+             "coco": fetch_coco, "hf": fetch_hf}.get(
                 src.fetch, lambda s, d: print("  manual download, see Status below")
             )(src, dest)
         except Exception as e:  # keep going; one dead link shouldn't stop the rest

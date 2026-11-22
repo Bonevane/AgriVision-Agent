@@ -45,6 +45,18 @@ sources:
     split: test     # small, real-farm, different country: held out as an unseen-source test
     map: {}
 
+  - id: wheat_wfd2020
+    name: Wheat Fungi Diseases WFD2020 (Genaev et al., Plants 2021)
+    url: https://wfd.sysbio.ru/
+    licence: non-commercial research only, cite the dataset (no named licence; see the site's terms)
+    fetch: manual   # fill in the request form on the site; they email download links (4.8 GB)
+    crop: wheat
+    field: true
+    split: both
+    # Images can carry several tags (multi-label); the folder layout is only known after download.
+    # "Seedlings" is a growth stage, not a disease: map it to null.
+    map: {}
+
   - id: wheat_cgiar
     name: CGIAR Computer Vision for Crop Disease (ICLR 2020)
     url: https://www.kaggle.com/datasets/shadabhussain/cgiar-computer-vision-for-crop-disease
@@ -77,6 +89,16 @@ sources:
     split: test     # Pakistani cotton from a different province: unseen-source test
     map: {}
 
+  - id: cotton_cosev
+    name: CoSEV cotton leaf curl severity (Islamia University of Bahawalpur, Mendeley y7544ghy3y)
+    url: https://data.mendeley.com/datasets/y7544ghy3y
+    licence: CC BY 4.0
+    fetch: manual   # use the 496-image classification folder, not the augmented detection one
+    crop: cotton
+    field: true     # smartphone, mix of field and controlled shots
+    split: both
+    map: {}
+
   - id: sugarcane
     name: Sugarcane Disease Dataset (Mendeley 7fbnxcbnhp)
     url: https://data.mendeley.com/datasets/7fbnxcbnhp/1
@@ -106,6 +128,18 @@ sources:
     kaggle: jawadali1045/20k-multi-class-crop-disease-images
     crop: null
     field: false    # provenance not stated; treat as non-field until checked
+    split: both
+    only_crops: [wheat, rice, maize, cotton, sugarcane]
+    map: {}
+
+  - id: plantwild
+    name: PlantWild v1 (in-the-wild web images, 89 classes; ACM MM 2024)
+    url: https://huggingface.co/datasets/uqtwei2/PlantWild
+    licence: CC BY-NC-ND 4.0 (research only; don't redistribute the images)
+    fetch: hf
+    hf: uqtwei2/PlantWild
+    crop: null
+    field: true
     split: both
     only_crops: [wheat, rice, maize, cotton, sugarcane]
     map: {}
