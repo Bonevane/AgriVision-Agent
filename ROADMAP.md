@@ -1,7 +1,7 @@
 # Roadmap
 
 The product is the **farmer** flavour of `mobile-app/`. The desktop `rag-agent/` is legacy: only
-its knowledge base (`rag-agent/Dataset/rag_v4`) is still used.
+its knowledge base (`rag-agent/Dataset/rag_v4`) is still used. Per-person tasks: [docs/WORK_PLAN.md](docs/WORK_PLAN.md).
 
 
 ## Done

@@ -3,6 +3,8 @@
 Offline wheat-rust advisor: segments rust from a phone photo, measures severity, and answers with
 advice from a verified Pakistani knowledge base.
 
+**Team docs:** [work plan](docs/WORK_PLAN.md) (who does what, datasets) and [research lines](docs/RESEARCH_LINES.md).
+
 This repo combines four previously separate repos. Their full commit histories are kept, moved
 into the folders below.
 
