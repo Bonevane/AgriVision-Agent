@@ -8,8 +8,8 @@
 # A class with no training images is dropped automatically, so this list can be longer
 # than what the first datasets cover.
 #
-# `ur` names are a first draft and MUST be checked by a native speaker (and the
-# agronomist for disease names) before the app shows them.
+# `ur` names are a first draft: Zain checks the wording and the agronomist checks the
+# disease names before the app shows them.
 #
 # `patterns` are lowercase regexes matched against a source's folder name (after
 # replacing "_", "-" and "." with spaces). The first class whose crop matches the

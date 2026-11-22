@@ -41,7 +41,7 @@ with the best **field-photo** and **unseen-source** scores at under 10 MB.
 ## Files to edit
 
 - `classes.yaml`: the class list, English and Urdu names, and each class's route. The Urdu names
-  are a first draft: get them checked by a native speaker, disease names by the agronomist.
+  are a first draft: Zain checks the wording, the agronomist checks the disease names.
 - `sources.yaml`: every dataset, its licence, whether its photos are field photos, and how its
   folder names map to classes. Mapping is automatic by keyword; anything it can't place is
   reported, and you add it to `map:`.
