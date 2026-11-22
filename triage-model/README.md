@@ -11,6 +11,32 @@ photo -> triage.onnx -> route
                          reject        : not a leaf, or confidence under the cutoff -> "retake photo"
 ```
 
+## Quick start (Zain)
+
+Run these from `triage-model/`, in order. Each step prints what to do next.
+
+```bash
+python3 -m venv .venv && ./.venv/bin/pip install -r requirements.txt
+./.venv/bin/python tests/smoke_test.py               # 1 min: checks your setup works
+./.venv/bin/python -m triage.download                # gets everything it can, then a status table
+```
+
+The status table lists the datasets you must download by hand (Mendeley and gts.ai have no
+download API). The two Kaggle sets need `pip install kaggle` and an API token in
+`~/.kaggle/kaggle.json` (Kaggle > Settings > Create New Token), or download them by hand too. Download each, unzip it into the folder the table shows, and rerun
+`triage.download` until the table says all sources are ready. Also drop a few hundred of your
+own phone photos (anything that isn't a crop leaf, no grass close-ups) into
+`data/raw/negatives/phone/`.
+
+```bash
+./.venv/bin/python -m triage.build_dataset           # merges everything; fix UNMAPPED folders in sources.yaml
+./.venv/bin/python -m triage.train --model mobilenetv3_large_100     # on a GPU
+./.venv/bin/python -m triage.evaluate --run mobilenetv3_large_100
+./.venv/bin/python -m triage.export --run mobilenetv3_large_100      # -> exports/mobilenetv3_large_100/
+```
+
+Send Rafay the `exports/<run>/` folder (or commit it). That is the whole deliverable.
+
 ## Setup
 
 ```bash
@@ -57,14 +83,13 @@ with the best **field-photo** and **unseen-source** scores at under 10 MB.
 
 ## not_a_leaf images
 
-The model needs a `not_a_leaf` class or it will label a photo of a shoe as some disease. Put
-1,000-3,000 images in `data/raw/negatives/` (any folder layout) and list where they came from in
-`data/raw/negatives/SOURCES.txt`:
-
-- photos the team takes on their phones: ground, soil, sky, hands, feet, tools, tractors, walls,
-  animals, blurry shots of fields (the most realistic negatives);
-- a random sample of COCO 2017 val images (annotations CC BY 4.0, images under their Flickr
-  licences; fine for research, check before any public release).
+Without a `not_a_leaf` class the model labels a photo of a shoe as some disease.
+`triage.download` fetches 2,000 random COCO photos (everyday scenes) into
+`data/raw/negatives/coco/` by reading only the images it needs, not COCO's 815 MB zip. Add your
+own phone photos to `data/raw/negatives/phone/`: floors, soil, walls, hands, feet, sky, blurry
+shots. Leave out grass, weeds and houseplant close-ups; they look like wheat, and teaching the
+model they are "not a leaf" makes it reject real wheat. Field photos get added during the
+Jan-Mar collection.
 
 ## Deliverable (what the app loads)
 

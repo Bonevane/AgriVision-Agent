@@ -137,10 +137,14 @@ sources:
     map: {}
 
   - id: negatives
-    name: Non-leaf photos (people, ground, sky, tools, animals)
-    url: see README, "not_a_leaf images"
-    licence: per source; keep a list in data/raw/negatives/SOURCES.txt
-    fetch: manual
+    name: Non-leaf photos (COCO sample + the team's own phone photos)
+    url: https://cocodataset.org
+    licence: COCO annotations CC BY 4.0, images under their Flickr licences; phone photos ours
+    fetch: coco     # downloads coco_sample random COCO images into data/raw/negatives/coco/
+    coco_zip: http://images.cocodataset.org/zips/val2017.zip
+    coco_images: http://images.cocodataset.org/val2017/
+    coco_sample: 2000
+    # Add your own phone photos to data/raw/negatives/phone/ (any number, any time).
     crop: null
     field: true
     split: both
