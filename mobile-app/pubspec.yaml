@@ -1,5 +1,5 @@
 name: wheat_agent_mobile
-description: "A new Flutter project."
+description: "AgriVision Agent: offline wheat disease advisor."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -64,6 +64,8 @@ dev_dependencies:
 
 # The following section is specific to Flutter packages.
 flutter:
+  # Plain `flutter run` / `flutter build apk` builds the research flavour.
+  default-flavor: research
 
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in
@@ -71,14 +73,25 @@ flutter:
   uses-material-design: true
 
   # To add assets to your application, add an assets section, like this:
+  # Builds come in two flavours (lib/app/flavor.dart, android/app/build.gradle.kts).
+  # Assets without `flavors:` go into both. The research-only models are left
+  # out of the farmer APK; the farmer pair must match FlavorConfig.farmer.
   assets:
-    - assets/models/vit_model_quantized_mobile.onnx
+    # Farmer pair (also in research): ViT-Tiny + PIDNet-S.
     - assets/models/vit_tiny_quantized_mobile.onnx
-    - assets/models/dcfm_model_dynamic_quantized_mobile.onnx
-    - assets/models/pdsnets_quantized_mobile.onnx
     - assets/models/pidnet_quantized_mobile.onnx
-    - assets/models/deeplabv3plus_quantized_mobile.onnx
-    - assets/models/yolo26seg_quantized_mobile.onnx
+    # Research-only candidates.
+    - path: assets/models/vit_model_quantized_mobile.onnx
+      flavors: [research]
+    - path: assets/models/dcfm_model_dynamic_quantized_mobile.onnx
+      flavors: [research]
+    - path: assets/models/pdsnets_quantized_mobile.onnx
+      flavors: [research]
+    - path: assets/models/deeplabv3plus_quantized_mobile.onnx
+      flavors: [research]
+    - path: assets/models/yolo26seg_quantized_mobile.onnx
+      flavors: [research]
+    # RAG embedder and corpus.
     - assets/models/minilm_l6_v2_qint8.onnx
     - assets/samples/wheat2.jpg
     # rag_v4 corpus (rag-agent/Dataset/rag_v4) - directory asset, picks up

@@ -1,0 +1,29 @@
+name: mobile-app
+
+on:
+  push:
+    branches: [main]
+    paths: ["mobile-app/**", ".github/workflows/mobile-app.yml"]
+  pull_request:
+    paths: ["mobile-app/**", ".github/workflows/mobile-app.yml"]
+
+jobs:
+  analyze-and-test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile-app
+    steps:
+      # Datasets under data/ are in LFS and not needed here; the app's models
+      # are plain git objects, so a normal checkout has everything.
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.44.9
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test

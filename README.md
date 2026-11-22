@@ -10,8 +10,8 @@ into the folders below.
 |---|---|---|
 | `segmentation-baseline/` | Published ViT-base + DCFM baseline (Anwar et al. 2025), ONNX server, evaluation scripts | `Wheat-Agent-Backend` (fork of DLL-NWRD/Co-salient-feature-extraction-for-WRD) |
 | `lightweight-models/` | Lightweight classifiers and segmenters, training, ONNX export, evaluation | `Lightweight-Models` |
-| `rag-agent/` | Desktop RAG agent, knowledge base (`Dataset/rag_v4`) and evaluation set | `Wheat-Agent` (fork of Saim-Kaleem/Wheat-Agent) |
-| `mobile-app/` | Flutter Android app (on-device vision + RAG) | `wheat_agent_mobile` |
+| `rag-agent/` | Legacy desktop RAG agent; its knowledge base (`Dataset/rag_v4`) and evaluation set | `Wheat-Agent` (fork of Saim-Kaleem/Wheat-Agent) |
+| `mobile-app/` | Flutter Android app (on-device vision + RAG), research and farmer builds | `wheat_agent_mobile` |
 | `data/nwrd/` | NWRD dataset, original split (used by the Table 3/4 evals) | `NWRD` |
 | `data/nwrd-hpc/` | NWRD train/val (85/5) read by `lightweight-models/data/nwrd_patch_dataset.py` | `NWRD_raw_for_hpc` |
 
@@ -47,5 +47,8 @@ python3.12 -m venv .venv
 ./.venv/bin/pip install -r requirements.txt
 ```
 
-**Mobile app (`mobile-app/`)**: `flutter pub get`, then build as usual. The Dart package keeps its
-original name, `wheat_agent_mobile`, so the Android app id is unchanged.
+**Mobile app (`mobile-app/`)**: `flutter pub get`, then `flutter run` (research build) or
+`flutter run --flavor farmer -t lib/main_farmer.dart` (farmer build). See `mobile-app/README.md`.
+
+The mobile app's farmer build is the product; `rag-agent/` is kept for its knowledge base. Planned
+work is in `ROADMAP.md`.

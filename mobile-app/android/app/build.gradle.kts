@@ -15,7 +15,6 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "com.wheatagent.wheat_agent_mobile"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
@@ -23,6 +22,22 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+    }
+
+    // Two builds of the same code, see lib/app/flavor.dart. Research keeps the
+    // original application id so phones that already have it (and its
+    // downloaded Gemma model) upgrade in place; farmer installs alongside it.
+    flavorDimensions += "app"
+    productFlavors {
+        create("research") {
+            dimension = "app"
+            manifestPlaceholders["appLabel"] = "AgriVision Research"
+        }
+        create("farmer") {
+            dimension = "app"
+            applicationIdSuffix = ".farmer"
+            manifestPlaceholders["appLabel"] = "AgriVision"
+        }
     }
 
     buildTypes {

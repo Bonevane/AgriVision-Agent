@@ -116,9 +116,11 @@ class _VisionTabState extends State<VisionTab> {
                             child: CircularProgressIndicator(strokeWidth: 2),
                           ),
                           const SizedBox(width: 8),
-                          Text(
-                            'Loading ${classifierModelInfo(widget.selectedClassifier).displayName} + '
-                            '${segmentationModelInfo(widget.selectedModel).displayName} sessions...',
+                          Expanded(
+                            child: Text(
+                              'Loading ${classifierModelInfo(widget.selectedClassifier).displayName} + '
+                              '${segmentationModelInfo(widget.selectedModel).displayName} sessions...',
+                            ),
                           ),
                         ],
                       ),

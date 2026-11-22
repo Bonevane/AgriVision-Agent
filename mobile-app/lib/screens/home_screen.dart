@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../agent/wheat_agent_service.dart';
+import '../app/flavor.dart';
 import '../llm/gemma_service.dart';
 import '../rag/wheat_rag_service.dart';
 import '../services/memory_monitor.dart';
@@ -14,18 +15,21 @@ import 'chat_tab.dart';
 import 'memory_detail_sheet.dart';
 import 'vision_tab.dart';
 
+/// Research-flavour home: every model switchable, plus Benchmark and the
+/// RAM badge. The farmer flavour uses FarmerHomeScreen instead.
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+  final FlavorConfig config;
+  const HomeScreen({super.key, this.config = FlavorConfig.research});
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
 class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMixin {
-  ClassifierModelId _selectedClassifier = ClassifierModelId.vitBase;
-  RustClassifier _classifier = createClassifier(ClassifierModelId.vitBase);
-  SegmentationModelId _selectedModel = SegmentationModelId.dcfm;
-  RustMaskSegmenter _segmenter = createSegmenter(SegmentationModelId.dcfm);
+  late ClassifierModelId _selectedClassifier = widget.config.classifier;
+  late RustClassifier _classifier = createClassifier(_selectedClassifier);
+  late SegmentationModelId _selectedModel = widget.config.segmenter;
+  late RustMaskSegmenter _segmenter = createSegmenter(_selectedModel);
   final _gemma = GemmaService();
   final _rag = WheatRagService();
   late final _agent = WheatAgentService(
@@ -179,7 +183,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Wheat Rust Agent'),
+        title: Text(widget.config.appTitle),
         actions: [
           ValueListenableBuilder<bool>(
             valueListenable: _visionModelsBusy,
