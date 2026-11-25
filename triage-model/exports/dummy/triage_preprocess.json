@@ -23,8 +23,8 @@
  "quantization": "dynamic",
  "dummy": true,
  "parity": {
-  "images": 4,
-  "fp32_onnx_max_abs_diff": 1.4901161193847656e-08,
-  "int8_top1_agreement": 1.0
+  "images": 200,
+  "fp32_onnx_max_abs_diff": 1.955777406692505e-08,
+  "int8_top1_agreement": 0.98
  }
 }
