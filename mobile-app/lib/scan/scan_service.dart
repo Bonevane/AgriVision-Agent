@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import '../agent/cobb_scale.dart';
+import '../field/my_field.dart';
 import '../rules/rust_rules.dart';
 import '../triage/triage_contract.dart';
 import '../vision/rust_pipeline.dart';
@@ -26,6 +27,9 @@ class ScanService {
   final Locate? locate;
   final DateTime Function() now;
 
+  /// The farmer's field (sowing date, variety); null when not set up.
+  final Future<MyField?> Function()? field;
+
   /// Spray rules for the result screen; null hides the spray advice.
   final RustRules? rules;
 
@@ -35,6 +39,7 @@ class ScanService {
     required this.store,
     this.locate,
     this.rules,
+    this.field,
     DateTime Function()? now,
   }) : now = now ?? DateTime.now;
 
@@ -71,14 +76,26 @@ class ScanService {
 
     onStage?.call(ScanStage.saving);
     final loc = await location;
-    // Stage and variety rarely change between scans: start from the last ones.
+    // Stage from the sowing date when "my field" has one; otherwise stage and
+    // variety carry over from the last scan, since they rarely change.
     final previous = (await store.list(limit: 1)).firstOrNull;
+    final f = await _field();
+    final estimated = f?.stageOn(startedAt);
+    final variety = f != null && f.variety != 'unknown' ? f.variety : previous?.variety;
     final draft = _draft(startedAt, triage, label, kind,
             rust: rust, cobb: cobb, lat: loc?.lat, lon: loc?.lon)
-        .copyWith(cropStage: previous?.cropStage, variety: previous?.variety);
+        .copyWith(cropStage: estimated != null ? cropStageKey(estimated) : previous?.cropStage, variety: variety);
     final saved = await store.save(draft, photo, overlayPng: rust?.overlayPng);
     onStage?.call(ScanStage.done);
     return saved;
+  }
+
+  Future<MyField?> _field() async {
+    try {
+      return await field?.call();
+    } catch (_) {
+      return null;
+    }
   }
 
   Future<({double lat, double lon})?> _locate() async {

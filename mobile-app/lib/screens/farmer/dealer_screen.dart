@@ -85,39 +85,7 @@ class _DealerScreenState extends State<DealerScreen> {
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               SectionTitle(icon: Symbols.landscape_rounded, text: l.yourArea),
               const SizedBox(height: 6),
-              // M3 Expressive connected button group: outer corners round, inner ones tight.
-              Row(children: [
-                _StepButton(
-                  icon: Symbols.add_rounded,
-                  tooltip: l.increase,
-                  filled: true,
-                  start: true,
-                  onPressed: _acres < 500 ? () => setState(() => _acres++) : null,
-                ),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Container(
-                    height: 72,
-                    decoration: BoxDecoration(color: Fasal.surface, borderRadius: BorderRadius.circular(12)),
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Row(mainAxisSize: MainAxisSize.min, children: [
-                        Num('$_acres', size: 44, weight: FontWeight.w700),
-                        const SizedBox(width: 10),
-                        Text(l.acres, style: t.titleLarge),
-                      ]),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 6),
-                _StepButton(
-                  icon: Symbols.remove_rounded,
-                  tooltip: l.decrease,
-                  start: false,
-                  onPressed: _acres > 1 ? () => setState(() => _acres--) : null,
-                ),
-              ]),
+              AcreStepper(value: _acres, onChanged: (v) => setState(() => _acres = v)),
             ]),
           ),
           const SizedBox(height: 14),
@@ -159,6 +127,52 @@ class _DealerScreenState extends State<DealerScreen> {
         ],
       ),
     );
+  }
+}
+
+/// Acres, with big + and - buttons in an M3 Expressive connected group.
+class AcreStepper extends StatelessWidget {
+  final int value;
+  final ValueChanged<int> onChanged;
+  const AcreStepper({super.key, required this.value, required this.onChanged});
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final t = Theme.of(context).textTheme;
+    // Outer corners round, inner ones tight.
+    return Row(children: [
+      _StepButton(
+        icon: Symbols.add_rounded,
+        tooltip: l.increase,
+        filled: true,
+        start: true,
+        onPressed: value < 500 ? () => onChanged(value + 1) : null,
+      ),
+      const SizedBox(width: 6),
+      Expanded(
+        child: Container(
+          height: 72,
+          decoration: BoxDecoration(color: Fasal.surface, borderRadius: BorderRadius.circular(12)),
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              Num('$value', size: 44, weight: FontWeight.w700),
+              const SizedBox(width: 10),
+              Text(l.acres, style: t.titleLarge),
+            ]),
+          ),
+        ),
+      ),
+      const SizedBox(width: 6),
+      _StepButton(
+        icon: Symbols.remove_rounded,
+        tooltip: l.decrease,
+        start: false,
+        onPressed: value > 1 ? () => onChanged(value - 1) : null,
+      ),
+    ]);
   }
 }
 

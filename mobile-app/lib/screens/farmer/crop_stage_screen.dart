@@ -81,7 +81,7 @@ class _CropStageScreenState extends State<CropStageScreen> {
                   ),
                   const SizedBox(height: 8),
                   Center(
-                    child: _Choice(
+                    child: ChoicePill(
                       label: l.dontKnow,
                       icon: Symbols.help_outline_rounded,
                       selected: _stage == CropStage.unknown,
@@ -95,17 +95,17 @@ class _CropStageScreenState extends State<CropStageScreen> {
                     runSpacing: 8,
                     children: [
                       for (final v in widget.rules.varieties)
-                        _Choice(
+                        ChoicePill(
                           label: pick(context, v.en, v.ur),
                           selected: _variety == v.id,
                           onTap: () => setState(() => _variety = v.id),
                         ),
-                      _Choice(
+                      ChoicePill(
                         label: l.otherVariety,
                         selected: _variety == 'other',
                         onTap: () => setState(() => _variety = 'other'),
                       ),
-                      _Choice(
+                      ChoicePill(
                         label: l.dontKnow,
                         selected: _variety == 'unknown',
                         onTap: () => setState(() => _variety = 'unknown'),
@@ -177,51 +177,6 @@ class _StageTile extends StatelessWidget {
                 ),
               ),
           ]),
-        ),
-      ),
-    );
-  }
-}
-
-/// M3 filter chip, Urdu-friendly height.
-class _Choice extends StatelessWidget {
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-  final IconData? icon;
-  const _Choice({required this.label, required this.selected, required this.onTap, this.icon});
-
-  @override
-  Widget build(BuildContext context) {
-    final t = Theme.of(context).textTheme;
-    return Semantics(
-      selected: selected,
-      button: true,
-      child: Material(
-        color: selected ? Fasal.secondaryContainer : Colors.transparent,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-          side: selected ? BorderSide.none : const BorderSide(color: Fasal.outlineVariant),
-        ),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(12),
-          onTap: onTap,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 48),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-              child: Row(mainAxisSize: MainAxisSize.min, children: [
-                if (selected)
-                  const Padding(
-                    padding: EdgeInsetsDirectional.only(end: 6),
-                    child: Icon(Symbols.check_rounded, size: 20, color: Fasal.onSecondaryContainer),
-                  )
-                else if (icon != null)
-                  Padding(padding: const EdgeInsetsDirectional.only(end: 6), child: Icon(icon, size: 20)),
-                Text(label, style: t.bodyLarge!.copyWith(height: 1.7)),
-              ]),
-            ),
-          ),
         ),
       ),
     );

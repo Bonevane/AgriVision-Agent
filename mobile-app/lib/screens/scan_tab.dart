@@ -7,6 +7,7 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../app/locale_controller.dart';
+import '../field/my_field.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/labels.dart';
 import '../logs/farm_log.dart';
@@ -17,6 +18,8 @@ import '../scan/scan_store.dart';
 import '../ui/fasal_theme.dart';
 import '../ui/fasal_widgets.dart';
 import '../ui/listen_button.dart';
+import '../ui/illustrations.dart';
+import 'farmer/my_field_screen.dart';
 import 'farmer/photo_guide_screen.dart';
 import 'farmer/processing_screen.dart';
 import 'log_activity_sheet.dart';
@@ -30,6 +33,9 @@ class ScanTab extends StatefulWidget {
   final ValueListenable<String?> loadError;
   final LocaleController? locale;
 
+  /// "My field"; null hides the field row.
+  final MyFieldController? field;
+
   /// Opens the Advisor tab.
   final VoidCallback? onAsk;
   final DateTime Function() now;
@@ -39,6 +45,7 @@ class ScanTab extends StatefulWidget {
     required this.service,
     required this.loadError,
     this.locale,
+    this.field,
     this.onAsk,
     this.now = DateTime.now,
   });
@@ -129,6 +136,7 @@ class ScanTabState extends State<ScanTab> {
       builder: (_) => ScanResultScreen(
         record: r,
         rules: _rules,
+        field: widget.field?.value,
         logs: _store?.logs,
         onAsk: widget.onAsk == null
             ? null
@@ -149,6 +157,15 @@ class ScanTabState extends State<ScanTab> {
       ),
     ));
     await refresh();
+  }
+
+  Future<void> _editField() async {
+    final c = widget.field;
+    if (c == null) return;
+    final saved = await Navigator.of(context).push<MyField>(MaterialPageRoute(
+      builder: (_) => MyFieldScreen(initial: c.value, rules: _rules, now: widget.now),
+    ));
+    if (saved != null) await c.save(saved);
   }
 
   Future<void> _logSpray() async {
@@ -270,11 +287,21 @@ class ScanTabState extends State<ScanTab> {
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
                       const Icon(Symbols.wifi_off_rounded, size: 20),
                       const SizedBox(width: 6),
-                      Text(l.worksOffline, style: t.bodyMedium!.copyWith(color: Fasal.onSurfaceVariant, height: 1.7)),
+                      Flexible(
+                        child: Text(l.worksOffline,
+                            style: t.bodyMedium!.copyWith(color: Fasal.onSurfaceVariant, height: 1.7)),
+                      ),
                     ]),
                   ),
                 ],
               ),
+              if (widget.field != null) ...[
+                const SizedBox(height: 18),
+                ValueListenableBuilder<MyField?>(
+                  valueListenable: widget.field!,
+                  builder: (context, f, _) => _FieldRow(field: f, now: widget.now(), onTap: _editField),
+                ),
+              ],
               const SizedBox(height: 18),
               SectionTitle(icon: Symbols.history_rounded, text: l.pastScans),
               if (_history.isEmpty)
@@ -478,5 +505,65 @@ class _HistoryRow extends StatelessWidget {
         ]),
       ),
     );
+  }
+}
+
+/// "My field" on home: the crop's stage today from the sowing date, or an
+/// invitation to add one (UX audit 1.4).
+class _FieldRow extends StatelessWidget {
+  final MyField? field;
+  final DateTime now;
+  final VoidCallback onTap;
+  const _FieldRow({required this.field, required this.now, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final t = Theme.of(context).textTheme;
+    final f = field;
+    final stage = f?.stageOn(now);
+    final Widget leading;
+    final String overline, title;
+    Widget trailing = const ForwardChevron();
+    if (f != null && stage != null) {
+      leading = StageIllustration(stage, width: 56);
+      overline = '${l.myFieldTitle} · ${l.fieldDay(f.daysSinceSowing(now)!)}';
+      title = l.stage(stage);
+    } else {
+      leading = const SizedBox(
+        width: 56,
+        child: Icon(Symbols.agriculture_rounded, size: 36, fill: 1, color: Fasal.primary),
+      );
+      overline = l.myFieldTitle;
+      title = f?.seasonOver(now) == true ? l.newSeasonSowing : l.addSowingDate;
+      trailing = StatusChip(
+        icon: Symbols.add_rounded,
+        label: l.tellUs,
+        background: Fasal.tertiaryContainer,
+        foreground: Fasal.onTertiaryContainer,
+      );
+    }
+    return SegmentedGroup(outer: 24, children: [
+      InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 12, 8),
+          child: Row(children: [
+            leading,
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(overline, style: t.bodyMedium!.copyWith(color: Fasal.onSurfaceVariant)),
+                Text(title, style: t.titleMedium),
+                if (stage == null)
+                  Text(l.addSowingDateWhy, style: t.bodyMedium!.copyWith(color: Fasal.onSurfaceVariant)),
+              ]),
+            ),
+            const SizedBox(width: 8),
+            trailing,
+          ]),
+        ),
+      ),
+    ]);
   }
 }

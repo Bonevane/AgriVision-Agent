@@ -623,7 +623,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get photoTips => 'تصویر کے طریقے';
 
   @override
-  String get processingTitle => 'تصویر دیکھی جا رہی ہے';
+  String get processingTitle => 'تصویر کی جانچ ہو رہی ہے';
 
   @override
   String get stepLeafFound => 'گندم کا پتہ ملا';
@@ -838,4 +838,62 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get stopListening => 'روکیں';
+
+  @override
+  String get myFieldTitle => 'میرا کھیت';
+
+  @override
+  String get whenSown => 'آپ نے بوائی کب کی؟';
+
+  @override
+  String get sowStart => 'شروع';
+
+  @override
+  String get sowMiddle => 'درمیان';
+
+  @override
+  String get sowEnd => 'آخر';
+
+  @override
+  String get exactDate => 'پوری تاریخ چنیں';
+
+  @override
+  String sownOnDate(String date) {
+    return 'بوائی: $date';
+  }
+
+  @override
+  String fieldDay(int days) {
+    return 'بوائی کو $days دن';
+  }
+
+  @override
+  String get cropNowAbout => 'آپ کی فصل اب، اندازاً';
+
+  @override
+  String get stageEstimateNote =>
+      'یہ بوائی کی تاریخ سے اندازہ ہے۔ فصل مختلف لگے تو نتیجے پر بدل دیں۔';
+
+  @override
+  String get skipForNow => 'ابھی نہیں';
+
+  @override
+  String get addSowingDate => 'بوائی کی تاریخ بتائیں';
+
+  @override
+  String get addSowingDateWhy => 'تاکہ ایپ کو فصل کا مرحلہ معلوم ہو';
+
+  @override
+  String get newSeasonSowing => 'نئی فصل؟ بوائی کی تاریخ بتائیں';
+
+  @override
+  String stageFromSowing(int days) {
+    return 'فصل کا مرحلہ · بوائی کو $days دن';
+  }
+
+  @override
+  String get editField => 'بدلیں';
+
+  @override
+  String get fieldSaved => 'کھیت محفوظ ہو گیا';
 }

@@ -1,16 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:geolocator/geolocator.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../app/locale_controller.dart';
+import '../../field/my_field.dart';
 import '../../l10n/app_localizations.dart';
+import '../../rules/rust_rules.dart';
 import '../../ui/fasal_theme.dart';
 import '../../ui/fasal_widgets.dart';
 import '../../ui/listen_button.dart';
+import 'my_field_screen.dart';
 
-/// First launch (UX audit 1.1–1.3): choose the language, see what the app does,
-/// and be asked for location once, with the reason, before any system prompt.
+/// First launch (UX audit 1.1–1.4): choose the language, see what the app does,
+/// be asked for location once, with the reason, before any system prompt, and
+/// optionally tell the app about the field.
 /// Shows [child] once done; remembered in shared preferences.
 class OnboardingGate extends StatefulWidget {
   final LocaleController locale;
@@ -30,6 +35,8 @@ class OnboardingGate extends StatefulWidget {
 class _OnboardingGateState extends State<OnboardingGate> {
   bool? _done;
   bool _languagePicked = false;
+  bool _askField = false;
+  RustRules? _rules;
 
   @override
   void initState() {
@@ -60,6 +67,14 @@ class _OnboardingGateState extends State<OnboardingGate> {
       }
     }
     try {
+      _rules = RustRules.parse(await rootBundle.loadString('assets/rules/rust_rules.json'));
+    } catch (_) {}
+    if (mounted) setState(() => _askField = true);
+  }
+
+  Future<void> _fieldDone(MyField? f) async {
+    if (f != null) await MyFieldController.write(f);
+    try {
       await (await SharedPreferences.getInstance()).setBool(OnboardingGate.prefsKey, true);
     } catch (_) {}
     if (mounted) setState(() => _done = true);
@@ -76,6 +91,7 @@ class _OnboardingGateState extends State<OnboardingGate> {
         if (mounted) setState(() => _languagePicked = true);
       });
     }
+    if (_askField) return MyFieldScreen(rules: _rules, onboarding: true, onDone: _fieldDone);
     return WelcomeScreen(onFinish: _finish);
   }
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
 import '../app/locale_controller.dart';
+import '../field/my_field.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/labels.dart';
 import '../logs/farm_log.dart';
@@ -27,6 +28,9 @@ class RustAdviceCard extends StatefulWidget {
   /// Farm diary: the last spray feeds the rules, and "I sprayed" logs one.
   final FarmLogStore? logs;
 
+  /// "My field": acres for the dealer, and the sowing date behind the stage.
+  final MyField? field;
+
   /// Opens the Advisor about this scan; null hides the button.
   final VoidCallback? onAsk;
 
@@ -40,6 +44,7 @@ class RustAdviceCard extends StatefulWidget {
     required this.rules,
     this.onContextChanged,
     this.logs,
+    this.field,
     this.onAsk,
     this.fetchWeather = fetchHourlyWeather,
     this.now = DateTime.now,
@@ -85,6 +90,13 @@ class _RustAdviceCardState extends State<RustAdviceCard> {
     widget.onContextChanged?.call(_stage, _variety);
   }
 
+  String? _fromSowing(CropStage stage) {
+    final f = widget.field;
+    final at = widget.record.createdAt;
+    if (f == null || stage == CropStage.unknown || f.stageOn(at) != stage) return null;
+    return AppLocalizations.of(context).stageFromSowing(f.daysSinceSowing(at)!);
+  }
+
   Future<void> _logSpray() async {
     final logs = widget.logs;
     if (logs == null) return;
@@ -100,7 +112,7 @@ class _RustAdviceCardState extends State<RustAdviceCard> {
   }
 
   void _openDealer(FungicideOption p) =>
-      Navigator.of(context).push(MaterialPageRoute(builder: (_) => DealerScreen(product: p)));
+      Navigator.of(context).push(MaterialPageRoute(builder: (_) => DealerScreen(product: p, initialAcres: widget.field?.acres ?? 1)));
 
   @override
   Widget build(BuildContext context) {
@@ -138,7 +150,8 @@ class _RustAdviceCardState extends State<RustAdviceCard> {
         SegmentedGroup(children: [
           SegmentRow(
             icon: Symbols.psychiatry_rounded,
-            overline: l.cropStage,
+            // Say where the stage came from when it is the sowing-date estimate.
+            overline: _fromSowing(stage) ?? l.cropStage,
             title: l.stage(stage),
             trailing: const ForwardChevron(),
             onTap: _editCrop,

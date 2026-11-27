@@ -85,6 +85,7 @@ void main() {
     expect(find.text('Nativo'), findsOneWidget);
     expect(find.text('65 g'), findsWidgets);
     await tester.tap(find.byTooltip('More'));
+    await tester.pump();
     await tester.tap(find.byTooltip('More'));
     await tester.pumpAndSettle();
     expect(find.text('3'), findsOneWidget);

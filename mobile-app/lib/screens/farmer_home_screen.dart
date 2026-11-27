@@ -5,6 +5,7 @@ import 'package:flutter/services.dart' show rootBundle;
 import '../agent/wheat_agent_service.dart';
 import '../app/flavor.dart';
 import '../app/locale_controller.dart';
+import '../field/my_field.dart';
 import '../l10n/app_localizations.dart';
 import '../llm/gemma_service.dart';
 import '../agent/weather_service.dart';
@@ -52,6 +53,7 @@ class _FarmerHomeScreenState extends State<FarmerHomeScreen> {
   final _triage = TriageClassifier();
   final _scan = ValueNotifier<ScanService?>(null);
   final _loadError = ValueNotifier<String?>(null);
+  final _field = MyFieldController();
   final _diaryKey = GlobalKey<DiaryTabState>();
   final _scanKey = GlobalKey<ScanTabState>();
   int _index = 0;
@@ -63,6 +65,7 @@ class _FarmerHomeScreenState extends State<FarmerHomeScreen> {
   }
 
   Future<void> _loadModels() async {
+    _field.value = await MyFieldController.read();
     try {
       await _triage.load();
       await _classifier.load();
@@ -81,6 +84,7 @@ class _FarmerHomeScreenState extends State<FarmerHomeScreen> {
         // Never prompt mid-scan (UX audit 1.1): onboarding asks once, with a reason.
         locate: () => weather.getDeviceLocation(requestPermission: false),
         rules: rules,
+        field: () async => _field.value,
       );
     } catch (e, st) {
       debugPrint('Model load failed: $e\n$st');
@@ -96,6 +100,7 @@ class _FarmerHomeScreenState extends State<FarmerHomeScreen> {
     _scan.value?.store.close();
     _scan.dispose();
     _loadError.dispose();
+    _field.dispose();
     super.dispose();
   }
 
@@ -120,6 +125,7 @@ class _FarmerHomeScreenState extends State<FarmerHomeScreen> {
             service: _scan,
             loadError: _loadError,
             locale: widget.locale,
+            field: _field,
             onAsk: () => _select(2),
           ),
           SafeArea(bottom: false, child: DiaryTab(key: _diaryKey, service: _scan)),

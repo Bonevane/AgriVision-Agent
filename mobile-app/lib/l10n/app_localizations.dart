@@ -1603,6 +1603,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Stop'**
   String get stopListening;
+
+  /// No description provided for @myFieldTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My field'**
+  String get myFieldTitle;
+
+  /// No description provided for @whenSown.
+  ///
+  /// In en, this message translates to:
+  /// **'When did you sow?'**
+  String get whenSown;
+
+  /// No description provided for @sowStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get sowStart;
+
+  /// No description provided for @sowMiddle.
+  ///
+  /// In en, this message translates to:
+  /// **'Middle'**
+  String get sowMiddle;
+
+  /// No description provided for @sowEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End'**
+  String get sowEnd;
+
+  /// No description provided for @exactDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the exact date'**
+  String get exactDate;
+
+  /// No description provided for @sownOnDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Sown {date}'**
+  String sownOnDate(String date);
+
+  /// No description provided for @fieldDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Day {days} after sowing'**
+  String fieldDay(int days);
+
+  /// No description provided for @cropNowAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'Your crop now, about'**
+  String get cropNowAbout;
+
+  /// No description provided for @stageEstimateNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Worked out from the sowing date. If your crop looks different, change it on a result.'**
+  String get stageEstimateNote;
+
+  /// No description provided for @skipForNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip for now'**
+  String get skipForNow;
+
+  /// No description provided for @addSowingDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your sowing date'**
+  String get addSowingDate;
+
+  /// No description provided for @addSowingDateWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'Then the app knows your crop\'s stage'**
+  String get addSowingDateWhy;
+
+  /// No description provided for @newSeasonSowing.
+  ///
+  /// In en, this message translates to:
+  /// **'New crop? Add the sowing date'**
+  String get newSeasonSowing;
+
+  /// No description provided for @stageFromSowing.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop stage · day {days} after sowing'**
+  String stageFromSowing(int days);
+
+  /// No description provided for @editField.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get editField;
+
+  /// No description provided for @fieldSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Field saved'**
+  String get fieldSaved;
 }
 
 class _AppLocalizationsDelegate

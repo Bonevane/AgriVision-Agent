@@ -837,4 +837,62 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get stopListening => 'Stop';
+
+  @override
+  String get myFieldTitle => 'My field';
+
+  @override
+  String get whenSown => 'When did you sow?';
+
+  @override
+  String get sowStart => 'Start';
+
+  @override
+  String get sowMiddle => 'Middle';
+
+  @override
+  String get sowEnd => 'End';
+
+  @override
+  String get exactDate => 'Pick the exact date';
+
+  @override
+  String sownOnDate(String date) {
+    return 'Sown $date';
+  }
+
+  @override
+  String fieldDay(int days) {
+    return 'Day $days after sowing';
+  }
+
+  @override
+  String get cropNowAbout => 'Your crop now, about';
+
+  @override
+  String get stageEstimateNote =>
+      'Worked out from the sowing date. If your crop looks different, change it on a result.';
+
+  @override
+  String get skipForNow => 'Skip for now';
+
+  @override
+  String get addSowingDate => 'Add your sowing date';
+
+  @override
+  String get addSowingDateWhy => 'Then the app knows your crop\'s stage';
+
+  @override
+  String get newSeasonSowing => 'New crop? Add the sowing date';
+
+  @override
+  String stageFromSowing(int days) {
+    return 'Crop stage · day $days after sowing';
+  }
+
+  @override
+  String get editField => 'Change';
+
+  @override
+  String get fieldSaved => 'Field saved';
 }

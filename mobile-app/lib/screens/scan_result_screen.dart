@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
 import '../app/locale_controller.dart';
+import '../field/my_field.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/labels.dart';
 import '../logs/farm_log.dart';
@@ -22,6 +23,9 @@ class ScanResultScreen extends StatefulWidget {
   final void Function(String cropStage, String variety)? onContextChanged;
   final FarmLogStore? logs;
 
+  /// "My field": acres for the dealer screen, and the sowing date behind the stage.
+  final MyField? field;
+
   /// Opens the Advisor; null hides the "ask" actions.
   final VoidCallback? onAsk;
 
@@ -35,6 +39,7 @@ class ScanResultScreen extends StatefulWidget {
     this.rules,
     this.onContextChanged,
     this.logs,
+    this.field,
     this.onAsk,
     this.onRetake,
   });
@@ -101,6 +106,7 @@ class _ScanResultScreenState extends State<ScanResultScreen> {
               rules: widget.rules!,
               onContextChanged: widget.onContextChanged,
               logs: widget.logs,
+              field: widget.field,
               onAsk: widget.onAsk,
             ),
           if (r.kind == ScanKind.other) _OtherBody(record: r, onAsk: widget.onAsk, onRetake: widget.onRetake),
@@ -193,8 +199,10 @@ class _OtherBody extends StatelessWidget {
           child: Row(children: [
             const Icon(Symbols.verified_rounded, size: 20),
             const SizedBox(width: 6),
-            Text(l.appIsSure('${(record.confidence * 100).round()}%'),
-                style: t.bodyMedium!.copyWith(color: Fasal.onSurfaceVariant)),
+            Flexible(
+              child: Text(l.appIsSure('${(record.confidence * 100).round()}%'),
+                  style: t.bodyMedium!.copyWith(color: Fasal.onSurfaceVariant)),
+            ),
           ]),
         ),
       Container(

@@ -270,7 +270,7 @@ class FarmerAdvisorTabState extends State<FarmerAdvisorTab> {
           Row(children: [
             const Icon(Symbols.wifi_off_rounded, size: 18),
             const SizedBox(width: 6),
-            Text(l.runsOnPhone, style: t.bodyMedium!.copyWith(color: Fasal.onSurfaceVariant)),
+            Flexible(child: Text(l.runsOnPhone, style: t.bodyMedium!.copyWith(color: Fasal.onSurfaceVariant))),
           ]),
           const SizedBox(height: 8),
           for (final m in _messages) _Bubble(message: m),

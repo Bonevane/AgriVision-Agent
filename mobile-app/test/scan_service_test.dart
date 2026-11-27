@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:wheat_agent_mobile/field/my_field.dart';
 import 'package:wheat_agent_mobile/scan/scan_record.dart';
 import 'package:wheat_agent_mobile/scan/scan_service.dart';
 import 'package:wheat_agent_mobile/scan/scan_store.dart';
@@ -185,5 +186,28 @@ void main() {
     expect(File(a.photoPath).existsSync(), isFalse);
     expect(File(a.overlayPath!).existsSync(), isFalse);
     expect((await store.list()).single.id, b.id);
+  });
+
+  test('"my field": stage from the sowing date and variety from the field', () async {
+    final c = _contract();
+    final s = ScanService(
+      classify: (_) async => c.decide(_confident(c, 'wheat__yellow_rust')),
+      measureRust: (_) async => _rust(5),
+      store: store,
+      field: () async => MyField(sownOn: DateTime(2026, 9, 15), variety: 'akbar_2019'),
+      now: () => DateTime(2026, 11, 27, 10, 30),
+    );
+    final r = await s.scan(photo);
+    expect(r.cropStage, 'jointing'); // 73 days after sowing
+    expect(r.variety, 'akbar_2019');
+  });
+
+  test('without "my field" stage and variety carry over from the last scan', () async {
+    final c = _contract();
+    final first = await service(c, _confident(c, 'wheat__yellow_rust')).scan(photo);
+    await store.updateContext(first.id, cropStage: 'heading', variety: 'dilkash_20');
+    final second = await service(c, _confident(c, 'wheat__yellow_rust')).scan(photo);
+    expect(second.cropStage, 'heading');
+    expect(second.variety, 'dilkash_20');
   });
 }

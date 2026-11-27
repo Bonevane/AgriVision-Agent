@@ -448,3 +448,48 @@ class IconLine extends StatelessWidget {
         ]),
       );
 }
+
+/// M3 filter chip, Urdu-friendly height.
+class ChoicePill extends StatelessWidget {
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+  final IconData? icon;
+  const ChoicePill({super.key, required this.label, required this.selected, required this.onTap, this.icon});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    return Semantics(
+      selected: selected,
+      button: true,
+      child: Material(
+        color: selected ? Fasal.secondaryContainer : Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: selected ? BorderSide.none : const BorderSide(color: Fasal.outlineVariant),
+        ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                if (selected)
+                  const Padding(
+                    padding: EdgeInsetsDirectional.only(end: 6),
+                    child: Icon(Symbols.check_rounded, size: 20, color: Fasal.onSecondaryContainer),
+                  )
+                else if (icon != null)
+                  Padding(padding: const EdgeInsetsDirectional.only(end: 6), child: Icon(icon, size: 20)),
+                Flexible(child: Text(label, style: t.bodyLarge!.copyWith(height: 1.7))),
+              ]),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

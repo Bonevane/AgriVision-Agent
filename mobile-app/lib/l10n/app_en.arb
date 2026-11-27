@@ -442,5 +442,43 @@
   "photoAttached": "Photo attached",
   "removePhoto": "Remove photo",
   "voiceReadUnavailable": "This phone has no voice for this language. Ask someone to read it, or install a voice in the phone's settings.",
-  "stopListening": "Stop"
+  "stopListening": "Stop",
+  "myFieldTitle": "My field",
+  "whenSown": "When did you sow?",
+  "sowStart": "Start",
+  "sowMiddle": "Middle",
+  "sowEnd": "End",
+  "exactDate": "Pick the exact date",
+  "sownOnDate": "Sown {date}",
+  "@sownOnDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "fieldDay": "Day {days} after sowing",
+  "@fieldDay": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "cropNowAbout": "Your crop now, about",
+  "stageEstimateNote": "Worked out from the sowing date. If your crop looks different, change it on a result.",
+  "skipForNow": "Skip for now",
+  "addSowingDate": "Add your sowing date",
+  "addSowingDateWhy": "Then the app knows your crop's stage",
+  "newSeasonSowing": "New crop? Add the sowing date",
+  "stageFromSowing": "Crop stage · day {days} after sowing",
+  "@stageFromSowing": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "editField": "Change",
+  "fieldSaved": "Field saved"
 }
