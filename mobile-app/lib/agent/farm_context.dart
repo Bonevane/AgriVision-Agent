@@ -1,48 +1,9 @@
-import '../field/my_field.dart';
-import '../logs/farm_log.dart';
 import '../rules/rust_rules.dart';
 import '../scan/scan_record.dart';
 
-/// Plain-English notes for the Advisor's prompt, so it answers about this
-/// farm without the farmer explaining it (UX audit 10.5). Never shown.
-
-String _days(int d) => d == 0 ? 'today' : (d == 1 ? 'yesterday' : '$d days ago');
-
-/// Sowing date, stage, variety, area, the last spray and the last scan.
-String describeFarm({
-  MyField? field,
-  FarmLog? lastSpray,
-  ScanRecord? lastScan,
-  RustRules? rules,
-  required DateTime now,
-}) {
-  final parts = <String>[];
-  final f = field;
-  if (f != null) {
-    final stage = f.stageOn(now);
-    if (f.sownOn != null && stage != null) {
-      parts.add('Wheat sown ${_days(f.daysSinceSowing(now)!)}, so the crop is probably at the '
-          '${cropStageKey(stage).replaceAll('_', ' ')} stage.');
-    }
-    final v = rules?.variety(f.variety);
-    if (v != null) parts.add('Variety ${v.en} (${v.resistance.name} to yellow rust).');
-    parts.add('Area ${f.acres} acres.');
-  }
-  final s = lastSpray;
-  if (s != null) {
-    final p = rules?.product(s.productId);
-    parts.add('Last fungicide spray ${_days(s.daysBefore(now))}'
-        '${p == null ? '' : ' with ${p.brands.isEmpty ? p.active : p.brands.first} (${p.active})'}.');
-  } else {
-    parts.add('No fungicide spray logged this season.');
-  }
-  final r = lastScan;
-  if (r != null) {
-    final d = DateTime(now.year, now.month, now.day).difference(DateTime(r.createdAt.year, r.createdAt.month, r.createdAt.day)).inDays;
-    parts.add('Last leaf scan ${_days(d)}: ${_scanResult(r)}.');
-  }
-  return parts.join(' ');
-}
+// What the Advisor is told when the farmer taps "ask about this" on a
+// result (UX audit 10.5). Never shown. The farm itself is in the system
+// prompt (advisor/prompt.dart) and the get_farm_record tool.
 
 String _scanResult(ScanRecord r) => switch (r.kind) {
       ScanKind.rust => (r.rustPercent ?? 0) == 0

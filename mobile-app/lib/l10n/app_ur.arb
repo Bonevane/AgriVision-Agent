@@ -272,5 +272,21 @@
   "whyAndSafety": "وجہ اور احتیاط",
   "notReviewedShort": "ابھی کسی زرعی ماہر نے چیک نہیں کیا",
   "questionQueued": "مشیر تیار ہوتے ہی آپ کا سوال پوچھا جائے گا۔",
-  "askAboutScanShown": "اس سکین کے بارے میں مجھے کیا کرنا چاہیے؟"
+  "askAboutScanShown": "اس سکین کے بارے میں مجھے کیا کرنا چاہیے؟",
+  "toolSprayAdvice": "سپرے کا مشورہ نکالا جا رہا ہے",
+  "toolFarmRecord": "آپ کی ڈائری اور سکین دیکھے جا رہے ہیں",
+  "stepSprayAdvice": "سپرے کا مشورہ",
+  "stepFarmRecord": "آپ کی ڈائری",
+  "stepPhoto": "تصویر",
+  "stepGuide": "زرعی رہنما",
+  "stepWeather": "موسم",
+  "stepWeb": "انٹرنیٹ",
+  "advisorStopped": "روک دیا گیا۔",
+  "advisorTimedOut": "بہت دیر لگ گئی۔ چھوٹا سوال پوچھ کر دیکھیں۔",
+  "advisorCouldNotAnswer": "مشیر اس کا جواب نہیں دے سکا۔ دوسرے طریقے سے پوچھ کر دیکھیں۔",
+  "advisorNotLoaded": "ایپ ابھی لوڈ ہو رہی ہے۔ تھوڑی دیر میں پھر پوچھیں۔",
+  "doseNotFromApp": "یہ مقدار ایپ کے سپرے مشورے سے نہیں۔ پیکٹ پر یا زراعت افسر سے پکی کر لیں۔",
+  "newConversation": "نئی بات چیت",
+  "fromGuide": "زرعی رہنما سے",
+  "readAnswer": "جواب سنیں"
 }

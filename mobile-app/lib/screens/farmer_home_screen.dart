@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:flutter/services.dart' show rootBundle;
 
+import '../advisor/tools.dart';
 import '../agent/farm_context.dart';
-import '../agent/wheat_agent_service.dart';
 import '../app/flavor.dart';
 import '../app/locale_controller.dart';
 import '../field/my_field.dart';
@@ -46,14 +46,10 @@ class _FarmerHomeScreenState extends State<FarmerHomeScreen> {
   late final RustMaskSegmenter _segmenter = createSegmenter(widget.config.segmenter);
   final _gemma = GemmaService();
   final _rag = WheatRagService();
-  late final _agent = WheatAgentService(
-    classifier: _classifier,
-    segmenter: _segmenter,
-    rag: _rag,
-  );
   final _triage = TriageClassifier();
   final _scan = ValueNotifier<ScanService?>(null);
   final _loadError = ValueNotifier<String?>(null);
+  final _advisorContext = ValueNotifier<AdvisorContext?>(null);
   final _field = MyFieldController();
   final _diaryKey = GlobalKey<DiaryTabState>();
   final _scanKey = GlobalKey<ScanTabState>();
@@ -88,6 +84,19 @@ class _FarmerHomeScreenState extends State<FarmerHomeScreen> {
         rules: rules,
         field: () async => _field.value,
       );
+      // The Advisor reads the same stores and rules as the rest of the app.
+      _advisorContext.value = AdvisorContext(
+        rules: rules,
+        field: () async => _field.value,
+        diary: store.logs,
+        scans: store,
+        location: () => weather.getDeviceLocation(requestPermission: false),
+        measureRust: (photo) => pipeline.run(photo, maxDim: 2000),
+        searchGuide: (q) async => [
+          for (final p in await _rag.searchPassages(q))
+            GuideHit(id: p.id, topic: p.topic, source: p.source, text: p.text),
+        ],
+      );
     } catch (e, st) {
       debugPrint('Model load failed: $e\n$st');
       if (mounted) _loadError.value = '$e';
@@ -102,21 +111,9 @@ class _FarmerHomeScreenState extends State<FarmerHomeScreen> {
     _scan.value?.store.close();
     _scan.dispose();
     _loadError.dispose();
+    _advisorContext.dispose();
     _field.dispose();
     super.dispose();
-  }
-
-  /// Field, last spray and last scan, for every Advisor question.
-  Future<String?> _farmContext() async {
-    final service = _scan.value;
-    final now = DateTime.now();
-    return describeFarm(
-      field: _field.value,
-      lastSpray: await service?.store.logs.lastSpray(now: now),
-      lastScan: (await service?.store.list(limit: 1))?.firstOrNull,
-      rules: service?.rules,
-      now: now,
-    );
   }
 
   void _select(int i) {
@@ -149,7 +146,7 @@ class _FarmerHomeScreenState extends State<FarmerHomeScreen> {
             },
           ),
           SafeArea(bottom: false, child: DiaryTab(key: _diaryKey, service: _scan)),
-          FarmerAdvisorTab(key: _advisorKey, gemma: _gemma, rag: _rag, agent: _agent, farmContext: _farmContext),
+          FarmerAdvisorTab(key: _advisorKey, gemma: _gemma, rag: _rag, context: _advisorContext),
         ],
       ),
       bottomNavigationBar: FarmerNavigationBar(index: _index, onSelected: _select),

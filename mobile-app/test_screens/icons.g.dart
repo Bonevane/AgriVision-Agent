@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
 const farmerIcons = <(String, IconData)>[
+  ('add_comment', Symbols.add_comment_rounded),
   ('add_photo_alternate', Symbols.add_photo_alternate_rounded),
   ('add', Symbols.add_rounded),
   ('agriculture', Symbols.agriculture_rounded),
@@ -42,6 +43,7 @@ const farmerIcons = <(String, IconData)>[
   ('location_on', Symbols.location_on_rounded),
   ('masks', Symbols.masks_rounded),
   ('medication', Symbols.medication_rounded),
+  ('menu_book', Symbols.menu_book_rounded),
   ('mic', Symbols.mic_rounded),
   ('more_horiz', Symbols.more_horiz_rounded),
   ('my_location', Symbols.my_location_rounded),
@@ -51,6 +53,7 @@ const farmerIcons = <(String, IconData)>[
   ('play_arrow', Symbols.play_arrow_rounded),
   ('psychiatry', Symbols.psychiatry_rounded),
   ('radio_button_unchecked', Symbols.radio_button_unchecked_rounded),
+  ('rainy', Symbols.rainy_rounded),
   ('refresh', Symbols.refresh_rounded),
   ('remove', Symbols.remove_rounded),
   ('schedule', Symbols.schedule_rounded),
@@ -59,8 +62,10 @@ const farmerIcons = <(String, IconData)>[
   ('shopping_bag', Symbols.shopping_bag_rounded),
   ('speed', Symbols.speed_rounded),
   ('sprinkler', Symbols.sprinkler_rounded),
+  ('stop_circle', Symbols.stop_circle_rounded),
   ('stop', Symbols.stop_rounded),
   ('storefront', Symbols.storefront_rounded),
+  ('sunny', Symbols.sunny_rounded),
   ('support_agent', Symbols.support_agent_rounded),
   ('swap_horiz', Symbols.swap_horiz_rounded),
   ('sync_alt', Symbols.sync_alt_rounded),
@@ -71,6 +76,7 @@ const farmerIcons = <(String, IconData)>[
   ('verified_user', Symbols.verified_user_rounded),
   ('visibility', Symbols.visibility_rounded),
   ('volume_up', Symbols.volume_up_rounded),
+  ('warning', Symbols.warning_rounded),
   ('water_drop', Symbols.water_drop_rounded),
   ('wb_sunny', Symbols.wb_sunny_rounded),
   ('wifi_off', Symbols.wifi_off_rounded),

@@ -908,4 +908,55 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get askAboutScanShown => 'اس سکین کے بارے میں مجھے کیا کرنا چاہیے؟';
+
+  @override
+  String get toolSprayAdvice => 'سپرے کا مشورہ نکالا جا رہا ہے';
+
+  @override
+  String get toolFarmRecord => 'آپ کی ڈائری اور سکین دیکھے جا رہے ہیں';
+
+  @override
+  String get stepSprayAdvice => 'سپرے کا مشورہ';
+
+  @override
+  String get stepFarmRecord => 'آپ کی ڈائری';
+
+  @override
+  String get stepPhoto => 'تصویر';
+
+  @override
+  String get stepGuide => 'زرعی رہنما';
+
+  @override
+  String get stepWeather => 'موسم';
+
+  @override
+  String get stepWeb => 'انٹرنیٹ';
+
+  @override
+  String get advisorStopped => 'روک دیا گیا۔';
+
+  @override
+  String get advisorTimedOut => 'بہت دیر لگ گئی۔ چھوٹا سوال پوچھ کر دیکھیں۔';
+
+  @override
+  String get advisorCouldNotAnswer =>
+      'مشیر اس کا جواب نہیں دے سکا۔ دوسرے طریقے سے پوچھ کر دیکھیں۔';
+
+  @override
+  String get advisorNotLoaded =>
+      'ایپ ابھی لوڈ ہو رہی ہے۔ تھوڑی دیر میں پھر پوچھیں۔';
+
+  @override
+  String get doseNotFromApp =>
+      'یہ مقدار ایپ کے سپرے مشورے سے نہیں۔ پیکٹ پر یا زراعت افسر سے پکی کر لیں۔';
+
+  @override
+  String get newConversation => 'نئی بات چیت';
+
+  @override
+  String get fromGuide => 'زرعی رہنما سے';
+
+  @override
+  String get readAnswer => 'جواب سنیں';
 }

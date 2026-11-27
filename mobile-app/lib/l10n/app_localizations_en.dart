@@ -908,4 +908,55 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get askAboutScanShown => 'What should I do about this scan?';
+
+  @override
+  String get toolSprayAdvice => 'Working out the spray advice';
+
+  @override
+  String get toolFarmRecord => 'Looking at your diary and scans';
+
+  @override
+  String get stepSprayAdvice => 'Spray advice';
+
+  @override
+  String get stepFarmRecord => 'Your diary';
+
+  @override
+  String get stepPhoto => 'Photo';
+
+  @override
+  String get stepGuide => 'Farming guide';
+
+  @override
+  String get stepWeather => 'Weather';
+
+  @override
+  String get stepWeb => 'Internet';
+
+  @override
+  String get advisorStopped => 'Stopped.';
+
+  @override
+  String get advisorTimedOut => 'That took too long. Try a shorter question.';
+
+  @override
+  String get advisorCouldNotAnswer =>
+      'The advisor could not answer this. Try asking another way.';
+
+  @override
+  String get advisorNotLoaded =>
+      'The app is still loading. Ask again in a moment.';
+
+  @override
+  String get doseNotFromApp =>
+      'This amount is not from the app\'s spray advice. Check it on the packet or with the agriculture officer.';
+
+  @override
+  String get newConversation => 'New conversation';
+
+  @override
+  String get fromGuide => 'From the farming guide';
+
+  @override
+  String get readAnswer => 'Read the answer aloud';
 }

@@ -1,29 +1,39 @@
-import 'dart:typed_data';
-
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 
-import '../../agent/wheat_agent_service.dart';
+import '../../advisor/advisor.dart';
+import '../../advisor/model.dart';
+import '../../advisor/tools.dart';
 import '../../l10n/app_localizations.dart';
 import '../../llm/gemma_service.dart';
 import '../../rag/wheat_rag_service.dart';
+import '../../rules/rust_rules.dart';
+import '../../rules/rust_weather.dart';
 import '../../ui/fasal_theme.dart';
 import '../../ui/fasal_widgets.dart';
+import '../../ui/listen_button.dart';
 
 /// The farmer build's Advisor (UX audit 10.1–10.5): speak first, type if you
 /// must; suggested questions; answers in the app's language; no model names.
-/// The research build keeps its own test-bench AgentTab.
+///
+/// The conversation runs on [Advisor] (lib/advisor/): this screen only shows
+/// its steps live (which tool is running), the answer with its cards and
+/// sources, a warning on any amount the app did not give, and lets the farmer
+/// stop, retry or start over. The research build keeps its own AgentTab.
 class FarmerAdvisorTab extends StatefulWidget {
   final GemmaService gemma;
   final WheatRagService rag;
-  final WheatAgentService agent;
 
-  /// What the app knows about this farm (sowing date, stage, variety, last
-  /// spray, last scan), added to every question so the farmer never has to
-  /// explain it. Null or empty adds nothing.
-  final Future<String?> Function()? farmContext;
+  /// The farm's stores and rules; null until the home screen has loaded them.
+  final ValueListenable<AdvisorContext?> context;
+
+  /// Tests and screenshots: a ready-made Advisor (e.g. on a scripted model).
+  @visibleForTesting
+  final Advisor? advisor;
 
   /// Tests and screenshots only: start in the chat view without the model.
   @visibleForTesting
@@ -33,7 +43,7 @@ class FarmerAdvisorTab extends StatefulWidget {
   @visibleForTesting
   final List<(bool, String)> initialMessages;
 
-  /// Tests and screenshots only: show the "working" line with this tool's label.
+  /// Tests and screenshots only: show this tool (e.g. 'get_weather') running.
   @visibleForTesting
   final String? initialTool;
 
@@ -41,8 +51,8 @@ class FarmerAdvisorTab extends StatefulWidget {
     super.key,
     required this.gemma,
     required this.rag,
-    required this.agent,
-    this.farmContext,
+    required this.context,
+    this.advisor,
     this.startReady = false,
     this.initialMessages = const [],
     this.initialTool,
@@ -54,19 +64,44 @@ class FarmerAdvisorTab extends StatefulWidget {
 
 enum _Phase { intro, downloading, preparing, ready, failed }
 
+class _Step {
+  final String tool;
+  bool done = false;
+  bool failed = false;
+  _Step(this.tool);
+}
+
 class _Message {
   final bool fromFarmer;
   final String text;
   final Uint8List? image;
-  final Uint8List? overlay;
-  _Message({required this.fromFarmer, required this.text, this.image, this.overlay});
+
+  // Advisor replies only.
+  final steps = <_Step>[];
+  AdvisorAnswer? answer;
+  AdvisorFailure? failure;
+
+  /// What was asked, to ask again after a failure.
+  final (String, Uint8List?, String?)? asked;
+
+  _Message.farmer(this.text, {this.image})
+      : fromFarmer = true,
+        asked = null;
+  _Message.advisor({this.asked, this.answer})
+      : fromFarmer = false,
+        text = '',
+        image = null;
+
+  bool get working => !fromFarmer && answer == null && failure == null;
 }
 
 class FarmerAdvisorTabState extends State<FarmerAdvisorTab> {
   late _Phase _phase = widget.startReady ? _Phase.ready : _Phase.intro;
   double? _downloadFraction;
   late final _messages = <_Message>[
-    for (final (mine, text) in widget.initialMessages) _Message(fromFarmer: mine, text: text),
+    for (final (mine, text) in widget.initialMessages)
+      mine ? _Message.farmer(text) : _Message.advisor(answer: AdvisorAnswer(text: text)),
+    if (widget.initialTool != null) _Message.advisor()..steps.add(_Step(widget.initialTool!)),
   ];
 
   /// A question asked before the advisor was ready: (shown text, hidden context).
@@ -77,15 +112,17 @@ class FarmerAdvisorTabState extends State<FarmerAdvisorTab> {
   final _picker = ImagePicker();
   bool _typing = false;
   bool _listening = false;
-  late bool _waiting = widget.initialTool != null;
-  late String? _toolStatus = widget.initialTool;
   Uint8List? _pendingImage;
+  Advisor? _advisor;
+
+  bool get _waiting => _messages.any((m) => m.working);
 
   @override
   void dispose() {
     _scroll.dispose();
     _text.dispose();
     _speech.cancel();
+    _advisor?.stop();
     super.dispose();
   }
 
@@ -119,7 +156,6 @@ class FarmerAdvisorTabState extends State<FarmerAdvisorTab> {
       });
       if (mounted) setState(() => _phase = _Phase.preparing);
       await widget.rag.ensureReady();
-      await widget.agent.ensureReady();
       if (mounted) setState(() => _phase = _Phase.ready);
       final q = _queued;
       if (q != null && mounted) {
@@ -132,6 +168,14 @@ class FarmerAdvisorTabState extends State<FarmerAdvisorTab> {
     }
   }
 
+  Advisor? _ensureAdvisor() {
+    if (_advisor != null) return _advisor;
+    if (widget.advisor != null) return _advisor = widget.advisor;
+    final c = widget.context.value;
+    if (c == null) return null;
+    return _advisor = Advisor(model: const GemmaModel(), tools: advisorTools(), context: c);
+  }
+
   /// Asks about something on screen elsewhere (a scan result): [shown] goes in
   /// the farmer's bubble, [context] only to the model. Waits for the advisor
   /// if it is not ready yet.
@@ -140,69 +184,64 @@ class FarmerAdvisorTabState extends State<FarmerAdvisorTab> {
     setState(() => _queued = (shown, context));
   }
 
-  /// Asks the agent. [text] is what the farmer said; the farm's details,
-  /// [extra] and the language instruction go to the model only.
+  /// Asks the Advisor and shows its steps and answer as they come.
   Future<void> ask(String text, {Uint8List? image, String? extra}) async {
     if (text.trim().isEmpty && image == null) return;
     if (_phase != _Phase.ready || _waiting) return;
-    final l = AppLocalizations.of(context);
     final urdu = Fasal.isUrdu(context);
+    final reply = _Message.advisor(asked: (text, image, extra));
     setState(() {
-      _messages.add(_Message(fromFarmer: true, text: text.trim(), image: image));
-      _waiting = true;
-      _toolStatus = null;
+      _messages
+        ..add(_Message.farmer(text.trim(), image: image))
+        ..add(reply);
       _pendingImage = null;
       _text.clear();
     });
     _toBottom();
-    try {
-      final farm = await _farmContext();
-      final prompt = [
-        if (farm.isNotEmpty) 'About this farmer\'s farm (from the app): $farm',
-        if (extra != null && extra.isNotEmpty) extra,
-        'The farmer asks: $text',
-        urdu
-            ? '(Answer in simple Urdu, in Urdu script, in a few short sentences.)'
-            : '(Answer in simple English, in a few short sentences.)',
-      ].join('\n\n');
-      final result = await widget.agent.send(
-        prompt,
-        imageBytes: image,
-        onToolCallStart: (name, _) {
-          if (mounted) setState(() => _toolStatus = _toolLabel(l, name));
-        },
-      );
+
+    final advisor = _ensureAdvisor();
+    if (advisor == null) {
+      setState(() => reply.failure = AdvisorFailure.model);
+      return;
+    }
+    await for (final e in advisor.ask(text, urdu: urdu, photo: image, extra: extra)) {
       if (!mounted) return;
-      setState(() => _messages.add(_Message(fromFarmer: false, text: result.finalText.trim(), overlay: result.overlayImage)));
-    } catch (e) {
-      debugPrint('Advisor failed to answer: $e');
-      if (mounted) setState(() => _messages.add(_Message(fromFarmer: false, text: l.scanFailedFriendly)));
-    } finally {
-      if (mounted) {
-        setState(() {
-          _waiting = false;
-          _toolStatus = null;
-        });
-      }
+      setState(() {
+        switch (e) {
+          case StepStarted(:final tool):
+            reply.steps.add(_Step(tool));
+          case StepDone(:final tool, :final result):
+            final step = reply.steps.lastWhere((s) => s.tool == tool && !s.done, orElse: () => _Step(tool));
+            step
+              ..done = true
+              ..failed = result.failed;
+          case AnswerReady(:final answer):
+            reply.answer = answer;
+          case AdvisorFailed(:final reason):
+            reply.failure = reason;
+        }
+      });
       _toBottom();
     }
+    // A stream that ended without either (should not happen): never leave a spinner.
+    if (mounted && reply.working) setState(() => reply.failure = AdvisorFailure.model);
   }
 
-  Future<String> _farmContext() async {
-    try {
-      return (await widget.farmContext?.call())?.trim() ?? '';
-    } catch (_) {
-      return '';
-    }
+  Future<void> _retry(_Message failed) async {
+    final asked = failed.asked;
+    if (asked == null) return;
+    final i = _messages.indexOf(failed);
+    setState(() {
+      _messages.removeAt(i);
+      if (i > 0 && _messages[i - 1].fromFarmer) _messages.removeAt(i - 1);
+    });
+    await ask(asked.$1, image: asked.$2, extra: asked.$3);
   }
 
-  String _toolLabel(AppLocalizations l, String tool) => switch (tool) {
-        'analyze_wheat_image' => l.toolPhoto,
-        'search_wheat_knowledge' => l.toolKnowledge,
-        'get_weather_info' => l.toolWeather,
-        'web_search' => l.toolWeb,
-        _ => l.thinking,
-      };
+  Future<void> _newConversation() async {
+    await _advisor?.reset();
+    if (mounted) setState(_messages.clear);
+  }
 
   void _toBottom() => WidgetsBinding.instance.addPostFrameCallback((_) {
         if (_scroll.hasClients) {
@@ -229,11 +268,7 @@ class FarmerAdvisorTabState extends State<FarmerAdvisorTab> {
       _text.clear();
     });
     await _speech.listen(
-      listenOptions: SpeechListenOptions(
-        localeId: urdu ? 'ur_PK' : 'en_US',
-        partialResults: true,
-        cancelOnError: true,
-      ),
+      listenOptions: SpeechListenOptions(localeId: urdu ? 'ur_PK' : 'en_US', partialResults: true, cancelOnError: true),
       onResult: (r) {
         if (mounted) setState(() => _text.text = r.recognizedWords);
       },
@@ -282,21 +317,21 @@ class FarmerAdvisorTabState extends State<FarmerAdvisorTab> {
           textAlign: TextAlign.center, style: t.bodyLarge!.copyWith(color: Fasal.onSurfaceVariant)),
       if (_queued != null) ...[
         const SizedBox(height: Space.xl),
-        _Bubble(message: _Message(fromFarmer: true, text: _queued!.$1)),
+        _FarmerBubble(message: _Message.farmer(_queued!.$1)),
         IconLine(icon: Symbols.schedule_rounded, color: Fasal.onSurfaceVariant, text: l.questionQueued),
       ],
       const SizedBox(height: Space.xxl),
       if (busy) ...[
         Text(_phase == _Phase.downloading ? l.advisorDownloading : l.advisorPreparing,
             textAlign: TextAlign.center, style: t.titleMedium),
-        const SizedBox(height: 8),
+        const SizedBox(height: Space.s),
         WavyProgress(value: _phase == _Phase.downloading ? _downloadFraction : null),
         if (_phase == _Phase.downloading && _downloadFraction != null)
           Center(child: Num('${(_downloadFraction! * 100).round()}%', size: 16)),
       ] else ...[
         if (_phase == _Phase.failed)
           Padding(
-            padding: const EdgeInsets.only(bottom: 12),
+            padding: const EdgeInsets.only(bottom: Space.m),
             child: IconLine(icon: Symbols.error_rounded, color: Fasal.error, text: l.advisorFailed),
           ),
         FilledButton.icon(
@@ -312,6 +347,7 @@ class FarmerAdvisorTabState extends State<FarmerAdvisorTab> {
   Widget _chat(BuildContext context) {
     final l = AppLocalizations.of(context);
     final t = Theme.of(context).textTheme;
+    final waiting = _waiting;
     final suggestions = [
       (Symbols.sprinkler_rounded, Fasal.error, l.suggestMix),
       (Symbols.grain_rounded, Fasal.primary, l.suggestVariety),
@@ -321,22 +357,27 @@ class FarmerAdvisorTabState extends State<FarmerAdvisorTab> {
     return Column(children: [
       Expanded(
         child: ListView(controller: _scroll, padding: const EdgeInsets.fromLTRB(16, 8, 16, 8), children: [
-          Row(children: [
-            const Icon(Symbols.wifi_off_rounded, size: 18),
-            const SizedBox(width: 6),
-            Flexible(child: Text(l.runsOnPhone, style: t.bodyMedium!.copyWith(color: Fasal.onSurfaceVariant))),
-          ]),
-          const SizedBox(height: Space.l),
-          for (final m in _messages) _Bubble(message: m),
-          if (_waiting)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Row(children: [
-                const LoadingCookie(size: 26, color: Fasal.secondaryContainer),
-                const SizedBox(width: 10),
-                Flexible(child: Text(_toolStatus ?? l.thinking, style: t.bodyLarge!.copyWith(color: Fasal.onSurfaceVariant))),
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: Space.m,
+            children: [
+              Row(mainAxisSize: MainAxisSize.min, children: [
+                const Icon(Symbols.wifi_off_rounded, size: 18),
+                const SizedBox(width: 6),
+                Flexible(child: Text(l.runsOnPhone, style: t.bodyMedium!.copyWith(color: Fasal.onSurfaceVariant))),
               ]),
-            ),
+              if (_messages.isNotEmpty)
+                TextButton.icon(
+                  onPressed: waiting ? null : _newConversation,
+                  icon: const Icon(Symbols.add_comment_rounded, size: 20),
+                  label: Text(l.newConversation),
+                ),
+            ],
+          ),
+          const SizedBox(height: Space.l),
+          for (final m in _messages)
+            m.fromFarmer ? _FarmerBubble(message: m) : _AdvisorBubble(message: m, onRetry: () => _retry(m)),
           if (_messages.isEmpty) ...[
             SectionTitle(icon: Symbols.lightbulb_rounded, text: l.youCanAsk),
             Wrap(spacing: 8, runSpacing: 8, children: [
@@ -388,7 +429,7 @@ class FarmerAdvisorTabState extends State<FarmerAdvisorTab> {
             ),
             IconButton.filled(
               tooltip: l.send,
-              onPressed: _waiting ? null : () => ask(_text.text, image: _pendingImage),
+              onPressed: waiting ? null : () => ask(_text.text, image: _pendingImage),
               icon: const Icon(Symbols.send_rounded),
             ),
           ]),
@@ -403,71 +444,86 @@ class FarmerAdvisorTabState extends State<FarmerAdvisorTab> {
             icon: const Icon(Symbols.keyboard_rounded),
           ),
           const SizedBox(width: 24),
-          GestureDetector(
-            onLongPressStart: _waiting ? null : (_) => _listenStart(),
-            onLongPressEnd: _waiting ? null : (_) => _listenStop(),
-            child: Semantics(
-              button: true,
-              label: l.holdToSpeak,
-              child: AnimatedScale(
-                scale: _listening ? 1.12 : 1,
-                duration: const Duration(milliseconds: 150),
-                child: DecoratedBox(
-                  decoration: ShapeDecoration(
-                    color: _waiting ? Fasal.surfaceContainerHigh : (_listening ? Fasal.error : Fasal.primary),
-                    shape: const CookieBorder(lobes: 12, depth: 0.06),
+          // While answering, the big button stops the answer instead.
+          waiting
+              ? Semantics(
+                  button: true,
+                  label: l.stopListening,
+                  child: GestureDetector(
+                    onTap: () => _advisor?.stop(),
+                    child: const DecoratedBox(
+                      decoration: ShapeDecoration(color: Fasal.error, shape: CookieBorder(lobes: 12, depth: 0.06)),
+                      child: SizedBox.square(
+                        dimension: 104,
+                        child: Icon(Symbols.stop_rounded, size: 46, fill: 1, opticalSize: 48, color: Colors.white),
+                      ),
+                    ),
                   ),
-                  child: SizedBox.square(
-                    dimension: 104,
-                    child: Icon(Symbols.mic_rounded, size: 46, fill: 1, opticalSize: 48,
-                        color: _waiting ? Fasal.outline : Colors.white),
+                )
+              : GestureDetector(
+                  onLongPressStart: (_) => _listenStart(),
+                  onLongPressEnd: (_) => _listenStop(),
+                  child: Semantics(
+                    button: true,
+                    label: l.holdToSpeak,
+                    child: AnimatedScale(
+                      scale: _listening ? 1.12 : 1,
+                      duration: const Duration(milliseconds: 150),
+                      child: DecoratedBox(
+                        decoration: ShapeDecoration(
+                          color: _listening ? Fasal.error : Fasal.primary,
+                          shape: const CookieBorder(lobes: 12, depth: 0.06),
+                        ),
+                        child: const SizedBox.square(
+                          dimension: 104,
+                          child: Icon(Symbols.mic_rounded, size: 46, fill: 1, opticalSize: 48, color: Colors.white),
+                        ),
+                      ),
+                    ),
                   ),
                 ),
-              ),
-            ),
-          ),
           const SizedBox(width: 24),
           IconButton.filledTonal(
             tooltip: l.askWithPhoto,
             style: IconButton.styleFrom(minimumSize: const Size(56, 56)),
-            onPressed: _waiting ? null : _pickPhoto,
+            onPressed: waiting ? null : _pickPhoto,
             icon: const Icon(Symbols.add_photo_alternate_rounded),
           ),
         ]),
       ),
       Padding(
         padding: const EdgeInsets.only(bottom: 8),
-        child: Text(_listening ? l.listening : l.holdToSpeak,
-            style: t.bodyLarge!.copyWith(color: _listening ? Fasal.error : Fasal.onSurfaceVariant)),
+        // The button above already says this to a screen reader.
+        child: ExcludeSemantics(
+          child: Text(
+            waiting ? l.stopListening : (_listening ? l.listening : l.holdToSpeak),
+            style: t.bodyLarge!.copyWith(color: _listening || waiting ? Fasal.error : Fasal.onSurfaceVariant),
+          ),
+        ),
       ),
     ]);
   }
 }
 
-class _Bubble extends StatelessWidget {
+const _big = Radius.circular(28), _small = Radius.circular(8);
+
+class _FarmerBubble extends StatelessWidget {
   final _Message message;
-  const _Bubble({required this.message});
+  const _FarmerBubble({required this.message});
 
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
-    final mine = message.fromFarmer;
-    const big = Radius.circular(28), small = Radius.circular(8);
     return Align(
       // Like any messaging app: your own messages on the end side.
-      alignment: mine ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
+      alignment: AlignmentDirectional.centerEnd,
       child: Container(
         margin: const EdgeInsets.symmetric(vertical: Space.s),
         constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.84),
         padding: const EdgeInsets.fromLTRB(Space.l + 2, Space.m, Space.l + 2, Space.m + 2),
-        decoration: BoxDecoration(
-          color: mine ? Fasal.primary : Fasal.surfaceContainer,
-          borderRadius: BorderRadiusDirectional.only(
-            topStart: big,
-            topEnd: big,
-            bottomStart: mine ? big : small,
-            bottomEnd: mine ? small : big,
-          ),
+        decoration: const BoxDecoration(
+          color: Fasal.primary,
+          borderRadius: BorderRadiusDirectional.only(topStart: _big, topEnd: _big, bottomStart: _big, bottomEnd: _small),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           if (message.image != null)
@@ -478,18 +534,278 @@ class _Bubble extends StatelessWidget {
                 child: Image.memory(message.image!, height: 140, fit: BoxFit.cover, cacheWidth: 420),
               ),
             ),
-          if (message.overlay != null)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 6),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(16),
-                child: Image.memory(message.overlay!, height: 160, fit: BoxFit.cover, cacheWidth: 480),
-              ),
-            ),
-          if (message.text.isNotEmpty)
-            Text(message.text, style: t.bodyLarge!.copyWith(color: mine ? Colors.white : Fasal.onSurface)),
+          if (message.text.isNotEmpty) Text(message.text, style: t.bodyLarge!.copyWith(color: Colors.white)),
         ]),
       ),
+    );
+  }
+}
+
+String _stepLabel(AppLocalizations l, String tool, {required bool done}) => switch (tool) {
+      'get_spray_advice' => done ? l.stepSprayAdvice : l.toolSprayAdvice,
+      'get_farm_record' => done ? l.stepFarmRecord : l.toolFarmRecord,
+      'check_photo' => done ? l.stepPhoto : l.toolPhoto,
+      'search_guide' => done ? l.stepGuide : l.toolKnowledge,
+      'get_weather' => done ? l.stepWeather : l.toolWeather,
+      'web_search' => done ? l.stepWeb : l.toolWeb,
+      _ => l.thinking,
+    };
+
+/// The advisor's reply: live steps while working, then the answer with its
+/// cards, sources and any warning; or what went wrong, with "try again".
+class _AdvisorBubble extends StatelessWidget {
+  final _Message message;
+  final VoidCallback onRetry;
+  const _AdvisorBubble({required this.message, required this.onRetry});
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final t = Theme.of(context).textTheme;
+    final a = message.answer;
+    final muted = t.bodyMedium!.copyWith(color: Fasal.onSurfaceVariant);
+    final children = <Widget>[];
+
+    // Steps: a spinner on the running one while working; afterwards a quiet
+    // line of what was checked.
+    if (message.working) {
+      final steps = message.steps;
+      if (steps.isEmpty || steps.every((s) => s.done)) {
+        for (final s in steps) {
+          children.add(_StepRow(icon: s.failed ? Symbols.error_rounded : Symbols.check_circle_rounded,
+              label: _stepLabel(l, s.tool, done: true), done: true, failed: s.failed));
+        }
+        children.add(Row(children: [
+          const LoadingCookie(size: 22, color: Fasal.primary),
+          const SizedBox(width: Space.m),
+          Flexible(child: Text(l.thinking, style: t.bodyLarge!.copyWith(color: Fasal.onSurfaceVariant))),
+        ]));
+      } else {
+        for (final s in steps) {
+          children.add(s.done
+              ? _StepRow(
+                  icon: s.failed ? Symbols.error_rounded : Symbols.check_circle_rounded,
+                  label: _stepLabel(l, s.tool, done: true),
+                  done: true,
+                  failed: s.failed)
+              : _StepRow(label: _stepLabel(l, s.tool, done: false)));
+        }
+      }
+    }
+
+    if (a != null) {
+      // Top row: what was checked, and the listen button.
+      children.add(Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+        Expanded(
+          child: Wrap(spacing: Space.m, runSpacing: Space.xs, children: [
+            for (final s in message.steps)
+              Row(mainAxisSize: MainAxisSize.min, children: [
+                Icon(s.failed ? Symbols.error_rounded : Symbols.check_circle_rounded,
+                    size: 16, fill: 1, color: s.failed ? Fasal.error : Fasal.primary),
+                const SizedBox(width: Space.xs),
+                Text(_stepLabel(l, s.tool, done: true), style: muted),
+              ]),
+          ]),
+        ),
+        ListenButton(text: a.text, size: 40, background: Fasal.surface, foreground: Fasal.primary),
+      ]));
+      children.add(const SizedBox(height: Space.xs));
+      children.add(Text(a.text, style: t.bodyLarge));
+      for (final c in a.cards) {
+        children
+          ..add(const SizedBox(height: Space.m))
+          ..add(_CardView(card: c));
+      }
+      if (a.unverifiedAmounts.isNotEmpty) {
+        children
+          ..add(const SizedBox(height: Space.s))
+          ..add(IconLine(icon: Symbols.warning_rounded, filled: true, color: Fasal.tertiary, text: l.doseNotFromApp));
+      }
+      if (a.sources.isNotEmpty) {
+        children
+          ..add(const SizedBox(height: Space.m))
+          ..add(Row(children: [
+            const Icon(Symbols.menu_book_rounded, size: 18, color: Fasal.onSurfaceVariant),
+            const SizedBox(width: Space.s),
+            Flexible(child: Text(l.fromGuide, style: muted)),
+          ]))
+          ..add(const SizedBox(height: Space.xs))
+          ..add(Wrap(spacing: Space.s, runSpacing: Space.s, children: [
+            for (final s in a.sources.take(3))
+              Container(
+                constraints: const BoxConstraints(maxWidth: 260),
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(color: Fasal.surface, borderRadius: BorderRadius.circular(10)),
+                child: Text(s.topic.isEmpty ? s.id : s.topic,
+                    textDirection: TextDirection.ltr,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: numStyle(context, size: 13, weight: FontWeight.w500, color: Fasal.onSurfaceVariant)),
+              ),
+          ]));
+      }
+    }
+
+    final failure = message.failure;
+    if (failure != null) {
+      children.add(IconLine(
+        icon: failure == AdvisorFailure.stopped ? Symbols.stop_circle_rounded : Symbols.error_rounded,
+        color: failure == AdvisorFailure.stopped ? Fasal.onSurfaceVariant : Fasal.error,
+        text: switch (failure) {
+          AdvisorFailure.stopped => l.advisorStopped,
+          AdvisorFailure.timeout => l.advisorTimedOut,
+          AdvisorFailure.busy => l.advisorCouldNotAnswer,
+          AdvisorFailure.tooManySteps => l.advisorCouldNotAnswer,
+          AdvisorFailure.model => message.asked == null ? l.advisorNotLoaded : l.advisorCouldNotAnswer,
+        },
+      ));
+      if (message.asked != null) {
+        children.add(Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TextButton.icon(
+            onPressed: onRetry,
+            icon: const Icon(Symbols.refresh_rounded),
+            label: Text(l.tryAgain),
+          ),
+        ));
+      }
+    }
+
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: Container(
+        margin: const EdgeInsets.symmetric(vertical: Space.s),
+        constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.88),
+        padding: const EdgeInsets.fromLTRB(Space.l + 2, Space.m, Space.l + 2, Space.m + 2),
+        decoration: const BoxDecoration(
+          color: Fasal.surfaceContainer,
+          borderRadius: BorderRadiusDirectional.only(topStart: _big, topEnd: _big, bottomStart: _small, bottomEnd: _big),
+        ),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
+      ),
+    );
+  }
+}
+
+class _StepRow extends StatelessWidget {
+  final IconData? icon;
+  final String label;
+  final bool done;
+  final bool failed;
+  const _StepRow({this.icon, required this.label, this.done = false, this.failed = false});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: Space.xs),
+      child: Row(children: [
+        SizedBox.square(
+          dimension: 24,
+          child: icon == null
+              ? const LoadingCookie(size: 22, color: Fasal.primary)
+              : Icon(icon, size: 22, fill: 1, color: failed ? Fasal.error : Fasal.primary),
+        ),
+        const SizedBox(width: Space.m),
+        Flexible(
+          child: Text(label,
+              style: (done ? t.bodyMedium : t.bodyLarge)!.copyWith(
+                  color: done ? Fasal.onSurfaceVariant : Fasal.onSurface)),
+        ),
+      ]),
+    );
+  }
+}
+
+/// A tool's card under the answer: the spray verdict, the forecast, the photo.
+class _CardView extends StatelessWidget {
+  final AdvisorCard card;
+  const _CardView({required this.card});
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final t = Theme.of(context).textTheme;
+    Widget verdict(RustAdvice advice) {
+      final (icon, label, bg, fg, ic) = switch (advice.decision) {
+        SprayDecision.spray => (Symbols.sprinkler_rounded, l.verdictChipSpray, Fasal.errorContainer, Fasal.onErrorContainer, Fasal.error),
+        SprayDecision.monitor => (Symbols.visibility_rounded, l.verdictChipWatch, Fasal.tertiaryContainer, Fasal.onTertiaryContainer, Fasal.tertiary),
+        SprayDecision.noSpray => (Symbols.check_circle_rounded, l.verdictChipOk, Fasal.primaryContainer, Fasal.onPrimaryContainer, Fasal.primary),
+      };
+      final p = advice.products.firstOrNull;
+      return Wrap(spacing: Space.m, runSpacing: Space.s, crossAxisAlignment: WrapCrossAlignment.center, children: [
+        StatusChip(icon: icon, label: label, background: bg, foreground: fg, iconColor: ic),
+        if (p != null)
+          Text.rich(TextSpan(children: [
+            numSpan(context, p.brands.isEmpty ? p.active : p.brands.first, size: 16),
+            const TextSpan(text: '  ·  '),
+            TextSpan(text: p.unit == 'ml' ? l.amountMl(_n(p.amount)) : l.amountGrams(_n(p.amount))),
+            TextSpan(text: ' / ${l.perAcre}'),
+          ]), style: t.bodyLarge),
+      ]);
+    }
+
+    return switch (card) {
+      SprayCard(:final advice) => verdict(advice),
+      PhotoCard(:final overlayPng, :final rustPercent, :final advice) => Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (overlayPng != null && overlayPng.isNotEmpty)
+              ClipRRect(
+                borderRadius: BorderRadius.circular(16),
+                child: Image.memory(overlayPng, height: 150, width: double.infinity, fit: BoxFit.cover, cacheWidth: 600),
+              ),
+            const SizedBox(height: Space.s),
+            Row(children: [
+              const Icon(Symbols.speed_rounded, size: 20, color: Fasal.onSurfaceVariant),
+              const SizedBox(width: Space.s),
+              Num('${rustPercent.toStringAsFixed(0)}%', size: 18),
+            ]),
+            if (advice != null) ...[const SizedBox(height: Space.s), verdict(advice)],
+          ],
+        ),
+      WeatherCard(:final days) => _Forecast(days: days.take(4).toList()),
+    };
+  }
+
+  static String _n(num v) => v == v.roundToDouble() ? v.toInt().toString() : '$v';
+}
+
+class _Forecast extends StatelessWidget {
+  final List<DayForecast> days;
+  const _Forecast({required this.days});
+
+  @override
+  Widget build(BuildContext context) {
+    if (days.isEmpty) return const SizedBox.shrink();
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final t = Theme.of(context).textTheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: Space.m, horizontal: Space.s),
+      decoration: BoxDecoration(color: Fasal.surface, borderRadius: BorderRadius.circular(18)),
+      child: Row(children: [
+        for (final d in days)
+          Expanded(
+            child: Column(children: [
+              Text(DateFormat.E(locale).format(d.day), style: t.bodyMedium, maxLines: 1),
+              const SizedBox(height: Space.xs),
+              Icon(
+                (d.rainMm ?? 0) >= 1 || (d.rainChance ?? 0) >= 50 ? Symbols.rainy_rounded : Symbols.sunny_rounded,
+                fill: 1,
+                color: (d.rainMm ?? 0) >= 1 || (d.rainChance ?? 0) >= 50 ? Fasal.water : Fasal.tertiary,
+              ),
+              const SizedBox(height: Space.xs),
+              Num(d.rainMm == null
+                      ? '–'
+                      : d.rainMm! < 0.05
+                          ? '0 mm'
+                          : '${d.rainMm!.toStringAsFixed(d.rainMm! < 10 ? 1 : 0)} mm',
+                  size: 13, weight: FontWeight.w500),
+              if (d.minC != null && d.maxC != null)
+                Num('${d.minC!.round()}–${d.maxC!.round()}°', size: 13, weight: FontWeight.w400, color: Fasal.onSurfaceVariant),
+            ]),
+          ),
+      ]),
     );
   }
 }

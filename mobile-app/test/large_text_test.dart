@@ -7,7 +7,6 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
-import 'package:wheat_agent_mobile/agent/wheat_agent_service.dart';
 import 'package:wheat_agent_mobile/field/my_field.dart';
 import 'package:wheat_agent_mobile/llm/gemma_service.dart';
 import 'package:wheat_agent_mobile/logs/farm_log.dart';
@@ -28,8 +27,6 @@ import 'package:wheat_agent_mobile/screens/scan_result_screen.dart';
 import 'package:wheat_agent_mobile/screens/scan_tab.dart';
 import 'package:wheat_agent_mobile/triage/triage_contract.dart';
 import 'package:wheat_agent_mobile/ui/fasal_theme.dart';
-import 'package:wheat_agent_mobile/vision/rust_classifier.dart';
-import 'package:wheat_agent_mobile/vision/simple_mask_segmenter.dart';
 
 import 'l10n_helper.dart';
 
@@ -83,12 +80,11 @@ void main() {
         child: FarmerAdvisorTab(
           gemma: GemmaService(),
           rag: rag,
-          agent: WheatAgentService(
-            classifier: RustClassifier(),
-            segmenter: SimpleMaskSegmenter(assetPath: 'unused'),
-            rag: rag,
-          ),
+          context: ValueNotifier(null),
           startReady: ready,
+          initialMessages: ready
+              ? const [(true, 'What should I do about this scan?'), (false, 'Spray Nativo, 65 g per acre.')]
+              : const [],
         ),
       ),
     );

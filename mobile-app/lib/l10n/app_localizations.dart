@@ -1729,6 +1729,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'What should I do about this scan?'**
   String get askAboutScanShown;
+
+  /// No description provided for @toolSprayAdvice.
+  ///
+  /// In en, this message translates to:
+  /// **'Working out the spray advice'**
+  String get toolSprayAdvice;
+
+  /// No description provided for @toolFarmRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking at your diary and scans'**
+  String get toolFarmRecord;
+
+  /// No description provided for @stepSprayAdvice.
+  ///
+  /// In en, this message translates to:
+  /// **'Spray advice'**
+  String get stepSprayAdvice;
+
+  /// No description provided for @stepFarmRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Your diary'**
+  String get stepFarmRecord;
+
+  /// No description provided for @stepPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
+  String get stepPhoto;
+
+  /// No description provided for @stepGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Farming guide'**
+  String get stepGuide;
+
+  /// No description provided for @stepWeather.
+  ///
+  /// In en, this message translates to:
+  /// **'Weather'**
+  String get stepWeather;
+
+  /// No description provided for @stepWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Internet'**
+  String get stepWeb;
+
+  /// No description provided for @advisorStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped.'**
+  String get advisorStopped;
+
+  /// No description provided for @advisorTimedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'That took too long. Try a shorter question.'**
+  String get advisorTimedOut;
+
+  /// No description provided for @advisorCouldNotAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'The advisor could not answer this. Try asking another way.'**
+  String get advisorCouldNotAnswer;
+
+  /// No description provided for @advisorNotLoaded.
+  ///
+  /// In en, this message translates to:
+  /// **'The app is still loading. Ask again in a moment.'**
+  String get advisorNotLoaded;
+
+  /// No description provided for @doseNotFromApp.
+  ///
+  /// In en, this message translates to:
+  /// **'This amount is not from the app\'s spray advice. Check it on the packet or with the agriculture officer.'**
+  String get doseNotFromApp;
+
+  /// No description provided for @newConversation.
+  ///
+  /// In en, this message translates to:
+  /// **'New conversation'**
+  String get newConversation;
+
+  /// No description provided for @fromGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'From the farming guide'**
+  String get fromGuide;
+
+  /// No description provided for @readAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the answer aloud'**
+  String get readAnswer;
 }
 
 class _AppLocalizationsDelegate

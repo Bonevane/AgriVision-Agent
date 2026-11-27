@@ -155,6 +155,37 @@ class WheatRagService {
     return condensed.map((c) => c.condensedContent).join('\n\n---\n\n');
   }
 
+  /// Like [retrieveContext], but keeps each passage separate with its topic
+  /// and source, so the Advisor can show where an answer came from.
+  /// [query] must be English (see [retrieveContext]).
+  Future<List<({String id, String topic, String source, String text})>> searchPassages(
+    String query, {
+    int topK = 3,
+    RagRegion region = RagRegion.pakistan,
+  }) async {
+    final store = _store;
+    if (!_ready || store == null) {
+      throw StateError('WheatRagService.ensureReady() must be called first');
+    }
+    final queryEmbedding = await _embedder.embed(query);
+    final results = await store.searchSimilar(queryEmbedding: queryEmbedding, topK: topK, filter: region.filter);
+    if (results.isEmpty) return const [];
+    final meta = <String, Map<String, dynamic>>{
+      for (final r in results)
+        r.id: r.metadata == null ? const {} : (jsonDecode(r.metadata!) as Map<String, dynamic>),
+    };
+    final condensed = await SelectiveContentReduction(_embedder).reduce(results, queryEmbedding);
+    return [
+      for (final c in condensed)
+        (
+          id: c.id,
+          topic: (meta[c.id]?['topic'] as String?) ?? '',
+          source: (meta[c.id]?['source_name'] as String?) ?? '',
+          text: c.condensedContent,
+        ),
+    ];
+  }
+
   Future<void> close() async {
     await _embedder.close();
     // The qdrant shard holds an exclusive lock on its write-ahead log. Without

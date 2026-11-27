@@ -1,6 +1,7 @@
 // Diary, the Advisor and the icon sheet. See harness.dart.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:wheat_agent_mobile/advisor/model.dart';
 import 'package:wheat_agent_mobile/logs/farm_log.dart';
 import 'package:wheat_agent_mobile/screens/diary_tab.dart';
 import 'package:wheat_agent_mobile/screens/farmer/advisor_tab.dart';
@@ -13,20 +14,18 @@ import 'icons.g.dart';
 const _diary = 'Diary';
 const _advisor = 'Advisor';
 
-// Example conversation, written for the screenshot: not model output.
-List<(bool, String)> _chat(String code) => code == 'ur'
-    ? const [
-        (true, 'اس سکین کے بارے میں مجھے کیا کرنا چاہیے؟'),
-        (false,
-            'آپ کے پتے پر تقریباً 22٪ پیلی کنگی ہے۔ اکبر 2019 مزاحم قسم ہے، پھر بھی اتنی کنگی پر سپرے کریں۔ آپ نے 5 دن پہلے نیٹیو کیا تھا، اس لیے اس بار دوسرے گروپ کی دوا لیں، جیسے ٹلٹ۔ صرف متاثرہ حصے پر سپرے کریں۔'),
-        (true, 'کیا اس ہفتے بارش ہو گی؟'),
-      ]
-    : const [
-        (true, 'What should I do about this scan?'),
-        (false,
-            'About 22% of your leaf has yellow rust. Akbar-2019 is resistant, but at this level you should spray. You sprayed Nativo 5 days ago, so this time use a different group, such as Tilt. Spray only the affected part of the field.'),
-        (true, 'Will it rain this week?'),
-      ];
+// The model's words for the live conversation (scripted, not model output);
+// the steps, the verdict and the forecast come from the real tools.
+List<ModelReply> _script(String code) => [
+      const ToolCallsReply([ToolCall('get_spray_advice')]),
+      TextReply(code == 'ur'
+          ? 'ابھی سپرے نہ کریں۔ آپ نے 5 دن پہلے نیٹیو کیا تھا، وہ ابھی فصل کو بچا رہا ہے۔ ایک ہفتے بعد نئی پیلی دھاریاں دیکھیں۔'
+          : 'Do not spray yet. You sprayed Nativo 5 days ago and it is still protecting the crop. Look again in a week for new yellow stripes.'),
+      const ToolCallsReply([ToolCall('get_weather')]),
+      TextReply(code == 'ur'
+          ? 'کل ہلکی بارش کا امکان ہے، تقریباً 4 ملی میٹر۔ پچھلی تین راتیں ٹھنڈی اور نم تھیں جو کنگی کے لیے موزوں ہیں، اس لیے 3 دن میں کھیت دیکھ لیں۔'
+          : 'Light rain is likely tomorrow, about 4 mm. The last three nights were cool and damp, which suits rust, so check your field within 3 days.'),
+    ];
 
 void main() => runScenes([
       Scene('30_diary',
@@ -72,10 +71,32 @@ void main() => runScenes([
       Scene('43_advisor_chat',
           section: _advisor,
           title: 'A conversation',
-          note: 'After "Ask about this" on a result. The answer is example text written for this screenshot, '
-              'showing what the farm details let the Advisor say; it is not model output.',
+          note: 'The real Advisor loop and tools on this season\'s data (scan, diary, field, weather): the steps, '
+              'the verdict card and the forecast are real. Only the model\'s wording is scripted, since the 2.6 GB '
+              'model does not run here.',
           settle: false,
-          build: (c) async => frame(c.f.advisor(ready: true, messages: _chat(c.code), tool: c.l.toolWeather), 2)),
+          fullLength: true,
+          build: (c) async {
+            final service = await c.io(c.f.service);
+            return frame(c.f.advisor(ready: true, key: _chatKey, live: c.f.liveAdvisor(service, _script(c.code))), 2);
+          },
+          then: (t, l) async {
+            final tab = _chatKey.currentState!;
+            await t.runAsync(() => tab.ask(l.askAboutScanShown));
+            await t.runAsync(() => tab.ask(l.suggestWeather));
+            await t.pump();
+          }),
+      Scene('43b_advisor_working',
+          section: _advisor,
+          title: 'Working',
+          note: 'Each tool the Advisor uses shows as a step while it runs; the big button stops the answer.',
+          settle: false,
+          build: (c) async => frame(
+              c.f.advisor(
+                  ready: true,
+                  messages: [(true, c.l.suggestWeather)],
+                  tool: 'get_weather'),
+              2)),
       Scene('44_advisor_queued',
           section: _advisor,
           title: 'Asked before download',
@@ -112,3 +133,4 @@ void main() => runScenes([
     ]);
 
 final _queuedKey = GlobalKey<FarmerAdvisorTabState>();
+final _chatKey = GlobalKey<FarmerAdvisorTabState>();

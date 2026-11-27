@@ -24,7 +24,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
-import 'package:wheat_agent_mobile/agent/wheat_agent_service.dart';
+import 'package:wheat_agent_mobile/advisor/advisor.dart';
+import 'package:wheat_agent_mobile/advisor/model.dart';
+import 'package:wheat_agent_mobile/advisor/tools.dart';
+import 'package:wheat_agent_mobile/rules/rust_weather.dart';
 import 'package:wheat_agent_mobile/field/my_field.dart';
 import 'package:wheat_agent_mobile/l10n/app_localizations.dart';
 import 'package:wheat_agent_mobile/llm/gemma_service.dart';
@@ -38,9 +41,9 @@ import 'package:wheat_agent_mobile/screens/farmer/advisor_tab.dart';
 import 'package:wheat_agent_mobile/screens/farmer_home_screen.dart';
 import 'package:wheat_agent_mobile/triage/triage_contract.dart';
 import 'package:wheat_agent_mobile/ui/fasal_theme.dart';
-import 'package:wheat_agent_mobile/vision/rust_classifier.dart';
 import 'package:wheat_agent_mobile/vision/rust_pipeline.dart';
-import 'package:wheat_agent_mobile/vision/simple_mask_segmenter.dart';
+
+import '../test/advisor/scripted_model.dart';
 
 // ---------------------------------------------------------------- settings
 
@@ -130,18 +133,40 @@ class Fixtures {
     );
   }
 
-  Widget advisor({bool ready = false, List<(bool, String)> messages = const [], String? tool, Key? key}) {
-    final rag = WheatRagService();
-    return FarmerAdvisorTab(
-      key: key,
-      gemma: GemmaService(),
-      rag: rag,
-      agent: WheatAgentService(classifier: RustClassifier(), segmenter: SimpleMaskSegmenter(assetPath: 'unused'), rag: rag),
-      startReady: ready,
-      initialMessages: messages,
-      initialTool: tool,
-    );
-  }
+  Widget advisor({bool ready = false, List<(bool, String)> messages = const [], String? tool, Key? key, Advisor? live}) =>
+      FarmerAdvisorTab(
+        key: key,
+        gemma: GemmaService(),
+        rag: WheatRagService(),
+        context: ValueNotifier(null),
+        advisor: live,
+        startReady: ready,
+        initialMessages: messages,
+        initialTool: tool,
+      );
+
+  /// A real Advisor (real tools, rules, stores and cards) on this season's
+  /// data, with the model's words scripted: what a conversation looks like
+  /// without the 2.6 GB model.
+  Advisor liveAdvisor(ScanService service, List<ModelReply> script) => Advisor(
+        model: ScriptedModel.sequence(script),
+        tools: advisorTools(),
+        context: AdvisorContext(
+          rules: rules,
+          now: clock,
+          field: () async => field,
+          diary: service.store.logs,
+          scans: service.store,
+          location: () async => (lat: 31.52, lon: 74.36),
+          // Three cool, dewy nights; light rain tomorrow.
+          pastWeather: (_, _) async =>
+              HourlyWeather(tempC: List.filled(12, 9.0), rh: List.filled(12, 96.0), rainMm: List.filled(12, 0.0)),
+          forecast: (_, _) async => [
+            for (final (i, rain, chance, lo, hi) in [(0, 0.0, 5, 7, 21), (1, 4.2, 70, 9, 17), (2, 0.6, 30, 8, 19), (3, 0.0, 10, 6, 22)])
+              DayForecast(day: fixedNow.add(Duration(days: i)), rainMm: rain, rainChance: chance, minC: lo.toDouble(), maxC: hi.toDouble()),
+          ],
+        ),
+      );
 }
 
 /// The farmer home's real bottom bar around a tab.
@@ -257,6 +282,7 @@ Widget _app(Widget home, Locale locale) => MaterialApp(
 
 /// Registers one test per scene × locale × device × text scale.
 void runScenes(List<Scene> scenes) {
+  TestWidgetsFlutterBinding.ensureInitialized();
   final f = Fixtures();
   final devices = _devicesArg.split(',').map((s) => s.trim()).where(deviceSizes.containsKey).toList();
   final scales = _scalesArg.split(',').map((s) => double.parse(s.trim())).toList();

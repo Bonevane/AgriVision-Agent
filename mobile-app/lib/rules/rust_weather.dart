@@ -78,3 +78,52 @@ Future<HourlyWeather?> fetchHourlyWeather(double lat, double lon, {http.Client? 
     return null;
   }
 }
+
+/// One day of the coming forecast, for the Advisor's "will it rain?" answers.
+class DayForecast {
+  final DateTime day;
+  final double? minC;
+  final double? maxC;
+  final double? rainMm;
+
+  /// Chance of rain that day, 0-100.
+  final int? rainChance;
+  const DayForecast({required this.day, this.minC, this.maxC, this.rainMm, this.rainChance});
+}
+
+/// The next [days] days from Open-Meteo, today first; null without network.
+Future<List<DayForecast>?> fetchDailyForecast(double lat, double lon, {int days = 5, http.Client? client}) async {
+  final uri = Uri.parse('https://api.open-meteo.com/v1/forecast').replace(queryParameters: {
+    'latitude': lat.toStringAsFixed(3),
+    'longitude': lon.toStringAsFixed(3),
+    'forecast_days': '$days',
+    'daily': 'temperature_2m_min,temperature_2m_max,precipitation_sum,precipitation_probability_max',
+    'timezone': 'auto',
+  });
+  try {
+    final c = client ?? http.Client();
+    final r = await c.get(uri).timeout(const Duration(seconds: 10));
+    if (client == null) c.close();
+    if (r.statusCode != 200) return null;
+    return parseDailyForecast(r.body);
+  } catch (_) {
+    return null;
+  }
+}
+
+/// Parses Open-Meteo's `daily` block. Pure, so it is unit-tested.
+List<DayForecast> parseDailyForecast(String body) {
+  final d = (jsonDecode(body) as Map<String, dynamic>)['daily'] as Map<String, dynamic>;
+  final times = (d['time'] as List).cast<String>();
+  double? at(String k, int i) => ((d[k] as List?)?[i] as num?)?.toDouble();
+  return [
+    for (var i = 0; i < times.length; i++)
+      DayForecast(
+        day: DateTime.parse(times[i]),
+        minC: at('temperature_2m_min', i),
+        maxC: at('temperature_2m_max', i),
+        rainMm: at('precipitation_sum', i),
+        rainChance: at('precipitation_probability_max', i)?.round(),
+      ),
+  ];
+}

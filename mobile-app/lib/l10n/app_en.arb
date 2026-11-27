@@ -484,5 +484,21 @@
   "whyAndSafety": "Why, and safety",
   "notReviewedShort": "Not yet checked by an agronomist",
   "questionQueued": "Your question will be asked as soon as the advisor is ready.",
-  "askAboutScanShown": "What should I do about this scan?"
+  "askAboutScanShown": "What should I do about this scan?",
+  "toolSprayAdvice": "Working out the spray advice",
+  "toolFarmRecord": "Looking at your diary and scans",
+  "stepSprayAdvice": "Spray advice",
+  "stepFarmRecord": "Your diary",
+  "stepPhoto": "Photo",
+  "stepGuide": "Farming guide",
+  "stepWeather": "Weather",
+  "stepWeb": "Internet",
+  "advisorStopped": "Stopped.",
+  "advisorTimedOut": "That took too long. Try a shorter question.",
+  "advisorCouldNotAnswer": "The advisor could not answer this. Try asking another way.",
+  "advisorNotLoaded": "The app is still loading. Ask again in a moment.",
+  "doseNotFromApp": "This amount is not from the app's spray advice. Check it on the packet or with the agriculture officer.",
+  "newConversation": "New conversation",
+  "fromGuide": "From the farming guide",
+  "readAnswer": "Read the answer aloud"
 }
