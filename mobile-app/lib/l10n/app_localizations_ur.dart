@@ -831,4 +831,11 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get removePhoto => 'تصویر ہٹائیں';
+
+  @override
+  String get voiceReadUnavailable =>
+      'اس فون میں اس زبان کی آواز نہیں۔ کسی سے پڑھوا لیں، یا فون کی سیٹنگ میں آواز ڈال لیں۔';
+
+  @override
+  String get stopListening => 'روکیں';
 }

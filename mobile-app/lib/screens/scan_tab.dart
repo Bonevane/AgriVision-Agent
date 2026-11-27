@@ -16,6 +16,7 @@ import '../scan/scan_service.dart';
 import '../scan/scan_store.dart';
 import '../ui/fasal_theme.dart';
 import '../ui/fasal_widgets.dart';
+import '../ui/listen_button.dart';
 import 'farmer/photo_guide_screen.dart';
 import 'farmer/processing_screen.dart';
 import 'log_activity_sheet.dart';
@@ -327,9 +328,11 @@ class _TodayCard extends StatelessWidget {
     final advice = lastRust == null ? null : adviceFor(lastRust);
 
     final items = <Widget>[];
+    final spoken = <String>[];
     if (lastRust != null && advice?.rule.rescoutDays != null) {
       final since = today.difference(DateUtils.dateOnly(lastRust.createdAt)).inDays;
       final left = advice!.rule.rescoutDays! - since;
+      spoken.add(left <= 0 ? '${l.todayCheckField}. ${l.todayCheckFieldWhy(since)}' : l.todayCheckInDays(left));
       items.add(left <= 0
           ? _item(context, Symbols.visibility_rounded, Fasal.tertiary, l.todayCheckField, l.todayCheckFieldWhy(since))
           : _item(context, Symbols.event_upcoming_rounded, Fasal.tertiary, l.todayCheckInDays(left), null));
@@ -338,6 +341,7 @@ class _TodayCard extends StatelessWidget {
     if (spray != null) {
       final days = spray.daysBefore(now);
       if (days < _protectionDays) {
+        spoken.add('${l.todaySprayProtecting}. ${l.todaySprayDaysLeft(_protectionDays - days)}');
         items.add(_item(context, Symbols.verified_user_rounded, Fasal.primary, l.todaySprayProtecting,
             l.todaySprayDaysLeft(_protectionDays - days),
             filled: true));
@@ -381,7 +385,9 @@ class _TodayCard extends StatelessWidget {
         Row(children: [
           const Icon(Symbols.today_rounded, fill: 1, color: Fasal.tertiary),
           const SizedBox(width: 8),
-          Text(l.todayTitle, style: t.titleLarge!.copyWith(color: Fasal.onTertiaryContainer)),
+          Expanded(child: Text(l.todayTitle, style: t.titleLarge!.copyWith(color: Fasal.onTertiaryContainer))),
+          if (spoken.isNotEmpty)
+            ListenButton(text: spoken.join('. '), background: Fasal.tertiary, foreground: Colors.white, size: 44),
         ]),
         ...items,
       ]),

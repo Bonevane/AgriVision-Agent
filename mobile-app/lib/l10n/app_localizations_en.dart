@@ -830,4 +830,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get removePhoto => 'Remove photo';
+
+  @override
+  String get voiceReadUnavailable =>
+      'This phone has no voice for this language. Ask someone to read it, or install a voice in the phone\'s settings.';
+
+  @override
+  String get stopListening => 'Stop';
 }

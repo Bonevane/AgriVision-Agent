@@ -249,5 +249,7 @@
   "thinking": "سوچ رہا ہے...",
   "runsOnPhone": "فون پر چلتا ہے",
   "photoAttached": "تصویر لگا دی گئی",
-  "removePhoto": "تصویر ہٹائیں"
+  "removePhoto": "تصویر ہٹائیں",
+  "voiceReadUnavailable": "اس فون میں اس زبان کی آواز نہیں۔ کسی سے پڑھوا لیں، یا فون کی سیٹنگ میں آواز ڈال لیں۔",
+  "stopListening": "روکیں"
 }

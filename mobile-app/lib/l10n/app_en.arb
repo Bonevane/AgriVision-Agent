@@ -440,5 +440,7 @@
   "thinking": "Thinking...",
   "runsOnPhone": "Runs on your phone",
   "photoAttached": "Photo attached",
-  "removePhoto": "Remove photo"
+  "removePhoto": "Remove photo",
+  "voiceReadUnavailable": "This phone has no voice for this language. Ask someone to read it, or install a voice in the phone's settings.",
+  "stopListening": "Stop"
 }

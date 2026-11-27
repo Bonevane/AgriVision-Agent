@@ -6,6 +6,7 @@ import 'package:material_symbols_icons/symbols.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/fasal_theme.dart';
 import '../../ui/fasal_widgets.dart';
+import '../../ui/listen_button.dart';
 
 /// How to take a usable photo, shown before the camera the first few times and
 /// from the "?" on home (UX audit 3.1). Pops `true` when the farmer taps
@@ -18,7 +19,14 @@ class PhotoGuideScreen extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final t = Theme.of(context).textTheme;
     return Scaffold(
-      appBar: AppBar(),
+      appBar: AppBar(actions: [
+        Padding(
+          padding: const EdgeInsetsDirectional.only(end: 12),
+          child: ListenButton(
+            text: [l.photoGuideTitle, l.photoGuideGood, l.photoGuideDaylight, l.photoGuideSteady].join('. '),
+          ),
+        ),
+      ]),
       body: SafeArea(
         top: false,
         child: Column(children: [

@@ -1591,6 +1591,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove photo'**
   String get removePhoto;
+
+  /// No description provided for @voiceReadUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone has no voice for this language. Ask someone to read it, or install a voice in the phone\'s settings.'**
+  String get voiceReadUnavailable;
+
+  /// No description provided for @stopListening.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get stopListening;
 }
 
 class _AppLocalizationsDelegate

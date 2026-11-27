@@ -7,6 +7,7 @@ import '../../scan/scan_record.dart';
 import '../../scan/scan_service.dart';
 import '../../ui/fasal_theme.dart';
 import '../../ui/fasal_widgets.dart';
+import '../../ui/listen_button.dart';
 import 'photo_guide_screen.dart';
 
 /// Full-screen "checking the photo" (UX audit 4.1–4.2): the photo with a
@@ -206,7 +207,15 @@ class RetakeScreen extends StatelessWidget {
           child: Icon(ok ? Symbols.check_rounded : Symbols.close_rounded, size: 20, color: Colors.white),
         );
     return Scaffold(
-      appBar: AppBar(),
+      appBar: AppBar(actions: [
+        Padding(
+          padding: const EdgeInsetsDirectional.only(end: 12),
+          child: ListenButton(
+            text: [l.retakeCloserTitle, notALeaf ? l.retakeNotLeafBody : l.retakeUnsureBody, l.photoGuideGood,
+              l.photoGuideDaylight].join('. '),
+          ),
+        ),
+      ]),
       body: SafeArea(
         top: false,
         child: Column(children: [

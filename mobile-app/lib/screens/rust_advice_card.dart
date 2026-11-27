@@ -11,6 +11,7 @@ import '../scan/scan_record.dart';
 import '../ui/fasal_theme.dart';
 import '../ui/fasal_widgets.dart';
 import '../ui/illustrations.dart';
+import '../ui/listen_button.dart';
 import 'farmer/crop_stage_screen.dart';
 import 'farmer/dealer_screen.dart';
 import 'log_activity_sheet.dart';
@@ -232,6 +233,12 @@ class _Verdict extends StatelessWidget {
             Icon(icon, size: 48, fill: 1, opticalSize: 48, color: fg),
             const SizedBox(width: 12),
             Expanded(child: Text(l.decision(advice.decision), style: t.displaySmall!.copyWith(color: fg))),
+            ListenButton(
+              text: '${l.decision(advice.decision)}. ${pick(context, advice.rule.en, advice.rule.ur)}',
+              background: Colors.white,
+              foreground: bg == Fasal.error ? Fasal.error : fg,
+              size: 52,
+            ),
           ]),
           Text(pick(context, advice.rule.en, advice.rule.ur), style: t.bodyLarge!.copyWith(color: fg)),
           if (chips.isNotEmpty) ...[

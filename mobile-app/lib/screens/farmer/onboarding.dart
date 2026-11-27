@@ -7,6 +7,7 @@ import '../../app/locale_controller.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/fasal_theme.dart';
 import '../../ui/fasal_widgets.dart';
+import '../../ui/listen_button.dart';
 
 /// First launch (UX audit 1.1–1.3): choose the language, see what the app does,
 /// and be asked for location once, with the reason, before any system prompt.
@@ -224,7 +225,12 @@ class WelcomeScreen extends StatelessWidget {
         child: Column(children: [
           Expanded(
             child: ListView(padding: const EdgeInsets.fromLTRB(20, 28, 20, 12), children: [
-              Text(l.welcomeTitle, style: t.headlineLarge),
+              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Expanded(child: Text(l.welcomeTitle, style: t.headlineLarge)),
+                ListenButton(
+                  text: [l.welcomeTitle, l.welcomeStep1, l.welcomeStep2, l.welcomeStep3, l.locationBody].join('. '),
+                ),
+              ]),
               const SizedBox(height: 14),
               step(Symbols.photo_camera_rounded, Fasal.primary, l.welcomeStep1, l.welcomeStep1Sub),
               step(Symbols.speed_rounded, Fasal.tertiary, l.welcomeStep2, l.welcomeStep2Sub),
