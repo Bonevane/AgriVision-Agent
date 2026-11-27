@@ -32,6 +32,9 @@ class ScanResultScreen extends StatefulWidget {
   /// Back to the camera; null hides "take another photo".
   final VoidCallback? onRetake;
 
+  /// The clock; tests and screenshots fix it.
+  final DateTime Function() now;
+
   const ScanResultScreen({
     super.key,
     required this.record,
@@ -42,6 +45,7 @@ class ScanResultScreen extends StatefulWidget {
     this.field,
     this.onAsk,
     this.onRetake,
+    this.now = DateTime.now,
   });
 
   @override
@@ -108,6 +112,7 @@ class _ScanResultScreenState extends State<ScanResultScreen> {
               logs: widget.logs,
               field: widget.field,
               onAsk: widget.onAsk,
+              now: widget.now,
             ),
           if (r.kind == ScanKind.other) _OtherBody(record: r, onAsk: widget.onAsk, onRetake: widget.onRetake),
         ],

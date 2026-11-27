@@ -143,6 +143,7 @@ class ScanTabState extends State<ScanTab> {
         rules: _rules,
         field: widget.field?.value,
         logs: _store?.logs,
+        now: widget.now,
         onAsk: widget.onAsk == null && widget.onAskAbout == null
             ? null
             : () {

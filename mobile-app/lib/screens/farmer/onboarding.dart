@@ -137,7 +137,8 @@ class LanguageScreen extends StatelessWidget {
             const SizedBox(height: Space.l + 4),
             SegmentedGroup(outer: 28, children: [
               _LanguageRow(
-                label: Text('اردو', textDirection: TextDirection.rtl, style: urduStyle),
+                // White on the green row: the theme's text colour would be dark on dark.
+                label: Text('اردو', textDirection: TextDirection.rtl, style: urduStyle.copyWith(color: Fasal.onPrimary)),
                 onTap: () => onPicked(const Locale('ur')),
                 highlight: true,
               ),

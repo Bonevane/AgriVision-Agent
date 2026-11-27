@@ -70,8 +70,11 @@ class _MyFieldScreenState extends State<MyFieldScreen> {
     final picked = await showDatePicker(
       context: context,
       initialDate: _sown ?? now,
+      currentDate: now,
       firstDate: now.subtract(const Duration(days: seasonDays)),
       lastDate: now,
+      // The calendar's cells have a fixed height: past 1.15x Urdu no longer fits.
+      builder: (context, child) => MediaQuery.withClampedTextScaling(maxScaleFactor: 1.15, child: child!),
     );
     if (picked == null) return;
     setState(() {
