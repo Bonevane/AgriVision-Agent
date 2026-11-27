@@ -1,17 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../l10n/app_localizations.dart';
 import '../l10n/labels.dart';
 import '../logs/farm_log.dart';
 import '../rules/rust_rules.dart';
 
+// Knapsack spray, water, fertiliser (UX audit 9.2: no hand-sanitiser icon for spraying).
 IconData activityIcon(FarmActivity a) => switch (a) {
-      FarmActivity.spray => Icons.sanitizer,
-      FarmActivity.irrigate => Icons.water_drop,
-      FarmActivity.fertilise => Icons.grass,
+      FarmActivity.spray => Symbols.sprinkler_rounded,
+      FarmActivity.irrigate => Symbols.water_drop_rounded,
+      FarmActivity.fertilise => Symbols.compost_rounded,
     };
 
-String productLabel(FungicideOption p) => p.brands.isEmpty ? p.active : '${p.brands.join(' / ')} (${p.active})';
+/// Brand first (what the dealer sells), chemistry only when there is no brand (UX audit 9.3).
+String productShortLabel(FungicideOption p) => p.brands.isEmpty ? p.active : p.brands.join(' / ');
+
 
 /// Asks when (and, for a spray, with what), then saves to [store].
 /// Returns the saved entry, or null if cancelled.
@@ -113,7 +117,7 @@ class _LogSheetState extends State<_LogSheet> {
                 onSelected: (_) => setState(() => _day = _today.subtract(const Duration(days: 1))),
               ),
               ActionChip(
-                avatar: const Icon(Icons.calendar_month, size: 18),
+                avatar: const Icon(Symbols.calendar_month_rounded, size: 18),
                 label: Text(_day.isBefore(_today.subtract(const Duration(days: 1))) ? _dayText(l) : l.otherDay),
                 onPressed: _pickDate,
               ),
@@ -129,7 +133,7 @@ class _LogSheetState extends State<_LogSheet> {
                     RadioListTile<String>(
                       contentPadding: EdgeInsets.zero,
                       value: p.id,
-                      title: Text(productLabel(p)),
+                      title: Text(productShortLabel(p)),
                       subtitle: Text(l.fracGroup(p.frac.join(' + '))),
                     ),
                   RadioListTile<String>(

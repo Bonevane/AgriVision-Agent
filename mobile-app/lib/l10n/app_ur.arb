@@ -216,5 +216,11 @@
   "startWithoutLocation": "مقام کے بغیر شروع کریں",
   "advisorDownloadTitle": "مشیر ڈاؤن لوڈ کریں ({size} GB)؟",
   "advisorDownloadBody": "یہ ایک بار کا ڈاؤن لوڈ ہے، تقریباً 3 گھنٹے کی ویڈیو جتنا ڈیٹا۔ ہو سکے تو وائی فائی استعمال کریں۔ اس کے بعد مشیر انٹرنیٹ کے بغیر چلے گا۔",
-  "advisorDownloadConfirm": "ڈاؤن لوڈ کریں"
+  "advisorDownloadConfirm": "ڈاؤن لوڈ کریں",
+  "thisWeek": "اس ہفتے",
+  "earlier": "پہلے",
+  "protectionDaysLeft": "{days} دن مزید بچاؤ",
+  "sprayedOnDay": "سپرے: {when}",
+  "checkAgainOn": "دوبارہ دیکھیں: {date}",
+  "entryDeleted": "اندراج مٹا دیا گیا"
 }

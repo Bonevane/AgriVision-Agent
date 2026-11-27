@@ -386,5 +386,32 @@
     }
   },
   "advisorDownloadBody": "This is a one-time download, about as much data as 3 hours of video. Use Wi-Fi if you can. After that the advisor works without internet.",
-  "advisorDownloadConfirm": "Download"
+  "advisorDownloadConfirm": "Download",
+  "thisWeek": "This week",
+  "earlier": "Earlier",
+  "protectionDaysLeft": "{days} more days of protection",
+  "@protectionDaysLeft": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "sprayedOnDay": "Sprayed {when}",
+  "@sprayedOnDay": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "checkAgainOn": "Check again {date}",
+  "@checkAgainOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "entryDeleted": "Entry deleted"
 }

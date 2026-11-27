@@ -1393,6 +1393,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Download'**
   String get advisorDownloadConfirm;
+
+  /// No description provided for @thisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get thisWeek;
+
+  /// No description provided for @earlier.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier'**
+  String get earlier;
+
+  /// No description provided for @protectionDaysLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} more days of protection'**
+  String protectionDaysLeft(int days);
+
+  /// No description provided for @sprayedOnDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Sprayed {when}'**
+  String sprayedOnDay(String when);
+
+  /// No description provided for @checkAgainOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Check again {date}'**
+  String checkAgainOn(String date);
+
+  /// No description provided for @entryDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Entry deleted'**
+  String get entryDeleted;
 }
 
 class _AppLocalizationsDelegate

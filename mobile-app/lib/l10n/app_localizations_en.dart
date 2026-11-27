@@ -722,4 +722,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get advisorDownloadConfirm => 'Download';
+
+  @override
+  String get thisWeek => 'This week';
+
+  @override
+  String get earlier => 'Earlier';
+
+  @override
+  String protectionDaysLeft(int days) {
+    return '$days more days of protection';
+  }
+
+  @override
+  String sprayedOnDay(String when) {
+    return 'Sprayed $when';
+  }
+
+  @override
+  String checkAgainOn(String date) {
+    return 'Check again $date';
+  }
+
+  @override
+  String get entryDeleted => 'Entry deleted';
 }

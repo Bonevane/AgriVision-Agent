@@ -1,19 +1,26 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../l10n/app_localizations.dart';
 import '../l10n/labels.dart';
 import '../logs/farm_log.dart';
 import '../scan/scan_service.dart';
+import '../ui/fasal_theme.dart';
+import '../ui/fasal_widgets.dart';
 import 'log_activity_sheet.dart';
 
-/// Farm diary: one tap to log a spray, irrigation or fertiliser, and the list
-/// of what was logged. The spray rules read the last spray from here.
+/// Farm diary (UX audit 9.1–9.5): how long the last spray still protects the
+/// crop, one tap to log a spray / irrigation / fertiliser, and the entries by
+/// week. The spray rules read the last spray from here.
 class DiaryTab extends StatefulWidget {
   final ValueListenable<ScanService?> service;
   final DateTime Function() now;
 
   const DiaryTab({super.key, required this.service, this.now = DateTime.now});
+
+  /// Matches the rules' "recent spray" window (rust_rules.json: recent_spray).
+  static const protectionDays = 14;
 
   @override
   State<DiaryTab> createState() => DiaryTabState();
@@ -60,126 +67,241 @@ class DiaryTabState extends State<DiaryTab> {
     await refresh();
     if (!mounted) return;
     final l = AppLocalizations.of(context);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(l.savedActivity(l.activity(a))),
-        action: SnackBarAction(
-          label: l.undo,
-          onPressed: () async {
-            await store.delete(saved.id!);
-            await refresh();
-          },
-        ),
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(l.savedActivity(l.activity(a))),
+      action: SnackBarAction(
+        label: l.undo,
+        onPressed: () async {
+          await store.delete(saved.id!);
+          await refresh();
+        },
       ),
-    );
+    ));
   }
 
+  /// Delete straight away with Undo, rather than an "are you sure?" (audit principle 7).
   Future<void> _delete(FarmLog entry) async {
-    final l = AppLocalizations.of(context);
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: Text(l.deleteEntryTitle),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(c, false),
-            child: Text(l.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(c, true),
-            child: Text(l.delete),
-          ),
-        ],
-      ),
-    );
-    if (ok != true) return;
-    await _store?.delete(entry.id!);
+    final store = _store;
+    if (store == null) return;
+    await store.delete(entry.id!);
     await refresh();
+    if (!mounted) return;
+    final l = AppLocalizations.of(context);
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(l.entryDeleted),
+      action: SnackBarAction(
+        label: l.undo,
+        onPressed: () async {
+          await store.add(FarmLog(
+            at: entry.at,
+            activity: entry.activity,
+            productId: entry.productId,
+            note: entry.note,
+            scanId: entry.scanId,
+          ));
+          await refresh();
+        },
+      ),
+    ));
   }
 
   String _product(String? id) {
     if (id == null) return '';
-    final p = widget.service.value?.rules?.products
-        .where((p) => p.id == id)
-        .firstOrNull;
-    return p == null ? id : productLabel(p);
-  }
-
-  String _when(AppLocalizations l, FarmLog entry) {
-    final days = entry.daysBefore(widget.now());
-    return days <= 1
-        ? l.daysAgoLabel(days)
-        : '${formatDate(context, entry.at)}  ·  ${l.daysAgo(days)}';
+    final p = widget.service.value?.rules?.product(id);
+    return p == null ? id : productShortLabel(p);
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final t = Theme.of(context).textTheme;
+    final now = widget.now();
+    final today = DateUtils.dateOnly(now);
+    final lastSpray = _logs.where((e) => e.activity == FarmActivity.spray && !e.at.isAfter(now)).firstOrNull;
+    final thisWeek = _logs.where((e) => today.difference(DateUtils.dateOnly(e.at)).inDays < 7).toList();
+    final earlier = _logs.where((e) => today.difference(DateUtils.dateOnly(e.at)).inDays >= 7).toList();
+
     return ValueListenableBuilder<ScanService?>(
       valueListenable: widget.service,
-      builder: (context, service, _) {
-        final l = AppLocalizations.of(context);
-        return CustomScrollView(
-          slivers: [
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-              sliver: SliverList.list(
-                children: [
-                  Text(
-                    l.whatDidYouDo,
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  const SizedBox(height: 8),
-                  for (final a in FarmActivity.values) ...[
-                    SizedBox(
-                      height: 64,
-                      child: FilledButton.tonalIcon(
-                        onPressed: service == null ? null : () => _log(a),
-                        icon: Icon(activityIcon(a), size: 28),
-                        label: Text(
-                          l.logButton(a),
-                          style: const TextStyle(fontSize: 18),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                  ],
-                  const SizedBox(height: 8),
-                  Text(
-                    l.diaryTitle,
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                ],
-              ),
-            ),
-            if (_logs.isEmpty)
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Text(l.diaryEmpty),
-                ),
-              )
-            else
-              SliverList.builder(
-                itemCount: _logs.length,
-                itemBuilder: (_, i) {
-                  final entry = _logs[i];
-                  final product = _product(entry.productId);
-                  final name = l.activity(entry.activity);
-                  return ListTile(
-                    leading: Icon(activityIcon(entry.activity)),
-                    title: Text(product.isEmpty ? name : '$name: $product'),
-                    subtitle: Text(_when(l, entry)),
-                    trailing: IconButton(
-                      icon: const Icon(Icons.delete_outline),
-                      tooltip: l.delete,
-                      onPressed: () => _delete(entry),
-                    ),
-                  );
-                },
-              ),
+      builder: (context, service, _) => ListView(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+        children: [
+          Padding(
+            padding: const EdgeInsetsDirectional.only(start: 4, bottom: 8),
+            child: Text(l.diaryTitle, style: t.headlineLarge),
+          ),
+          if (lastSpray != null) ...[
+            _ProtectionBand(spray: lastSpray, now: now, product: _product(lastSpray.productId)),
+            const SizedBox(height: 16),
           ],
-        );
-      },
+          Padding(
+            padding: const EdgeInsetsDirectional.only(start: 4, bottom: 6),
+            child: Text(l.whatDidYouDo, style: t.titleLarge),
+          ),
+          // M3 Expressive connected button group: big outer corners, tight inner ones.
+          Row(children: [
+            for (final (i, a, bg, fg, ic) in [
+              (0, FarmActivity.spray, Fasal.errorContainer, Fasal.onErrorContainer, Fasal.error),
+              (1, FarmActivity.irrigate, Fasal.waterContainer, Fasal.onWaterContainer, Fasal.water),
+              (2, FarmActivity.fertilise, Fasal.tertiaryContainer, Fasal.onTertiaryContainer, Fasal.tertiary),
+            ]) ...[
+              if (i > 0) const SizedBox(width: 4),
+              Expanded(
+                child: Material(
+                  color: bg,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadiusDirectional.horizontal(
+                      start: Radius.circular(i == 0 ? 32 : 10),
+                      end: Radius.circular(i == 2 ? 32 : 10),
+                    ).resolve(Directionality.of(context)),
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: service == null ? null : () => _log(a),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 108),
+                      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                        Icon(activityIcon(a), size: 36, color: ic),
+                        Text(l.activity(a),
+                            textAlign: TextAlign.center, style: t.titleMedium!.copyWith(color: fg)),
+                      ]),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ]),
+          const SizedBox(height: 20),
+          if (_logs.isEmpty)
+            IconLine(icon: Symbols.edit_note_rounded, color: Fasal.onSurfaceVariant, text: l.diaryEmpty)
+          else ...[
+            if (thisWeek.isNotEmpty) ...[
+              _GroupTitle(l.thisWeek),
+              _Entries(entries: thisWeek, product: _product, now: now, onDelete: _delete),
+              const SizedBox(height: 14),
+            ],
+            if (earlier.isNotEmpty) ...[
+              _GroupTitle(l.earlier),
+              _Entries(entries: earlier, product: _product, now: now, onDelete: _delete),
+            ],
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _GroupTitle extends StatelessWidget {
+  final String text;
+  const _GroupTitle(this.text);
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsetsDirectional.only(start: 4, bottom: 4),
+        child: Text(text, style: Theme.of(context).textTheme.bodyLarge!.copyWith(color: Fasal.onSurfaceVariant)),
+      );
+}
+
+class _Entries extends StatelessWidget {
+  final List<FarmLog> entries;
+  final String Function(String?) product;
+  final DateTime now;
+  final void Function(FarmLog) onDelete;
+  const _Entries({required this.entries, required this.product, required this.now, required this.onDelete});
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return SegmentedGroup(outer: 24, children: [
+      for (final e in entries)
+        SegmentRow(
+          icon: activityIcon(e.activity),
+          iconFilled: true,
+          iconColor: switch (e.activity) {
+            FarmActivity.spray => Fasal.error,
+            FarmActivity.irrigate => Fasal.water,
+            FarmActivity.fertilise => Fasal.tertiary,
+          },
+          title: [l.activity(e.activity), if (product(e.productId).isNotEmpty) product(e.productId)].join(': '),
+          overline: _when(context, l, e),
+          trailing: IconButton(
+            tooltip: l.delete,
+            onPressed: () => onDelete(e),
+            icon: const Icon(Symbols.delete_rounded),
+          ),
+        ),
+    ]);
+  }
+
+  String _when(BuildContext context, AppLocalizations l, FarmLog e) {
+    final days = e.daysBefore(now);
+    return days <= 1 ? l.daysAgoLabel(days) : '${formatDate(context, e.at)} · ${l.daysAgo(days)}';
+  }
+}
+
+/// How long the last spray still protects the crop: a 14-day bar, filled for
+/// the days gone (UX audit 9.4).
+class _ProtectionBand extends StatelessWidget {
+  final FarmLog spray;
+  final DateTime now;
+  final String product;
+  const _ProtectionBand({required this.spray, required this.now, required this.product});
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final t = Theme.of(context).textTheme;
+    const total = DiaryTab.protectionDays;
+    final gone = spray.daysBefore(now).clamp(0, total);
+    final left = total - gone;
+    final protecting = left > 0;
+    final checkDate = DateUtils.dateOnly(spray.at).add(const Duration(days: total));
+    return Container(
+      padding: const EdgeInsets.fromLTRB(18, 12, 18, 16),
+      decoration: BoxDecoration(
+        color: protecting ? Fasal.primaryContainer : Fasal.tertiaryContainer,
+        borderRadius: BorderRadius.circular(32),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          Icon(protecting ? Symbols.verified_user_rounded : Symbols.gpp_maybe_rounded,
+              size: 32, fill: 1, color: protecting ? Fasal.primary : Fasal.tertiary),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(protecting ? l.protectionDaysLeft(left) : l.todaySprayWornOff,
+                style: t.titleLarge!.copyWith(color: protecting ? Fasal.onPrimaryContainer : Fasal.onTertiaryContainer)),
+          ),
+        ]),
+        const SizedBox(height: 8),
+        Semantics(
+          label: l.protectionDaysLeft(left),
+          excludeSemantics: true,
+          child: Row(children: [
+            for (var d = 0; d < total; d++) ...[
+              if (d > 0) const SizedBox(width: 3),
+              Expanded(
+                child: Container(
+                  height: 10,
+                  decoration: BoxDecoration(
+                    color: d < gone
+                        ? (protecting ? Fasal.primary : Fasal.tertiary)
+                        : (protecting ? const Color(0xFF8FD18E) : const Color(0xFFE8C677)),
+                    borderRadius: BorderRadius.circular(5),
+                  ),
+                ),
+              ),
+            ],
+          ]),
+        ),
+        const SizedBox(height: 6),
+        Wrap(alignment: WrapAlignment.spaceBetween, runSpacing: 2, spacing: 12, children: [
+          Text(
+            [l.sprayedOnDay(l.daysAgoInline(spray.daysBefore(now))), if (product.isNotEmpty) product].join(' · '),
+            style: t.bodyMedium,
+          ),
+          Text(l.checkAgainOn(formatDate(context, checkDate)), style: t.bodyMedium),
+        ]),
+      ]),
     );
   }
 }

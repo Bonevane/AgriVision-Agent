@@ -24,6 +24,7 @@ import 'package:wheat_agent_mobile/screens/farmer/onboarding.dart';
 import 'package:wheat_agent_mobile/screens/farmer/photo_guide_screen.dart';
 import 'package:wheat_agent_mobile/screens/farmer/processing_screen.dart';
 import 'package:wheat_agent_mobile/screens/scan_result_screen.dart';
+import 'package:wheat_agent_mobile/screens/diary_tab.dart';
 import 'package:wheat_agent_mobile/screens/scan_tab.dart';
 import 'package:wheat_agent_mobile/triage/triage_contract.dart';
 import 'package:wheat_agent_mobile/ui/fasal_theme.dart';
@@ -113,6 +114,8 @@ void main() {
     await store.save(rec(22, at: now.subtract(const Duration(days: 3))), bytes);
     await store.save(rec(0, at: now.subtract(const Duration(days: 12))), bytes);
     await store.logs.add(FarmLog(at: now.subtract(const Duration(days: 5)), activity: FarmActivity.spray, productId: 'nativo'));
+    await store.logs.add(FarmLog(at: now.subtract(const Duration(days: 3)), activity: FarmActivity.irrigate));
+    await store.logs.add(FarmLog(at: now.subtract(const Duration(days: 10)), activity: FarmActivity.fertilise));
     return ScanService(
       classify: (_) => Completer<TriageResult>().future,
       measureRust: (_) => Completer<Never>().future,
@@ -130,6 +133,11 @@ void main() {
     });
     testWidgets('language $code', (t) => shoot(t, 'language_$code', LanguageScreen(onPicked: (_) {}), locale));
     testWidgets('welcome $code', (t) => shoot(t, 'welcome_$code', WelcomeScreen(onFinish: ({required askLocation}) async {}), locale));
+    testWidgets('diary $code', (t) async {
+      final service = await t.runAsync(seeded);
+      await shoot(t, 'diary_$code', Scaffold(body: SafeArea(child: DiaryTab(service: ValueNotifier(service)))), locale,
+          settle: false);
+    });
     testWidgets('guide $code', (t) => shoot(t, 'guide_$code', const PhotoGuideScreen(), locale));
     testWidgets('retake $code', (t) => shoot(t, 'retake_$code',
         RetakeScreen(photo: Uint8List.fromList(File('test_screens/sample_small.jpg').readAsBytesSync()), notALeaf: false), locale));

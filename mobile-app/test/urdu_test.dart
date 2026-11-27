@@ -115,9 +115,9 @@ void main() {
     await tester.pumpWidget(localizedApp(Scaffold(body: DiaryTab(service: ValueNotifier(null))), locale: urdu));
     await tester.pumpAndSettle();
     expect(find.text('آج آپ نے کیا کیا؟'), findsOneWidget);
-    expect(find.text('میں نے سپرے کیا'), findsOneWidget);
-    expect(find.text('میں نے پانی لگایا'), findsOneWidget);
-    expect(find.text('میں نے کھاد ڈالی'), findsOneWidget);
+    expect(find.text('سپرے کیا'), findsOneWidget);
+    expect(find.text('پانی لگایا'), findsOneWidget);
+    expect(find.text('کھاد ڈالی'), findsOneWidget);
   });
 
   for (final (name, screen) in [

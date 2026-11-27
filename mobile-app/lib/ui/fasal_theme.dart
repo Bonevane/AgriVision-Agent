@@ -84,8 +84,11 @@ class Fasal {
 /// The type scale. Urdu sizes run about 15% larger than Latin ones because
 /// Nastaliq reads smaller at the same point size.
 TextTheme _textTheme({required bool urdu}) {
-  final family = urdu ? Fasal.urduFont : Fasal.latinFont;
-  final fallback = urdu ? const [Fasal.latinFont] : const [Fasal.urduFont];
+  // Google Sans Flex first in both languages: it is subset to Latin, so Urdu
+  // letters fall through to Gulzar while digits and Latin names ("Nativo",
+  // "2026") stay in Google Sans Flex. Gulzar's own Latin glyphs never show.
+  const family = Fasal.latinFont;
+  const fallback = [Fasal.urduFont];
   final h = urdu ? Fasal.urduHeight : 1.3;
   final scale = urdu ? 1.15 : 1.0;
   TextStyle s(double size, {FontWeight latinWeight = FontWeight.w400, double? height}) => TextStyle(
@@ -127,7 +130,7 @@ ThemeData fasalTheme(Locale locale) {
     colorScheme: cs,
     scaffoldBackgroundColor: cs.surface,
     textTheme: text,
-    fontFamily: urdu ? Fasal.urduFont : Fasal.latinFont,
+    fontFamily: Fasal.latinFont,
     iconTheme: const IconThemeData(size: 24, weight: 500, opticalSize: 24, color: Fasal.onSurfaceVariant),
     appBarTheme: AppBarTheme(
       backgroundColor: cs.surface,

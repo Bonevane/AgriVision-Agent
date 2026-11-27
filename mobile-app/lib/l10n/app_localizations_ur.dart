@@ -723,4 +723,28 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get advisorDownloadConfirm => 'ڈاؤن لوڈ کریں';
+
+  @override
+  String get thisWeek => 'اس ہفتے';
+
+  @override
+  String get earlier => 'پہلے';
+
+  @override
+  String protectionDaysLeft(int days) {
+    return '$days دن مزید بچاؤ';
+  }
+
+  @override
+  String sprayedOnDay(String when) {
+    return 'سپرے: $when';
+  }
+
+  @override
+  String checkAgainOn(String date) {
+    return 'دوبارہ دیکھیں: $date';
+  }
+
+  @override
+  String get entryDeleted => 'اندراج مٹا دیا گیا';
 }
