@@ -667,4 +667,59 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get modelsFailedFriendly =>
       'The app couldn\'t start its checker. Close the app and open it again.';
+
+  @override
+  String get chooseLanguage => 'Choose your language';
+
+  @override
+  String get comingSoon => 'Coming soon';
+
+  @override
+  String get punjabi => 'Punjabi';
+
+  @override
+  String get welcomeTitle => 'Spot wheat rust, spray at the right time';
+
+  @override
+  String get welcomeStep1 => 'Take a photo of one leaf';
+
+  @override
+  String get welcomeStep1Sub => 'Close up, in daylight';
+
+  @override
+  String get welcomeStep2 => 'The app measures the rust';
+
+  @override
+  String get welcomeStep2Sub => 'How much of the leaf is affected';
+
+  @override
+  String get welcomeStep3 => 'Spray or not';
+
+  @override
+  String get welcomeStep3Sub => 'Which medicine, how much';
+
+  @override
+  String get locationTitle => 'Your location, for the weather';
+
+  @override
+  String get locationBody =>
+      'The local weather tells whether rust will spread. Your location never leaves the phone.';
+
+  @override
+  String get allowAndStart => 'Allow and start';
+
+  @override
+  String get startWithoutLocation => 'Start without location';
+
+  @override
+  String advisorDownloadTitle(String size) {
+    return 'Download the advisor ($size GB)?';
+  }
+
+  @override
+  String get advisorDownloadBody =>
+      'This is a one-time download, about as much data as 3 hours of video. Use Wi-Fi if you can. After that the advisor works without internet.';
+
+  @override
+  String get advisorDownloadConfirm => 'Download';
 }

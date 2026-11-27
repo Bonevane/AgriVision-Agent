@@ -82,8 +82,12 @@ class WeatherService {
   }
 
   /// Returns the device's coordinates, or the reason it could not.
+  ///
+  /// [requestPermission] false never shows the system prompt (scans use this:
+  /// the farmer is asked once, with an explanation, during onboarding).
   Future<({double lat, double lon})?> getDeviceLocation({
     void Function(LocationFailure reason)? onFailure,
+    bool requestPermission = true,
   }) async {
     if (!await Geolocator.isLocationServiceEnabled()) {
       // Distinct from permission: the user can have granted the app location
@@ -93,7 +97,7 @@ class WeatherService {
     }
 
     var permission = await Geolocator.checkPermission();
-    if (permission == LocationPermission.denied) {
+    if (permission == LocationPermission.denied && requestPermission) {
       permission = await Geolocator.requestPermission();
     }
     if (permission == LocationPermission.denied) {

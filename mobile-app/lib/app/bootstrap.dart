@@ -4,6 +4,7 @@ import 'package:flutter_gemma/flutter_gemma.dart';
 import 'package:flutter_gemma_litertlm/flutter_gemma_litertlm.dart';
 import 'package:flutter_gemma_rag_qdrant/flutter_gemma_rag_qdrant.dart';
 
+import '../screens/farmer/onboarding.dart';
 import '../screens/farmer_home_screen.dart';
 import '../screens/home_screen.dart';
 import '../l10n/app_localizations.dart';
@@ -62,7 +63,7 @@ class AgriVisionApp extends StatelessWidget {
         ],
         home: switch (config.flavor) {
           AppFlavor.research => HomeScreen(config: config),
-          AppFlavor.farmer => FarmerHomeScreen(config: config, locale: locale),
+          AppFlavor.farmer => OnboardingGate(locale: locale, child: FarmerHomeScreen(config: config, locale: locale)),
         },
       ),
     );

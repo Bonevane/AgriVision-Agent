@@ -20,6 +20,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:wheat_agent_mobile/logs/farm_log.dart';
 import 'package:wheat_agent_mobile/scan/scan_service.dart';
 import 'package:wheat_agent_mobile/scan/scan_store.dart';
+import 'package:wheat_agent_mobile/screens/farmer/onboarding.dart';
 import 'package:wheat_agent_mobile/screens/farmer/photo_guide_screen.dart';
 import 'package:wheat_agent_mobile/screens/farmer/processing_screen.dart';
 import 'package:wheat_agent_mobile/screens/scan_result_screen.dart';
@@ -127,6 +128,8 @@ void main() {
           Scaffold(body: ScanTab(service: ValueNotifier(service), loadError: ValueNotifier(null))), locale,
           height: 1100, settle: false);
     });
+    testWidgets('language $code', (t) => shoot(t, 'language_$code', LanguageScreen(onPicked: (_) {}), locale));
+    testWidgets('welcome $code', (t) => shoot(t, 'welcome_$code', WelcomeScreen(onFinish: ({required askLocation}) async {}), locale));
     testWidgets('guide $code', (t) => shoot(t, 'guide_$code', const PhotoGuideScreen(), locale));
     testWidgets('retake $code', (t) => shoot(t, 'retake_$code',
         RetakeScreen(photo: Uint8List.fromList(File('test_screens/sample_small.jpg').readAsBytesSync()), notALeaf: false), locale));

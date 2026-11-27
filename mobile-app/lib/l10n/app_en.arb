@@ -362,5 +362,29 @@
   "likeThis": "Like this",
   "takeAgain": "Take the photo again",
   "scanFailedFriendly": "Something went wrong. Please try again.",
-  "modelsFailedFriendly": "The app couldn't start its checker. Close the app and open it again."
+  "modelsFailedFriendly": "The app couldn't start its checker. Close the app and open it again.",
+  "chooseLanguage": "Choose your language",
+  "comingSoon": "Coming soon",
+  "punjabi": "Punjabi",
+  "welcomeTitle": "Spot wheat rust, spray at the right time",
+  "welcomeStep1": "Take a photo of one leaf",
+  "welcomeStep1Sub": "Close up, in daylight",
+  "welcomeStep2": "The app measures the rust",
+  "welcomeStep2Sub": "How much of the leaf is affected",
+  "welcomeStep3": "Spray or not",
+  "welcomeStep3Sub": "Which medicine, how much",
+  "locationTitle": "Your location, for the weather",
+  "locationBody": "The local weather tells whether rust will spread. Your location never leaves the phone.",
+  "allowAndStart": "Allow and start",
+  "startWithoutLocation": "Start without location",
+  "advisorDownloadTitle": "Download the advisor ({size} GB)?",
+  "@advisorDownloadTitle": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "advisorDownloadBody": "This is a one-time download, about as much data as 3 hours of video. Use Wi-Fi if you can. After that the advisor works without internet.",
+  "advisorDownloadConfirm": "Download"
 }

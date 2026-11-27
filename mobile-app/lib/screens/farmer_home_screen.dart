@@ -78,7 +78,8 @@ class _FarmerHomeScreenState extends State<FarmerHomeScreen> {
         // instead of ~430 on a 12 MP photo.
         measureRust: (photo) => pipeline.run(photo, maxDim: 2000),
         store: store,
-        locate: weather.getDeviceLocation,
+        // Never prompt mid-scan (UX audit 1.1): onboarding asks once, with a reason.
+        locate: () => weather.getDeviceLocation(requestPermission: false),
         rules: rules,
       );
     } catch (e, st) {

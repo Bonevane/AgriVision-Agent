@@ -199,5 +199,22 @@
   "likeThis": "ایسی تصویر",
   "takeAgain": "دوبارہ تصویر لیں",
   "scanFailedFriendly": "کچھ غلط ہو گیا۔ دوبارہ کوشش کریں۔",
-  "modelsFailedFriendly": "ایپ جانچ شروع نہیں کر سکی۔ ایپ بند کر کے دوبارہ کھولیں۔"
+  "modelsFailedFriendly": "ایپ جانچ شروع نہیں کر سکی۔ ایپ بند کر کے دوبارہ کھولیں۔",
+  "chooseLanguage": "اپنی زبان چنیں",
+  "comingSoon": "جلد",
+  "punjabi": "پنجابی",
+  "welcomeTitle": "گندم کی کنگی پہچانیں، صحیح وقت پر سپرے کریں",
+  "welcomeStep1": "ایک پتے کی تصویر لیں",
+  "welcomeStep1Sub": "قریب سے، دن کی روشنی میں",
+  "welcomeStep2": "ایپ کنگی ناپے گی",
+  "welcomeStep2Sub": "پتے کا کتنا حصہ متاثر ہے",
+  "welcomeStep3": "سپرے کریں یا نہیں",
+  "welcomeStep3Sub": "کون سی دوا، کتنی مقدار",
+  "locationTitle": "موسم کے لیے آپ کا مقام",
+  "locationBody": "علاقے کا موسم بتاتا ہے کہ کنگی پھیلے گی یا نہیں۔ مقام فون سے باہر نہیں جاتا۔",
+  "allowAndStart": "اجازت دیں اور شروع کریں",
+  "startWithoutLocation": "مقام کے بغیر شروع کریں",
+  "advisorDownloadTitle": "مشیر ڈاؤن لوڈ کریں ({size} GB)؟",
+  "advisorDownloadBody": "یہ ایک بار کا ڈاؤن لوڈ ہے، تقریباً 3 گھنٹے کی ویڈیو جتنا ڈیٹا۔ ہو سکے تو وائی فائی استعمال کریں۔ اس کے بعد مشیر انٹرنیٹ کے بغیر چلے گا۔",
+  "advisorDownloadConfirm": "ڈاؤن لوڈ کریں"
 }

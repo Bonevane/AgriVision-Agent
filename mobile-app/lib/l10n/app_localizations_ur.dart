@@ -668,4 +668,59 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get modelsFailedFriendly =>
       'ایپ جانچ شروع نہیں کر سکی۔ ایپ بند کر کے دوبارہ کھولیں۔';
+
+  @override
+  String get chooseLanguage => 'اپنی زبان چنیں';
+
+  @override
+  String get comingSoon => 'جلد';
+
+  @override
+  String get punjabi => 'پنجابی';
+
+  @override
+  String get welcomeTitle => 'گندم کی کنگی پہچانیں، صحیح وقت پر سپرے کریں';
+
+  @override
+  String get welcomeStep1 => 'ایک پتے کی تصویر لیں';
+
+  @override
+  String get welcomeStep1Sub => 'قریب سے، دن کی روشنی میں';
+
+  @override
+  String get welcomeStep2 => 'ایپ کنگی ناپے گی';
+
+  @override
+  String get welcomeStep2Sub => 'پتے کا کتنا حصہ متاثر ہے';
+
+  @override
+  String get welcomeStep3 => 'سپرے کریں یا نہیں';
+
+  @override
+  String get welcomeStep3Sub => 'کون سی دوا، کتنی مقدار';
+
+  @override
+  String get locationTitle => 'موسم کے لیے آپ کا مقام';
+
+  @override
+  String get locationBody =>
+      'علاقے کا موسم بتاتا ہے کہ کنگی پھیلے گی یا نہیں۔ مقام فون سے باہر نہیں جاتا۔';
+
+  @override
+  String get allowAndStart => 'اجازت دیں اور شروع کریں';
+
+  @override
+  String get startWithoutLocation => 'مقام کے بغیر شروع کریں';
+
+  @override
+  String advisorDownloadTitle(String size) {
+    return 'مشیر ڈاؤن لوڈ کریں ($size GB)؟';
+  }
+
+  @override
+  String get advisorDownloadBody =>
+      'یہ ایک بار کا ڈاؤن لوڈ ہے، تقریباً 3 گھنٹے کی ویڈیو جتنا ڈیٹا۔ ہو سکے تو وائی فائی استعمال کریں۔ اس کے بعد مشیر انٹرنیٹ کے بغیر چلے گا۔';
+
+  @override
+  String get advisorDownloadConfirm => 'ڈاؤن لوڈ کریں';
 }

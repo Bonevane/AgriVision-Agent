@@ -1291,6 +1291,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The app couldn\'t start its checker. Close the app and open it again.'**
   String get modelsFailedFriendly;
+
+  /// No description provided for @chooseLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your language'**
+  String get chooseLanguage;
+
+  /// No description provided for @comingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon'**
+  String get comingSoon;
+
+  /// No description provided for @punjabi.
+  ///
+  /// In en, this message translates to:
+  /// **'Punjabi'**
+  String get punjabi;
+
+  /// No description provided for @welcomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Spot wheat rust, spray at the right time'**
+  String get welcomeTitle;
+
+  /// No description provided for @welcomeStep1.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo of one leaf'**
+  String get welcomeStep1;
+
+  /// No description provided for @welcomeStep1Sub.
+  ///
+  /// In en, this message translates to:
+  /// **'Close up, in daylight'**
+  String get welcomeStep1Sub;
+
+  /// No description provided for @welcomeStep2.
+  ///
+  /// In en, this message translates to:
+  /// **'The app measures the rust'**
+  String get welcomeStep2;
+
+  /// No description provided for @welcomeStep2Sub.
+  ///
+  /// In en, this message translates to:
+  /// **'How much of the leaf is affected'**
+  String get welcomeStep2Sub;
+
+  /// No description provided for @welcomeStep3.
+  ///
+  /// In en, this message translates to:
+  /// **'Spray or not'**
+  String get welcomeStep3;
+
+  /// No description provided for @welcomeStep3Sub.
+  ///
+  /// In en, this message translates to:
+  /// **'Which medicine, how much'**
+  String get welcomeStep3Sub;
+
+  /// No description provided for @locationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your location, for the weather'**
+  String get locationTitle;
+
+  /// No description provided for @locationBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The local weather tells whether rust will spread. Your location never leaves the phone.'**
+  String get locationBody;
+
+  /// No description provided for @allowAndStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow and start'**
+  String get allowAndStart;
+
+  /// No description provided for @startWithoutLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Start without location'**
+  String get startWithoutLocation;
+
+  /// No description provided for @advisorDownloadTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Download the advisor ({size} GB)?'**
+  String advisorDownloadTitle(String size);
+
+  /// No description provided for @advisorDownloadBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This is a one-time download, about as much data as 3 hours of video. Use Wi-Fi if you can. After that the advisor works without internet.'**
+  String get advisorDownloadBody;
+
+  /// No description provided for @advisorDownloadConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get advisorDownloadConfirm;
 }
 
 class _AppLocalizationsDelegate
