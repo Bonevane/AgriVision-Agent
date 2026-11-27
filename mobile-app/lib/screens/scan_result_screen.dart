@@ -86,10 +86,10 @@ class _ScanResultScreenState extends State<ScanResultScreen> {
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
+        padding: const EdgeInsets.fromLTRB(16, Space.xs, 16, Space.xxl + 8),
         children: [
           _Photo(record: r, original: _original, onHold: (v) => setState(() => _original = v)),
-          const SizedBox(height: 6),
+          const SizedBox(height: Space.l),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4),
             child: Text(scanHeadline(context, r), style: t.headlineLarge),
@@ -99,7 +99,7 @@ class _ScanResultScreenState extends State<ScanResultScreen> {
               padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
               child: IconLine(icon: Symbols.science_rounded, color: Fasal.tertiary, text: l.dummyModelBanner),
             ),
-          const SizedBox(height: 6),
+          const SizedBox(height: Space.l),
           if (r.kind == ScanKind.rust && widget.rules != null)
             RustAdviceCard(
               record: r,
@@ -195,7 +195,7 @@ class _OtherBody extends StatelessWidget {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       if (!record.dummyModel)
         Padding(
-          padding: const EdgeInsetsDirectional.only(start: 4, bottom: 10),
+          padding: const EdgeInsetsDirectional.only(start: 4, bottom: Space.l),
           child: Row(children: [
             const Icon(Symbols.verified_rounded, size: 20),
             const SizedBox(width: 6),
@@ -206,7 +206,7 @@ class _OtherBody extends StatelessWidget {
           ]),
         ),
       Container(
-        padding: const EdgeInsets.fromLTRB(18, 12, 18, 16),
+        padding: const EdgeInsets.all(Space.xl),
         decoration: BoxDecoration(
           color: written ? Fasal.primaryContainer : Fasal.tertiaryContainer,
           borderRadius: BorderRadius.circular(32),
@@ -218,10 +218,11 @@ class _OtherBody extends StatelessWidget {
             const SizedBox(width: 10),
             Expanded(child: Text(written ? l.whatToDo : l.askExpertTitle, style: t.headlineSmall)),
           ]),
+          const SizedBox(height: Space.m),
           Text(written ? advice : l.askExpertBody, style: t.bodyLarge),
         ]),
       ),
-      const SizedBox(height: 14),
+      const SizedBox(height: Space.xl),
       if (onAsk != null)
         SegmentedGroup(children: [
           SegmentRow(
@@ -233,7 +234,7 @@ class _OtherBody extends StatelessWidget {
           ),
         ]),
       if (onRetake != null) ...[
-        const SizedBox(height: 14),
+        const SizedBox(height: Space.l),
         OutlinedButton.icon(
           onPressed: onRetake,
           icon: const Icon(Symbols.photo_camera_rounded),

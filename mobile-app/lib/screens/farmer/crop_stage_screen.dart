@@ -34,16 +34,6 @@ class _CropStageScreenState extends State<CropStageScreen> {
     CropStage.ripening,
   ];
 
-  String _short(AppLocalizations l, CropStage s) => switch (s) {
-        CropStage.tillering => l.stageShortTillering,
-        CropStage.jointing => l.stageShortJointing,
-        CropStage.flagLeaf => l.stageShortFlagLeaf,
-        CropStage.heading => l.stageShortHeading,
-        CropStage.grainFill => l.stageShortGrainFill,
-        CropStage.ripening => l.stageShortRipening,
-        CropStage.unknown => l.dontKnow,
-      };
-
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
@@ -59,7 +49,7 @@ class _CropStageScreenState extends State<CropStageScreen> {
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                 children: [
                   Padding(
-                    padding: const EdgeInsetsDirectional.only(start: 4, bottom: 8),
+                    padding: const EdgeInsetsDirectional.only(start: 4, bottom: Space.l),
                     child: Text(l.stageQuestion, style: t.headlineMedium),
                   ),
                   GridView.count(
@@ -73,13 +63,13 @@ class _CropStageScreenState extends State<CropStageScreen> {
                       for (final s in _stages)
                         _StageTile(
                           stage: s,
-                          label: _short(l, s),
+                          label: shortStageName(l, s),
                           selected: _stage == s,
                           onTap: () => setState(() => _stage = s),
                         ),
                     ],
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: Space.l),
                   Center(
                     child: ChoicePill(
                       label: l.dontKnow,
@@ -88,7 +78,7 @@ class _CropStageScreenState extends State<CropStageScreen> {
                       onTap: () => setState(() => _stage = CropStage.unknown),
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: Space.xxl),
                   SectionTitle(icon: Symbols.grain_rounded, text: l.varietyLabel),
                   Wrap(
                     spacing: 8,
@@ -157,26 +147,36 @@ class _StageTile extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
-          child: Stack(children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(6, 10, 6, 2),
-              child: Column(children: [
-                Expanded(child: FittedBox(child: StageIllustration(stage))),
-                Text(label, style: t.bodyLarge, textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.visible),
-              ]),
-            ),
-            if (selected)
-              PositionedDirectional(
-                top: 8,
-                start: 8,
-                child: Container(
-                  width: 28,
-                  height: 28,
-                  decoration: const BoxDecoration(color: Fasal.primary, shape: BoxShape.circle),
-                  child: const Icon(Symbols.check_rounded, size: 20, color: Fasal.onPrimary),
+          child: Stack(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(6, 10, 6, 2),
+                child: Column(
+                  children: [
+                    Expanded(child: FittedBox(child: StageIllustration(stage))),
+                    Text(
+                      label,
+                      style: t.bodyLarge,
+                      textAlign: TextAlign.center,
+                      maxLines: 1,
+                      overflow: TextOverflow.visible,
+                    ),
+                  ],
                 ),
               ),
-          ]),
+              if (selected)
+                PositionedDirectional(
+                  top: 8,
+                  start: 8,
+                  child: Container(
+                    width: 28,
+                    height: 28,
+                    decoration: const BoxDecoration(color: Fasal.primary, shape: BoxShape.circle),
+                    child: const Icon(Symbols.check_rounded, size: 20, color: Fasal.onPrimary),
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -189,10 +189,11 @@ Future<(String, String)?> pickCropContext(
   required String stage,
   required String variety,
   required RustRules rules,
-}) =>
-    Navigator.of(context).push<(String, String)>(MaterialPageRoute(
-      builder: (_) => CropStageScreen(initialStage: stage, initialVariety: variety, rules: rules),
-    ));
+}) => Navigator.of(context).push<(String, String)>(
+  MaterialPageRoute(
+    builder: (_) => CropStageScreen(initialStage: stage, initialVariety: variety, rules: rules),
+  ),
+);
 
 /// The farmer-facing name of a variety key.
 String varietyName(BuildContext context, RustRules rules, String key) {
@@ -201,3 +202,14 @@ String varietyName(BuildContext context, RustRules rules, String key) {
   if (v != null) return pick(context, v.en, v.ur);
   return key == 'other' ? l.otherVariety : l.dontKnow;
 }
+
+/// The stage in one or two words, for tiles and rows.
+String shortStageName(AppLocalizations l, CropStage s) => switch (s) {
+  CropStage.tillering => l.stageShortTillering,
+  CropStage.jointing => l.stageShortJointing,
+  CropStage.flagLeaf => l.stageShortFlagLeaf,
+  CropStage.heading => l.stageShortHeading,
+  CropStage.grainFill => l.stageShortGrainFill,
+  CropStage.ripening => l.stageShortRipening,
+  CropStage.unknown => l.dontKnow,
+};

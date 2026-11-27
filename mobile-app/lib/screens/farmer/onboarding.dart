@@ -122,19 +122,19 @@ class LanguageScreen extends StatelessWidget {
                 child: Icon(Symbols.grass_rounded, size: 56, fill: 1, color: Fasal.tertiaryContainer),
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: Space.l),
             Text('ایگری وژن', style: urduStyle.copyWith(color: Fasal.onPrimaryContainer)),
             Num('AgriVision', size: 18, color: Fasal.onPrimaryContainer),
           ]),
         ),
         Expanded(
-          child: ListView(padding: const EdgeInsets.fromLTRB(20, 24, 20, 20), children: [
+          child: ListView(padding: const EdgeInsets.fromLTRB(20, Space.xxl, 20, 20), children: [
             Row(mainAxisAlignment: MainAxisAlignment.center, children: [
               const Icon(Symbols.translate_rounded),
               const SizedBox(width: 8),
               Flexible(child: Text(l.chooseLanguage, style: t.titleLarge)),
             ]),
-            const SizedBox(height: 14),
+            const SizedBox(height: Space.l + 4),
             SegmentedGroup(outer: 28, children: [
               _LanguageRow(
                 label: Text('اردو', textDirection: TextDirection.rtl, style: urduStyle),
@@ -218,7 +218,7 @@ class WelcomeScreen extends StatelessWidget {
                   Expanded(
                     child: Container(
                       width: 3,
-                      margin: const EdgeInsets.symmetric(vertical: 6),
+                      margin: const EdgeInsets.symmetric(vertical: Space.s),
                       decoration: BoxDecoration(color: Fasal.outlineVariant, borderRadius: BorderRadius.circular(2)),
                     ),
                   ),
@@ -227,7 +227,7 @@ class WelcomeScreen extends StatelessWidget {
             const SizedBox(width: 14),
             Expanded(
               child: Padding(
-                padding: EdgeInsets.only(bottom: last ? 0 : 14),
+                padding: EdgeInsets.only(bottom: last ? 0 : Space.xl + 4),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(title, style: t.titleLarge),
                   Text(sub, style: t.bodyLarge!.copyWith(color: Fasal.onSurfaceVariant)),
@@ -240,20 +240,20 @@ class WelcomeScreen extends StatelessWidget {
       body: SafeArea(
         child: Column(children: [
           Expanded(
-            child: ListView(padding: const EdgeInsets.fromLTRB(20, 28, 20, 12), children: [
+            child: ListView(padding: const EdgeInsets.fromLTRB(20, Space.xxl, 20, Space.l), children: [
               Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Expanded(child: Text(l.welcomeTitle, style: t.headlineLarge)),
                 ListenButton(
                   text: [l.welcomeTitle, l.welcomeStep1, l.welcomeStep2, l.welcomeStep3, l.locationBody].join('. '),
                 ),
               ]),
-              const SizedBox(height: 14),
+              const SizedBox(height: Space.xxl),
               step(Symbols.photo_camera_rounded, Fasal.primary, l.welcomeStep1, l.welcomeStep1Sub),
               step(Symbols.speed_rounded, Fasal.tertiary, l.welcomeStep2, l.welcomeStep2Sub),
               step(Symbols.sprinkler_rounded, Fasal.error, l.welcomeStep3, l.welcomeStep3Sub, last: true),
-              const SizedBox(height: 20),
+              const SizedBox(height: Space.xxl),
               Container(
-                padding: const EdgeInsets.fromLTRB(18, 12, 18, 14),
+                padding: const EdgeInsets.all(Space.l + 4),
                 decoration: BoxDecoration(color: Fasal.waterContainer, borderRadius: BorderRadius.circular(28)),
                 child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   const Padding(
@@ -272,7 +272,7 @@ class WelcomeScreen extends StatelessWidget {
             ]),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+            padding: const EdgeInsets.fromLTRB(16, Space.s, 16, Space.l),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               FilledButton.icon(
                 style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(64)),
@@ -280,7 +280,7 @@ class WelcomeScreen extends StatelessWidget {
                 icon: const Icon(Symbols.my_location_rounded, fill: 1),
                 label: Text(l.allowAndStart),
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: Space.s),
               TextButton(
                 style: TextButton.styleFrom(minimumSize: const Size.fromHeight(52)),
                 onPressed: () => onFinish(askLocation: false),

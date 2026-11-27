@@ -349,15 +349,18 @@ class SegmentRow extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 64),
+        constraints: const BoxConstraints(minHeight: 76),
         child: Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(18, 4, 12, 4),
+          padding: const EdgeInsetsDirectional.fromSTEB(20, Space.m, 14, Space.m),
           child: Row(children: [
             Icon(icon, size: 28, fill: iconFilled ? 1 : 0, color: iconColor ?? Fasal.primary),
-            const SizedBox(width: 14),
+            const SizedBox(width: Space.l),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                if (overline != null) Text(overline!, style: t.bodySmall!.copyWith(color: Fasal.onSurfaceVariant)),
+                if (overline != null) ...[
+                  Text(overline!, style: t.bodySmall!.copyWith(color: Fasal.onSurfaceVariant)),
+                  const SizedBox(height: 2),
+                ],
                 Text(title, style: t.titleMedium),
               ]),
             ),
@@ -416,10 +419,10 @@ class SectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsetsDirectional.only(start: 4, bottom: 4),
+        padding: const EdgeInsetsDirectional.only(start: 4, bottom: Space.m),
         child: Row(children: [
           Icon(icon, size: 22),
-          const SizedBox(width: 8),
+          const SizedBox(width: Space.s),
           Expanded(child: Text(text, style: Theme.of(context).textTheme.titleMedium)),
           ?trailing,
         ]),
@@ -436,14 +439,14 @@ class IconLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 2),
+        padding: const EdgeInsets.symmetric(vertical: Space.s),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           // Sits on the first line of the text, whatever the line height.
           Padding(
             padding: EdgeInsets.only(top: Fasal.isUrdu(context) ? 9 : 2),
             child: Icon(icon, size: 26, color: color, fill: filled ? 1 : 0),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: Space.m + 2),
           Expanded(child: Text(text, style: Theme.of(context).textTheme.bodyLarge)),
         ]),
       );

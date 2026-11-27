@@ -124,18 +124,18 @@ class DiaryTabState extends State<DiaryTab> {
     return ValueListenableBuilder<ScanService?>(
       valueListenable: widget.service,
       builder: (context, service, _) => ListView(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+        padding: const EdgeInsets.fromLTRB(16, Space.l, 16, Space.xxl),
         children: [
           Padding(
-            padding: const EdgeInsetsDirectional.only(start: 4, bottom: 8),
+            padding: const EdgeInsetsDirectional.only(start: 4, bottom: Space.xl),
             child: Text(l.diaryTitle, style: t.headlineLarge),
           ),
           if (lastSpray != null) ...[
             _ProtectionBand(spray: lastSpray, now: now, product: _product(lastSpray.productId)),
-            const SizedBox(height: 16),
+            const SizedBox(height: Space.xxl),
           ],
           Padding(
-            padding: const EdgeInsetsDirectional.only(start: 4, bottom: 6),
+            padding: const EdgeInsetsDirectional.only(start: 4, bottom: Space.m),
             child: Text(l.whatDidYouDo, style: t.titleLarge),
           ),
           // M3 Expressive connected button group: big outer corners, tight inner ones.
@@ -171,14 +171,14 @@ class DiaryTabState extends State<DiaryTab> {
               ),
             ],
           ]),
-          const SizedBox(height: 20),
+          const SizedBox(height: Space.xxl),
           if (_logs.isEmpty)
             IconLine(icon: Symbols.edit_note_rounded, color: Fasal.onSurfaceVariant, text: l.diaryEmpty)
           else ...[
             if (thisWeek.isNotEmpty) ...[
               _GroupTitle(l.thisWeek),
               _Entries(entries: thisWeek, product: _product, now: now, onDelete: _delete),
-              const SizedBox(height: 14),
+              const SizedBox(height: Space.xl),
             ],
             if (earlier.isNotEmpty) ...[
               _GroupTitle(l.earlier),
@@ -197,7 +197,7 @@ class _GroupTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsetsDirectional.only(start: 4, bottom: 4),
+        padding: const EdgeInsetsDirectional.only(start: 4, bottom: Space.s),
         child: Text(text, style: Theme.of(context).textTheme.bodyLarge!.copyWith(color: Fasal.onSurfaceVariant)),
       );
 }
@@ -257,7 +257,7 @@ class _ProtectionBand extends StatelessWidget {
     final protecting = left > 0;
     final checkDate = DateUtils.dateOnly(spray.at).add(const Duration(days: total));
     return Container(
-      padding: const EdgeInsets.fromLTRB(18, 12, 18, 16),
+      padding: const EdgeInsets.all(Space.l + 4),
       decoration: BoxDecoration(
         color: protecting ? Fasal.primaryContainer : Fasal.tertiaryContainer,
         borderRadius: BorderRadius.circular(32),
@@ -272,7 +272,7 @@ class _ProtectionBand extends StatelessWidget {
                 style: t.titleLarge!.copyWith(color: protecting ? Fasal.onPrimaryContainer : Fasal.onTertiaryContainer)),
           ),
         ]),
-        const SizedBox(height: 8),
+        const SizedBox(height: Space.l),
         Semantics(
           label: l.protectionDaysLeft(left),
           excludeSemantics: true,
@@ -293,7 +293,7 @@ class _ProtectionBand extends StatelessWidget {
             ],
           ]),
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: Space.m),
         Wrap(alignment: WrapAlignment.spaceBetween, runSpacing: 2, spacing: 12, children: [
           Text(
             [l.sprayedOnDay(l.daysAgoInline(spray.daysBefore(now))), if (product.isNotEmpty) product].join(' · '),

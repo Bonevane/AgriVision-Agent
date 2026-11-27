@@ -5,6 +5,7 @@ import '../l10n/app_localizations.dart';
 import '../l10n/labels.dart';
 import '../logs/farm_log.dart';
 import '../rules/rust_rules.dart';
+import '../ui/fasal_theme.dart';
 
 // Knapsack spray, water, fertiliser (UX audit 9.2: no hand-sanitiser icon for spraying).
 IconData activityIcon(FarmActivity a) => switch (a) {
@@ -104,7 +105,7 @@ class _LogSheetState extends State<_LogSheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(l.activityWhen(l.activity(widget.activity)), style: t.titleLarge),
-            const SizedBox(height: 8),
+            const SizedBox(height: Space.l),
             Wrap(spacing: 8, children: [
               ChoiceChip(
                 label: Text(l.today),
@@ -123,7 +124,7 @@ class _LogSheetState extends State<_LogSheet> {
               ),
             ]),
             if (widget.activity == FarmActivity.spray) ...[
-              const SizedBox(height: 16),
+              const SizedBox(height: Space.xl),
               Text(l.whichFungicide, style: t.titleMedium),
               RadioGroup<String>(
                 groupValue: _product,
@@ -144,7 +145,7 @@ class _LogSheetState extends State<_LogSheet> {
                 ]),
               ),
             ],
-            const SizedBox(height: 16),
+            const SizedBox(height: Space.xl),
             SizedBox(
               height: 56,
               child: FilledButton(

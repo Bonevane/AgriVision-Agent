@@ -292,7 +292,7 @@ class RetakeScreen extends StatelessWidget {
                     textAlign: TextAlign.center,
                     style: t.bodyLarge!.copyWith(color: Fasal.onSurfaceVariant),
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: Space.xl),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -327,7 +327,7 @@ class RetakeScreen extends StatelessWidget {
                       ],
                     ],
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: Space.m),
                   IconLine(icon: Symbols.eco_rounded, text: l.photoGuideGood),
                   IconLine(
                     icon: Symbols.wb_sunny_rounded,

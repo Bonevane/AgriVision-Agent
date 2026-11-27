@@ -84,6 +84,18 @@ class Fasal {
   static bool isUrdu(BuildContext context) => Localizations.localeOf(context).languageCode == 'ur';
 }
 
+/// Spacing scale in dp. Tight inside a group (a title and its line under it),
+/// generous between groups, so a screen reads as a few clear blocks instead of
+/// one column of text.
+class Space {
+  static const xs = 4.0;
+  static const s = 8.0;
+  static const m = 12.0;
+  static const l = 16.0;
+  static const xl = 24.0;
+  static const xxl = 32.0;
+}
+
 /// The type scale. Urdu sizes run about 15% larger than Latin ones because
 /// Nastaliq reads smaller at the same point size.
 TextTheme _textTheme({required bool urdu}) {
@@ -94,7 +106,7 @@ TextTheme _textTheme({required bool urdu}) {
   // Gulzar's (Google Sans Flex's space is too wide for Nastaliq).
   final family = urdu ? Fasal.latinInUrduFont : Fasal.latinFont;
   const fallback = [Fasal.urduFont];
-  final h = urdu ? Fasal.urduHeight : 1.3;
+  final h = urdu ? Fasal.urduHeight : 1.45;
   final scale = urdu ? 1.15 : 1.0;
   TextStyle s(double size, {FontWeight latinWeight = FontWeight.w400, double? height}) => TextStyle(
         fontFamily: family,
@@ -113,9 +125,9 @@ TextTheme _textTheme({required bool urdu}) {
     headlineLarge: s(30, latinWeight: FontWeight.w600, height: urdu ? 1.8 : 1.2),
     headlineMedium: s(27, latinWeight: FontWeight.w600, height: urdu ? 1.8 : 1.2),
     headlineSmall: s(24, latinWeight: FontWeight.w600, height: urdu ? 1.8 : 1.25),
-    titleLarge: s(21, latinWeight: FontWeight.w600),
-    titleMedium: s(18, latinWeight: FontWeight.w600),
-    titleSmall: s(16, latinWeight: FontWeight.w600),
+    titleLarge: s(21, latinWeight: FontWeight.w600, height: urdu ? null : 1.3),
+    titleMedium: s(18, latinWeight: FontWeight.w600, height: urdu ? null : 1.3),
+    titleSmall: s(16, latinWeight: FontWeight.w600, height: urdu ? null : 1.3),
     bodyLarge: s(17),
     bodyMedium: s(15.5),
     bodySmall: s(14),

@@ -228,11 +228,11 @@ class FarmerAdvisorTabState extends State<FarmerAdvisorTab> {
           ),
         ),
       ),
-      const SizedBox(height: 12),
+      const SizedBox(height: Space.l),
       Text(l.advisorIntroTitle, textAlign: TextAlign.center, style: t.headlineMedium),
       Text(l.advisorIntroBody,
           textAlign: TextAlign.center, style: t.bodyLarge!.copyWith(color: Fasal.onSurfaceVariant)),
-      const SizedBox(height: 20),
+      const SizedBox(height: Space.xxl),
       if (busy) ...[
         Text(_phase == _Phase.downloading ? l.advisorDownloading : l.advisorPreparing,
             textAlign: TextAlign.center, style: t.titleMedium),
@@ -273,7 +273,7 @@ class FarmerAdvisorTabState extends State<FarmerAdvisorTab> {
             const SizedBox(width: 6),
             Flexible(child: Text(l.runsOnPhone, style: t.bodyMedium!.copyWith(color: Fasal.onSurfaceVariant))),
           ]),
-          const SizedBox(height: 8),
+          const SizedBox(height: Space.l),
           for (final m in _messages) _Bubble(message: m),
           if (_waiting)
             Padding(
@@ -403,9 +403,9 @@ class _Bubble extends StatelessWidget {
     return Align(
       alignment: mine ? AlignmentDirectional.centerStart : AlignmentDirectional.centerEnd,
       child: Container(
-        margin: const EdgeInsets.symmetric(vertical: 4),
+        margin: const EdgeInsets.symmetric(vertical: Space.s),
         constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.84),
-        padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+        padding: const EdgeInsets.fromLTRB(Space.l + 2, Space.m, Space.l + 2, Space.m + 2),
         decoration: BoxDecoration(
           color: mine ? Fasal.primary : Fasal.surfaceContainer,
           borderRadius: BorderRadiusDirectional.only(

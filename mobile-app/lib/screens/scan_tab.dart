@@ -19,6 +19,7 @@ import '../ui/fasal_theme.dart';
 import '../ui/fasal_widgets.dart';
 import '../ui/listen_button.dart';
 import '../ui/illustrations.dart';
+import 'farmer/crop_stage_screen.dart';
 import 'farmer/my_field_screen.dart';
 import 'farmer/photo_guide_screen.dart';
 import 'farmer/processing_screen.dart';
@@ -234,7 +235,7 @@ class ScanTabState extends State<ScanTab> {
             ),
           ),
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+            padding: const EdgeInsets.fromLTRB(16, Space.l, 16, Space.xxl),
             sliver: SliverList.list(children: [
               ValueListenableBuilder<String?>(
                 valueListenable: widget.loadError,
@@ -254,7 +255,7 @@ class ScanTabState extends State<ScanTab> {
                 onSprayed: _logSpray,
                 onNotYet: () => setState(() => _sprayPromptDismissed = true),
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: Space.xxl),
               Center(
                 child: CookieAction(
                   icon: Symbols.photo_camera_rounded,
@@ -264,45 +265,23 @@ class ScanTabState extends State<ScanTab> {
               ),
               if (!ready && widget.loadError.value == null)
                 const Padding(padding: EdgeInsets.only(top: 8), child: Center(child: LoadingCookie(size: 28))),
-              const SizedBox(height: 6),
-              Wrap(
-                alignment: WrapAlignment.center,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: 10,
-                runSpacing: 8,
-                children: [
-                  FilledButton.tonalIcon(
-                    style: FilledButton.styleFrom(minimumSize: const Size(48, 48), textStyle: t.titleMedium),
-                    onPressed: ready ? () => _scan(ImageSource.gallery) : null,
-                    icon: const Icon(Symbols.photo_library_rounded, size: 22),
-                    label: Text(l.fromGallery),
-                  ),
-                  Container(
-                    constraints: const BoxConstraints(minHeight: 40),
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: Fasal.outlineVariant),
-                    ),
-                    child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      const Icon(Symbols.wifi_off_rounded, size: 20),
-                      const SizedBox(width: 6),
-                      Flexible(
-                        child: Text(l.worksOffline,
-                            style: t.bodyMedium!.copyWith(color: Fasal.onSurfaceVariant, height: 1.7)),
-                      ),
-                    ]),
-                  ),
-                ],
+              const SizedBox(height: Space.m),
+              Center(
+                child: FilledButton.tonalIcon(
+                  style: FilledButton.styleFrom(minimumSize: const Size(48, 52), textStyle: t.titleMedium),
+                  onPressed: ready ? () => _scan(ImageSource.gallery) : null,
+                  icon: const Icon(Symbols.photo_library_rounded, size: 22),
+                  label: Text(l.fromGallery),
+                ),
               ),
               if (widget.field != null) ...[
-                const SizedBox(height: 18),
+                const SizedBox(height: Space.xxl),
                 ValueListenableBuilder<MyField?>(
                   valueListenable: widget.field!,
                   builder: (context, f, _) => _FieldRow(field: f, now: widget.now(), onTap: _editField),
                 ),
               ],
-              const SizedBox(height: 18),
+              const SizedBox(height: Space.xxl),
               SectionTitle(icon: Symbols.history_rounded, text: l.pastScans),
               if (_history.isEmpty)
                 Padding(
@@ -380,15 +359,15 @@ class _TodayCard extends StatelessWidget {
         (spray == null || spray.at.isBefore(lastRust!.createdAt));
     if (sprayAdvised && showSprayPrompt) {
       items.add(Padding(
-        padding: const EdgeInsets.only(top: 4),
+        padding: const EdgeInsets.only(top: Space.xl),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(children: [
             const Icon(Symbols.sprinkler_rounded, size: 30, color: Fasal.error),
-            const SizedBox(width: 12),
+            const SizedBox(width: Space.m + 2),
             Expanded(child: Text(l.todayDidYouSpray, style: t.titleMedium!.copyWith(color: Fasal.onTertiaryContainer))),
           ]),
           Padding(
-            padding: const EdgeInsetsDirectional.only(start: 42, top: 2),
+            padding: const EdgeInsetsDirectional.only(start: 44, top: Space.m),
             child: Row(children: [
               FilledButton.icon(
                 style: FilledButton.styleFrom(minimumSize: const Size(48, 48), textStyle: t.titleMedium),
@@ -396,7 +375,7 @@ class _TodayCard extends StatelessWidget {
                 icon: const Icon(Symbols.check_rounded, size: 22),
                 label: Text(l.yesSprayed),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: Space.m),
               TextButton(onPressed: onNotYet, child: Text(l.notYet)),
             ]),
           ),
@@ -406,12 +385,12 @@ class _TodayCard extends StatelessWidget {
     if (items.isEmpty) return const SizedBox.shrink();
 
     return Container(
-      padding: const EdgeInsets.fromLTRB(18, 10, 18, 14),
-      decoration: BoxDecoration(color: Fasal.tertiaryContainer, borderRadius: BorderRadius.circular(28)),
+      padding: const EdgeInsets.fromLTRB(Space.xl, Space.l, Space.xl, Space.xl),
+      decoration: BoxDecoration(color: Fasal.tertiaryContainer, borderRadius: BorderRadius.circular(32)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
           const Icon(Symbols.today_rounded, fill: 1, color: Fasal.tertiary),
-          const SizedBox(width: 8),
+          const SizedBox(width: Space.s + 2),
           Expanded(child: Text(l.todayTitle, style: t.titleLarge!.copyWith(color: Fasal.onTertiaryContainer))),
           if (spoken.isNotEmpty)
             ListenButton(text: spoken.join('. '), background: Fasal.tertiary, foreground: Colors.white, size: 44),
@@ -424,13 +403,14 @@ class _TodayCard extends StatelessWidget {
   Widget _item(BuildContext context, IconData icon, Color color, String title, String? sub, {bool filled = false}) {
     final t = Theme.of(context).textTheme;
     return Padding(
-      padding: const EdgeInsets.only(top: 4),
+      padding: const EdgeInsets.only(top: Space.l + 4),
       child: Row(children: [
         Icon(icon, size: 30, color: color, fill: filled ? 1 : 0),
-        const SizedBox(width: 12),
+        const SizedBox(width: Space.m + 2),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(title, style: t.titleMedium!.copyWith(color: Fasal.onTertiaryContainer)),
+            if (sub != null) const SizedBox(height: 2),
             if (sub != null) Text(sub, style: t.bodyMedium!.copyWith(color: const Color(0xFF5C4A1A))),
           ]),
         ),
@@ -476,7 +456,7 @@ class _HistoryRow extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.all(10),
+        padding: const EdgeInsets.all(Space.m),
         child: Row(children: [
           ClipRRect(
             borderRadius: BorderRadius.circular(18),
@@ -494,10 +474,11 @@ class _HistoryRow extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: Space.l),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(scanHeadline(context, r), style: t.titleMedium, maxLines: 1, overflow: TextOverflow.ellipsis),
+              const SizedBox(height: 2),
               Text(l.daysAgoLabel(days), style: t.bodyMedium!.copyWith(color: Fasal.onSurfaceVariant)),
             ]),
           ),
@@ -528,7 +509,7 @@ class _FieldRow extends StatelessWidget {
     if (f != null && stage != null) {
       leading = StageIllustration(stage, width: 56);
       overline = '${l.myFieldTitle} · ${l.fieldDay(f.daysSinceSowing(now)!)}';
-      title = l.stage(stage);
+      title = shortStageName(l, stage);
     } else {
       leading = const SizedBox(
         width: 56,
@@ -547,14 +528,16 @@ class _FieldRow extends StatelessWidget {
       InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 12, 8),
+          padding: const EdgeInsetsDirectional.fromSTEB(Space.l, Space.l, Space.m, Space.l),
           child: Row(children: [
             leading,
-            const SizedBox(width: 12),
+            const SizedBox(width: Space.l),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(overline, style: t.bodyMedium!.copyWith(color: Fasal.onSurfaceVariant)),
+                const SizedBox(height: 2),
                 Text(title, style: t.titleMedium),
+                if (stage == null) const SizedBox(height: Space.xs),
                 if (stage == null)
                   Text(l.addSowingDateWhy, style: t.bodyMedium!.copyWith(color: Fasal.onSurfaceVariant)),
               ]),

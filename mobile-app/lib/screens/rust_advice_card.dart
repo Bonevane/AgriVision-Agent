@@ -111,22 +111,27 @@ class _RustAdviceCardState extends State<RustAdviceCard> {
     if (saved != null) await _loadLastSpray();
   }
 
-  void _openDealer(FungicideOption p) =>
-      Navigator.of(context).push(MaterialPageRoute(builder: (_) => DealerScreen(product: p, initialAcres: widget.field?.acres ?? 1)));
+  void _openDealer(FungicideOption p) => Navigator.of(context).push(
+    MaterialPageRoute(
+      builder: (_) => DealerScreen(product: p, initialAcres: widget.field?.acres ?? 1),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final spray = _lastSpray;
     final stage = cropStageFromKey(_stage);
-    final advice = widget.rules.advise(RustContext(
-      severity: widget.record.rustPercent ?? 0,
-      stage: stage,
-      variety: widget.rules.resistanceFor(_variety),
-      weather: _weather.risk,
-      daysSinceSpray: spray?.daysBefore(widget.now()),
-      lastSprayFrac: widget.rules.product(spray?.productId)?.frac ?? const {},
-    ));
+    final advice = widget.rules.advise(
+      RustContext(
+        severity: widget.record.rustPercent ?? 0,
+        stage: stage,
+        variety: widget.rules.resistanceFor(_variety),
+        weather: _weather.risk,
+        daysSinceSpray: spray?.daysBefore(widget.now()),
+        lastSprayFrac: widget.rules.product(spray?.productId)?.frac ?? const {},
+      ),
+    );
 
     final whyChips = <(IconData, String)>[
       if (_weather.risk == WeatherRisk.favourable) (Symbols.dew_point_rounded, l.chipDampNights),
@@ -144,42 +149,44 @@ class _RustAdviceCardState extends State<RustAdviceCard> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _Verdict(advice: advice, chips: whyChips),
-        const SizedBox(height: 14),
+        const SizedBox(height: Space.xl),
         _SeverityScale(percent: widget.record.rustPercent ?? 0),
-        const SizedBox(height: 14),
-        SegmentedGroup(children: [
-          SegmentRow(
-            icon: Symbols.psychiatry_rounded,
-            // Say where the stage came from when it is the sowing-date estimate.
-            overline: _fromSowing(stage) ?? l.cropStage,
-            title: l.stage(stage),
-            trailing: const ForwardChevron(),
-            onTap: _editCrop,
-          ),
-          SegmentRow(
-            icon: Symbols.grain_rounded,
-            overline: l.varietyLabel,
-            title: varietyName(context, widget.rules, _variety),
-            trailing: _variety == 'unknown'
-                ? StatusChip(
-                    icon: Symbols.add_rounded,
-                    label: l.tellUs,
-                    background: Fasal.tertiaryContainer,
-                    foreground: Fasal.onTertiaryContainer,
-                  )
-                : const ForwardChevron(),
-            onTap: _editCrop,
-          ),
-        ]),
+        const SizedBox(height: Space.xl),
+        SegmentedGroup(
+          children: [
+            SegmentRow(
+              icon: Symbols.psychiatry_rounded,
+              // Say where the stage came from when it is the sowing-date estimate.
+              overline: _fromSowing(stage) ?? l.cropStage,
+              title: l.stage(stage),
+              trailing: const ForwardChevron(),
+              onTap: _editCrop,
+            ),
+            SegmentRow(
+              icon: Symbols.grain_rounded,
+              overline: l.varietyLabel,
+              title: varietyName(context, widget.rules, _variety),
+              trailing: _variety == 'unknown'
+                  ? StatusChip(
+                      icon: Symbols.add_rounded,
+                      label: l.tellUs,
+                      background: Fasal.tertiaryContainer,
+                      foreground: Fasal.onTertiaryContainer,
+                    )
+                  : const ForwardChevron(),
+              onTap: _editCrop,
+            ),
+          ],
+        ),
         if (advice.products.isNotEmpty) ...[
-          const SizedBox(height: 14),
+          const SizedBox(height: Space.xl),
           _Medicine(products: advice.products, onDealer: _openDealer),
         ],
-        const SizedBox(height: 10),
+        const SizedBox(height: Space.xl),
         for (final n in advice.notes) IconLine(icon: _noteIcon(n.id), text: pick(context, n.en, n.ur)),
         if (advice.rule.rescoutDays != null)
           IconLine(icon: Symbols.event_repeat_rounded, text: l.checkAgainInDays(advice.rule.rescoutDays!)),
-        const SizedBox(height: 14),
+        const SizedBox(height: Space.xl),
         if (widget.logs != null && advice.decision == SprayDecision.spray) ...[
           FilledButton.icon(
             style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(68)),
@@ -187,7 +194,7 @@ class _RustAdviceCardState extends State<RustAdviceCard> {
             icon: const Icon(Symbols.check_rounded, fill: 1),
             label: Text(l.iSprayedButton),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: Space.m),
         ],
         if (widget.onAsk != null)
           FilledButton.tonalIcon(
@@ -197,13 +204,18 @@ class _RustAdviceCardState extends State<RustAdviceCard> {
             label: Text(l.askAboutThis),
           ),
         if (!advice.reviewed) ...[
-          const SizedBox(height: 12),
+          const SizedBox(height: Space.xl),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 6),
-            child: IconLine(icon: Symbols.info_rounded, filled: true, color: Fasal.tertiary, text: l.notReviewedWarning),
+            child: IconLine(
+              icon: Symbols.info_rounded,
+              filled: true,
+              color: Fasal.tertiary,
+              text: l.notReviewedWarning,
+            ),
           ),
         ],
-        const SizedBox(height: 8),
+        const SizedBox(height: Space.l),
         _ExpertDetails(record: widget.record, advice: advice, sources: widget.rules.sources),
       ],
     );
@@ -211,14 +223,14 @@ class _RustAdviceCardState extends State<RustAdviceCard> {
 }
 
 IconData _noteIcon(String id) => switch (id) {
-      'patches_only' => Symbols.filter_center_focus_rounded,
-      'flag_leaf' => Symbols.eco_rounded,
-      'second_spray' => Symbols.event_repeat_rounded,
-      'rotate' => Symbols.sync_alt_rounded,
-      'stage_unknown' => Symbols.help_rounded,
-      'label' => Symbols.masks_rounded,
-      _ => Symbols.info_rounded,
-    };
+  'patches_only' => Symbols.filter_center_focus_rounded,
+  'flag_leaf' => Symbols.eco_rounded,
+  'second_spray' => Symbols.event_repeat_rounded,
+  'rotate' => Symbols.sync_alt_rounded,
+  'stage_unknown' => Symbols.help_rounded,
+  'label' => Symbols.masks_rounded,
+  _ => Symbols.info_rounded,
+};
 
 /// The answer, in the verdict's colour, with the reasons as chips.
 class _Verdict extends StatelessWidget {
@@ -239,41 +251,56 @@ class _Verdict extends StatelessWidget {
       container: true,
       liveRegion: true,
       child: Container(
-        padding: const EdgeInsets.fromLTRB(20, 14, 20, 18),
+        padding: const EdgeInsets.fromLTRB(Space.xl, Space.xl, Space.xl, Space.xl),
         decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(36)),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
-            Icon(icon, size: 48, fill: 1, opticalSize: 48, color: fg),
-            const SizedBox(width: 12),
-            Expanded(child: Text(l.decision(advice.decision), style: t.displaySmall!.copyWith(color: fg))),
-            ListenButton(
-              text: '${l.decision(advice.decision)}. ${pick(context, advice.rule.en, advice.rule.ur)}',
-              background: Colors.white,
-              foreground: bg == Fasal.error ? Fasal.error : fg,
-              size: 52,
-            ),
-          ]),
-          Text(pick(context, advice.rule.en, advice.rule.ur), style: t.bodyLarge!.copyWith(color: fg)),
-          if (chips.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            Wrap(spacing: 8, runSpacing: 8, children: [
-              for (final (i, label) in chips)
-                Container(
-                  constraints: const BoxConstraints(minHeight: 36),
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: fg.withValues(alpha: 0.5)),
-                  ),
-                  child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    Icon(i, size: 20, color: fg),
-                    const SizedBox(width: 6),
-                    Text(label, style: t.bodyMedium!.copyWith(color: fg, height: 1.7)),
-                  ]),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(icon, size: 48, fill: 1, opticalSize: 48, color: fg),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(l.decision(advice.decision), style: t.displaySmall!.copyWith(color: fg)),
                 ),
-            ]),
+                ListenButton(
+                  text: '${l.decision(advice.decision)}. ${pick(context, advice.rule.en, advice.rule.ur)}',
+                  background: Colors.white,
+                  foreground: bg == Fasal.error ? Fasal.error : fg,
+                  size: 52,
+                ),
+              ],
+            ),
+            const SizedBox(height: Space.m),
+            Text(pick(context, advice.rule.en, advice.rule.ur), style: t.bodyLarge!.copyWith(color: fg)),
+            if (chips.isNotEmpty) ...[
+              const SizedBox(height: Space.l),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final (i, label) in chips)
+                    Container(
+                      constraints: const BoxConstraints(minHeight: 36),
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: fg.withValues(alpha: 0.5)),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(i, size: 20, color: fg),
+                          const SizedBox(width: 6),
+                          Text(label, style: t.bodyMedium!.copyWith(color: fg, height: 1.7)),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+            ],
           ],
-        ]),
+        ),
       ),
     );
   }
@@ -294,55 +321,70 @@ class _SeverityScale extends StatelessWidget {
     final fraction = percent <= 0
         ? null
         : percent < 5
-            ? l.fractionTiny
-            : percent < 15
-                ? l.fractionTenth
-                : percent < 28
-                    ? l.fractionFifth
-                    : percent < 42
-                        ? l.fractionThird
-                        : percent < 65
-                            ? l.fractionHalf
-                            : l.fractionMost;
+        ? l.fractionTiny
+        : percent < 15
+        ? l.fractionTenth
+        : percent < 28
+        ? l.fractionFifth
+        : percent < 42
+        ? l.fractionThird
+        : percent < 65
+        ? l.fractionHalf
+        : l.fractionMost;
     return Container(
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+      padding: const EdgeInsets.all(Space.l + 4),
       decoration: BoxDecoration(color: Fasal.surfaceContainer, borderRadius: BorderRadius.circular(28)),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        SectionTitle(icon: Symbols.speed_rounded, text: l.howMuchRust),
-        Row(children: [
-          for (var i = 0; i < 5; i++)
-            Expanded(
-              child: Container(
-                margin: const EdgeInsets.symmetric(horizontal: 2),
-                padding: const EdgeInsets.only(top: 6),
-                decoration: BoxDecoration(
-                  color: i == step ? (step >= 2 ? Fasal.errorContainer : Fasal.primaryContainer) : null,
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Column(children: [
-                  RustLeaf(i),
-                  Text(
-                    labels[i],
-                    maxLines: 1,
-                    overflow: TextOverflow.visible,
-                    style: t.bodyMedium!.copyWith(color: i == step ? Fasal.onSurface : Fasal.onSurfaceVariant),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SectionTitle(icon: Symbols.speed_rounded, text: l.howMuchRust),
+          Row(
+            children: [
+              for (var i = 0; i < 5; i++)
+                Expanded(
+                  child: Container(
+                    margin: const EdgeInsets.symmetric(horizontal: 2),
+                    padding: const EdgeInsets.only(top: Space.s, bottom: Space.xs),
+                    decoration: BoxDecoration(
+                      color: i == step ? (step >= 2 ? Fasal.errorContainer : Fasal.primaryContainer) : null,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Column(
+                      children: [
+                        RustLeaf(i),
+                        const SizedBox(height: Space.xs),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 2),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              labels[i],
+                              maxLines: 1,
+                              style: t.bodyMedium!.copyWith(color: i == step ? Fasal.onSurface : Fasal.onSurfaceVariant),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ]),
-              ),
-            ),
-        ]),
-        if (fraction != null) ...[
-          const SizedBox(height: 6),
-          Text.rich(
-            TextSpan(children: [
-              TextSpan(text: l.rustShareSentence(fraction)),
-              const TextSpan(text: '  '),
-              numSpan(context, '${percent.toStringAsFixed(0)}%'),
-            ]),
-            style: t.bodyLarge,
+                ),
+            ],
           ),
+          if (fraction != null) ...[
+            const SizedBox(height: Space.l),
+            Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(text: l.rustShareSentence(fraction)),
+                  const TextSpan(text: '  '),
+                  numSpan(context, '${percent.toStringAsFixed(0)}%'),
+                ],
+              ),
+              style: t.bodyLarge,
+            ),
+          ],
         ],
-      ]),
+      ),
     );
   }
 }
@@ -364,23 +406,29 @@ class _Medicine extends StatelessWidget {
       context: context,
       isScrollControlled: true,
       builder: (c) => SafeArea(
-        child: ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(16, 0, 16, 16), children: [
-          Text(l.otherMedicines, style: Theme.of(c).textTheme.headlineSmall),
-          const SizedBox(height: 8),
-          SegmentedGroup(children: [
-            for (final p in products)
-              SegmentRow(
-                icon: Symbols.medication_rounded,
-                title: p.brands.isEmpty ? p.active : p.brands.join(' / '),
-                overline: '${_amount(l, p)} · ${l.perAcre}',
-                trailing: const Icon(Symbols.storefront_rounded),
-                onTap: () {
-                  Navigator.pop(c);
-                  onDealer(p);
-                },
-              ),
-          ]),
-        ]),
+        child: ListView(
+          shrinkWrap: true,
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          children: [
+            Text(l.otherMedicines, style: Theme.of(c).textTheme.headlineSmall),
+            const SizedBox(height: Space.l),
+            SegmentedGroup(
+              children: [
+                for (final p in products)
+                  SegmentRow(
+                    icon: Symbols.medication_rounded,
+                    title: p.brands.isEmpty ? p.active : p.brands.join(' / '),
+                    overline: '${_amount(l, p)} · ${l.perAcre}',
+                    trailing: const Icon(Symbols.storefront_rounded),
+                    onTap: () {
+                      Navigator.pop(c);
+                      onDealer(p);
+                    },
+                  ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -393,72 +441,84 @@ class _Medicine extends StatelessWidget {
     final brand = p.brands.isEmpty ? p.active : p.brands.first;
     final brandUr = p.brandsUr.isEmpty ? '' : p.brandsUr.first;
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(Space.l + 4),
       decoration: BoxDecoration(color: Fasal.surfaceContainer, borderRadius: BorderRadius.circular(28)),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        SectionTitle(icon: Symbols.medication_rounded, text: l.whichMedicine),
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: Text(brand,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SectionTitle(icon: Symbols.medication_rounded, text: l.whichMedicine),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(
+              brand,
               textDirection: TextDirection.ltr,
-              style: numStyle(context, size: 30, weight: FontWeight.w700, color: Fasal.onSurface)),
-        ),
-        Text(
-          [if (Fasal.isUrdu(context) && brandUr.isNotEmpty) brandUr, l.orSameIngredient].join(' · '),
-          style: t.bodyMedium!.copyWith(color: Fasal.onSurfaceVariant),
-        ),
-        const SizedBox(height: 10),
-        IntrinsicHeight(
-          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Expanded(
-              child: _DoseTile(
-                icon: Symbols.backpack_rounded,
-                label: l.perTank,
-                value: Text(l.perTankPending, style: t.titleMedium!.copyWith(color: Fasal.onTertiaryContainer)),
-                background: Fasal.tertiaryContainer,
-                foreground: Fasal.onTertiaryContainer,
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: _DoseTile(
-                icon: Symbols.landscape_rounded,
-                label: l.perAcre,
-                value: Text(_amount(l, p), style: t.headlineSmall),
-                background: Fasal.surface,
-                foreground: Fasal.onSurfaceVariant,
-              ),
-            ),
-          ]),
-        ),
-        const SizedBox(height: 6),
-        IconLine(
-          icon: Symbols.schedule_rounded,
-          color: Fasal.tertiary,
-          text: p.phiDays != null ? l.phiDays(p.phiDays!) : l.phiReadLabel,
-        ),
-        const SizedBox(height: 8),
-        Row(children: [
-          Expanded(
-            child: FilledButton.tonalIcon(
-              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
-              onPressed: () => onDealer(p),
-              icon: const Icon(Symbols.storefront_rounded),
-              label: Text(l.showDealer),
+              style: numStyle(context, size: 30, weight: FontWeight.w700, color: Fasal.onSurface),
             ),
           ),
-          if (products.length > 1) ...[
-            const SizedBox(width: 8),
-            IconButton.outlined(
-              tooltip: l.otherMedicines,
-              style: IconButton.styleFrom(
-                  minimumSize: const Size(56, 56), side: const BorderSide(color: Fasal.outlineVariant)),
-              onPressed: () => _showOthers(context),
-              icon: const Icon(Symbols.more_horiz_rounded),
+          Text(
+            [if (Fasal.isUrdu(context) && brandUr.isNotEmpty) brandUr, l.orSameIngredient].join(' · '),
+            style: t.bodyMedium!.copyWith(color: Fasal.onSurfaceVariant),
+          ),
+          const SizedBox(height: Space.l),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: _DoseTile(
+                    icon: Symbols.backpack_rounded,
+                    label: l.perTank,
+                    value: Text(l.perTankPending, style: t.titleMedium!.copyWith(color: Fasal.onTertiaryContainer)),
+                    background: Fasal.tertiaryContainer,
+                    foreground: Fasal.onTertiaryContainer,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _DoseTile(
+                    icon: Symbols.landscape_rounded,
+                    label: l.perAcre,
+                    value: Text(_amount(l, p), style: t.headlineSmall),
+                    background: Fasal.surface,
+                    foreground: Fasal.onSurfaceVariant,
+                  ),
+                ),
+              ],
             ),
-          ],
-        ]),
-      ]),
+          ),
+          const SizedBox(height: Space.s),
+          IconLine(
+            icon: Symbols.schedule_rounded,
+            color: Fasal.tertiary,
+            text: p.phiDays != null ? l.phiDays(p.phiDays!) : l.phiReadLabel,
+          ),
+          const SizedBox(height: Space.m),
+          Row(
+            children: [
+              Expanded(
+                child: FilledButton.tonalIcon(
+                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
+                  onPressed: () => onDealer(p),
+                  icon: const Icon(Symbols.storefront_rounded),
+                  label: Text(l.showDealer),
+                ),
+              ),
+              if (products.length > 1) ...[
+                const SizedBox(width: 8),
+                IconButton.outlined(
+                  tooltip: l.otherMedicines,
+                  style: IconButton.styleFrom(
+                    minimumSize: const Size(56, 56),
+                    side: const BorderSide(color: Fasal.outlineVariant),
+                  ),
+                  onPressed: () => _showOthers(context),
+                  icon: const Icon(Symbols.more_horiz_rounded),
+                ),
+              ],
+            ],
+          ),
+        ],
+      ),
     );
   }
 }
@@ -469,22 +529,35 @@ class _DoseTile extends StatelessWidget {
   final Widget value;
   final Color background;
   final Color foreground;
-  const _DoseTile(
-      {required this.icon, required this.label, required this.value, required this.background, required this.foreground});
+  const _DoseTile({
+    required this.icon,
+    required this.label,
+    required this.value,
+    required this.background,
+    required this.foreground,
+  });
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.fromLTRB(14, 8, 14, 10),
-        decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(22)),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
+    padding: const EdgeInsets.fromLTRB(Space.l, Space.m, Space.l, Space.l),
+    decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(22)),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
             Icon(icon, size: 20, color: foreground),
             const SizedBox(width: 6),
-            Flexible(child: Text(label, style: Theme.of(context).textTheme.bodyMedium!.copyWith(color: foreground))),
-          ]),
-          value,
-        ]),
-      );
+            Flexible(
+              child: Text(label, style: Theme.of(context).textTheme.bodyMedium!.copyWith(color: foreground)),
+            ),
+          ],
+        ),
+        const SizedBox(height: Space.s),
+        value,
+      ],
+    ),
+  );
 }
 
 /// Cobb score, confidence, coordinates and sources, collapsed: for extension
@@ -520,11 +593,14 @@ class _ExpertDetails extends StatelessWidget {
           children: [
             Directionality(
               textDirection: TextDirection.ltr,
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(lines.join(' · '), style: small),
-                const SizedBox(height: 6),
-                for (final id in advice.sourceIds) Text('• ${sources[id] ?? id} [$id]', style: small),
-              ]),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(lines.join(' · '), style: small),
+                  const SizedBox(height: 6),
+                  for (final id in advice.sourceIds) Text('• ${sources[id] ?? id} [$id]', style: small),
+                ],
+              ),
             ),
           ],
         ),

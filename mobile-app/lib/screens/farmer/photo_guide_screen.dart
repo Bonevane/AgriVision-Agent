@@ -33,7 +33,7 @@ class PhotoGuideScreen extends StatelessWidget {
           Expanded(
             child: ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 12), children: [
               Padding(
-                padding: const EdgeInsetsDirectional.only(start: 4, bottom: 8),
+                padding: const EdgeInsetsDirectional.only(start: 4, bottom: Space.l),
                 child: Text(l.photoGuideTitle, style: t.headlineLarge),
               ),
               Stack(children: [
@@ -44,7 +44,7 @@ class PhotoGuideScreen extends StatelessWidget {
                 const PositionedDirectional(top: 14, start: 14, child: _Badge(ok: true, size: 48)),
               ]),
               Padding(
-                padding: const EdgeInsets.fromLTRB(6, 4, 6, 10),
+                padding: const EdgeInsets.fromLTRB(6, Space.m, 6, Space.xl),
                 child: Text(l.photoGuideGood, style: t.titleLarge),
               ),
               Row(children: [
@@ -68,7 +68,7 @@ class PhotoGuideScreen extends StatelessWidget {
                   if (shot != GuideShot.dark) const SizedBox(width: 8),
                 ],
               ]),
-              const SizedBox(height: 8),
+              const SizedBox(height: Space.xl),
               IconLine(icon: Symbols.wb_sunny_rounded, filled: true, color: Fasal.tertiary, text: l.photoGuideDaylight),
               IconLine(icon: Symbols.center_focus_strong_rounded, text: l.photoGuideSteady),
             ]),

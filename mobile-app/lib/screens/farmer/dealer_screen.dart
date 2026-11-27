@@ -51,7 +51,7 @@ class _DealerScreenState extends State<DealerScreen> {
             decoration: BoxDecoration(color: Fasal.onSurface, borderRadius: BorderRadius.circular(36)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(l.iNeedThis, style: t.titleLarge!.copyWith(color: Fasal.outlineVariant)),
-              const SizedBox(height: 6),
+              const SizedBox(height: Space.s),
               Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: FittedBox(
@@ -70,7 +70,7 @@ class _DealerScreenState extends State<DealerScreen> {
                     textDirection: TextDirection.ltr,
                     style: numStyle(context, size: 18, weight: FontWeight.w400, color: Fasal.outlineVariant)),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: Space.l),
               Row(children: [
                 const Icon(Symbols.swap_horiz_rounded, size: 20, color: Fasal.outlineVariant),
                 const SizedBox(width: 8),
@@ -78,19 +78,19 @@ class _DealerScreenState extends State<DealerScreen> {
               ]),
             ]),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: Space.xl),
           Container(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+            padding: const EdgeInsets.all(Space.l + 4),
             decoration: BoxDecoration(color: Fasal.surfaceContainer, borderRadius: BorderRadius.circular(32)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               SectionTitle(icon: Symbols.landscape_rounded, text: l.yourArea),
-              const SizedBox(height: 6),
+              const SizedBox(height: Space.s),
               AcreStepper(value: _acres, onChanged: (v) => setState(() => _acres = v)),
             ]),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: Space.xl),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+            padding: const EdgeInsets.symmetric(horizontal: Space.xl, vertical: Space.l + 4),
             decoration: BoxDecoration(color: Fasal.tertiaryContainer, borderRadius: BorderRadius.circular(32)),
             child: Row(children: [
               const Icon(Symbols.shopping_bag_rounded, size: 36, fill: 1, color: Fasal.tertiary),
@@ -113,7 +113,7 @@ class _DealerScreenState extends State<DealerScreen> {
               ),
             ]),
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: Space.xl),
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             const Padding(padding: EdgeInsets.only(top: 6), child: Icon(Symbols.info_rounded, size: 22)),
             const SizedBox(width: 10),

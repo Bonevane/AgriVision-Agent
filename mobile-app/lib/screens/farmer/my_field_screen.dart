@@ -10,6 +10,7 @@ import '../../rules/rust_rules.dart';
 import '../../ui/fasal_theme.dart';
 import '../../ui/fasal_widgets.dart';
 import '../../ui/illustrations.dart';
+import 'crop_stage_screen.dart';
 import 'dealer_screen.dart';
 
 /// "My field" (UX audit 1.4): sowing date in two taps (month, then start /
@@ -106,7 +107,7 @@ class _MyFieldScreenState extends State<MyFieldScreen> {
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                 children: [
                   Padding(
-                    padding: EdgeInsetsDirectional.only(start: 4, bottom: 8, top: widget.onboarding ? 12 : 0),
+                    padding: EdgeInsetsDirectional.only(start: 4, bottom: Space.xl, top: widget.onboarding ? Space.xl : Space.s),
                     child: Row(
                       children: [
                         const Icon(Symbols.agriculture_rounded, size: 34, fill: 1, color: Fasal.primary),
@@ -132,7 +133,7 @@ class _MyFieldScreenState extends State<MyFieldScreen> {
                         ),
                     ],
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: Space.s),
                   _Connected(
                     children: [
                       for (final (i, label) in [(0, l.sowStart), (1, l.sowMiddle), (2, l.sowEnd)])
@@ -161,7 +162,7 @@ class _MyFieldScreenState extends State<MyFieldScreen> {
                   ),
                   if (sown != null && stage != null)
                     _StageCard(stage: stage, sown: sown, days: field.daysSinceSowing(now)!),
-                  const SizedBox(height: 18),
+                  const SizedBox(height: Space.xxl),
                   SectionTitle(icon: Symbols.grain_rounded, text: l.varietyLabel),
                   Wrap(
                     spacing: 8,
@@ -185,14 +186,14 @@ class _MyFieldScreenState extends State<MyFieldScreen> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 18),
+                  const SizedBox(height: Space.xxl),
                   SectionTitle(icon: Symbols.landscape_rounded, text: l.yourArea),
                   AcreStepper(value: _acres, onChanged: (v) => setState(() => _acres = v)),
                 ],
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+              padding: const EdgeInsets.fromLTRB(16, Space.m, 16, Space.l),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -230,7 +231,7 @@ class _StageCard extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final t = Theme.of(context).textTheme;
     return Container(
-      padding: const EdgeInsets.fromLTRB(16, 12, 18, 14),
+      padding: const EdgeInsets.all(Space.l + 4),
       decoration: BoxDecoration(color: Fasal.primaryContainer, borderRadius: BorderRadius.circular(32)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -244,7 +245,9 @@ class _StageCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(l.cropNowAbout, style: t.bodyMedium!.copyWith(color: Fasal.onPrimaryContainer)),
-                    Text(l.stage(stage), style: t.titleLarge!.copyWith(color: Fasal.onPrimaryContainer)),
+                    const SizedBox(height: 2),
+                    Text(shortStageName(l, stage), style: t.headlineSmall!.copyWith(color: Fasal.onPrimaryContainer)),
+                    const SizedBox(height: Space.xs),
                     Text(
                       '${l.sownOnDate(formatDate(context, sown))} · ${l.daysAgo(days)}',
                       style: t.bodyMedium!.copyWith(color: Fasal.onPrimaryContainer),
@@ -254,7 +257,7 @@ class _StageCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: Space.m),
           IconLine(icon: Symbols.info_rounded, color: Fasal.primary, text: l.stageEstimateNote),
         ],
       ),
@@ -316,7 +319,7 @@ class _Segment {
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 60),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: Space.s),
               child: Center(
                 child: DefaultTextStyle.merge(
                   style: t.titleMedium!.copyWith(color: fg),
