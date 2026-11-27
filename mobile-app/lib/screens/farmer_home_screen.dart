@@ -18,7 +18,7 @@ import '../vision/rust_mask_segmenter.dart';
 import '../vision/rust_pipeline.dart';
 import '../vision/classifier_models.dart';
 import '../vision/segmentation_models.dart';
-import 'agent_tab.dart';
+import 'farmer/advisor_tab.dart';
 import 'diary_tab.dart';
 import 'scan_tab.dart';
 
@@ -123,7 +123,7 @@ class _FarmerHomeScreenState extends State<FarmerHomeScreen> {
             onAsk: () => _select(2),
           ),
           SafeArea(bottom: false, child: DiaryTab(key: _diaryKey, service: _scan)),
-          AgentTab(gemma: _gemma, rag: _rag, agent: _agent),
+          FarmerAdvisorTab(gemma: _gemma, rag: _rag, agent: _agent),
         ],
       ),
       bottomNavigationBar: NavigationBar(

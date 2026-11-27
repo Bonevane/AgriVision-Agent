@@ -53,6 +53,7 @@ dependencies:
   intl: ^0.20.2
   shared_preferences: ^2.5.6
   material_symbols_icons: ^4.2960.0
+  speech_to_text: ^7.5.0
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -133,6 +134,11 @@ flutter:
     - family: GoogleSansFlex
       fonts:
         - asset: assets/fonts/GoogleSansFlex.ttf
+    # Same font without the space character: used first in Urdu text so
+    # digits and Latin names use Google Sans Flex but spaces come from Gulzar.
+    - family: GoogleSansFlexUrdu
+      fonts:
+        - asset: assets/fonts/GoogleSansFlexUrdu.ttf
 
   # To add custom fonts to your application, add a fonts section here,
   # in this "flutter" section. Each entry in this list should have a

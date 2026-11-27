@@ -24,7 +24,13 @@ import 'package:wheat_agent_mobile/screens/farmer/onboarding.dart';
 import 'package:wheat_agent_mobile/screens/farmer/photo_guide_screen.dart';
 import 'package:wheat_agent_mobile/screens/farmer/processing_screen.dart';
 import 'package:wheat_agent_mobile/screens/scan_result_screen.dart';
+import 'package:wheat_agent_mobile/agent/wheat_agent_service.dart';
+import 'package:wheat_agent_mobile/llm/gemma_service.dart';
+import 'package:wheat_agent_mobile/rag/wheat_rag_service.dart';
 import 'package:wheat_agent_mobile/screens/diary_tab.dart';
+import 'package:wheat_agent_mobile/screens/farmer/advisor_tab.dart';
+import 'package:wheat_agent_mobile/vision/rust_classifier.dart';
+import 'package:wheat_agent_mobile/vision/simple_mask_segmenter.dart';
 import 'package:wheat_agent_mobile/screens/scan_tab.dart';
 import 'package:wheat_agent_mobile/triage/triage_contract.dart';
 import 'package:wheat_agent_mobile/ui/fasal_theme.dart';
@@ -37,6 +43,7 @@ Future<void> _load(String family, String path) async {
 Future<void> loadFonts() async {
   await _load('Gulzar', 'assets/fonts/Gulzar-Regular.ttf');
   await _load('GoogleSansFlex', 'assets/fonts/GoogleSansFlex.ttf');
+  await _load('GoogleSansFlexUrdu', 'assets/fonts/GoogleSansFlexUrdu.ttf');
   final cfg = jsonDecode(File('.dart_tool/package_config.json').readAsStringSync()) as Map<String, dynamic>;
   final root = (cfg['packages'] as List).firstWhere((p) => p['name'] == 'material_symbols_icons')['rootUri'] as String;
   await _load('packages/material_symbols_icons/MaterialSymbolsRounded',
@@ -138,6 +145,15 @@ void main() {
       await shoot(t, 'diary_$code', Scaffold(body: SafeArea(child: DiaryTab(service: ValueNotifier(service)))), locale,
           settle: false);
     });
+    for (final ready in [false, true]) {
+      testWidgets('advisor${ready ? '_chat' : ''} $code', (t) {
+        final rag = WheatRagService();
+        final agent = WheatAgentService(classifier: RustClassifier(), segmenter: SimpleMaskSegmenter(assetPath: 'unused'), rag: rag);
+        return shoot(t, 'advisor${ready ? '_chat' : ''}_$code',
+            Scaffold(body: SafeArea(child: FarmerAdvisorTab(gemma: GemmaService(), rag: rag, agent: agent, startReady: ready))),
+            locale);
+      });
+    }
     testWidgets('guide $code', (t) => shoot(t, 'guide_$code', const PhotoGuideScreen(), locale));
     testWidgets('retake $code', (t) => shoot(t, 'retake_$code',
         RetakeScreen(photo: Uint8List.fromList(File('test_screens/sample_small.jpg').readAsBytesSync()), notALeaf: false), locale));

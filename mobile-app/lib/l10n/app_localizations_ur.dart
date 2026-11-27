@@ -747,4 +747,88 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get entryDeleted => 'اندراج مٹا دیا گیا';
+
+  @override
+  String get advisorIntroTitle => 'اپنی گندم کے بارے میں پوچھیں';
+
+  @override
+  String get advisorIntroBody =>
+      'اردو یا انگریزی میں بول کر پوچھیں۔ مشیر جانچے ہوئے زرعی ذرائع سے جواب دیتا ہے اور آپ کے فون پر چلتا ہے۔';
+
+  @override
+  String get advisorStart => 'مشیر شروع کریں';
+
+  @override
+  String get advisorDownloading => 'مشیر ڈاؤن لوڈ ہو رہا ہے';
+
+  @override
+  String get advisorPreparing => 'مشیر تیار ہو رہا ہے';
+
+  @override
+  String get advisorFailed =>
+      'مشیر شروع نہیں ہو سکا۔ انٹرنیٹ چیک کر کے دوبارہ کوشش کریں۔';
+
+  @override
+  String get tryAgain => 'دوبارہ کوشش کریں';
+
+  @override
+  String get holdToSpeak => 'دبا کر رکھیں اور بولیں';
+
+  @override
+  String get listening => 'سن رہا ہے...';
+
+  @override
+  String get typeQuestion => 'لکھ کر پوچھیں';
+
+  @override
+  String get askWithPhoto => 'تصویر کے ساتھ پوچھیں';
+
+  @override
+  String get typeHint => 'اپنا سوال لکھیں';
+
+  @override
+  String get send => 'بھیجیں';
+
+  @override
+  String get voiceUnavailable =>
+      'اس فون پر آواز سے پوچھنا دستیاب نہیں۔ لکھ کر پوچھیں۔';
+
+  @override
+  String get youCanAsk => 'یہ پوچھ سکتے ہیں';
+
+  @override
+  String get suggestMix => 'سپرے میں دوا کیسے ملاؤں؟';
+
+  @override
+  String get suggestVariety => 'کون سی قسم کنگی سے بچی رہتی ہے؟';
+
+  @override
+  String get suggestWater => 'پانی کب لگاؤں؟';
+
+  @override
+  String get suggestWeather => 'کیا اس ہفتے کا موسم کنگی کے لیے موزوں ہے؟';
+
+  @override
+  String get toolPhoto => 'تصویر دیکھی جا رہی ہے';
+
+  @override
+  String get toolKnowledge => 'زرعی ذرائع میں دیکھا جا رہا ہے';
+
+  @override
+  String get toolWeather => 'موسم دیکھا جا رہا ہے';
+
+  @override
+  String get toolWeb => 'انٹرنیٹ پر تلاش ہو رہی ہے';
+
+  @override
+  String get thinking => 'سوچ رہا ہے...';
+
+  @override
+  String get runsOnPhone => 'فون پر چلتا ہے';
+
+  @override
+  String get photoAttached => 'تصویر لگا دی گئی';
+
+  @override
+  String get removePhoto => 'تصویر ہٹائیں';
 }

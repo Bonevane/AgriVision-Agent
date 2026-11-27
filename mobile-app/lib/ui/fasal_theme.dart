@@ -14,6 +14,9 @@ class Fasal {
   static const urduFont = 'Gulzar';
   static const latinFont = 'GoogleSansFlex';
 
+  /// Google Sans Flex without the space glyph, first in Urdu text (see _textTheme).
+  static const latinInUrduFont = 'GoogleSansFlexUrdu';
+
   // Colour roles (light). Tonal green from a field-green seed, wheat-gold tertiary.
   static const primary = Color(0xFF2E6B36);
   static const onPrimary = Colors.white;
@@ -87,7 +90,9 @@ TextTheme _textTheme({required bool urdu}) {
   // Google Sans Flex first in both languages: it is subset to Latin, so Urdu
   // letters fall through to Gulzar while digits and Latin names ("Nativo",
   // "2026") stay in Google Sans Flex. Gulzar's own Latin glyphs never show.
-  const family = Fasal.latinFont;
+  // In Urdu the first font also has no space glyph, so word spacing is
+  // Gulzar's (Google Sans Flex's space is too wide for Nastaliq).
+  final family = urdu ? Fasal.latinInUrduFont : Fasal.latinFont;
   const fallback = [Fasal.urduFont];
   final h = urdu ? Fasal.urduHeight : 1.3;
   final scale = urdu ? 1.15 : 1.0;
@@ -130,7 +135,7 @@ ThemeData fasalTheme(Locale locale) {
     colorScheme: cs,
     scaffoldBackgroundColor: cs.surface,
     textTheme: text,
-    fontFamily: Fasal.latinFont,
+    fontFamily: urdu ? Fasal.latinInUrduFont : Fasal.latinFont,
     iconTheme: const IconThemeData(size: 24, weight: 500, opticalSize: 24, color: Fasal.onSurfaceVariant),
     appBarTheme: AppBarTheme(
       backgroundColor: cs.surface,

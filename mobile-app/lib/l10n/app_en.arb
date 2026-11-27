@@ -413,5 +413,32 @@
       }
     }
   },
-  "entryDeleted": "Entry deleted"
+  "entryDeleted": "Entry deleted",
+  "advisorIntroTitle": "Ask about your wheat",
+  "advisorIntroBody": "Ask by speaking, in Urdu or English. The advisor answers from checked farming sources and runs on your phone.",
+  "advisorStart": "Start the advisor",
+  "advisorDownloading": "Downloading the advisor",
+  "advisorPreparing": "Getting the advisor ready",
+  "advisorFailed": "The advisor couldn't start. Check the internet and try again.",
+  "tryAgain": "Try again",
+  "holdToSpeak": "Hold and speak",
+  "listening": "Listening...",
+  "typeQuestion": "Type instead",
+  "askWithPhoto": "Ask with a photo",
+  "typeHint": "Type your question",
+  "send": "Send",
+  "voiceUnavailable": "Voice isn't available on this phone. Please type instead.",
+  "youCanAsk": "You can ask",
+  "suggestMix": "How do I mix the spray?",
+  "suggestVariety": "Which variety resists rust?",
+  "suggestWater": "When should I irrigate?",
+  "suggestWeather": "Is the weather good for rust this week?",
+  "toolPhoto": "Checking the photo",
+  "toolKnowledge": "Looking in farming sources",
+  "toolWeather": "Checking the weather",
+  "toolWeb": "Searching the internet",
+  "thinking": "Thinking...",
+  "runsOnPhone": "Runs on your phone",
+  "photoAttached": "Photo attached",
+  "removePhoto": "Remove photo"
 }

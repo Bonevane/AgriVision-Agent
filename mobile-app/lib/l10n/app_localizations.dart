@@ -1429,6 +1429,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Entry deleted'**
   String get entryDeleted;
+
+  /// No description provided for @advisorIntroTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask about your wheat'**
+  String get advisorIntroTitle;
+
+  /// No description provided for @advisorIntroBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask by speaking, in Urdu or English. The advisor answers from checked farming sources and runs on your phone.'**
+  String get advisorIntroBody;
+
+  /// No description provided for @advisorStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start the advisor'**
+  String get advisorStart;
+
+  /// No description provided for @advisorDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading the advisor'**
+  String get advisorDownloading;
+
+  /// No description provided for @advisorPreparing.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting the advisor ready'**
+  String get advisorPreparing;
+
+  /// No description provided for @advisorFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The advisor couldn\'t start. Check the internet and try again.'**
+  String get advisorFailed;
+
+  /// No description provided for @tryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get tryAgain;
+
+  /// No description provided for @holdToSpeak.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold and speak'**
+  String get holdToSpeak;
+
+  /// No description provided for @listening.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening...'**
+  String get listening;
+
+  /// No description provided for @typeQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Type instead'**
+  String get typeQuestion;
+
+  /// No description provided for @askWithPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask with a photo'**
+  String get askWithPhoto;
+
+  /// No description provided for @typeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type your question'**
+  String get typeHint;
+
+  /// No description provided for @send.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get send;
+
+  /// No description provided for @voiceUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice isn\'t available on this phone. Please type instead.'**
+  String get voiceUnavailable;
+
+  /// No description provided for @youCanAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'You can ask'**
+  String get youCanAsk;
+
+  /// No description provided for @suggestMix.
+  ///
+  /// In en, this message translates to:
+  /// **'How do I mix the spray?'**
+  String get suggestMix;
+
+  /// No description provided for @suggestVariety.
+  ///
+  /// In en, this message translates to:
+  /// **'Which variety resists rust?'**
+  String get suggestVariety;
+
+  /// No description provided for @suggestWater.
+  ///
+  /// In en, this message translates to:
+  /// **'When should I irrigate?'**
+  String get suggestWater;
+
+  /// No description provided for @suggestWeather.
+  ///
+  /// In en, this message translates to:
+  /// **'Is the weather good for rust this week?'**
+  String get suggestWeather;
+
+  /// No description provided for @toolPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking the photo'**
+  String get toolPhoto;
+
+  /// No description provided for @toolKnowledge.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking in farming sources'**
+  String get toolKnowledge;
+
+  /// No description provided for @toolWeather.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking the weather'**
+  String get toolWeather;
+
+  /// No description provided for @toolWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching the internet'**
+  String get toolWeb;
+
+  /// No description provided for @thinking.
+  ///
+  /// In en, this message translates to:
+  /// **'Thinking...'**
+  String get thinking;
+
+  /// No description provided for @runsOnPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Runs on your phone'**
+  String get runsOnPhone;
+
+  /// No description provided for @photoAttached.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo attached'**
+  String get photoAttached;
+
+  /// No description provided for @removePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove photo'**
+  String get removePhoto;
 }
 
 class _AppLocalizationsDelegate

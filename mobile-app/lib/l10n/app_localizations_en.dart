@@ -746,4 +746,88 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get entryDeleted => 'Entry deleted';
+
+  @override
+  String get advisorIntroTitle => 'Ask about your wheat';
+
+  @override
+  String get advisorIntroBody =>
+      'Ask by speaking, in Urdu or English. The advisor answers from checked farming sources and runs on your phone.';
+
+  @override
+  String get advisorStart => 'Start the advisor';
+
+  @override
+  String get advisorDownloading => 'Downloading the advisor';
+
+  @override
+  String get advisorPreparing => 'Getting the advisor ready';
+
+  @override
+  String get advisorFailed =>
+      'The advisor couldn\'t start. Check the internet and try again.';
+
+  @override
+  String get tryAgain => 'Try again';
+
+  @override
+  String get holdToSpeak => 'Hold and speak';
+
+  @override
+  String get listening => 'Listening...';
+
+  @override
+  String get typeQuestion => 'Type instead';
+
+  @override
+  String get askWithPhoto => 'Ask with a photo';
+
+  @override
+  String get typeHint => 'Type your question';
+
+  @override
+  String get send => 'Send';
+
+  @override
+  String get voiceUnavailable =>
+      'Voice isn\'t available on this phone. Please type instead.';
+
+  @override
+  String get youCanAsk => 'You can ask';
+
+  @override
+  String get suggestMix => 'How do I mix the spray?';
+
+  @override
+  String get suggestVariety => 'Which variety resists rust?';
+
+  @override
+  String get suggestWater => 'When should I irrigate?';
+
+  @override
+  String get suggestWeather => 'Is the weather good for rust this week?';
+
+  @override
+  String get toolPhoto => 'Checking the photo';
+
+  @override
+  String get toolKnowledge => 'Looking in farming sources';
+
+  @override
+  String get toolWeather => 'Checking the weather';
+
+  @override
+  String get toolWeb => 'Searching the internet';
+
+  @override
+  String get thinking => 'Thinking...';
+
+  @override
+  String get runsOnPhone => 'Runs on your phone';
+
+  @override
+  String get photoAttached => 'Photo attached';
+
+  @override
+  String get removePhoto => 'Remove photo';
 }
