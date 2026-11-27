@@ -20,16 +20,32 @@ class FarmerAdvisorTab extends StatefulWidget {
   final WheatRagService rag;
   final WheatAgentService agent;
 
+  /// What the app knows about this farm (sowing date, stage, variety, last
+  /// spray, last scan), added to every question so the farmer never has to
+  /// explain it. Null or empty adds nothing.
+  final Future<String?> Function()? farmContext;
+
   /// Tests and screenshots only: start in the chat view without the model.
   @visibleForTesting
   final bool startReady;
+
+  /// Tests and screenshots only: a conversation to show, as (from farmer, text).
+  @visibleForTesting
+  final List<(bool, String)> initialMessages;
+
+  /// Tests and screenshots only: show the "working" line with this tool's label.
+  @visibleForTesting
+  final String? initialTool;
 
   const FarmerAdvisorTab({
     super.key,
     required this.gemma,
     required this.rag,
     required this.agent,
+    this.farmContext,
     this.startReady = false,
+    this.initialMessages = const [],
+    this.initialTool,
   });
 
   @override
@@ -49,15 +65,20 @@ class _Message {
 class FarmerAdvisorTabState extends State<FarmerAdvisorTab> {
   late _Phase _phase = widget.startReady ? _Phase.ready : _Phase.intro;
   double? _downloadFraction;
-  final _messages = <_Message>[];
+  late final _messages = <_Message>[
+    for (final (mine, text) in widget.initialMessages) _Message(fromFarmer: mine, text: text),
+  ];
+
+  /// A question asked before the advisor was ready: (shown text, hidden context).
+  (String, String)? _queued;
   final _scroll = ScrollController();
   final _text = TextEditingController();
   final _speech = SpeechToText();
   final _picker = ImagePicker();
   bool _typing = false;
   bool _listening = false;
-  bool _waiting = false;
-  String? _toolStatus;
+  late bool _waiting = widget.initialTool != null;
+  late String? _toolStatus = widget.initialTool;
   Uint8List? _pendingImage;
 
   @override
@@ -100,15 +121,28 @@ class FarmerAdvisorTabState extends State<FarmerAdvisorTab> {
       await widget.rag.ensureReady();
       await widget.agent.ensureReady();
       if (mounted) setState(() => _phase = _Phase.ready);
+      final q = _queued;
+      if (q != null && mounted) {
+        _queued = null;
+        await ask(q.$1, extra: q.$2);
+      }
     } catch (e) {
       debugPrint('Advisor failed to start: $e');
       if (mounted) setState(() => _phase = _Phase.failed);
     }
   }
 
-  /// Asks the agent. [text] is what the farmer said; the language instruction
-  /// is added for the model only and never shown.
-  Future<void> ask(String text, {Uint8List? image}) async {
+  /// Asks about something on screen elsewhere (a scan result): [shown] goes in
+  /// the farmer's bubble, [context] only to the model. Waits for the advisor
+  /// if it is not ready yet.
+  Future<void> askAbout(String shown, String context) async {
+    if (_phase == _Phase.ready) return ask(shown, extra: context);
+    setState(() => _queued = (shown, context));
+  }
+
+  /// Asks the agent. [text] is what the farmer said; the farm's details,
+  /// [extra] and the language instruction go to the model only.
+  Future<void> ask(String text, {Uint8List? image, String? extra}) async {
     if (text.trim().isEmpty && image == null) return;
     if (_phase != _Phase.ready || _waiting) return;
     final l = AppLocalizations.of(context);
@@ -122,9 +156,15 @@ class FarmerAdvisorTabState extends State<FarmerAdvisorTab> {
     });
     _toBottom();
     try {
-      final prompt = urdu
-          ? '$text\n\n(Answer in simple Urdu, in Urdu script, in a few short sentences.)'
-          : '$text\n\n(Answer in simple English, in a few short sentences.)';
+      final farm = await _farmContext();
+      final prompt = [
+        if (farm.isNotEmpty) 'About this farmer\'s farm (from the app): $farm',
+        if (extra != null && extra.isNotEmpty) extra,
+        'The farmer asks: $text',
+        urdu
+            ? '(Answer in simple Urdu, in Urdu script, in a few short sentences.)'
+            : '(Answer in simple English, in a few short sentences.)',
+      ].join('\n\n');
       final result = await widget.agent.send(
         prompt,
         imageBytes: image,
@@ -145,6 +185,14 @@ class FarmerAdvisorTabState extends State<FarmerAdvisorTab> {
         });
       }
       _toBottom();
+    }
+  }
+
+  Future<String> _farmContext() async {
+    try {
+      return (await widget.farmContext?.call())?.trim() ?? '';
+    } catch (_) {
+      return '';
     }
   }
 
@@ -232,6 +280,11 @@ class FarmerAdvisorTabState extends State<FarmerAdvisorTab> {
       Text(l.advisorIntroTitle, textAlign: TextAlign.center, style: t.headlineMedium),
       Text(l.advisorIntroBody,
           textAlign: TextAlign.center, style: t.bodyLarge!.copyWith(color: Fasal.onSurfaceVariant)),
+      if (_queued != null) ...[
+        const SizedBox(height: Space.xl),
+        _Bubble(message: _Message(fromFarmer: true, text: _queued!.$1)),
+        IconLine(icon: Symbols.schedule_rounded, color: Fasal.onSurfaceVariant, text: l.questionQueued),
+      ],
       const SizedBox(height: Space.xxl),
       if (busy) ...[
         Text(_phase == _Phase.downloading ? l.advisorDownloading : l.advisorPreparing,
@@ -401,7 +454,8 @@ class _Bubble extends StatelessWidget {
     final mine = message.fromFarmer;
     const big = Radius.circular(28), small = Radius.circular(8);
     return Align(
-      alignment: mine ? AlignmentDirectional.centerStart : AlignmentDirectional.centerEnd,
+      // Like any messaging app: your own messages on the end side.
+      alignment: mine ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
       child: Container(
         margin: const EdgeInsets.symmetric(vertical: Space.s),
         constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.84),
@@ -411,8 +465,8 @@ class _Bubble extends StatelessWidget {
           borderRadius: BorderRadiusDirectional.only(
             topStart: big,
             topEnd: big,
-            bottomStart: mine ? small : big,
-            bottomEnd: mine ? big : small,
+            bottomStart: mine ? big : small,
+            bottomEnd: mine ? small : big,
           ),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

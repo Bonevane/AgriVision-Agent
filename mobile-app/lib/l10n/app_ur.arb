@@ -268,5 +268,9 @@
   "newSeasonSowing": "نئی فصل؟ بوائی کی تاریخ بتائیں",
   "stageFromSowing": "فصل کا مرحلہ · بوائی کو {days} دن",
   "editField": "بدلیں",
-  "fieldSaved": "کھیت محفوظ ہو گیا"
+  "fieldSaved": "کھیت محفوظ ہو گیا",
+  "whyAndSafety": "وجہ اور احتیاط",
+  "notReviewedShort": "ابھی کسی زرعی ماہر نے چیک نہیں کیا",
+  "questionQueued": "مشیر تیار ہوتے ہی آپ کا سوال پوچھا جائے گا۔",
+  "askAboutScanShown": "اس سکین کے بارے میں مجھے کیا کرنا چاہیے؟"
 }

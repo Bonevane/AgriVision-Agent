@@ -183,7 +183,9 @@ class _RustAdviceCardState extends State<RustAdviceCard> {
           _Medicine(products: advice.products, onDealer: _openDealer),
         ],
         const SizedBox(height: Space.xl),
-        for (final n in advice.notes) IconLine(icon: _noteIcon(n.id), text: pick(context, n.en, n.ur)),
+        // Only what changes what the farmer does; the rest is under "Why, and safety".
+        for (final n in advice.notes.where((n) => _actionNotes.contains(n.id)))
+          IconLine(icon: _noteIcon(n.id), text: pick(context, n.en, n.ur)),
         if (advice.rule.rescoutDays != null)
           IconLine(icon: Symbols.event_repeat_rounded, text: l.checkAgainInDays(advice.rule.rescoutDays!)),
         const SizedBox(height: Space.xl),
@@ -203,24 +205,20 @@ class _RustAdviceCardState extends State<RustAdviceCard> {
             icon: const Icon(Symbols.mic_rounded),
             label: Text(l.askAboutThis),
           ),
-        if (!advice.reviewed) ...[
-          const SizedBox(height: Space.xl),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 6),
-            child: IconLine(
-              icon: Symbols.info_rounded,
-              filled: true,
-              color: Fasal.tertiary,
-              text: l.notReviewedWarning,
-            ),
-          ),
-        ],
-        const SizedBox(height: Space.l),
-        _ExpertDetails(record: widget.record, advice: advice, sources: widget.rules.sources),
+        const SizedBox(height: Space.xl),
+        _WhyAndSafety(
+          record: widget.record,
+          advice: advice,
+          sources: widget.rules.sources,
+          notes: advice.notes.where((n) => !_actionNotes.contains(n.id)).toList(),
+        ),
       ],
     );
   }
 }
+
+/// Notes that change what the farmer does next; shown on the result itself.
+const _actionNotes = {'patches_only', 'second_spray', 'stage_unknown'};
 
 IconData _noteIcon(String id) => switch (id) {
   'patches_only' => Symbols.filter_center_focus_rounded,
@@ -272,7 +270,7 @@ class _Verdict extends StatelessWidget {
               ],
             ),
             const SizedBox(height: Space.m),
-            Text(pick(context, advice.rule.en, advice.rule.ur), style: t.bodyLarge!.copyWith(color: fg)),
+            Text(pick(context, advice.rule.shortEn, advice.rule.shortUr), style: t.titleMedium!.copyWith(color: fg)),
             if (chips.isNotEmpty) ...[
               const SizedBox(height: Space.l),
               Wrap(
@@ -560,17 +558,20 @@ class _DoseTile extends StatelessWidget {
   );
 }
 
-/// Cobb score, confidence, coordinates and sources, collapsed: for extension
-/// officers, out of the farmer's way (UX audit 5.2).
-class _ExpertDetails extends StatelessWidget {
+/// Collapsed, out of the farmer's way (UX audit 5.2): the full reason, the
+/// background and safety notes, the "not yet reviewed" warning, and the
+/// numbers an extension officer would want (Cobb score, rule, sources).
+class _WhyAndSafety extends StatelessWidget {
   final ScanRecord record;
   final RustAdvice advice;
   final Map<String, String> sources;
-  const _ExpertDetails({required this.record, required this.advice, required this.sources});
+  final List<RustNote> notes;
+  const _WhyAndSafety({required this.record, required this.advice, required this.sources, required this.notes});
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    final t = Theme.of(context).textTheme;
     final small = numStyle(context, size: 13.5, weight: FontWeight.w400, color: Fasal.onSurfaceVariant);
     final lines = [
       if (record.cobbLabel != null) 'Cobb ${record.cobbLabel}',
@@ -583,24 +584,37 @@ class _ExpertDetails extends StatelessWidget {
       data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
       child: Material(
         color: Fasal.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(24),
         clipBehavior: Clip.antiAlias,
         child: ExpansionTile(
-          leading: const Icon(Symbols.science_rounded),
-          title: Text(l.expertDetails, style: Theme.of(context).textTheme.bodyLarge),
-          childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+          tilePadding: const EdgeInsetsDirectional.fromSTEB(Space.l + 4, Space.xs, Space.l, Space.xs),
+          leading: const Icon(Symbols.help_rounded, color: Fasal.primary),
+          title: Text(l.whyAndSafety, style: t.titleMedium),
+          subtitle: advice.reviewed
+              ? null
+              : Text(l.notReviewedShort, style: t.bodyMedium!.copyWith(color: Fasal.tertiary)),
+          childrenPadding: const EdgeInsets.fromLTRB(Space.l + 4, 0, Space.l + 4, Space.l + 4),
           expandedCrossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            Text(pick(context, advice.rule.en, advice.rule.ur), style: t.bodyLarge),
+            const SizedBox(height: Space.m),
+            for (final n in notes) IconLine(icon: _noteIcon(n.id), text: pick(context, n.en, n.ur)),
+            if (!advice.reviewed)
+              IconLine(icon: Symbols.info_rounded, filled: true, color: Fasal.tertiary, text: l.notReviewedWarning),
+            const SizedBox(height: Space.l),
+            Row(children: [
+              const Icon(Symbols.science_rounded, size: 20, color: Fasal.onSurfaceVariant),
+              const SizedBox(width: Space.s),
+              Text(l.expertDetails, style: t.bodyMedium!.copyWith(color: Fasal.onSurfaceVariant)),
+            ]),
+            const SizedBox(height: Space.s),
             Directionality(
               textDirection: TextDirection.ltr,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(lines.join(' · '), style: small),
-                  const SizedBox(height: 6),
-                  for (final id in advice.sourceIds) Text('• ${sources[id] ?? id} [$id]', style: small),
-                ],
-              ),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(lines.join(' · '), style: small),
+                const SizedBox(height: Space.s),
+                for (final id in advice.sourceIds) Text('• ${sources[id] ?? id} [$id]', style: small),
+              ]),
             ),
           ],
         ),

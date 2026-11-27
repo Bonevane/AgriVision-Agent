@@ -146,15 +146,33 @@ void main() {
     );
   }
 
-  Widget advisor({required bool ready}) {
+  Widget advisor({required bool ready, List<(bool, String)> messages = const [], String? tool, Key? key}) {
     final rag = WheatRagService();
     return FarmerAdvisorTab(
+      key: key,
       gemma: GemmaService(),
       rag: rag,
       agent: WheatAgentService(classifier: RustClassifier(), segmenter: SimpleMaskSegmenter(assetPath: 'unused'), rag: rag),
       startReady: ready,
+      initialMessages: messages,
+      initialTool: tool,
     );
   }
+
+  // Example conversation (written for the screenshot, not model output).
+  List<(bool, String)> chat(String code) => code == 'ur'
+      ? const [
+          (true, 'اس سکین کے بارے میں مجھے کیا کرنا چاہیے؟'),
+          (false,
+              'آپ کے پتے پر تقریباً 22٪ پیلی کنگی ہے۔ اکبر 2019 مزاحم قسم ہے، پھر بھی اتنی کنگی پر سپرے کریں۔ آپ نے 5 دن پہلے نیٹیو کیا تھا، اس لیے اس بار دوسرے گروپ کی دوا لیں، جیسے ٹلٹ۔ صرف متاثرہ حصے پر سپرے کریں۔'),
+          (true, 'کیا اس ہفتے بارش ہو گی؟'),
+        ]
+      : const [
+          (true, 'What should I do about this scan?'),
+          (false,
+              'About 22% of your leaf has yellow rust. Akbar-2019 is resistant, but at this level you should spray. You sprayed Nativo 5 days ago, so this time use a different group, such as Tilt. Spray only the affected part of the field.'),
+          (true, 'Will it rain this week?'),
+        ];
 
   Future<void> shoot(
     WidgetTester tester,
@@ -238,13 +256,13 @@ void main() {
     testWidgets('home $code', (t) async {
       final service = await t.runAsync(seeded);
       await shoot(t, '06_home_$code',
-          frame(ScanTab(service: ValueNotifier(service), loadError: ValueNotifier(null), field: MyFieldController(field)), 0),
+          frame(ScanTab(service: ValueNotifier(service), loadError: ValueNotifier(null), field: MyFieldController(field), onAsk: () {}), 0),
           locale, height: 1240, settle: false);
     });
     testWidgets('home first day $code', (t) async {
       final service = await t.runAsync(() => seeded(history: false));
       await shoot(t, '07_home_empty_$code',
-          frame(ScanTab(service: ValueNotifier(service), loadError: ValueNotifier(null), field: MyFieldController()), 0),
+          frame(ScanTab(service: ValueNotifier(service), loadError: ValueNotifier(null), field: MyFieldController(), onAsk: () {}), 0),
           locale, settle: false);
     });
 
@@ -266,6 +284,15 @@ void main() {
           ScanResultScreen(record: rec(22), rules: rules, logs: store!.logs, field: field, onAsk: () {}, onRetake: () {}),
           locale, height: 2100);
     });
+    testWidgets('result why $code', (t) => shoot(t, '12b_result_why_$code',
+        ScanResultScreen(record: rec(22), rules: rules, field: field), locale, height: 1700, then: (t, l) async {
+      await t.scrollUntilVisible(find.text(l.whyAndSafety), 300);
+      await t.ensureVisible(find.text(l.whyAndSafety));
+      await t.pumpAndSettle();
+      await t.tap(find.text(l.whyAndSafety));
+      await t.pumpAndSettle();
+      await t.drag(find.byType(ListView).first, const Offset(0, -1200));
+    }));
     testWidgets('result healthy $code', (t) => shoot(t, '13_result_healthy_$code',
         ScanResultScreen(record: rec(0), rules: rules, field: field, onAsk: () {}, onRetake: () {}), locale, height: 1500));
     testWidgets('result other $code', (t) => shoot(t, '14_result_other_$code',
@@ -313,13 +340,21 @@ void main() {
     testWidgets('advisor download $code', (t) => shoot(t, '24_dialog_download_$code', frame(advisor(ready: false), 2),
         locale, then: (t, l) => t.tap(find.text(l.advisorStart))));
     testWidgets('advisor chat $code', (t) => shoot(t, '25_advisor_ready_$code', frame(advisor(ready: true), 2), locale));
+    testWidgets('advisor conversation $code', (t) => shoot(t, '25a_advisor_chat_$code',
+        frame(advisor(ready: true, messages: chat(code), tool: lookupAppLocalizations(locale).toolWeather), 2), locale,
+        settle: false));
+    testWidgets('advisor queued $code', (t) {
+      final key = GlobalKey<FarmerAdvisorTabState>();
+      return shoot(t, '25b_advisor_queued_$code', frame(advisor(ready: false, key: key), 2), locale,
+          then: (t, l) => key.currentState!.askAbout(l.askAboutScanShown, ''));
+    });
 
     // The phone's font size at 1.3x.
     testWidgets('home large $code', (t) async {
       final service = await t.runAsync(seeded);
       await shoot(t, '26_large_home_$code',
-          frame(ScanTab(service: ValueNotifier(service), loadError: ValueNotifier(null), field: MyFieldController(field)), 0),
-          locale, height: 1500, settle: false, textScale: 1.3);
+          frame(ScanTab(service: ValueNotifier(service), loadError: ValueNotifier(null), field: MyFieldController(field), onAsk: () {}), 0),
+          locale, height: 1700, settle: false, textScale: 1.3);
     });
     testWidgets('result large $code', (t) async {
       final store = await t.runAsync(emptyStore);

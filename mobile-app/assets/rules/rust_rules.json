@@ -17,6 +17,8 @@
       "rescout_days": 3,
       "en": "No rust seen, but the last few days had the cool, damp weather rust spreads in. Check the field again in 3 days.",
       "ur": "کنگی نظر نہیں آئی، لیکن پچھلے چند دن ٹھنڈا اور نم موسم رہا جس میں کنگی پھیلتی ہے۔ 3 دن بعد کھیت دوبارہ دیکھیں۔",
+      "short_en": "No rust, but the weather suits it.",
+      "short_ur": "کنگی نہیں، مگر موسم کنگی کے لیے موزوں ہے۔",
       "sources": [
         "rv4_0007",
         "rv4_0091"
@@ -31,6 +33,8 @@
       "rescout_days": 4,
       "en": "No rust seen. No spray needed. Keep checking the field about twice a week.",
       "ur": "کنگی نظر نہیں آئی۔ سپرے کی ضرورت نہیں۔ ہفتے میں تقریباً دو بار کھیت دیکھتے رہیں۔",
+      "short_en": "No rust seen.",
+      "short_ur": "کنگی نظر نہیں آئی۔",
       "sources": [
         "rv4_0091"
       ]
@@ -47,6 +51,8 @@
       "rescout_days": null,
       "en": "The crop is past flowering. A spray now protects little yield and risks residue at harvest, so it is not recommended.",
       "ur": "فصل پر پھول آ چکے ہیں اور دانہ بن رہا ہے۔ اب سپرے سے پیداوار کا زیادہ بچاؤ نہیں ہوتا اور کٹائی پر دوا کی باقیات کا خطرہ ہے، اس لیے سپرے کا مشورہ نہیں۔",
+      "short_en": "Past flowering: a spray now saves little.",
+      "short_ur": "پھول آنے کے بعد سپرے کا فائدہ کم ہے۔",
       "sources": [
         "rv4_0088",
         "rv4_0089",
@@ -62,6 +68,8 @@
       "rescout_days": 7,
       "en": "You sprayed less than two weeks ago, so that spray should still be protecting the crop. Old spots will not disappear. Check again in a week for new, bright yellow stripes.",
       "ur": "آپ نے دو ہفتے سے کم پہلے سپرے کیا ہے، وہ سپرے ابھی فصل کو بچا رہا ہوگا۔ پرانے دھبے ختم نہیں ہوں گے۔ ایک ہفتے بعد نئی، چمکدار پیلی دھاریوں کے لیے دوبارہ دیکھیں۔",
+      "short_en": "Your last spray is still protecting the crop.",
+      "short_ur": "پچھلا سپرے ابھی فصل کو بچا رہا ہے۔",
       "sources": [
         "rv4_0054",
         "rv4_0055"
@@ -81,6 +89,8 @@
       "rescout_days": 7,
       "en": "Your variety is resistant, and its resistance often starts working only as the plant grows. Early spots are not a reason to spray yet. Check again in a week.",
       "ur": "آپ کی قسم مزاحم ہے، اور اس کی مزاحمت اکثر پودا بڑا ہونے پر کام شروع کرتی ہے۔ شروع کے دھبے ابھی سپرے کی وجہ نہیں۔ ایک ہفتے بعد دوبارہ دیکھیں۔",
+      "short_en": "Your variety is resistant: early spots are no reason to spray yet.",
+      "short_ur": "آپ کی قسم مزاحم ہے، شروع کے دھبوں پر ابھی سپرے کی ضرورت نہیں۔",
       "sources": [
         "rv4_0021",
         "rv4_0018"
@@ -99,6 +109,8 @@
       "rescout_days": 14,
       "en": "Rust is above the spray level (about 2% of the leaf) for a variety that is not known to be resistant. Spray the affected part of the field.",
       "ur": "کنگی سپرے کی حد (پتے کا تقریباً 2%) سے زیادہ ہے اور آپ کی قسم مزاحم نہیں سمجھی جاتی۔ کھیت کے متاثرہ حصے پر سپرے کریں۔",
+      "short_en": "Rust is above the spray level for your variety.",
+      "short_ur": "آپ کی قسم کے لیے کنگی سپرے کی حد سے زیادہ ہے۔",
       "sources": [
         "rv4_0133",
         "rv4_0088"
@@ -116,6 +128,8 @@
       "rescout_days": 14,
       "en": "Rust is above the spray level (about 5% of the leaf) for a moderately resistant variety. Spray the affected part of the field.",
       "ur": "کنگی سپرے کی حد (پتے کا تقریباً 5%) سے زیادہ ہے، جو کچھ حد تک مزاحم قسم کے لیے ہے۔ کھیت کے متاثرہ حصے پر سپرے کریں۔",
+      "short_en": "Rust is above the spray level for your variety.",
+      "short_ur": "آپ کی قسم کے لیے کنگی سپرے کی حد سے زیادہ ہے۔",
       "sources": [
         "rv4_0133",
         "rv4_0088"
@@ -133,6 +147,8 @@
       "rescout_days": 14,
       "en": "Rust has reached about 10% of the leaf even on a resistant variety, so the resistance may have been broken. Spray the affected part of the field and tell your extension officer.",
       "ur": "مزاحم قسم پر بھی کنگی پتے کے تقریباً 10% تک پہنچ گئی ہے، ہو سکتا ہے مزاحمت ٹوٹ گئی ہو۔ متاثرہ حصے پر سپرے کریں اور اپنے زراعت آفیسر کو بتائیں۔",
+      "short_en": "Rust is high even on a resistant variety. Tell your extension officer too.",
+      "short_ur": "مزاحم قسم پر بھی کنگی زیادہ ہے۔ زراعت افسر کو بھی بتائیں۔",
       "sources": [
         "rv4_0019",
         "rv4_0088"
@@ -150,6 +166,8 @@
       "rescout_days": 3,
       "en": "A little rust, below the spray level, but the weather favours it spreading. Check again in 3 days.",
       "ur": "تھوڑی سی کنگی ہے، سپرے کی حد سے کم، لیکن موسم اس کے پھیلنے کے لیے موزوں ہے۔ 3 دن بعد دوبارہ دیکھیں۔",
+      "short_en": "A little rust, and the weather helps it spread.",
+      "short_ur": "تھوڑی کنگی ہے، اور موسم اسے پھیلنے میں مدد دے رہا ہے۔",
       "sources": [
         "rv4_0007",
         "rv4_0132"
@@ -162,6 +180,8 @@
       "rescout_days": 7,
       "en": "A little rust, below the spray level. No spray yet. Check again within a week.",
       "ur": "تھوڑی سی کنگی ہے، سپرے کی حد سے کم۔ ابھی سپرے نہ کریں۔ ایک ہفتے کے اندر دوبارہ دیکھیں۔",
+      "short_en": "A little rust, below the spray level.",
+      "short_ur": "تھوڑی کنگی ہے، سپرے کی حد سے کم۔",
       "sources": [
         "rv4_0081",
         "rv4_0133"

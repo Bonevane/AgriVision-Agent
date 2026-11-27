@@ -145,6 +145,10 @@ void main() {
       await pumpCard(tester);
       expect(find.text('Time to spray'), findsOneWidget);
       expect(find.text('Sprayed 20 days ago'), findsOneWidget);
+      // The rotation note sits under "Why, and safety".
+      await tester.scrollUntilVisible(find.text('Why, and safety'), 300);
+      await tester.tap(find.text('Why, and safety'));
+      await tester.pumpAndSettle();
       expect(find.textContaining('different kind (FRAC group)'), findsOneWidget);
     });
   });

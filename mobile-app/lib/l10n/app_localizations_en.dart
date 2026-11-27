@@ -895,4 +895,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fieldSaved => 'Field saved';
+
+  @override
+  String get whyAndSafety => 'Why, and safety';
+
+  @override
+  String get notReviewedShort => 'Not yet checked by an agronomist';
+
+  @override
+  String get questionQueued =>
+      'Your question will be asked as soon as the advisor is ready.';
+
+  @override
+  String get askAboutScanShown => 'What should I do about this scan?';
 }

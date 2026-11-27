@@ -58,7 +58,7 @@ void main() {
     expect(find.text('Time to spray'), findsOneWidget);
     expect(find.text('Nativo'), findsOneWidget);
     expect(find.text('65 g'), findsOneWidget); // per acre
-    expect(find.textContaining('not yet been checked by an agronomist'), findsOneWidget);
+    expect(find.text('Not yet checked by an agronomist', skipOffstage: false), findsOneWidget);
 
     await choose(tester, stage: 'Grain filling');
     expect(find.text('No spray needed'), findsOneWidget);

@@ -896,4 +896,16 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get fieldSaved => 'کھیت محفوظ ہو گیا';
+
+  @override
+  String get whyAndSafety => 'وجہ اور احتیاط';
+
+  @override
+  String get notReviewedShort => 'ابھی کسی زرعی ماہر نے چیک نہیں کیا';
+
+  @override
+  String get questionQueued => 'مشیر تیار ہوتے ہی آپ کا سوال پوچھا جائے گا۔';
+
+  @override
+  String get askAboutScanShown => 'اس سکین کے بارے میں مجھے کیا کرنا چاہیے؟';
 }

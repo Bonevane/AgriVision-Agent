@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:flutter/services.dart' show rootBundle;
 
+import '../agent/farm_context.dart';
 import '../agent/wheat_agent_service.dart';
 import '../app/flavor.dart';
 import '../app/locale_controller.dart';
@@ -56,6 +57,7 @@ class _FarmerHomeScreenState extends State<FarmerHomeScreen> {
   final _field = MyFieldController();
   final _diaryKey = GlobalKey<DiaryTabState>();
   final _scanKey = GlobalKey<ScanTabState>();
+  final _advisorKey = GlobalKey<FarmerAdvisorTabState>();
   int _index = 0;
 
   @override
@@ -104,6 +106,19 @@ class _FarmerHomeScreenState extends State<FarmerHomeScreen> {
     super.dispose();
   }
 
+  /// Field, last spray and last scan, for every Advisor question.
+  Future<String?> _farmContext() async {
+    final service = _scan.value;
+    final now = DateTime.now();
+    return describeFarm(
+      field: _field.value,
+      lastSpray: await service?.store.logs.lastSpray(now: now),
+      lastScan: (await service?.store.list(limit: 1))?.firstOrNull,
+      rules: service?.rules,
+      now: now,
+    );
+  }
+
   void _select(int i) {
     setState(() => _index = i);
     // Scans and sprays can be added from other tabs, so reload when shown.
@@ -127,9 +142,14 @@ class _FarmerHomeScreenState extends State<FarmerHomeScreen> {
             locale: widget.locale,
             field: _field,
             onAsk: () => _select(2),
+            onAskAbout: (record, advice) {
+              _select(2);
+              _advisorKey.currentState
+                  ?.askAbout(AppLocalizations.of(context).askAboutScanShown, describeScan(record, advice));
+            },
           ),
           SafeArea(bottom: false, child: DiaryTab(key: _diaryKey, service: _scan)),
-          FarmerAdvisorTab(gemma: _gemma, rag: _rag, agent: _agent),
+          FarmerAdvisorTab(key: _advisorKey, gemma: _gemma, rag: _rag, agent: _agent, farmContext: _farmContext),
         ],
       ),
       bottomNavigationBar: FarmerNavigationBar(index: _index, onSelected: _select),

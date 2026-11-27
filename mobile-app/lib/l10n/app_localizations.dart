@@ -1705,6 +1705,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Field saved'**
   String get fieldSaved;
+
+  /// No description provided for @whyAndSafety.
+  ///
+  /// In en, this message translates to:
+  /// **'Why, and safety'**
+  String get whyAndSafety;
+
+  /// No description provided for @notReviewedShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Not yet checked by an agronomist'**
+  String get notReviewedShort;
+
+  /// No description provided for @questionQueued.
+  ///
+  /// In en, this message translates to:
+  /// **'Your question will be asked as soon as the advisor is ready.'**
+  String get questionQueued;
+
+  /// No description provided for @askAboutScanShown.
+  ///
+  /// In en, this message translates to:
+  /// **'What should I do about this scan?'**
+  String get askAboutScanShown;
 }
 
 class _AppLocalizationsDelegate

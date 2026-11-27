@@ -123,10 +123,15 @@ class RustRule {
 
   /// Urdu draft; empty falls back to [en].
   final String ur;
+
+  /// One-line reason for the verdict card; the full text is under "Why".
+  final String shortEn;
+  final String shortUr;
   final List<String> sources;
   final String? basis;
 
-  RustRule._(this.id, this._when, this.decision, this.rescoutDays, this.en, this.ur, this.sources, this.basis);
+  RustRule._(this.id, this._when, this.decision, this.rescoutDays, this.en, this.ur, this.shortEn, this.shortUr,
+      this.sources, this.basis);
 
   factory RustRule.fromJson(Map<String, dynamic> j) => RustRule._(
         j['id'] as String,
@@ -135,6 +140,8 @@ class RustRule {
         j['rescout_days'] as int?,
         j['en'] as String,
         j['ur'] as String? ?? '',
+        j['short_en'] as String? ?? j['en'] as String,
+        j['short_ur'] as String? ?? j['ur'] as String? ?? '',
         (j['sources'] as List).cast<String>(),
         j['basis'] as String?,
       );

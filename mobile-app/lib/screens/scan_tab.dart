@@ -39,6 +39,9 @@ class ScanTab extends StatefulWidget {
 
   /// Opens the Advisor tab.
   final VoidCallback? onAsk;
+
+  /// Opens the Advisor and asks about this scan (with the app's advice).
+  final void Function(ScanRecord record, RustAdvice? advice)? onAskAbout;
   final DateTime Function() now;
 
   const ScanTab({
@@ -48,6 +51,7 @@ class ScanTab extends StatefulWidget {
     this.locale,
     this.field,
     this.onAsk,
+    this.onAskAbout,
     this.now = DateTime.now,
   });
 
@@ -139,11 +143,15 @@ class ScanTabState extends State<ScanTab> {
         rules: _rules,
         field: widget.field?.value,
         logs: _store?.logs,
-        onAsk: widget.onAsk == null
+        onAsk: widget.onAsk == null && widget.onAskAbout == null
             ? null
             : () {
                 Navigator.of(context).popUntil((route) => route.isFirst);
-                widget.onAsk!();
+                if (widget.onAskAbout != null) {
+                  widget.onAskAbout!(r, _adviceFor(r));
+                } else {
+                  widget.onAsk!();
+                }
               },
         onRetake: () {
           Navigator.of(context).pop();
@@ -274,8 +282,22 @@ class ScanTabState extends State<ScanTab> {
                   label: Text(l.fromGallery),
                 ),
               ),
-              if (widget.field != null) ...[
+              if (widget.onAsk != null) ...[
                 const SizedBox(height: Space.xxl),
+                // The agent, one tap from home: the app is an advisor, not only a scanner.
+                SegmentedGroup(outer: 24, color: Fasal.secondaryContainer, children: [
+                  SegmentRow(
+                    icon: Symbols.mic_rounded,
+                    iconFilled: true,
+                    title: l.askAdvisorRow,
+                    overline: l.speakQuestion,
+                    trailing: const ForwardChevron(),
+                    onTap: widget.onAsk,
+                  ),
+                ]),
+              ],
+              if (widget.field != null) ...[
+                const SizedBox(height: Space.m),
                 ValueListenableBuilder<MyField?>(
                   valueListenable: widget.field!,
                   builder: (context, f, _) => _FieldRow(field: f, now: widget.now(), onTap: _editField),

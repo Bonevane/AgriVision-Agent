@@ -36,6 +36,8 @@ void main() {
   test('every spray rule, note and dose has Urdu text', () {
     for (final r in rules.rules) {
       expect(r.ur, isNotEmpty, reason: 'rule ${r.id}');
+      expect(r.shortUr, isNotEmpty, reason: 'rule ${r.id} short');
+      expect(r.shortEn, isNot(r.en), reason: 'rule ${r.id} has no short reason');
     }
     for (final n in rules.notes.values) {
       expect(n.ur, isNotEmpty, reason: 'note ${n.id}');
@@ -97,7 +99,7 @@ void main() {
     expect(Directionality.of(tester.element(find.byType(ScanResultScreen))), TextDirection.rtl);
     expect(find.text('گندم کی پیلی کنگی'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('سپرے کریں'), 300);
-    expect(find.textContaining('متاثرہ حصے پر سپرے کریں'), findsOneWidget);
+    expect(find.textContaining('سپرے کی حد سے زیادہ'), findsOneWidget); // short reason
     expect(find.text('درمیانی', skipOffstage: false), findsOneWidget); // severity scale step
     expect(find.text('65 گرام', skipOffstage: false), findsOneWidget); // per acre
     expect(find.text('معلوم نہیں', skipOffstage: false), findsWidgets); // stage / variety not set

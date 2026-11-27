@@ -480,5 +480,9 @@
     }
   },
   "editField": "Change",
-  "fieldSaved": "Field saved"
+  "fieldSaved": "Field saved",
+  "whyAndSafety": "Why, and safety",
+  "notReviewedShort": "Not yet checked by an agronomist",
+  "questionQueued": "Your question will be asked as soon as the advisor is ready.",
+  "askAboutScanShown": "What should I do about this scan?"
 }
