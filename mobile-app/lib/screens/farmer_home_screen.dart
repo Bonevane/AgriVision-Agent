@@ -3,20 +3,24 @@ import 'package:flutter/material.dart';
 import '../agent/wheat_agent_service.dart';
 import '../app/flavor.dart';
 import '../llm/gemma_service.dart';
+import '../agent/weather_service.dart';
 import '../rag/wheat_rag_service.dart';
+import '../scan/scan_service.dart';
+import '../scan/scan_store.dart';
+import '../triage/triage_classifier.dart';
 import '../vision/rust_classifier.dart';
 import '../vision/rust_mask_segmenter.dart';
+import '../vision/rust_pipeline.dart';
 import '../vision/classifier_models.dart';
 import '../vision/segmentation_models.dart';
 import 'agent_tab.dart';
-import 'vision_tab.dart';
+import 'scan_tab.dart';
 
-/// Farmer-flavour home. A thin shell for now: Scan (the vision pipeline) and
-/// Advisor (the agent), both on the one fixed model pair from FlavorConfig.
-/// The scouting flow, history, logs and Urdu UI replace this screen.
+/// Farmer-flavour home: Scan (photo -> triage -> rust or advice -> history)
+/// and Advisor (the agent), on the fixed model pair from FlavorConfig.
 ///
-/// The fixed pair is ~13 MB of ONNX sessions, so unlike HomeScreen it is
-/// loaded once and kept resident instead of being swapped per tab.
+/// Triage + the rust pair are ~14 MB of ONNX sessions, so unlike HomeScreen
+/// they are loaded once and kept resident instead of being swapped per tab.
 class FarmerHomeScreen extends StatefulWidget {
   final FlavorConfig config;
   const FarmerHomeScreen({super.key, this.config = FlavorConfig.farmer});
@@ -35,7 +39,9 @@ class _FarmerHomeScreenState extends State<FarmerHomeScreen> {
     segmenter: _segmenter,
     rag: _rag,
   );
-  final _modelsLoaded = ValueNotifier<bool>(false);
+  final _triage = TriageClassifier();
+  final _scan = ValueNotifier<ScanService?>(null);
+  final _loadError = ValueNotifier<String?>(null);
   int _index = 0;
 
   @override
@@ -45,16 +51,36 @@ class _FarmerHomeScreenState extends State<FarmerHomeScreen> {
   }
 
   Future<void> _loadModels() async {
-    await _classifier.load();
-    await _segmenter.load();
-    if (mounted) _modelsLoaded.value = true;
+    try {
+      await _triage.load();
+      await _classifier.load();
+      await _segmenter.load();
+      final store = await ScanStore.open();
+      final pipeline = RustPipeline(classifier: _classifier, segmenter: _segmenter);
+      final weather = WeatherService();
+      if (!mounted) return;
+      _scan.value = ScanService(
+        classify: _triage.classify,
+        // 2000 px is the production operating point (Status.md): ~88 patches
+        // instead of ~430 on a 12 MP photo.
+        measureRust: (photo) => pipeline.run(photo, maxDim: 2000),
+        store: store,
+        locate: weather.getDeviceLocation,
+      );
+    } catch (e, st) {
+      debugPrint('Model load failed: $e\n$st');
+      if (mounted) _loadError.value = '$e';
+    }
   }
 
   @override
   void dispose() {
+    _triage.dispose();
     _classifier.dispose();
     _segmenter.dispose();
-    _modelsLoaded.dispose();
+    _scan.value?.store.close();
+    _scan.dispose();
+    _loadError.dispose();
     super.dispose();
   }
 
@@ -65,13 +91,7 @@ class _FarmerHomeScreenState extends State<FarmerHomeScreen> {
       body: IndexedStack(
         index: _index,
         children: [
-          VisionTab(
-            classifier: _classifier,
-            segmenter: _segmenter,
-            selectedClassifier: widget.config.classifier,
-            selectedModel: widget.config.segmenter,
-            modelsLoaded: _modelsLoaded,
-          ),
+          ScanTab(service: _scan, loadError: _loadError),
           AgentTab(gemma: _gemma, rag: _rag, agent: _agent),
         ],
       ),

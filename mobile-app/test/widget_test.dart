@@ -38,6 +38,8 @@ void main() {
     expect(find.text('Scan'), findsOneWidget);
     expect(find.text('Advisor'), findsOneWidget);
     expect(find.text('Benchmark'), findsNothing);
+    expect(find.text('Take photo of a leaf'), findsOneWidget);
+    expect(find.text('Choose from gallery'), findsOneWidget);
   });
 
   test('Farmer flavour is locked to the small model pair', () {
