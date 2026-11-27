@@ -15,7 +15,6 @@ import 'package:wheat_agent_mobile/scan/scan_record.dart';
 import 'package:wheat_agent_mobile/screens/farmer/crop_stage_screen.dart';
 import 'package:wheat_agent_mobile/screens/farmer/dealer_screen.dart';
 import 'dart:async';
-import 'dart:typed_data';
 
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:wheat_agent_mobile/logs/farm_log.dart';
