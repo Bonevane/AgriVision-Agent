@@ -45,6 +45,11 @@ class ScanRecord {
   /// The triage model was the untrained placeholder: only stripe rust was checked.
   final bool dummyModel;
 
+  /// What the farmer told us for the spray rules (rust scans). Keys from
+  /// rust_rules.dart: cropStageKey / VarietyResistance.name.
+  final String cropStage;
+  final String variety;
+
   const ScanRecord({
     required this.id,
     required this.createdAt,
@@ -64,6 +69,8 @@ class ScanRecord {
     this.lat,
     this.lon,
     this.dummyModel = false,
+    this.cropStage = 'unknown',
+    this.variety = 'unknown',
   });
 
   bool get hasLocation => lat != null && lon != null;
@@ -87,6 +94,8 @@ class ScanRecord {
         'lat': lat,
         'lon': lon,
         'dummy_model': dummyModel ? 1 : 0,
+        'crop_stage': cropStage,
+        'variety': variety,
       };
 
   factory ScanRecord.fromRow(Map<String, Object?> r) => ScanRecord(
@@ -108,9 +117,18 @@ class ScanRecord {
         lat: (r['lat'] as num?)?.toDouble(),
         lon: (r['lon'] as num?)?.toDouble(),
         dummyModel: (r['dummy_model'] as int? ?? 0) == 1,
+        cropStage: r['crop_stage'] as String? ?? 'unknown',
+        variety: r['variety'] as String? ?? 'unknown',
       );
 
-  ScanRecord copyWith({String? id, String? photoPath, String? overlayPath}) => ScanRecord(
+  ScanRecord copyWith({
+    String? id,
+    String? photoPath,
+    String? overlayPath,
+    String? cropStage,
+    String? variety,
+  }) =>
+      ScanRecord(
         id: id ?? this.id,
         createdAt: createdAt,
         photoPath: photoPath ?? this.photoPath,
@@ -129,5 +147,7 @@ class ScanRecord {
         lat: lat,
         lon: lon,
         dummyModel: dummyModel,
+        cropStage: cropStage ?? this.cropStage,
+        variety: variety ?? this.variety,
       );
 }

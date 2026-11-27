@@ -138,6 +138,36 @@ void main() {
     expect(await store.list(), hasLength(1));
   });
 
+  test('a new scan starts from the last scan\'s stage and variety', () async {
+    final c = _contract();
+    final s = service(c, _confident(c, 'wheat__yellow_rust'));
+    final first = await s.scan(photo);
+    expect(first.cropStage, 'unknown');
+    await store.updateContext(first.id, cropStage: 'flag_leaf', variety: 'susceptible');
+    final second = await s.scan(photo);
+    expect((second.cropStage, second.variety), ('flag_leaf', 'susceptible'));
+  });
+
+  test('a version 1 history database upgrades without losing scans', () async {
+    final dir = await Directory.systemTemp.createTemp('scan_v1');
+    final path = '${dir.path}/scans.db';
+    final v1 = await databaseFactoryFfi.openDatabase(path, options: OpenDatabaseOptions(version: 1, onCreate: (db, _) =>
+        db.execute('CREATE TABLE scans (id TEXT PRIMARY KEY, created_at INTEGER NOT NULL, photo_path TEXT NOT NULL, '
+            'overlay_path TEXT, kind TEXT NOT NULL, class_id TEXT NOT NULL, crop TEXT NOT NULL, label_en TEXT NOT NULL, '
+            "label_ur TEXT NOT NULL, confidence REAL NOT NULL, rust_percent REAL, severity_level TEXT, cobb_label TEXT, "
+            "advice_en TEXT NOT NULL DEFAULT '', advice_ur TEXT NOT NULL DEFAULT '', lat REAL, lon REAL, "
+            'dummy_model INTEGER NOT NULL DEFAULT 0)')));
+    await v1.insert('scans', {'id': 'old', 'created_at': 1, 'photo_path': 'x', 'kind': 'rust', 'class_id': 'a',
+        'crop': 'wheat', 'label_en': 'a', 'label_ur': 'a', 'confidence': 1.0});
+    await v1.close();
+
+    final upgraded = await ScanStore.open(dir: dir, factory: databaseFactoryFfi);
+    final old = (await upgraded.list()).single;
+    expect((old.id, old.cropStage, old.variety), ('old', 'unknown', 'unknown'));
+    await upgraded.close();
+    await dir.delete(recursive: true);
+  });
+
   test('history is newest first and delete removes files', () async {
     final c = _contract();
     var t = DateTime(2026, 1, 1);

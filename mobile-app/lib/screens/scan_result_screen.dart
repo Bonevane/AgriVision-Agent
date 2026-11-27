@@ -2,15 +2,25 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 
+import '../rules/rust_rules.dart';
 import '../scan/scan_record.dart';
+import 'rust_advice_card.dart';
 
 /// One scan's result: photo (with the rust mask for stripe rust), what it is,
 /// how bad, and the advice. Opened right after a scan and from history.
 class ScanResultScreen extends StatefulWidget {
   final ScanRecord record;
   final Future<void> Function()? onDelete;
+  final RustRules? rules;
+  final void Function(String cropStage, String variety)? onContextChanged;
 
-  const ScanResultScreen({super.key, required this.record, this.onDelete});
+  const ScanResultScreen({
+    super.key,
+    required this.record,
+    this.onDelete,
+    this.rules,
+    this.onContextChanged,
+  });
 
   @override
   State<ScanResultScreen> createState() => _ScanResultScreenState();
@@ -83,6 +93,10 @@ class _ScanResultScreenState extends State<ScanResultScreen> {
           Text(_subline(), style: theme.textTheme.bodySmall),
           const SizedBox(height: 16),
           if (r.kind == ScanKind.rust) _RustCard(record: r),
+          if (r.kind == ScanKind.rust && widget.rules != null) ...[
+            const SizedBox(height: 8),
+            RustAdviceCard(record: r, rules: widget.rules!, onContextChanged: widget.onContextChanged),
+          ],
           if (r.kind == ScanKind.other) _AdviceCard(record: r),
         ],
       ),
@@ -137,11 +151,6 @@ class _RustCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(4),
               child: LinearProgressIndicator(value: (pct / 100).clamp(0, 1), minHeight: 8, color: color),
             ),
-            const Divider(height: 32),
-            Text('What to do', style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(height: 4),
-            const Text('Spray advice for this severity is being added. Until then, ask the Advisor tab '
-                'or your local extension officer before spraying.'),
           ],
         ),
       ),

@@ -1,0 +1,200 @@
+{
+  "version": 1,
+  "about": "Stripe rust spray decision for the farmer app. Rules are checked top to bottom; the first whose `when` matches decides. Every rule cites rows of the rag_v4 knowledge base (assets/rag/v4). Severity is the scan's % of leaf area with rust. Gemma may explain the decision but never changes it or picks a product.",
+  "reviewed_by": "",
+  "reviewed_on": "",
+
+  "rules": [
+    {
+      "id": "no_rust_risky_weather",
+      "when": { "severity_max": 0, "weather": ["favourable"] },
+      "decision": "monitor",
+      "rescout_days": 3,
+      "en": "No rust seen, but the last few days had the cool, damp weather rust spreads in. Check the field again in 3 days.",
+      "sources": ["rv4_0007", "rv4_0091"]
+    },
+    {
+      "id": "no_rust",
+      "when": { "severity_max": 0 },
+      "decision": "no_spray",
+      "rescout_days": 4,
+      "en": "No rust seen. No spray needed. Keep checking the field about twice a week.",
+      "sources": ["rv4_0091"]
+    },
+    {
+      "id": "too_late",
+      "when": { "stages": ["grain_fill", "ripening"] },
+      "decision": "no_spray",
+      "rescout_days": null,
+      "en": "The crop is past flowering. A spray now protects little yield and risks residue at harvest, so it is not recommended.",
+      "sources": ["rv4_0088", "rv4_0089", "rv4_0055"]
+    },
+    {
+      "id": "recent_spray",
+      "when": { "days_since_spray_max": 13 },
+      "decision": "monitor",
+      "rescout_days": 7,
+      "en": "You sprayed less than two weeks ago, so that spray should still be protecting the crop. Old spots will not disappear. Check again in a week for new, bright yellow stripes.",
+      "sources": ["rv4_0054", "rv4_0055"]
+    },
+    {
+      "id": "resistant_early",
+      "when": { "variety": ["resistant"], "stages": ["tillering"] },
+      "decision": "monitor",
+      "rescout_days": 7,
+      "en": "Your variety is resistant, and its resistance often starts working only as the plant grows. Early spots are not a reason to spray yet. Check again in a week.",
+      "sources": ["rv4_0021", "rv4_0018"]
+    },
+    {
+      "id": "spray_susceptible",
+      "when": { "variety": ["susceptible", "unknown"], "severity_min": 2 },
+      "decision": "spray",
+      "rescout_days": 14,
+      "en": "Rust is above the spray level (about 2% of the leaf) for a variety that is not known to be resistant. Spray the affected part of the field.",
+      "sources": ["rv4_0133", "rv4_0088"]
+    },
+    {
+      "id": "spray_moderate",
+      "when": { "variety": ["moderate"], "severity_min": 5 },
+      "decision": "spray",
+      "rescout_days": 14,
+      "en": "Rust is above the spray level (about 5% of the leaf) for a moderately resistant variety. Spray the affected part of the field.",
+      "sources": ["rv4_0133", "rv4_0088"]
+    },
+    {
+      "id": "spray_resistant",
+      "when": { "variety": ["resistant"], "severity_min": 10 },
+      "decision": "spray",
+      "rescout_days": 14,
+      "en": "Rust has reached about 10% of the leaf even on a resistant variety, so the resistance may have been broken. Spray the affected part of the field and tell your extension officer.",
+      "sources": ["rv4_0019", "rv4_0088"],
+      "basis": "team judgement: no source gives a threshold for resistant varieties"
+    },
+    {
+      "id": "below_threshold_risky_weather",
+      "when": { "weather": ["favourable"] },
+      "decision": "monitor",
+      "rescout_days": 3,
+      "en": "A little rust, below the spray level, but the weather favours it spreading. Check again in 3 days.",
+      "sources": ["rv4_0007", "rv4_0132"]
+    },
+    {
+      "id": "below_threshold",
+      "when": {},
+      "decision": "monitor",
+      "rescout_days": 7,
+      "en": "A little rust, below the spray level. No spray yet. Check again within a week.",
+      "sources": ["rv4_0081", "rv4_0133"]
+    }
+  ],
+
+  "notes": {
+    "patches_only": {
+      "en": "Spray only the affected patches, not the whole field.",
+      "sources": ["rv4_0088"]
+    },
+    "flag_leaf": {
+      "en": "The flag leaf (top leaf) makes about half the yield. Protecting it matters most.",
+      "sources": ["rv4_0056", "rv4_0055"]
+    },
+    "second_spray": {
+      "en": "On a susceptible variety, a second spray about two weeks later is often needed.",
+      "sources": ["rv4_0093", "rv4_0060"]
+    },
+    "rotate": {
+      "en": "Products are listed with those of a different kind (FRAC group) from your last spray first. Switching kinds keeps fungicides working.",
+      "sources": ["rv4_0051"]
+    },
+    "stage_unknown": {
+      "en": "Tell us the crop stage: after flowering a spray is usually not worth it.",
+      "sources": ["rv4_0088"]
+    },
+    "label": {
+      "en": "Always follow the product label for dose, water and the waiting days before harvest. Wear gloves and a mask.",
+      "sources": ["rv4_0089", "rv4_0099"]
+    }
+  },
+
+  "products": [
+    {
+      "id": "nativo",
+      "active": "trifloxystrobin + tebuconazole 75 WG",
+      "brands": ["Nativo"],
+      "frac": ["11", "3"],
+      "dose": "65 g per acre",
+      "dose_note": "PAU in Indian Punjab gives 120 g per acre for the same product. Check the label.",
+      "phi_days": null,
+      "sources": ["rv4_0086", "rv4_0060"]
+    },
+    {
+      "id": "azoxy_difeno",
+      "active": "azoxystrobin + difenoconazole",
+      "brands": ["Amistar Top", "Rekado"],
+      "frac": ["11", "3"],
+      "dose": "200 ml per acre",
+      "phi_days": null,
+      "sources": ["rv4_0086"]
+    },
+    {
+      "id": "propiconazole",
+      "active": "propiconazole 25 EC",
+      "brands": ["Tilt"],
+      "frac": ["3"],
+      "dose": "200 ml per acre",
+      "phi_days": null,
+      "sources": ["rv4_0086", "rv4_0059", "rv4_0060"]
+    },
+    {
+      "id": "difenoconazole",
+      "active": "difenoconazole",
+      "brands": [],
+      "frac": ["3"],
+      "dose": "200 ml per acre",
+      "phi_days": null,
+      "sources": ["rv4_0086", "rv4_0059"]
+    },
+    {
+      "id": "flutriafol_tebu",
+      "active": "flutriafol + tebuconazole",
+      "brands": ["Topguard"],
+      "frac": ["3"],
+      "dose": "200 ml per acre",
+      "phi_days": null,
+      "sources": ["rv4_0086"]
+    }
+  ],
+
+  "weather": {
+    "about": "Infection event: relative humidity above 92% with temperature 4-16 C for at least 4 hours in a row, with rain of 0.1 mm/h or less (El Jarroudi et al. 2017). Rust slows at 32 C and above.",
+    "rh_min": 92,
+    "temp_min": 4,
+    "temp_max": 16,
+    "min_hours": 4,
+    "rain_max_mm": 0.1,
+    "hot_c": 32,
+    "sources": ["rv4_0007", "rv4_0008"]
+  },
+
+  "sources": {
+    "rv4_0007": "El Jarroudi et al. 2017, Plant Disease: threshold-based weather model for stripe rust infection",
+    "rv4_0008": "Washington State University: Stripe rust",
+    "rv4_0018": "Review: why single-gene resistance does not last",
+    "rv4_0019": "Resistance ratings change as rust races change",
+    "rv4_0021": "Washington State University: high-temperature adult-plant resistance",
+    "rv4_0051": "FRAC: rotate modes of action, not brand names",
+    "rv4_0054": "Mississippi State University Extension: triazole protection about 14 days",
+    "rv4_0055": "Crop Protection Network: flag-leaf timing, 21-28 days protection",
+    "rv4_0056": "Flag leaf makes over half of grain fill",
+    "rv4_0059": "Pakistan Journal of Phytopathology: two-season Pakistani fungicide trial",
+    "rv4_0060": "Punjab Agricultural University (India) advisory: 15-day spray interval",
+    "rv4_0081": "Score severity weekly from first symptoms",
+    "rv4_0086": "Fasal Bachao (Pakistan): rust fungicides and doses. Commercial site, medium confidence",
+    "rv4_0088": "Fasal Bachao and Punjab Agriculture Department: spray patches only, not too early or late",
+    "rv4_0089": "No verified Pakistani pre-harvest interval; follow the label",
+    "rv4_0091": "Carmona et al. 2020: scout twice a week from tillering",
+    "rv4_0093": "Carmona et al. 2020: two sprays on susceptible varieties",
+    "rv4_0099": "PPE: follow the product label",
+    "rv4_0132": "A new spore generation in as few as 10 days",
+    "rv4_0133": "Economic threshold 1-5%; WSU 2-5% on susceptible varieties"
+  }
+}

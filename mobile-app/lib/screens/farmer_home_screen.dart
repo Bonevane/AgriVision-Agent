@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show rootBundle;
 
 import '../agent/wheat_agent_service.dart';
 import '../app/flavor.dart';
 import '../llm/gemma_service.dart';
 import '../agent/weather_service.dart';
 import '../rag/wheat_rag_service.dart';
+import '../rules/rust_rules.dart';
 import '../scan/scan_service.dart';
 import '../scan/scan_store.dart';
 import '../triage/triage_classifier.dart';
@@ -58,6 +60,7 @@ class _FarmerHomeScreenState extends State<FarmerHomeScreen> {
       final store = await ScanStore.open();
       final pipeline = RustPipeline(classifier: _classifier, segmenter: _segmenter);
       final weather = WeatherService();
+      final rules = RustRules.parse(await rootBundle.loadString('assets/rules/rust_rules.json'));
       if (!mounted) return;
       _scan.value = ScanService(
         classify: _triage.classify,
@@ -66,6 +69,7 @@ class _FarmerHomeScreenState extends State<FarmerHomeScreen> {
         measureRust: (photo) => pipeline.run(photo, maxDim: 2000),
         store: store,
         locate: weather.getDeviceLocation,
+        rules: rules,
       );
     } catch (e, st) {
       debugPrint('Model load failed: $e\n$st');

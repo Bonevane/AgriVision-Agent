@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import '../agent/cobb_scale.dart';
+import '../rules/rust_rules.dart';
 import '../triage/triage_contract.dart';
 import '../vision/rust_pipeline.dart';
 import 'scan_record.dart';
@@ -25,11 +26,15 @@ class ScanService {
   final Locate? locate;
   final DateTime Function() now;
 
+  /// Spray rules for the result screen; null hides the spray advice.
+  final RustRules? rules;
+
   ScanService({
     required this.classify,
     required this.measureRust,
     required this.store,
     this.locate,
+    this.rules,
     DateTime Function()? now,
   }) : now = now ?? DateTime.now;
 
@@ -66,8 +71,11 @@ class ScanService {
 
     onStage?.call(ScanStage.saving);
     final loc = await location;
+    // Stage and variety rarely change between scans: start from the last ones.
+    final previous = (await store.list(limit: 1)).firstOrNull;
     final draft = _draft(startedAt, triage, label, kind,
-        rust: rust, cobb: cobb, lat: loc?.lat, lon: loc?.lon);
+            rust: rust, cobb: cobb, lat: loc?.lat, lon: loc?.lon)
+        .copyWith(cropStage: previous?.cropStage, variety: previous?.variety);
     final saved = await store.save(draft, photo, overlayPng: rust?.overlayPng);
     onStage?.call(ScanStage.done);
     return saved;

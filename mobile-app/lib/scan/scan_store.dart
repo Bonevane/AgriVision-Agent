@@ -11,7 +11,7 @@ import 'scan_record.dart';
 /// files next to it (`<app documents>/scans/`). Everything stays on the phone.
 class ScanStore {
   static const _table = 'scans';
-  static const _version = 1;
+  static const _version = 2;
 
   final Database db;
   final Directory dir;
@@ -45,8 +45,16 @@ class ScanStore {
             advice_ur TEXT NOT NULL DEFAULT '',
             lat REAL,
             lon REAL,
-            dummy_model INTEGER NOT NULL DEFAULT 0
+            dummy_model INTEGER NOT NULL DEFAULT 0,
+            crop_stage TEXT NOT NULL DEFAULT 'unknown',
+            variety TEXT NOT NULL DEFAULT 'unknown'
           )'''),
+        onUpgrade: (db, from, _) async {
+          if (from < 2) {
+            await db.execute("ALTER TABLE $_table ADD COLUMN crop_stage TEXT NOT NULL DEFAULT 'unknown'");
+            await db.execute("ALTER TABLE $_table ADD COLUMN variety TEXT NOT NULL DEFAULT 'unknown'");
+          }
+        },
       ),
     );
     return ScanStore._(db, root);
@@ -79,6 +87,10 @@ class ScanStore {
     final rows = await db.query(_table, where: 'id = ?', whereArgs: [id]);
     return rows.isEmpty ? null : ScanRecord.fromRow(rows.single);
   }
+
+  /// Saves the crop stage / variety the farmer picked on the result screen.
+  Future<void> updateContext(String id, {required String cropStage, required String variety}) =>
+      db.update(_table, {'crop_stage': cropStage, 'variety': variety}, where: 'id = ?', whereArgs: [id]);
 
   Future<void> delete(String id) async {
     final r = await get(id);

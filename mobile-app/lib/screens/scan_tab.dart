@@ -95,8 +95,13 @@ class _ScanTabState extends State<ScanTab> {
   Future<void> _open(ScanRecord r) => Navigator.of(context).push(MaterialPageRoute(
         builder: (_) => ScanResultScreen(
           record: r,
+          rules: widget.service.value?.rules,
           onDelete: () async {
             await _store?.delete(r.id);
+            await _refresh();
+          },
+          onContextChanged: (stage, variety) async {
+            await _store?.updateContext(r.id, cropStage: stage, variety: variety);
             await _refresh();
           },
         ),

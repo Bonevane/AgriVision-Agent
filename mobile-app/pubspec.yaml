@@ -86,6 +86,8 @@ flutter:
     # Triage model (triage-model/exports/<run>/): crop + problem -> route.
     # Currently the untrained dummy; replace the files, not the paths.
     - assets/triage/
+    # Stripe rust spray rules (lib/rules/rust_rules.dart).
+    - assets/rules/
     # Research-only candidates.
     - path: assets/models/vit_model_quantized_mobile.onnx
       flavors: [research]
