@@ -1,13 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/app_localizations.dart';
+import '../l10n/labels.dart';
 import '../logs/farm_log.dart';
 import '../rules/rust_rules.dart';
-
-String activityLabel(FarmActivity a) => switch (a) {
-      FarmActivity.spray => 'Sprayed',
-      FarmActivity.irrigate => 'Irrigated',
-      FarmActivity.fertilise => 'Fertilised',
-    };
 
 IconData activityIcon(FarmActivity a) => switch (a) {
       FarmActivity.spray => Icons.sanitizer,
@@ -85,16 +81,17 @@ class _LogSheetState extends State<_LogSheet> {
     if (mounted) Navigator.pop(context, saved);
   }
 
-  String _dayText() {
+  String _dayText(AppLocalizations l) {
     final diff = _today.difference(_day).inDays;
-    if (diff == 0) return 'Today';
-    if (diff == 1) return 'Yesterday';
-    return '${_day.day}/${_day.month}/${_day.year}';
+    if (diff == 0) return l.today;
+    if (diff == 1) return l.yesterday;
+    return formatDate(context, _day);
   }
 
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
+    final l = AppLocalizations.of(context);
     return Padding(
       padding: EdgeInsets.fromLTRB(16, 0, 16, 16 + MediaQuery.of(context).viewInsets.bottom),
       child: SingleChildScrollView(
@@ -102,28 +99,28 @@ class _LogSheetState extends State<_LogSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('${activityLabel(widget.activity)}: when?', style: t.titleLarge),
+            Text(l.activityWhen(l.activity(widget.activity)), style: t.titleLarge),
             const SizedBox(height: 8),
             Wrap(spacing: 8, children: [
               ChoiceChip(
-                label: const Text('Today'),
+                label: Text(l.today),
                 selected: _day == _today,
                 onSelected: (_) => setState(() => _day = _today),
               ),
               ChoiceChip(
-                label: const Text('Yesterday'),
+                label: Text(l.yesterday),
                 selected: _day == _today.subtract(const Duration(days: 1)),
                 onSelected: (_) => setState(() => _day = _today.subtract(const Duration(days: 1))),
               ),
               ActionChip(
                 avatar: const Icon(Icons.calendar_month, size: 18),
-                label: Text(_day.isBefore(_today.subtract(const Duration(days: 1))) ? _dayText() : 'Other day'),
+                label: Text(_day.isBefore(_today.subtract(const Duration(days: 1))) ? _dayText(l) : l.otherDay),
                 onPressed: _pickDate,
               ),
             ]),
             if (widget.activity == FarmActivity.spray) ...[
               const SizedBox(height: 16),
-              Text('Which fungicide?', style: t.titleMedium),
+              Text(l.whichFungicide, style: t.titleMedium),
               RadioGroup<String>(
                 groupValue: _product,
                 onChanged: (v) => setState(() => _product = v ?? _other),
@@ -133,12 +130,12 @@ class _LogSheetState extends State<_LogSheet> {
                       contentPadding: EdgeInsets.zero,
                       value: p.id,
                       title: Text(productLabel(p)),
-                      subtitle: Text('FRAC group ${p.frac.join(' + ')}'),
+                      subtitle: Text(l.fracGroup(p.frac.join(' + '))),
                     ),
-                  const RadioListTile<String>(
+                  RadioListTile<String>(
                     contentPadding: EdgeInsets.zero,
                     value: _other,
-                    title: Text("Another one / don't know"),
+                    title: Text(l.otherFungicide),
                   ),
                 ]),
               ),
@@ -148,8 +145,7 @@ class _LogSheetState extends State<_LogSheet> {
               height: 56,
               child: FilledButton(
                 onPressed: _saving ? null : _save,
-                child: Text('Save: ${activityLabel(widget.activity).toLowerCase()} ${_dayText().toLowerCase()}',
-                    style: const TextStyle(fontSize: 16)),
+                child: Text('${l.save}  ·  ${_dayText(l)}', style: const TextStyle(fontSize: 16)),
               ),
             ),
           ],

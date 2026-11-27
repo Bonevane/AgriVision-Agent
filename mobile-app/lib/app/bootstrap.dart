@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_gemma/flutter_gemma.dart';
 import 'package:flutter_gemma_litertlm/flutter_gemma_litertlm.dart';
 import 'package:flutter_gemma_rag_qdrant/flutter_gemma_rag_qdrant.dart';
 
 import '../screens/farmer_home_screen.dart';
 import '../screens/home_screen.dart';
+import '../l10n/app_localizations.dart';
 import 'flavor.dart';
+import 'locale_controller.dart';
 
 /// Shared startup for both flavours.
-void bootstrap(FlavorConfig config) {
+Future<void> bootstrap(FlavorConfig config) async {
   WidgetsFlutterBinding.ensureInitialized();
 
   FlutterGemma.initialize(
@@ -24,23 +27,40 @@ void bootstrap(FlavorConfig config) {
     vectorStore: QdrantVectorStore(),
   );
 
-  runApp(AgriVisionApp(config: config));
+  // Farmers get Urdu by default; the research bench stays in English.
+  final locale = await LocaleController.load(
+    fallback: config.flavor == AppFlavor.farmer ? const Locale('ur') : const Locale('en'),
+  );
+  runApp(AgriVisionApp(config: config, locale: locale));
 }
 
 class AgriVisionApp extends StatelessWidget {
   final FlavorConfig config;
-  const AgriVisionApp({super.key, required this.config});
+  final LocaleController locale;
+  const AgriVisionApp({super.key, required this.config, required this.locale});
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: config.appTitle,
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: Colors.green)),
-      home: switch (config.flavor) {
-        AppFlavor.research => HomeScreen(config: config),
-        AppFlavor.farmer => FarmerHomeScreen(config: config),
-      },
+    return ValueListenableBuilder<Locale>(
+      valueListenable: locale,
+      builder: (context, l, _) => MaterialApp(
+        title: config.appTitle,
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: Colors.green)),
+        // Urdu switches the whole app to right-to-left through these delegates.
+        locale: l,
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        home: switch (config.flavor) {
+          AppFlavor.research => HomeScreen(config: config),
+          AppFlavor.farmer => FarmerHomeScreen(config: config, locale: locale),
+        },
+      ),
     );
   }
 }

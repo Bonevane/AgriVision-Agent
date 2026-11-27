@@ -1,0 +1,204 @@
+{
+  "@@locale": "en",
+  "appTitle": "AgriVision",
+  "navScan": "Scan",
+  "navDiary": "Diary",
+  "navAdvisor": "Advisor",
+  "switchLanguage": "اردو",
+  "switchLanguageTooltip": "Switch to Urdu",
+  "cancel": "Cancel",
+  "delete": "Delete",
+  "ok": "OK",
+  "undo": "Undo",
+  "today": "Today",
+  "yesterday": "Yesterday",
+  "todayInline": "today",
+  "yesterdayInline": "yesterday",
+  "daysAgo": "{days} days ago",
+  "@daysAgo": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "takePhoto": "Take photo of a leaf",
+  "chooseFromGallery": "Choose from gallery",
+  "gettingReady": "Getting ready...",
+  "pastScans": "Past scans",
+  "noScansYet": "No scans yet. Your scans are saved on this phone.",
+  "stageChecking": "Checking the photo...",
+  "stageMeasuring": "Measuring the rust...",
+  "stageSaving": "Saving...",
+  "stageDone": "Done",
+  "scanFailed": "Scan failed: {error}",
+  "@scanFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "modelsFailed": "Could not load the models: {error}",
+  "@modelsFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "retakeNotLeafTitle": "This doesn't look like a crop leaf",
+  "retakeUnsureTitle": "Not sure about this photo",
+  "retakeTips": "Please take another photo:\n\n•  one leaf, filling most of the picture\n•  in daylight, not in shade\n•  held still and in focus",
+  "historyRustPercent": "{percent}% rust",
+  "@historyRustPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "scanResultTitle": "Scan result",
+  "deleteScanTitle": "Delete this scan?",
+  "deleteScanBody": "The photo and result will be removed from this phone.",
+  "dummyModelBanner": "Test build: the crop check is not trained yet, so only wheat stripe rust is checked.",
+  "showRustInRed": "Show rust in red",
+  "noStripeRustFound": "No stripe rust found",
+  "percentSure": "{percent}% sure",
+  "@percentSure": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "leafAreaWithRust": "Leaf area with rust",
+  "severity": "Severity",
+  "cobbScore": "Cobb score",
+  "severityHealthy": "Healthy",
+  "severityTrace": "Trace",
+  "severityVeryLow": "Very low",
+  "severityLow": "Low",
+  "severityModerate": "Moderate",
+  "severityHigh": "High",
+  "severityVeryHigh": "Very high",
+  "severitySevere": "Severe",
+  "whatToDo": "What to do",
+  "noAdviceYet": "No advice written for this problem yet. Ask the Advisor tab or your local extension officer.",
+  "aboutYourCrop": "About your crop",
+  "cropStage": "Crop stage",
+  "varietyQuestion": "Is your variety resistant to yellow rust?",
+  "dontKnow": "Don't know",
+  "stageTillering": "Tillering (plants spreading)",
+  "stageJointing": "Stem growing (jointing)",
+  "stageFlagLeaf": "Flag leaf out / boot",
+  "stageHeading": "Ear out / flowering",
+  "stageGrainFill": "Grain filling (milky or doughy)",
+  "stageRipening": "Ripening (turning yellow)",
+  "varietySusceptible": "No, it gets rust easily",
+  "varietyModerate": "Somewhat resistant",
+  "varietyResistant": "Yes, resistant",
+  "decisionNoSpray": "No spray needed",
+  "decisionMonitor": "Keep watching",
+  "decisionSpray": "Spray recommended",
+  "weatherLoading": "Checking the last 3 days of weather...",
+  "weatherFavourable": "Weather: the last 3 days had cool, damp hours that let rust spread ({hours} h in a row).",
+  "@weatherFavourable": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "weatherHot": "Weather: hot days recently. Rust slows down in heat.",
+  "weatherNoRisk": "Weather: no rust-spreading conditions in the last 3 days.",
+  "weatherOffline": "Weather: not available (offline).",
+  "weatherNoLocation": "Weather: not available (no location for this scan).",
+  "lastSprayNone": "Last spray: none logged. Log sprays in the Diary tab.",
+  "lastSpray": "Last spray: {when}.",
+  "@lastSpray": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "lastSprayWithProduct": "Last spray: {when} ({product}).",
+  "@lastSprayWithProduct": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      },
+      "product": {
+        "type": "String"
+      }
+    }
+  },
+  "checkAgainInDays": "Check the field again in {days} days.",
+  "@checkAgainInDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "fungicidesTitle": "Fungicides used for yellow rust in Pakistan",
+  "pickOneProduct": "Pick one. Buy by the active ingredient on the label, not the brand.",
+  "fracGroup": "FRAC group {groups}",
+  "@fracGroup": {
+    "placeholders": {
+      "groups": {
+        "type": "String"
+      }
+    }
+  },
+  "phiDays": "Wait {days} days after spraying before harvest.",
+  "@phiDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "phiReadLabel": "Waiting days before harvest: read the label.",
+  "notReviewedWarning": "This advice has not yet been checked by an agronomist. Confirm with your local agriculture extension officer before spraying.",
+  "whySources": "Why? ({count} sources)",
+  "@whySources": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "iSprayedButton": "I sprayed",
+  "activitySprayed": "Sprayed",
+  "activityIrrigated": "Irrigated",
+  "activityFertilised": "Fertilised",
+  "logSpray": "I sprayed",
+  "logIrrigate": "I irrigated",
+  "logFertilise": "I fertilised",
+  "whatDidYouDo": "What did you do today?",
+  "diaryTitle": "Diary",
+  "diaryEmpty": "Nothing logged yet. Logging your sprays helps the app know when you can spray again.",
+  "savedActivity": "Saved: {activity}",
+  "@savedActivity": {
+    "placeholders": {
+      "activity": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteEntryTitle": "Delete this entry?",
+  "activityWhen": "{activity}: when?",
+  "@activityWhen": {
+    "placeholders": {
+      "activity": {
+        "type": "String"
+      }
+    }
+  },
+  "otherDay": "Other day",
+  "whichFungicide": "Which fungicide?",
+  "otherFungicide": "Another one / don't know",
+  "save": "Save"
+}

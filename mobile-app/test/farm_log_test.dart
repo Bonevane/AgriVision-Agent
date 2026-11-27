@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'l10n_helper.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:wheat_agent_mobile/logs/farm_log.dart';
 import 'package:wheat_agent_mobile/rules/rust_rules.dart';
@@ -96,8 +98,8 @@ void main() {
       tester.view.physicalSize = const Size(1080, 4000);
       tester.view.devicePixelRatio = 2.75;
       addTearDown(tester.view.reset);
-      await tester.pumpWidget(MaterialApp(
-        home: Scaffold(
+      await tester.pumpWidget(localizedApp(
+        Scaffold(
           body: SingleChildScrollView(
             child: RustAdviceCard(record: record, rules: rules, logs: logs(), now: () => now),
           ),
@@ -120,10 +122,10 @@ void main() {
       await tester.ensureVisible(find.textContaining('Nativo').last);
       await tester.tap(find.textContaining('Nativo').last);
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('Save: sprayed today'));
+      await tester.ensureVisible(find.text('Save  ·  Today'));
       await tester.pumpAndSettle();
       await tester.runAsync(() async {
-        await tester.tap(find.text('Save: sprayed today'));
+        await tester.tap(find.text('Save  ·  Today'));
         await Future<void>.delayed(const Duration(milliseconds: 300));
       });
       await tester.pumpAndSettle();

@@ -120,10 +120,13 @@ class RustRule {
   final SprayDecision decision;
   final int? rescoutDays;
   final String en;
+
+  /// Urdu draft; empty falls back to [en].
+  final String ur;
   final List<String> sources;
   final String? basis;
 
-  RustRule._(this.id, this._when, this.decision, this.rescoutDays, this.en, this.sources, this.basis);
+  RustRule._(this.id, this._when, this.decision, this.rescoutDays, this.en, this.ur, this.sources, this.basis);
 
   factory RustRule.fromJson(Map<String, dynamic> j) => RustRule._(
         j['id'] as String,
@@ -131,6 +134,7 @@ class RustRule {
         _decision(j['decision'] as String),
         j['rescout_days'] as int?,
         j['en'] as String,
+        j['ur'] as String? ?? '',
         (j['sources'] as List).cast<String>(),
         j['basis'] as String?,
       );
@@ -141,8 +145,9 @@ class RustRule {
 class RustNote {
   final String id;
   final String en;
+  final String ur;
   final List<String> sources;
-  const RustNote(this.id, this.en, this.sources);
+  const RustNote(this.id, this.en, this.sources, {this.ur = ''});
 }
 
 class FungicideOption {
@@ -151,7 +156,9 @@ class FungicideOption {
   final List<String> brands;
   final Set<String> frac;
   final String dose;
+  final String doseUr;
   final String? doseNote;
+  final String? doseNoteUr;
 
   /// Days to wait before harvest. Null: not verified for Pakistan, read the label.
   final int? phiDays;
@@ -163,7 +170,9 @@ class FungicideOption {
     required this.brands,
     required this.frac,
     required this.dose,
+    this.doseUr = '',
     this.doseNote,
+    this.doseNoteUr,
     this.phiDays,
     required this.sources,
   });
@@ -174,7 +183,9 @@ class FungicideOption {
         brands: (j['brands'] as List).cast<String>(),
         frac: (j['frac'] as List).cast<String>().toSet(),
         dose: j['dose'] as String,
+        doseUr: j['dose_ur'] as String? ?? '',
         doseNote: j['dose_note'] as String?,
+        doseNoteUr: j['dose_note_ur'] as String?,
         phiDays: j['phi_days'] as int?,
         sources: (j['sources'] as List).cast<String>(),
       );
@@ -258,7 +269,7 @@ class RustRules {
     final notes = <String, RustNote>{};
     (j['notes'] as Map<String, dynamic>).forEach((k, v) {
       final m = v as Map<String, dynamic>;
-      notes[k] = RustNote(k, m['en'] as String, (m['sources'] as List).cast<String>());
+      notes[k] = RustNote(k, m['en'] as String, (m['sources'] as List).cast<String>(), ur: m['ur'] as String? ?? '');
     });
     return RustRules._(
       (j['rules'] as List).map((e) => RustRule.fromJson(e as Map<String, dynamic>)).toList(),

@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'l10n_helper.dart';
 import 'package:wheat_agent_mobile/rules/rust_rules.dart';
 import 'package:wheat_agent_mobile/scan/scan_record.dart';
 import 'package:wheat_agent_mobile/screens/scan_result_screen.dart';
@@ -36,8 +38,8 @@ void main() {
     tester.view.devicePixelRatio = 2.75;
     addTearDown(tester.view.reset);
     final saved = <(String, String)>[];
-    await tester.pumpWidget(MaterialApp(
-      home: ScanResultScreen(record: rec(20), rules: rules, onContextChanged: (s, v) => saved.add((s, v))),
+    await tester.pumpWidget(localizedApp(
+      ScanResultScreen(record: rec(20), rules: rules, onContextChanged: (s, v) => saved.add((s, v))),
     ));
     await tester.pumpAndSettle();
 
@@ -60,7 +62,7 @@ void main() {
     tester.view.physicalSize = const Size(720, 1280);
     tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(MaterialApp(home: ScanResultScreen(record: rec(0), rules: rules)));
+    await tester.pumpWidget(localizedApp(ScanResultScreen(record: rec(0), rules: rules)));
     await tester.pumpAndSettle();
     expect(find.text('No stripe rust found'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('No spray needed'), 200);

@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../app/locale_controller.dart';
+import '../l10n/app_localizations.dart';
+import '../l10n/labels.dart';
 import '../logs/farm_log.dart';
 import '../rules/rust_rules.dart';
 import '../rules/rust_weather.dart';
@@ -88,6 +91,7 @@ class _RustAdviceCardState extends State<RustAdviceCard> {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
+    final l = AppLocalizations.of(context);
     final spray = _lastSpray;
     final advice = widget.rules.advise(RustContext(
       severity: widget.record.rustPercent ?? 0,
@@ -106,14 +110,14 @@ class _RustAdviceCardState extends State<RustAdviceCard> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('About your crop', style: t.titleMedium),
+                Text(l.aboutYourCrop, style: t.titleMedium),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<CropStage>(
                   initialValue: _stage,
                   isExpanded: true,
-                  decoration: const InputDecoration(labelText: 'Crop stage', border: OutlineInputBorder()),
+                  decoration: InputDecoration(labelText: l.cropStage, border: const OutlineInputBorder()),
                   items: [
-                    for (final s in CropStage.values) DropdownMenuItem(value: s, child: Text(stageLabel(s))),
+                    for (final s in CropStage.values) DropdownMenuItem(value: s, child: Text(l.stage(s))),
                   ],
                   onChanged: (s) {
                     if (s == null) return;
@@ -125,10 +129,9 @@ class _RustAdviceCardState extends State<RustAdviceCard> {
                 DropdownButtonFormField<VarietyResistance>(
                   initialValue: _variety,
                   isExpanded: true,
-                  decoration: const InputDecoration(
-                      labelText: 'Is your variety resistant to yellow rust?', border: OutlineInputBorder()),
+                  decoration: InputDecoration(labelText: l.varietyQuestion, border: const OutlineInputBorder()),
                   items: [
-                    for (final v in VarietyResistance.values) DropdownMenuItem(value: v, child: Text(varietyLabel(v))),
+                    for (final v in VarietyResistance.values) DropdownMenuItem(value: v, child: Text(l.variety(v))),
                   ],
                   onChanged: (v) {
                     if (v == null) return;
@@ -158,29 +161,6 @@ class _RustAdviceCardState extends State<RustAdviceCard> {
   }
 }
 
-String stageLabel(CropStage s) => switch (s) {
-      CropStage.unknown => "Don't know",
-      CropStage.tillering => 'Tillering (plants spreading)',
-      CropStage.jointing => 'Stem growing (jointing)',
-      CropStage.flagLeaf => 'Flag leaf out / boot',
-      CropStage.heading => 'Ear out / flowering',
-      CropStage.grainFill => 'Grain filling (milky or doughy)',
-      CropStage.ripening => 'Ripening (turning yellow)',
-    };
-
-String varietyLabel(VarietyResistance v) => switch (v) {
-      VarietyResistance.unknown => "Don't know",
-      VarietyResistance.susceptible => 'No, it gets rust easily',
-      VarietyResistance.moderate => 'Somewhat resistant',
-      VarietyResistance.resistant => 'Yes, resistant',
-    };
-
-String decisionLabel(SprayDecision d) => switch (d) {
-      SprayDecision.noSpray => 'No spray needed',
-      SprayDecision.monitor => 'Keep watching',
-      SprayDecision.spray => 'Spray recommended',
-    };
-
 class _WeatherLine extends StatelessWidget {
   final bool loading;
   final RustWeatherResult result;
@@ -191,21 +171,20 @@ class _WeatherLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final String text;
     final IconData icon;
     if (loading) {
-      text = 'Checking the last 3 days of weather...';
+      text = l.weatherLoading;
       icon = Icons.cloud_sync_outlined;
     } else if (result.risk == WeatherRisk.favourable) {
-      text = 'Weather: the last 3 days had cool, damp hours that let rust spread (${result.longestRunHours} h in a row).';
+      text = l.weatherFavourable(result.longestRunHours);
       icon = Icons.water_drop;
     } else if (result.risk == WeatherRisk.unfavourable) {
-      text = result.hot(thresholds)
-          ? 'Weather: hot days recently. Rust slows down in heat.'
-          : 'Weather: no rust-spreading conditions in the last 3 days.';
+      text = result.hot(thresholds) ? l.weatherHot : l.weatherNoRisk;
       icon = Icons.wb_sunny_outlined;
     } else {
-      text = hasLocation ? 'Weather: not available (offline).' : 'Weather: not available (no location for this scan).';
+      text = hasLocation ? l.weatherOffline : l.weatherNoLocation;
       icon = Icons.cloud_off_outlined;
     }
     return Row(children: [
@@ -224,14 +203,14 @@ class _LastSprayLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final s = spray;
     final String text;
     if (s == null) {
-      text = 'Last spray: none logged. Log sprays in the Diary tab.';
+      text = l.lastSprayNone;
     } else {
-      final days = s.daysBefore(now);
-      final when = switch (days) { 0 => 'today', 1 => 'yesterday', _ => '$days days ago' };
-      text = 'Last spray: $when${product == null ? '' : ' (${productLabel(product!)})'}.';
+      final when = l.daysAgoInline(s.daysBefore(now));
+      text = product == null ? l.lastSpray(when) : l.lastSprayWithProduct(when, productLabel(product!));
     }
     return Row(children: [
       const Icon(Icons.sanitizer, size: 20),
@@ -251,6 +230,7 @@ class _DecisionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
+    final l = AppLocalizations.of(context);
     final (Color bg, Color fg, IconData icon) = switch (advice.decision) {
       SprayDecision.noSpray => (Colors.green.shade50, Colors.green.shade900, Icons.check_circle),
       SprayDecision.monitor => (Colors.amber.shade50, Colors.brown.shade800, Icons.visibility),
@@ -269,7 +249,7 @@ class _DecisionCard extends StatelessWidget {
               Icon(icon, color: fg, size: 32),
               const SizedBox(width: 12),
               Expanded(
-                child: Text(decisionLabel(advice.decision),
+                child: Text(l.decision(advice.decision),
                     style: t.titleLarge?.copyWith(color: fg, fontWeight: FontWeight.w600)),
               ),
             ]),
@@ -279,23 +259,23 @@ class _DecisionCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(advice.rule.en, style: t.bodyLarge),
+                Text(pick(context, advice.rule.en, advice.rule.ur), style: t.bodyLarge),
                 if (rescout != null) ...[
                   const SizedBox(height: 8),
-                  Text('Check the field again in $rescout days.', style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
+                  Text(l.checkAgainInDays(rescout), style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
                 ],
                 for (final n in advice.notes) ...[
                   const SizedBox(height: 8),
                   Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     const Text('•  '),
-                    Expanded(child: Text(n.en)),
+                    Expanded(child: Text(pick(context, n.en, n.ur))),
                   ]),
                 ],
                 if (advice.products.isNotEmpty) ...[
                   const Divider(height: 32),
-                  Text('Fungicides used for yellow rust in Pakistan', style: t.titleSmall),
+                  Text(l.fungicidesTitle, style: t.titleSmall),
                   const SizedBox(height: 4),
-                  Text('Pick one. Buy by the active ingredient on the label, not the brand.', style: t.bodySmall),
+                  Text(l.pickOneProduct, style: t.bodySmall),
                   for (final p in advice.products) _ProductTile(p),
                 ],
                 if (onSprayed != null) ...[
@@ -305,7 +285,7 @@ class _DecisionCard extends StatelessWidget {
                     child: OutlinedButton.icon(
                       onPressed: onSprayed,
                       icon: const Icon(Icons.check),
-                      label: const Text('I sprayed'),
+                      label: Text(l.iSprayedButton),
                     ),
                   ),
                 ],
@@ -314,22 +294,18 @@ class _DecisionCard extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(color: cs.surfaceContainerHighest, borderRadius: BorderRadius.circular(8)),
-                    child: Text(
-                      'This advice has not yet been checked by an agronomist. '
-                      'Confirm with your local agriculture extension officer before spraying.',
-                      style: t.bodySmall,
-                    ),
+                    child: Text(l.notReviewedWarning, style: t.bodySmall),
                   ),
                 ],
                 Theme(
                   data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
                   child: ExpansionTile(
                     tilePadding: EdgeInsets.zero,
-                    title: Text('Why? (${advice.sourceIds.length} sources)', style: t.bodyMedium),
+                    title: Text(l.whySources(advice.sourceIds.length), style: t.bodyMedium),
                     children: [
                       for (final id in advice.sourceIds)
                         Align(
-                          alignment: Alignment.centerLeft,
+                          alignment: AlignmentDirectional.centerStart,
                           child: Padding(
                             padding: const EdgeInsets.only(bottom: 6),
                             child: Text('${sources[id] ?? id}  [$id]', style: t.bodySmall),
@@ -354,6 +330,7 @@ class _ProductTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
+    final l = AppLocalizations.of(context);
     final brands = p.brands.isEmpty ? '' : ' (${p.brands.join(', ')})';
     return Padding(
       padding: const EdgeInsets.only(top: 10),
@@ -361,14 +338,12 @@ class _ProductTile extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text('${p.active}$brands', style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
-          Text('${p.dose}  ·  FRAC group ${p.frac.join(' + ')}', style: t.bodySmall),
+          Text('${pick(context, p.dose, p.doseUr)}  ·  ${l.fracGroup(p.frac.join(' + '))}', style: t.bodySmall),
           Text(
-            p.phiDays != null
-                ? 'Wait ${p.phiDays} days after spraying before harvest.'
-                : 'Waiting days before harvest: read the label.',
+            p.phiDays != null ? l.phiDays(p.phiDays!) : l.phiReadLabel,
             style: t.bodySmall,
           ),
-          if (p.doseNote != null) Text(p.doseNote!, style: t.bodySmall?.copyWith(fontStyle: FontStyle.italic)),
+          if (p.doseNote != null) Text(pick(context, p.doseNote!, p.doseNoteUr ?? ''), style: t.bodySmall?.copyWith(fontStyle: FontStyle.italic)),
         ],
       ),
     );

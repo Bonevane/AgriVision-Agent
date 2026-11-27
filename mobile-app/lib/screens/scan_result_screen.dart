@@ -2,6 +2,9 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 
+import '../l10n/app_localizations.dart';
+import '../l10n/labels.dart';
+import '../app/locale_controller.dart';
 import '../logs/farm_log.dart';
 import '../rules/rust_rules.dart';
 import '../scan/scan_record.dart';
@@ -35,14 +38,15 @@ class _ScanResultScreenState extends State<ScanResultScreen> {
   ScanRecord get r => widget.record;
 
   Future<void> _confirmDelete() async {
+    final l = AppLocalizations.of(context);
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        title: const Text('Delete this scan?'),
-        content: const Text('The photo and result will be removed from this phone.'),
+        title: Text(l.deleteScanTitle),
+        content: Text(l.deleteScanBody),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Delete')),
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(l.cancel)),
+          FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(l.delete)),
         ],
       ),
     );
@@ -54,23 +58,21 @@ class _ScanResultScreenState extends State<ScanResultScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l = AppLocalizations.of(context);
     final imagePath = _showMask && r.overlayPath != null ? r.overlayPath! : r.photoPath;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Scan result'),
+        title: Text(l.scanResultTitle),
         actions: [
           if (widget.onDelete != null)
-            IconButton(icon: const Icon(Icons.delete_outline), tooltip: 'Delete', onPressed: _confirmDelete),
+            IconButton(icon: const Icon(Icons.delete_outline), tooltip: l.delete, onPressed: _confirmDelete),
         ],
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           if (r.dummyModel)
-            const _Banner(
-              icon: Icons.science_outlined,
-              text: 'Test build: the crop check is not trained yet, so only wheat stripe rust is checked.',
-            ),
+            _Banner(icon: Icons.science_outlined, text: l.dummyModelBanner),
           AspectRatio(
             aspectRatio: 4 / 3,
             child: ClipRRect(
@@ -85,15 +87,14 @@ class _ScanResultScreenState extends State<ScanResultScreen> {
           if (r.overlayPath != null)
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Show rust in red'),
+              title: Text(l.showRustInRed),
               value: _showMask,
               onChanged: (v) => setState(() => _showMask = v),
             ),
           const SizedBox(height: 12),
-          Text(_headline(), style: theme.textTheme.headlineSmall),
-          Text(r.labelUr, textDirection: TextDirection.rtl, style: theme.textTheme.titleMedium),
+          Text(scanHeadline(context, r), style: theme.textTheme.headlineSmall),
           const SizedBox(height: 4),
-          Text(_subline(), style: theme.textTheme.bodySmall),
+          Text(_subline(context), style: theme.textTheme.bodySmall),
           const SizedBox(height: 16),
           if (r.kind == ScanKind.rust) _RustCard(record: r),
           if (r.kind == ScanKind.rust && widget.rules != null) ...[
@@ -111,27 +112,23 @@ class _ScanResultScreenState extends State<ScanResultScreen> {
     );
   }
 
-  String _headline() {
-    if (r.kind == ScanKind.rust && (r.rustPercent ?? 0) == 0) return 'No stripe rust found';
-    return r.labelEn;
-  }
-
-  String _subline() {
+  String _subline(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final parts = <String>[
-      _date(r.createdAt),
-      if (!r.dummyModel) '${(r.confidence * 100).round()}% sure',
+      formatDateTime(context, r.createdAt),
+      if (!r.dummyModel) l.percentSure((r.confidence * 100).round()),
       if (r.hasLocation) '${r.lat!.toStringAsFixed(4)}, ${r.lon!.toStringAsFixed(4)}',
     ];
     return parts.join('  ·  ');
   }
 }
 
-String _date(DateTime d) {
-  String two(int n) => n.toString().padLeft(2, '0');
-  return '${d.day} ${_months[d.month - 1]} ${d.year}, ${two(d.hour)}:${two(d.minute)}';
+/// The scan's title in the app language: the problem's name, or "no stripe
+/// rust found" for a rust scan with nothing measured.
+String scanHeadline(BuildContext context, ScanRecord r) {
+  if (r.kind == ScanKind.rust && (r.rustPercent ?? 0) == 0) return AppLocalizations.of(context).noStripeRustFound;
+  return pick(context, r.labelEn, r.labelUr);
 }
-
-const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 class _RustCard extends StatelessWidget {
   final ScanRecord record;
@@ -139,6 +136,7 @@ class _RustCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final pct = record.rustPercent ?? 0;
     final color = severityColor(record.severityLevel);
     return Card(
@@ -149,9 +147,9 @@ class _RustCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                Expanded(child: _Stat(label: 'Leaf area with rust', value: '${pct.toStringAsFixed(1)}%')),
-                Expanded(child: _Stat(label: 'Severity', value: record.severityLevel ?? '-', color: color)),
-                Expanded(child: _Stat(label: 'Cobb score', value: record.cobbLabel ?? '-')),
+                Expanded(child: _Stat(label: l.leafAreaWithRust, value: '${pct.toStringAsFixed(1)}%')),
+                Expanded(child: _Stat(label: l.severity, value: l.severityLevel(record.severityLevel), color: color)),
+                Expanded(child: _Stat(label: l.cobbScore, value: record.cobbLabel ?? '-')),
               ],
             ),
             const SizedBox(height: 12),
@@ -172,22 +170,17 @@ class _AdviceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hasAdvice = record.adviceEn.isNotEmpty;
+    final l = AppLocalizations.of(context);
+    final advice = pick(context, record.adviceEn, record.adviceUr);
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('What to do', style: Theme.of(context).textTheme.titleMedium),
+            Text(l.whatToDo, style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 4),
-            Text(hasAdvice
-                ? record.adviceEn
-                : 'No advice written for this problem yet. Ask the Advisor tab or your local extension officer.'),
-            if (record.adviceUr.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              Text(record.adviceUr, textDirection: TextDirection.rtl),
-            ],
+            Text(advice.isNotEmpty ? advice : l.noAdviceYet),
           ],
         ),
       ),

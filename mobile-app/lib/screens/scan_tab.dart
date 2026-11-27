@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../l10n/app_localizations.dart';
+import '../l10n/labels.dart';
 import '../scan/scan_record.dart';
 import '../scan/scan_service.dart';
 import '../scan/scan_store.dart';
@@ -72,22 +74,20 @@ class _ScanTabState extends State<ScanTab> {
       debugPrint('Scan failed: $e\n$st');
       if (!mounted) return;
       setState(() => _stage = null);
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Scan failed: $e')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).scanFailed('$e'))));
     }
   }
 
   Future<void> _showRetake(ScanRecord r) {
     final notALeaf = r.classId == 'other__not_a_leaf';
+    final l = AppLocalizations.of(context);
     return showDialog<void>(
       context: context,
       builder: (c) => AlertDialog(
         icon: const Icon(Icons.camera_alt_outlined),
-        title: Text(notALeaf ? "This doesn't look like a crop leaf" : 'Not sure about this photo'),
-        content: const Text('Please take another photo:\n\n'
-            '•  one leaf, filling most of the picture\n'
-            '•  in daylight, not in shade\n'
-            '•  held still and in focus'),
-        actions: [FilledButton(onPressed: () => Navigator.pop(c), child: const Text('OK'))],
+        title: Text(notALeaf ? l.retakeNotLeafTitle : l.retakeUnsureTitle),
+        content: Text(l.retakeTips),
+        actions: [FilledButton(onPressed: () => Navigator.pop(c), child: Text(l.ok))],
       ),
     );
   }
@@ -113,6 +113,7 @@ class _ScanTabState extends State<ScanTab> {
     return ValueListenableBuilder<ScanService?>(
       valueListenable: widget.service,
       builder: (context, service, _) {
+        final l = AppLocalizations.of(context);
         final ready = service != null && _stage == null;
         return CustomScrollView(
           slivers: [
@@ -125,7 +126,7 @@ class _ScanTabState extends State<ScanTab> {
                       ? const SizedBox.shrink()
                       : Padding(
                           padding: const EdgeInsets.only(bottom: 12),
-                          child: Text('Could not load the models: $err',
+                          child: Text(l.modelsFailed(err),
                               style: TextStyle(color: Theme.of(context).colorScheme.error)),
                         ),
                 ),
@@ -134,7 +135,7 @@ class _ScanTabState extends State<ScanTab> {
                   child: FilledButton.icon(
                     onPressed: ready ? () => _scan(ImageSource.camera) : null,
                     icon: const Icon(Icons.camera_alt, size: 28),
-                    label: const Text('Take photo of a leaf', style: TextStyle(fontSize: 18)),
+                    label: Text(l.takePhoto, style: const TextStyle(fontSize: 18)),
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -143,21 +144,21 @@ class _ScanTabState extends State<ScanTab> {
                   child: OutlinedButton.icon(
                     onPressed: ready ? () => _scan(ImageSource.gallery) : null,
                     icon: const Icon(Icons.photo_library),
-                    label: const Text('Choose from gallery'),
+                    label: Text(l.chooseFromGallery),
                   ),
                 ),
                 const SizedBox(height: 12),
-                if (service == null && widget.loadError.value == null) const _Progress('Getting ready...'),
-                if (_stage != null) _Progress(_stageText(_stage!)),
+                if (service == null && widget.loadError.value == null) _Progress(l.gettingReady),
+                if (_stage != null) _Progress(_stageText(l, _stage!)),
                 const SizedBox(height: 12),
-                Text('Past scans', style: Theme.of(context).textTheme.titleMedium),
+                Text(l.pastScans, style: Theme.of(context).textTheme.titleMedium),
               ]),
             ),
             if (_history.isEmpty)
-              const SliverToBoxAdapter(
+              SliverToBoxAdapter(
                 child: Padding(
-                  padding: EdgeInsets.all(16),
-                  child: Text('No scans yet. Your scans are saved on this phone.'),
+                  padding: const EdgeInsets.all(16),
+                  child: Text(l.noScansYet),
                 ),
               )
             else
@@ -171,11 +172,11 @@ class _ScanTabState extends State<ScanTab> {
     );
   }
 
-  String _stageText(ScanStage s) => switch (s) {
-        ScanStage.checking => 'Checking the photo...',
-        ScanStage.measuringRust => 'Measuring the rust...',
-        ScanStage.saving => 'Saving...',
-        ScanStage.done => 'Done',
+  String _stageText(AppLocalizations l, ScanStage s) => switch (s) {
+        ScanStage.checking => l.stageChecking,
+        ScanStage.measuringRust => l.stageMeasuring,
+        ScanStage.saving => l.stageSaving,
+        ScanStage.done => l.stageDone,
       };
 }
 
@@ -199,13 +200,13 @@ class _HistoryTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final r = record;
+    final l = AppLocalizations.of(context);
     final isRust = r.kind == ScanKind.rust;
-    final title = isRust && (r.rustPercent ?? 0) == 0 ? 'No stripe rust found' : r.labelEn;
-    final d = r.createdAt;
+    final title = scanHeadline(context, r);
     final subtitle = [
-      '${d.day}/${d.month}/${d.year}',
-      if (isRust) '${(r.rustPercent ?? 0).toStringAsFixed(1)}% rust',
-      if (isRust && r.severityLevel != null) r.severityLevel!,
+      formatDate(context, r.createdAt),
+      if (isRust) l.historyRustPercent((r.rustPercent ?? 0).toStringAsFixed(1)),
+      if (isRust && r.severityLevel != null) l.severityLevel(r.severityLevel),
     ].join('  ·  ');
     return ListTile(
       onTap: onTap,

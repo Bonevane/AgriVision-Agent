@@ -3,6 +3,8 @@ import 'package:flutter/services.dart' show rootBundle;
 
 import '../agent/wheat_agent_service.dart';
 import '../app/flavor.dart';
+import '../app/locale_controller.dart';
+import '../l10n/app_localizations.dart';
 import '../llm/gemma_service.dart';
 import '../agent/weather_service.dart';
 import '../rag/wheat_rag_service.dart';
@@ -27,7 +29,10 @@ import 'scan_tab.dart';
 /// they are loaded once and kept resident instead of being swapped per tab.
 class FarmerHomeScreen extends StatefulWidget {
   final FlavorConfig config;
-  const FarmerHomeScreen({super.key, this.config = FlavorConfig.farmer});
+
+  /// App language; null in tests that pump the screen on its own.
+  final LocaleController? locale;
+  const FarmerHomeScreen({super.key, this.config = FlavorConfig.farmer, this.locale});
 
   @override
   State<FarmerHomeScreen> createState() => _FarmerHomeScreenState();
@@ -93,8 +98,21 @@ class _FarmerHomeScreenState extends State<FarmerHomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(widget.config.appTitle)),
+      appBar: AppBar(
+        title: Text(l.appTitle),
+        actions: [
+          if (widget.locale != null)
+            Tooltip(
+              message: l.switchLanguageTooltip,
+              child: TextButton(
+                onPressed: widget.locale!.toggle,
+                child: Text(l.switchLanguage, style: const TextStyle(fontSize: 16)),
+              ),
+            ),
+        ],
+      ),
       body: IndexedStack(
         index: _index,
         children: [
@@ -110,10 +128,10 @@ class _FarmerHomeScreenState extends State<FarmerHomeScreen> {
           // Sprays can be logged from a scan result, so reload when shown.
           if (i == 1) _diaryKey.currentState?.refresh();
         },
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.grass), label: 'Scan'),
-          NavigationDestination(icon: Icon(Icons.edit_calendar), label: 'Diary'),
-          NavigationDestination(icon: Icon(Icons.smart_toy), label: 'Advisor'),
+        destinations: [
+          NavigationDestination(icon: const Icon(Icons.grass), label: l.navScan),
+          NavigationDestination(icon: const Icon(Icons.edit_calendar), label: l.navDiary),
+          NavigationDestination(icon: const Icon(Icons.smart_toy), label: l.navAdvisor),
         ],
       ),
     );

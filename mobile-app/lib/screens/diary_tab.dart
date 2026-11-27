@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import '../l10n/app_localizations.dart';
+import '../l10n/labels.dart';
 import '../logs/farm_log.dart';
 import '../scan/scan_service.dart';
 import 'log_activity_sheet.dart';
@@ -57,96 +59,127 @@ class DiaryTabState extends State<DiaryTab> {
     if (saved == null || !mounted) return;
     await refresh();
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text('Saved: ${activityLabel(a).toLowerCase()}'),
-      action: SnackBarAction(label: 'Undo', onPressed: () async {
-        await store.delete(saved.id!);
-        await refresh();
-      }),
-    ));
+    final l = AppLocalizations.of(context);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(l.savedActivity(l.activity(a))),
+        action: SnackBarAction(
+          label: l.undo,
+          onPressed: () async {
+            await store.delete(saved.id!);
+            await refresh();
+          },
+        ),
+      ),
+    );
   }
 
-  Future<void> _delete(FarmLog l) async {
+  Future<void> _delete(FarmLog entry) async {
+    final l = AppLocalizations.of(context);
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        title: const Text('Delete this entry?'),
+        title: Text(l.deleteEntryTitle),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Delete')),
+          TextButton(
+            onPressed: () => Navigator.pop(c, false),
+            child: Text(l.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(c, true),
+            child: Text(l.delete),
+          ),
         ],
       ),
     );
     if (ok != true) return;
-    await _store?.delete(l.id!);
+    await _store?.delete(entry.id!);
     await refresh();
   }
 
   String _product(String? id) {
     if (id == null) return '';
-    final p = widget.service.value?.rules?.products.where((p) => p.id == id).firstOrNull;
+    final p = widget.service.value?.rules?.products
+        .where((p) => p.id == id)
+        .firstOrNull;
     return p == null ? id : productLabel(p);
   }
 
-  String _when(FarmLog l) {
-    final days = l.daysBefore(widget.now());
-    final date = '${l.at.day}/${l.at.month}/${l.at.year}';
-    return switch (days) { 0 => 'Today', 1 => 'Yesterday', _ => '$date  ·  $days days ago' };
+  String _when(AppLocalizations l, FarmLog entry) {
+    final days = entry.daysBefore(widget.now());
+    return days <= 1
+        ? l.daysAgoLabel(days)
+        : '${formatDate(context, entry.at)}  ·  ${l.daysAgo(days)}';
   }
 
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder<ScanService?>(
       valueListenable: widget.service,
-      builder: (context, service, _) => CustomScrollView(
-        slivers: [
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-            sliver: SliverList.list(children: [
-              Text('What did you do today?', style: Theme.of(context).textTheme.titleMedium),
-              const SizedBox(height: 8),
-              for (final a in FarmActivity.values) ...[
-                SizedBox(
-                  height: 64,
-                  child: FilledButton.tonalIcon(
-                    onPressed: service == null ? null : () => _log(a),
-                    icon: Icon(activityIcon(a), size: 28),
-                    label: Text('I ${activityLabel(a).toLowerCase()}', style: const TextStyle(fontSize: 18)),
+      builder: (context, service, _) {
+        final l = AppLocalizations.of(context);
+        return CustomScrollView(
+          slivers: [
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+              sliver: SliverList.list(
+                children: [
+                  Text(
+                    l.whatDidYouDo,
+                    style: Theme.of(context).textTheme.titleMedium,
                   ),
-                ),
-                const SizedBox(height: 8),
-              ],
-              const SizedBox(height: 8),
-              Text('Diary', style: Theme.of(context).textTheme.titleMedium),
-            ]),
-          ),
-          if (_logs.isEmpty)
-            const SliverToBoxAdapter(
-              child: Padding(
-                padding: EdgeInsets.all(16),
-                child: Text('Nothing logged yet. Logging your sprays helps the app know when you can spray again.'),
+                  const SizedBox(height: 8),
+                  for (final a in FarmActivity.values) ...[
+                    SizedBox(
+                      height: 64,
+                      child: FilledButton.tonalIcon(
+                        onPressed: service == null ? null : () => _log(a),
+                        icon: Icon(activityIcon(a), size: 28),
+                        label: Text(
+                          l.logButton(a),
+                          style: const TextStyle(fontSize: 18),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                  ],
+                  const SizedBox(height: 8),
+                  Text(
+                    l.diaryTitle,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                ],
               ),
-            )
-          else
-            SliverList.builder(
-              itemCount: _logs.length,
-              itemBuilder: (_, i) {
-                final l = _logs[i];
-                final product = _product(l.productId);
-                return ListTile(
-                  leading: Icon(activityIcon(l.activity)),
-                  title: Text(product.isEmpty ? activityLabel(l.activity) : '${activityLabel(l.activity)}: $product'),
-                  subtitle: Text(_when(l)),
-                  trailing: IconButton(
-                    icon: const Icon(Icons.delete_outline),
-                    tooltip: 'Delete',
-                    onPressed: () => _delete(l),
-                  ),
-                );
-              },
             ),
-        ],
-      ),
+            if (_logs.isEmpty)
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Text(l.diaryEmpty),
+                ),
+              )
+            else
+              SliverList.builder(
+                itemCount: _logs.length,
+                itemBuilder: (_, i) {
+                  final entry = _logs[i];
+                  final product = _product(entry.productId);
+                  final name = l.activity(entry.activity);
+                  return ListTile(
+                    leading: Icon(activityIcon(entry.activity)),
+                    title: Text(product.isEmpty ? name : '$name: $product'),
+                    subtitle: Text(_when(l, entry)),
+                    trailing: IconButton(
+                      icon: const Icon(Icons.delete_outline),
+                      tooltip: l.delete,
+                      onPressed: () => _delete(entry),
+                    ),
+                  );
+                },
+              ),
+          ],
+        );
+      },
     );
   }
 }
