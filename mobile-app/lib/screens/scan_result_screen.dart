@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 
+import '../logs/farm_log.dart';
 import '../rules/rust_rules.dart';
 import '../scan/scan_record.dart';
 import 'rust_advice_card.dart';
@@ -13,6 +14,7 @@ class ScanResultScreen extends StatefulWidget {
   final Future<void> Function()? onDelete;
   final RustRules? rules;
   final void Function(String cropStage, String variety)? onContextChanged;
+  final FarmLogStore? logs;
 
   const ScanResultScreen({
     super.key,
@@ -20,6 +22,7 @@ class ScanResultScreen extends StatefulWidget {
     this.onDelete,
     this.rules,
     this.onContextChanged,
+    this.logs,
   });
 
   @override
@@ -95,7 +98,12 @@ class _ScanResultScreenState extends State<ScanResultScreen> {
           if (r.kind == ScanKind.rust) _RustCard(record: r),
           if (r.kind == ScanKind.rust && widget.rules != null) ...[
             const SizedBox(height: 8),
-            RustAdviceCard(record: r, rules: widget.rules!, onContextChanged: widget.onContextChanged),
+            RustAdviceCard(
+              record: r,
+              rules: widget.rules!,
+              onContextChanged: widget.onContextChanged,
+              logs: widget.logs,
+            ),
           ],
           if (r.kind == ScanKind.other) _AdviceCard(record: r),
         ],

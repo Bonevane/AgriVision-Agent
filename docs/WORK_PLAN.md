@@ -36,7 +36,7 @@ All work is in `mobile-app/`, farmer flavour (`flutter run --flavor farmer -t li
 - [x] **Scan flow.** Home → take/pick photo → result screen (crop, problem, confidence, mask overlay for rust, % affected, Cobb score) → advice → save.
 - [x] **Rule-based rust advice.** `assets/rules/rust_rules.json`: severity × crop stage × variety × weather → no spray / monitor / spray, with product and dose; every rule cites `rag_v4` rows and is unit tested. Gemma explains the decision; it never picks the chemical. **Waiting on Miss Momina's review:** the Pakistani doses come from one commercial source, no Pakistani pre-harvest interval is verified (the app says "read the label"), and the resistant-variety threshold (10%) is our own judgement. Once she signs off, fill in `reviewed_by` and the app drops its "not yet checked" warning.
 - [x] **History.** SQLite: scans (photo path, date, GPS, result, advice). List screen, tap to reopen.
-- [ ] **Farmer logs.** "I sprayed / irrigated / fertilised today" buttons; the rules read the last spray date.
+- [x] **Farmer logs.** Diary tab with "I sprayed / irrigated / fertilised" buttons (date changeable, spray asks which product), plus "I sprayed" on a spray result; the rules read the last spray date and its FRAC group.
 - [ ] **Urdu.** Flutter `intl` with English + Urdu strings, right-to-left layout, large buttons.
 - [ ] **Release.** Signed farmer APK, app icon, tested on one mid-range phone offline.
 - [ ] **Stretch: field scouting.** 5 photos across a field → one field summary.

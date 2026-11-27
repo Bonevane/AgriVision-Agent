@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../logs/farm_log.dart';
 import '../rules/rust_rules.dart';
 import '../rules/rust_weather.dart';
 import '../scan/scan_record.dart';
+import 'log_activity_sheet.dart';
 
 /// "What to do" for a stripe rust scan: the farmer sets crop stage and variety,
 /// the rules decide. Weather is fetched if the scan has a location and the
@@ -12,15 +14,21 @@ class RustAdviceCard extends StatefulWidget {
   final RustRules rules;
   final void Function(String cropStage, String variety)? onContextChanged;
 
+  /// Farm diary: the last spray feeds the rules, and "I sprayed" logs one.
+  final FarmLogStore? logs;
+
   /// Swappable for tests; defaults to Open-Meteo.
   final Future<HourlyWeather?> Function(double lat, double lon) fetchWeather;
+  final DateTime Function() now;
 
   const RustAdviceCard({
     super.key,
     required this.record,
     required this.rules,
     this.onContextChanged,
+    this.logs,
     this.fetchWeather = fetchHourlyWeather,
+    this.now = DateTime.now,
   });
 
   @override
@@ -33,11 +41,34 @@ class _RustAdviceCardState extends State<RustAdviceCard> {
       .firstWhere((v) => v.name == widget.record.variety, orElse: () => VarietyResistance.unknown);
   RustWeatherResult _weather = RustWeatherResult.unknown;
   bool _weatherLoading = false;
+  FarmLog? _lastSpray;
 
   @override
   void initState() {
     super.initState();
     _loadWeather();
+    _loadLastSpray();
+  }
+
+  Future<void> _loadLastSpray() async {
+    final spray = await widget.logs?.lastSpray(now: widget.now());
+    if (mounted) setState(() => _lastSpray = spray);
+  }
+
+  FungicideOption? _product(String? id) => widget.rules.products.where((p) => p.id == id).firstOrNull;
+
+  Future<void> _logSpray() async {
+    final logs = widget.logs;
+    if (logs == null) return;
+    final saved = await showLogActivitySheet(
+      context,
+      activity: FarmActivity.spray,
+      store: logs,
+      products: widget.rules.products,
+      scanId: widget.record.id,
+      now: widget.now,
+    );
+    if (saved != null) await _loadLastSpray();
   }
 
   Future<void> _loadWeather() async {
@@ -57,11 +88,14 @@ class _RustAdviceCardState extends State<RustAdviceCard> {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
+    final spray = _lastSpray;
     final advice = widget.rules.advise(RustContext(
       severity: widget.record.rustPercent ?? 0,
       stage: _stage,
       variety: _variety,
       weather: _weather.risk,
+      daysSinceSpray: spray?.daysBefore(widget.now()),
+      lastSprayFrac: _product(spray?.productId)?.frac ?? const {},
     ));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -103,6 +137,10 @@ class _RustAdviceCardState extends State<RustAdviceCard> {
                   },
                 ),
                 const SizedBox(height: 12),
+                if (widget.logs != null) ...[
+                  _LastSprayLine(spray: spray, product: _product(spray?.productId), now: widget.now()),
+                  const SizedBox(height: 8),
+                ],
                 _WeatherLine(loading: _weatherLoading, result: _weather, hasLocation: widget.record.hasLocation,
                     thresholds: widget.rules.weather),
               ],
@@ -110,7 +148,11 @@ class _RustAdviceCardState extends State<RustAdviceCard> {
           ),
         ),
         const SizedBox(height: 8),
-        _DecisionCard(advice: advice, sources: widget.rules.sources),
+        _DecisionCard(
+          advice: advice,
+          sources: widget.rules.sources,
+          onSprayed: widget.logs != null && advice.decision == SprayDecision.spray ? _logSpray : null,
+        ),
       ],
     );
   }
@@ -174,10 +216,36 @@ class _WeatherLine extends StatelessWidget {
   }
 }
 
+class _LastSprayLine extends StatelessWidget {
+  final FarmLog? spray;
+  final FungicideOption? product;
+  final DateTime now;
+  const _LastSprayLine({required this.spray, required this.product, required this.now});
+
+  @override
+  Widget build(BuildContext context) {
+    final s = spray;
+    final String text;
+    if (s == null) {
+      text = 'Last spray: none logged. Log sprays in the Diary tab.';
+    } else {
+      final days = s.daysBefore(now);
+      final when = switch (days) { 0 => 'today', 1 => 'yesterday', _ => '$days days ago' };
+      text = 'Last spray: $when${product == null ? '' : ' (${productLabel(product!)})'}.';
+    }
+    return Row(children: [
+      const Icon(Icons.sanitizer, size: 20),
+      const SizedBox(width: 8),
+      Expanded(child: Text(text, style: Theme.of(context).textTheme.bodySmall)),
+    ]);
+  }
+}
+
 class _DecisionCard extends StatelessWidget {
   final RustAdvice advice;
   final Map<String, String> sources;
-  const _DecisionCard({required this.advice, required this.sources});
+  final VoidCallback? onSprayed;
+  const _DecisionCard({required this.advice, required this.sources, this.onSprayed});
 
   @override
   Widget build(BuildContext context) {
@@ -229,6 +297,17 @@ class _DecisionCard extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text('Pick one. Buy by the active ingredient on the label, not the brand.', style: t.bodySmall),
                   for (final p in advice.products) _ProductTile(p),
+                ],
+                if (onSprayed != null) ...[
+                  const SizedBox(height: 16),
+                  SizedBox(
+                    height: 52,
+                    child: OutlinedButton.icon(
+                      onPressed: onSprayed,
+                      icon: const Icon(Icons.check),
+                      label: const Text('I sprayed'),
+                    ),
+                  ),
                 ],
                 if (!advice.reviewed) ...[
                   const SizedBox(height: 12),

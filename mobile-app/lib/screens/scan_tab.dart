@@ -96,6 +96,7 @@ class _ScanTabState extends State<ScanTab> {
         builder: (_) => ScanResultScreen(
           record: r,
           rules: widget.service.value?.rules,
+          logs: _store?.logs,
           onDelete: () async {
             await _store?.delete(r.id);
             await _refresh();

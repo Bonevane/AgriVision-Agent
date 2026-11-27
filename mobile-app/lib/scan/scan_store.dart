@@ -5,18 +5,22 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
 
+import '../logs/farm_log.dart';
 import 'scan_record.dart';
 
 /// Scan history: one SQLite table, with the photo and rust overlay saved as
 /// files next to it (`<app documents>/scans/`). Everything stays on the phone.
 class ScanStore {
   static const _table = 'scans';
-  static const _version = 2;
+  static const _version = 3;
 
   final Database db;
   final Directory dir;
 
-  ScanStore._(this.db, this.dir);
+  /// The farm diary lives in the same database.
+  final FarmLogStore logs;
+
+  ScanStore._(this.db, this.dir) : logs = FarmLogStore(db);
 
   /// [dir] and [factory] are for tests; the app uses the defaults.
   static Future<ScanStore> open({Directory? dir, DatabaseFactory? factory}) async {
@@ -26,7 +30,9 @@ class ScanStore {
       p.join(root.path, 'scans.db'),
       options: OpenDatabaseOptions(
         version: _version,
-        onCreate: (db, _) => db.execute('''
+        onCreate: (db, _) async {
+          await db.execute(FarmLogStore.createSql);
+          await db.execute('''
           CREATE TABLE $_table (
             id TEXT PRIMARY KEY,
             created_at INTEGER NOT NULL,
@@ -48,12 +54,14 @@ class ScanStore {
             dummy_model INTEGER NOT NULL DEFAULT 0,
             crop_stage TEXT NOT NULL DEFAULT 'unknown',
             variety TEXT NOT NULL DEFAULT 'unknown'
-          )'''),
+          )''');
+        },
         onUpgrade: (db, from, _) async {
           if (from < 2) {
             await db.execute("ALTER TABLE $_table ADD COLUMN crop_stage TEXT NOT NULL DEFAULT 'unknown'");
             await db.execute("ALTER TABLE $_table ADD COLUMN variety TEXT NOT NULL DEFAULT 'unknown'");
           }
+          if (from < 3) await db.execute(FarmLogStore.createSql);
         },
       ),
     );

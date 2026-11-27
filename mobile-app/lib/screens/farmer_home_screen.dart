@@ -16,9 +16,11 @@ import '../vision/rust_pipeline.dart';
 import '../vision/classifier_models.dart';
 import '../vision/segmentation_models.dart';
 import 'agent_tab.dart';
+import 'diary_tab.dart';
 import 'scan_tab.dart';
 
-/// Farmer-flavour home: Scan (photo -> triage -> rust or advice -> history)
+/// Farmer-flavour home: Scan (photo -> triage -> rust or advice -> history),
+/// Diary (sprays, irrigation, fertiliser; read by the spray rules)
 /// and Advisor (the agent), on the fixed model pair from FlavorConfig.
 ///
 /// Triage + the rust pair are ~14 MB of ONNX sessions, so unlike HomeScreen
@@ -44,6 +46,7 @@ class _FarmerHomeScreenState extends State<FarmerHomeScreen> {
   final _triage = TriageClassifier();
   final _scan = ValueNotifier<ScanService?>(null);
   final _loadError = ValueNotifier<String?>(null);
+  final _diaryKey = GlobalKey<DiaryTabState>();
   int _index = 0;
 
   @override
@@ -96,14 +99,20 @@ class _FarmerHomeScreenState extends State<FarmerHomeScreen> {
         index: _index,
         children: [
           ScanTab(service: _scan, loadError: _loadError),
+          DiaryTab(key: _diaryKey, service: _scan),
           AgentTab(gemma: _gemma, rag: _rag, agent: _agent),
         ],
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
-        onDestinationSelected: (i) => setState(() => _index = i),
+        onDestinationSelected: (i) {
+          setState(() => _index = i);
+          // Sprays can be logged from a scan result, so reload when shown.
+          if (i == 1) _diaryKey.currentState?.refresh();
+        },
         destinations: const [
           NavigationDestination(icon: Icon(Icons.grass), label: 'Scan'),
+          NavigationDestination(icon: Icon(Icons.edit_calendar), label: 'Diary'),
           NavigationDestination(icon: Icon(Icons.smart_toy), label: 'Advisor'),
         ],
       ),

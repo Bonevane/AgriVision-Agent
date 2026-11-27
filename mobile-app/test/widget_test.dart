@@ -31,12 +31,13 @@ void main() {
     expect(find.text('Benchmark'), findsOneWidget);
   });
 
-  testWidgets('Farmer flavour shows Scan and Advisor only', (tester) async {
+  testWidgets('Farmer flavour shows Scan, Diary and Advisor only', (tester) async {
     await _pump(tester, const FarmerHomeScreen(config: FlavorConfig.farmer));
 
     expect(find.text('AgriVision'), findsOneWidget);
     expect(find.text('Scan'), findsOneWidget);
     expect(find.text('Advisor'), findsOneWidget);
+    expect(find.text('Diary'), findsOneWidget);
     expect(find.text('Benchmark'), findsNothing);
     expect(find.text('Take photo of a leaf'), findsOneWidget);
     expect(find.text('Choose from gallery'), findsOneWidget);
