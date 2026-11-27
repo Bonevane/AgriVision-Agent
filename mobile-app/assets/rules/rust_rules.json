@@ -228,12 +228,17 @@
       ],
       "dose": "65 g per acre",
       "dose_ur": "65 گرام فی ایکڑ",
+      "amount": 65,
+      "unit": "g",
       "dose_note": "PAU in Indian Punjab gives 120 g per acre for the same product. Check the label.",
       "dose_note_ur": "انڈین پنجاب میں PAU اسی دوا کے لیے 120 گرام فی ایکڑ بتاتی ہے۔ لیبل دیکھیں۔",
       "phi_days": null,
       "sources": [
         "rv4_0086",
         "rv4_0060"
+      ],
+      "brands_ur": [
+        "نیٹیو"
       ]
     },
     {
@@ -249,9 +254,15 @@
       ],
       "dose": "200 ml per acre",
       "dose_ur": "200 ملی لیٹر فی ایکڑ",
+      "amount": 200,
+      "unit": "ml",
       "phi_days": null,
       "sources": [
         "rv4_0086"
+      ],
+      "brands_ur": [
+        "ایمسٹار ٹاپ",
+        "ریکاڈو"
       ]
     },
     {
@@ -265,11 +276,16 @@
       ],
       "dose": "200 ml per acre",
       "dose_ur": "200 ملی لیٹر فی ایکڑ",
+      "amount": 200,
+      "unit": "ml",
       "phi_days": null,
       "sources": [
         "rv4_0086",
         "rv4_0059",
         "rv4_0060"
+      ],
+      "brands_ur": [
+        "ٹلٹ"
       ]
     },
     {
@@ -281,11 +297,14 @@
       ],
       "dose": "200 ml per acre",
       "dose_ur": "200 ملی لیٹر فی ایکڑ",
+      "amount": 200,
+      "unit": "ml",
       "phi_days": null,
       "sources": [
         "rv4_0086",
         "rv4_0059"
-      ]
+      ],
+      "brands_ur": []
     },
     {
       "id": "flutriafol_tebu",
@@ -298,9 +317,76 @@
       ],
       "dose": "200 ml per acre",
       "dose_ur": "200 ملی لیٹر فی ایکڑ",
+      "amount": 200,
+      "unit": "ml",
       "phi_days": null,
       "sources": [
         "rv4_0086"
+      ],
+      "brands_ur": [
+        "ٹاپ گارڈ"
+      ]
+    }
+  ],
+  "varieties": [
+    {
+      "id": "akbar_2019",
+      "en": "Akbar-2019",
+      "ur": "اکبر 2019",
+      "resistance": "resistant",
+      "basis": "RRI 7.42 for yellow rust (desirable 7+)",
+      "sources": [
+        "pk_variety_table"
+      ]
+    },
+    {
+      "id": "dilkash_20",
+      "en": "Dilkash-20",
+      "ur": "دلکش 20",
+      "resistance": "resistant",
+      "basis": "durable adult-plant resistance",
+      "sources": [
+        "pk_variety_table"
+      ]
+    },
+    {
+      "id": "bars_09",
+      "en": "BARS-09",
+      "ur": "بارس 09",
+      "resistance": "resistant",
+      "basis": "RRI 9 and 7.1 (rainfed areas)",
+      "sources": [
+        "pk_variety_table"
+      ]
+    },
+    {
+      "id": "mh_21",
+      "en": "MH-21",
+      "ur": "ایم ایچ 21",
+      "resistance": "moderate",
+      "basis": "selected for rust resistance, no RRI published; rated moderate until checked",
+      "sources": [
+        "pk_variety_table"
+      ]
+    },
+    {
+      "id": "faisalabad_08",
+      "en": "Faisalabad-08",
+      "ur": "فیصل آباد 08",
+      "resistance": "unknown",
+      "basis": "ageing check variety; current rust rating not established",
+      "sources": [
+        "pk_variety_table"
+      ]
+    },
+    {
+      "id": "inqilab_91",
+      "en": "Inqilab-91",
+      "ur": "انقلاب 91",
+      "resistance": "susceptible",
+      "basis": "resistance broke down (Yr27); banned in parts of Pakistan",
+      "sources": [
+        "pk_variety_table"
       ]
     }
   ],
@@ -337,6 +423,7 @@
     "rv4_0093": "Carmona et al. 2020: two sprays on susceptible varieties",
     "rv4_0099": "PPE: follow the product label",
     "rv4_0132": "A new spore generation in as few as 10 days",
-    "rv4_0133": "Economic threshold 1-5%; WSU 2-5% on susceptible varieties"
+    "rv4_0133": "Economic threshold 1-5%; WSU 2-5% on susceptible varieties",
+    "pk_variety_table": "Pakistani variety table in the knowledge base (pakistan_variety_table.csv): AARI, SABRAO, CDRI/NARC releases"
   }
 }

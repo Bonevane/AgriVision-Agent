@@ -129,8 +129,13 @@ void main() {
           .whereType<File>()
           .map((f) => f.readAsStringSync())
           .join('\n');
-      for (final id in rules.sources.keys) {
+      for (final id in rules.sources.keys.where((k) => k.startsWith('rv4_'))) {
         expect(kb.contains('$id,'), isTrue, reason: '$id not found in assets/rag/v4');
+      }
+      // Variety ratings come from the knowledge base's variety table.
+      final table = File('assets/rag/v4/pakistan_variety_table.csv').readAsStringSync();
+      for (final v in rules.varieties) {
+        expect(table.contains(v.en.split('-').first), isTrue, reason: '${v.en} not in the variety table');
       }
     });
   });

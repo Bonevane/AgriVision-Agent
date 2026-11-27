@@ -52,6 +52,7 @@ dependencies:
     sdk: flutter
   intl: ^0.20.2
   shared_preferences: ^2.5.6
+  material_symbols_icons: ^4.2960.0
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -121,6 +122,17 @@ flutter:
 
   # For details regarding adding assets from package dependencies, see
   # https://flutter.dev/to/asset-from-package
+
+  # Farmer UI fonts (OFL, licences beside them): Gulzar for Urdu (Nastaliq),
+  # Google Sans Flex for Latin text and numbers (subset to Latin; variable
+  # wght/opsz/ROND axes). See lib/ui/fasal_theme.dart.
+  fonts:
+    - family: Gulzar
+      fonts:
+        - asset: assets/fonts/Gulzar-Regular.ttf
+    - family: GoogleSansFlex
+      fonts:
+        - asset: assets/fonts/GoogleSansFlex.ttf
 
   # To add custom fonts to your application, add a fonts section here,
   # in this "flutter" section. Each entry in this list should have a

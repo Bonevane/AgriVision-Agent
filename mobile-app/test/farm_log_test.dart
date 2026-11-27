@@ -113,7 +113,7 @@ void main() {
     testWidgets('"I sprayed" logs the spray and the advice switches to watching', (tester) async {
       await pumpCard(tester);
       expect(find.text('Spray recommended'), findsOneWidget);
-      expect(find.textContaining('none logged'), findsOneWidget);
+      expect(find.text('No spray yet'), findsOneWidget);
 
       await tester.ensureVisible(find.text('I sprayed'));
       await tester.pumpAndSettle();
@@ -133,7 +133,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Keep watching'), findsOneWidget);
-      expect(find.textContaining('Last spray: today (Nativo'), findsOneWidget);
+      expect(find.text('Sprayed today'), findsOneWidget);
       final saved = await tester.runAsync(() => logs().list());
       expect(saved!.single.productId, 'nativo');
       expect(saved.single.scanId, 's1');
@@ -144,7 +144,7 @@ void main() {
           FarmLog(at: now.subtract(const Duration(days: 20)), activity: FarmActivity.spray, productId: 'propiconazole')));
       await pumpCard(tester);
       expect(find.text('Spray recommended'), findsOneWidget);
-      expect(find.textContaining('20 days ago (Tilt'), findsOneWidget);
+      expect(find.text('Sprayed 20 days ago'), findsOneWidget);
       expect(find.textContaining('different kind (FRAC group)'), findsOneWidget);
     });
   });

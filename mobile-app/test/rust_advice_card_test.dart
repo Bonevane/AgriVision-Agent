@@ -25,11 +25,23 @@ void main() {
         cobbLabel: '20MS',
       );
 
-  Future<void> choose(WidgetTester tester, String current, String option) async {
-    await tester.ensureVisible(find.text(current).first);
-    await tester.tap(find.text(current).first);
+  // Opens the crop screen from the result, picks a stage picture and a variety, saves.
+  Future<void> choose(WidgetTester tester, {String? stage, String? variety}) async {
+    await tester.ensureVisible(find.text('Crop stage'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text(option).last);
+    await tester.tap(find.text('Crop stage'));
+    await tester.pumpAndSettle();
+    if (stage != null) {
+      await tester.tap(find.text(stage));
+      await tester.pumpAndSettle();
+    }
+    if (variety != null) {
+      await tester.ensureVisible(find.text(variety));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(variety));
+      await tester.pumpAndSettle();
+    }
+    await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
   }
 
@@ -44,18 +56,40 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Spray recommended'), findsOneWidget);
-    expect(find.textContaining('Nativo'), findsOneWidget);
+    expect(find.text('Nativo'), findsOneWidget);
+    expect(find.text('65 g'), findsOneWidget); // per acre
     expect(find.textContaining('not yet been checked by an agronomist'), findsOneWidget);
 
-    await choose(tester, "Don't know", 'Grain filling (milky or doughy)');
+    await choose(tester, stage: 'Grain filling');
     expect(find.text('No spray needed'), findsOneWidget);
-    expect(find.textContaining('Nativo'), findsNothing);
+    expect(find.text('Nativo'), findsNothing);
     expect(saved.last, ('grain_fill', 'unknown'));
 
-    await choose(tester, 'Grain filling (milky or doughy)', 'Tillering (plants spreading)');
-    await choose(tester, "Don't know", 'Yes, resistant');
+    // Akbar-2019 is resistant in the variety table: early spots on it are watched, not sprayed.
+    await choose(tester, stage: 'Tillering', variety: 'Akbar-2019');
     expect(find.text('Keep watching'), findsOneWidget);
-    expect(saved.last, ('tillering', 'resistant'));
+    expect(find.text('Akbar-2019'), findsOneWidget);
+    expect(saved.last, ('tillering', 'akbar_2019'));
+  });
+
+  testWidgets('show to the dealer multiplies the dose by the acres', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.75;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(localizedApp(ScanResultScreen(record: rec(20), rules: rules)));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Show to the dealer'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Show to the dealer'));
+    await tester.pumpAndSettle();
+    expect(find.text('Nativo'), findsOneWidget);
+    expect(find.text('65 g'), findsWidgets);
+    await tester.tap(find.byTooltip('More'));
+    await tester.tap(find.byTooltip('More'));
+    await tester.pumpAndSettle();
+    expect(find.text('3'), findsOneWidget);
+    expect(find.text('195 g'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('no rust: no spray, on a phone-sized screen without overflow', (tester) async {

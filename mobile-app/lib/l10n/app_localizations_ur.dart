@@ -347,4 +347,190 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get save => 'محفوظ کریں';
+
+  @override
+  String get rustLegend => 'سرخ = کنگی';
+
+  @override
+  String get holdForOriginal => 'دبائیں: اصل';
+
+  @override
+  String get howMuchRust => 'کنگی کتنی ہے؟';
+
+  @override
+  String get scaleClean => 'صاف';
+
+  @override
+  String get scaleLittle => 'تھوڑی';
+
+  @override
+  String get scaleMedium => 'درمیانی';
+
+  @override
+  String get scaleMuch => 'زیادہ';
+
+  @override
+  String get scaleSevere => 'شدید';
+
+  @override
+  String get fractionTiny => 'بہت تھوڑا حصہ';
+
+  @override
+  String get fractionTenth => 'تقریباً دسواں حصہ';
+
+  @override
+  String get fractionFifth => 'تقریباً پانچواں حصہ';
+
+  @override
+  String get fractionThird => 'تقریباً تیسرا حصہ';
+
+  @override
+  String get fractionHalf => 'تقریباً آدھا حصہ';
+
+  @override
+  String get fractionMost => 'زیادہ تر حصہ';
+
+  @override
+  String rustShareSentence(String fraction) {
+    return 'پتے کا $fraction متاثر ہے';
+  }
+
+  @override
+  String get chipDampNights => 'ٹھنڈی نم راتیں';
+
+  @override
+  String get chipHotDays => 'گرم دن';
+
+  @override
+  String get chipDryWeather => 'کنگی کا موسم نہیں';
+
+  @override
+  String get chipNoSprayYet => 'ابھی تک سپرے نہیں';
+
+  @override
+  String chipSprayedAgo(String when) {
+    return 'سپرے: $when';
+  }
+
+  @override
+  String get varietyLabel => 'گندم کی قسم';
+
+  @override
+  String get tellUs => 'بتائیں';
+
+  @override
+  String get change => 'بدلیں';
+
+  @override
+  String get otherVariety => 'کوئی اور';
+
+  @override
+  String get whichMedicine => 'کون سی دوا؟';
+
+  @override
+  String get orSameIngredient => 'یا اسی جزو والی کوئی دوا';
+
+  @override
+  String get perTank => 'ایک ٹینکی (16 لیٹر)';
+
+  @override
+  String get perTankPending => '[ ماہر کی تصدیق ]';
+
+  @override
+  String get perAcre => 'ایک ایکڑ';
+
+  @override
+  String amountGrams(String amount) {
+    return '$amount گرام';
+  }
+
+  @override
+  String amountMl(String amount) {
+    return '$amount ملی لیٹر';
+  }
+
+  @override
+  String get showDealer => 'دکاندار کو دکھائیں';
+
+  @override
+  String get otherMedicines => 'دوسری دوائیں';
+
+  @override
+  String get askAboutThis => 'اس بارے میں پوچھیں';
+
+  @override
+  String get expertDetails => 'ماہرین کے لیے تفصیل';
+
+  @override
+  String get listen => 'سنیں';
+
+  @override
+  String get stageQuestion => 'آپ کی فصل ایسی دکھتی ہے؟';
+
+  @override
+  String get stageShortTillering => 'شاخیں نکلیں';
+
+  @override
+  String get stageShortJointing => 'تنا بڑھ رہا ہے';
+
+  @override
+  String get stageShortFlagLeaf => 'جھنڈا پتہ';
+
+  @override
+  String get stageShortHeading => 'سٹے نکلے';
+
+  @override
+  String get stageShortGrainFill => 'دانہ بن رہا';
+
+  @override
+  String get stageShortRipening => 'پک رہی ہے';
+
+  @override
+  String get iNeedThis => 'مجھے یہ دوا چاہیے';
+
+  @override
+  String get yourArea => 'آپ کا رقبہ';
+
+  @override
+  String get acres => 'ایکڑ';
+
+  @override
+  String get totalAmount => 'کل مقدار';
+
+  @override
+  String get dealerNote =>
+      'مقدار پیکٹ پر لکھی ہدایات سے ملا لیں۔ اسکرین دھوپ میں پڑھنے کے لیے بڑی رکھی گئی ہے۔';
+
+  @override
+  String get increase => 'زیادہ';
+
+  @override
+  String get decrease => 'کم';
+
+  @override
+  String get close => 'بند کریں';
+
+  @override
+  String get back => 'واپس';
+
+  @override
+  String get askExpertTitle => 'ماہر سے پوچھیں';
+
+  @override
+  String get askExpertBody =>
+      'اس بیماری کا پورا مشورہ ابھی ایپ میں نہیں۔ سپرے سے پہلے زراعت آفیسر سے بات کریں۔';
+
+  @override
+  String get askAdvisorRow => 'ایپ کے مشیر سے پوچھیں';
+
+  @override
+  String get speakQuestion => 'بول کر سوال کریں';
+
+  @override
+  String get wrongRetake => 'غلط لگے تو دوبارہ تصویر لیں';
+
+  @override
+  String appIsSure(String percent) {
+    return 'ایپ کو $percent یقین ہے';
+  }
 }

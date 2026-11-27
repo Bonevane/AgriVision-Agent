@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../app/locale_controller.dart';
 import '../l10n/app_localizations.dart';
@@ -7,11 +8,16 @@ import '../logs/farm_log.dart';
 import '../rules/rust_rules.dart';
 import '../rules/rust_weather.dart';
 import '../scan/scan_record.dart';
+import '../ui/fasal_theme.dart';
+import '../ui/fasal_widgets.dart';
+import '../ui/illustrations.dart';
+import 'farmer/crop_stage_screen.dart';
+import 'farmer/dealer_screen.dart';
 import 'log_activity_sheet.dart';
 
-/// "What to do" for a stripe rust scan: the farmer sets crop stage and variety,
-/// the rules decide. Weather is fetched if the scan has a location and the
-/// phone is online; otherwise the rules run without it.
+/// Everything under the photo on a stripe rust result, verdict first
+/// (UX audit 5.1–6.7): verdict, how much rust, the crop, which medicine,
+/// notes, actions, trust, and details for experts.
 class RustAdviceCard extends StatefulWidget {
   final ScanRecord record;
   final RustRules rules;
@@ -19,6 +25,9 @@ class RustAdviceCard extends StatefulWidget {
 
   /// Farm diary: the last spray feeds the rules, and "I sprayed" logs one.
   final FarmLogStore? logs;
+
+  /// Opens the Advisor about this scan; null hides the button.
+  final VoidCallback? onAsk;
 
   /// Swappable for tests; defaults to Open-Meteo.
   final Future<HourlyWeather?> Function(double lat, double lon) fetchWeather;
@@ -30,6 +39,7 @@ class RustAdviceCard extends StatefulWidget {
     required this.rules,
     this.onContextChanged,
     this.logs,
+    this.onAsk,
     this.fetchWeather = fetchHourlyWeather,
     this.now = DateTime.now,
   });
@@ -39,11 +49,9 @@ class RustAdviceCard extends StatefulWidget {
 }
 
 class _RustAdviceCardState extends State<RustAdviceCard> {
-  late CropStage _stage = cropStageFromKey(widget.record.cropStage);
-  late VarietyResistance _variety = VarietyResistance.values
-      .firstWhere((v) => v.name == widget.record.variety, orElse: () => VarietyResistance.unknown);
+  late String _stage = widget.record.cropStage;
+  late String _variety = widget.record.variety;
   RustWeatherResult _weather = RustWeatherResult.unknown;
-  bool _weatherLoading = false;
   FarmLog? _lastSpray;
 
   @override
@@ -58,7 +66,23 @@ class _RustAdviceCardState extends State<RustAdviceCard> {
     if (mounted) setState(() => _lastSpray = spray);
   }
 
-  FungicideOption? _product(String? id) => widget.rules.products.where((p) => p.id == id).firstOrNull;
+  Future<void> _loadWeather() async {
+    final r = widget.record;
+    if (!r.hasLocation) return;
+    final hours = await widget.fetchWeather(r.lat!, r.lon!);
+    if (!mounted || hours == null) return;
+    setState(() => _weather = assessRustWeather(hours, widget.rules.weather));
+  }
+
+  Future<void> _editCrop() async {
+    final picked = await pickCropContext(context, stage: _stage, variety: _variety, rules: widget.rules);
+    if (picked == null || !mounted) return;
+    setState(() {
+      _stage = picked.$1;
+      _variety = picked.$2;
+    });
+    widget.onContextChanged?.call(_stage, _variety);
+  }
 
   Future<void> _logSpray() async {
     final logs = widget.logs;
@@ -74,277 +98,416 @@ class _RustAdviceCardState extends State<RustAdviceCard> {
     if (saved != null) await _loadLastSpray();
   }
 
-  Future<void> _loadWeather() async {
-    final r = widget.record;
-    if (!r.hasLocation) return;
-    setState(() => _weatherLoading = true);
-    final hours = await widget.fetchWeather(r.lat!, r.lon!);
-    if (!mounted) return;
-    setState(() {
-      _weatherLoading = false;
-      if (hours != null) _weather = assessRustWeather(hours, widget.rules.weather);
-    });
-  }
-
-  void _changed() => widget.onContextChanged?.call(cropStageKey(_stage), _variety.name);
+  void _openDealer(FungicideOption p) =>
+      Navigator.of(context).push(MaterialPageRoute(builder: (_) => DealerScreen(product: p)));
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context).textTheme;
     final l = AppLocalizations.of(context);
     final spray = _lastSpray;
+    final stage = cropStageFromKey(_stage);
     final advice = widget.rules.advise(RustContext(
       severity: widget.record.rustPercent ?? 0,
-      stage: _stage,
-      variety: _variety,
+      stage: stage,
+      variety: widget.rules.resistanceFor(_variety),
       weather: _weather.risk,
       daysSinceSpray: spray?.daysBefore(widget.now()),
-      lastSprayFrac: _product(spray?.productId)?.frac ?? const {},
+      lastSprayFrac: widget.rules.product(spray?.productId)?.frac ?? const {},
     ));
+
+    final whyChips = <(IconData, String)>[
+      if (_weather.risk == WeatherRisk.favourable) (Symbols.dew_point_rounded, l.chipDampNights),
+      if (_weather.risk == WeatherRisk.unfavourable)
+        _weather.hot(widget.rules.weather)
+            ? (Symbols.wb_sunny_rounded, l.chipHotDays)
+            : (Symbols.partly_cloudy_day_rounded, l.chipDryWeather),
+      if (widget.logs != null)
+        spray == null
+            ? (Symbols.event_busy_rounded, l.chipNoSprayYet)
+            : (Symbols.sprinkler_rounded, l.chipSprayedAgo(l.daysAgoInline(spray.daysBefore(widget.now())))),
+    ];
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(l.aboutYourCrop, style: t.titleMedium),
-                const SizedBox(height: 12),
-                DropdownButtonFormField<CropStage>(
-                  initialValue: _stage,
-                  isExpanded: true,
-                  decoration: InputDecoration(labelText: l.cropStage, border: const OutlineInputBorder()),
-                  items: [
-                    for (final s in CropStage.values) DropdownMenuItem(value: s, child: Text(l.stage(s))),
-                  ],
-                  onChanged: (s) {
-                    if (s == null) return;
-                    setState(() => _stage = s);
-                    _changed();
-                  },
-                ),
-                const SizedBox(height: 12),
-                DropdownButtonFormField<VarietyResistance>(
-                  initialValue: _variety,
-                  isExpanded: true,
-                  decoration: InputDecoration(labelText: l.varietyQuestion, border: const OutlineInputBorder()),
-                  items: [
-                    for (final v in VarietyResistance.values) DropdownMenuItem(value: v, child: Text(l.variety(v))),
-                  ],
-                  onChanged: (v) {
-                    if (v == null) return;
-                    setState(() => _variety = v);
-                    _changed();
-                  },
-                ),
-                const SizedBox(height: 12),
-                if (widget.logs != null) ...[
-                  _LastSprayLine(spray: spray, product: _product(spray?.productId), now: widget.now()),
-                  const SizedBox(height: 8),
-                ],
-                _WeatherLine(loading: _weatherLoading, result: _weather, hasLocation: widget.record.hasLocation,
-                    thresholds: widget.rules.weather),
-              ],
-            ),
+        _Verdict(advice: advice, chips: whyChips),
+        const SizedBox(height: 14),
+        _SeverityScale(percent: widget.record.rustPercent ?? 0),
+        const SizedBox(height: 14),
+        SegmentedGroup(children: [
+          SegmentRow(
+            icon: Symbols.psychiatry_rounded,
+            overline: l.cropStage,
+            title: l.stage(stage),
+            trailing: const ForwardChevron(),
+            onTap: _editCrop,
           ),
-        ),
+          SegmentRow(
+            icon: Symbols.grain_rounded,
+            overline: l.varietyLabel,
+            title: varietyName(context, widget.rules, _variety),
+            trailing: _variety == 'unknown'
+                ? StatusChip(
+                    icon: Symbols.add_rounded,
+                    label: l.tellUs,
+                    background: Fasal.tertiaryContainer,
+                    foreground: Fasal.onTertiaryContainer,
+                  )
+                : const ForwardChevron(),
+            onTap: _editCrop,
+          ),
+        ]),
+        if (advice.products.isNotEmpty) ...[
+          const SizedBox(height: 14),
+          _Medicine(products: advice.products, onDealer: _openDealer),
+        ],
+        const SizedBox(height: 10),
+        for (final n in advice.notes) IconLine(icon: _noteIcon(n.id), text: pick(context, n.en, n.ur)),
+        if (advice.rule.rescoutDays != null)
+          IconLine(icon: Symbols.event_repeat_rounded, text: l.checkAgainInDays(advice.rule.rescoutDays!)),
+        const SizedBox(height: 14),
+        if (widget.logs != null && advice.decision == SprayDecision.spray) ...[
+          FilledButton.icon(
+            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(68)),
+            onPressed: _logSpray,
+            icon: const Icon(Symbols.check_rounded, fill: 1),
+            label: Text(l.iSprayedButton),
+          ),
+          const SizedBox(height: 8),
+        ],
+        if (widget.onAsk != null)
+          FilledButton.tonalIcon(
+            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
+            onPressed: widget.onAsk,
+            icon: const Icon(Symbols.mic_rounded),
+            label: Text(l.askAboutThis),
+          ),
+        if (!advice.reviewed) ...[
+          const SizedBox(height: 12),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            child: IconLine(icon: Symbols.info_rounded, filled: true, color: Fasal.tertiary, text: l.notReviewedWarning),
+          ),
+        ],
         const SizedBox(height: 8),
-        _DecisionCard(
-          advice: advice,
-          sources: widget.rules.sources,
-          onSprayed: widget.logs != null && advice.decision == SprayDecision.spray ? _logSpray : null,
-        ),
+        _ExpertDetails(record: widget.record, advice: advice, sources: widget.rules.sources),
       ],
     );
   }
 }
 
-class _WeatherLine extends StatelessWidget {
-  final bool loading;
-  final RustWeatherResult result;
-  final bool hasLocation;
-  final RustWeatherThresholds thresholds;
-
-  const _WeatherLine({required this.loading, required this.result, required this.hasLocation, required this.thresholds});
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final String text;
-    final IconData icon;
-    if (loading) {
-      text = l.weatherLoading;
-      icon = Icons.cloud_sync_outlined;
-    } else if (result.risk == WeatherRisk.favourable) {
-      text = l.weatherFavourable(result.longestRunHours);
-      icon = Icons.water_drop;
-    } else if (result.risk == WeatherRisk.unfavourable) {
-      text = result.hot(thresholds) ? l.weatherHot : l.weatherNoRisk;
-      icon = Icons.wb_sunny_outlined;
-    } else {
-      text = hasLocation ? l.weatherOffline : l.weatherNoLocation;
-      icon = Icons.cloud_off_outlined;
-    }
-    return Row(children: [
-      Icon(icon, size: 20),
-      const SizedBox(width: 8),
-      Expanded(child: Text(text, style: Theme.of(context).textTheme.bodySmall)),
-    ]);
-  }
-}
-
-class _LastSprayLine extends StatelessWidget {
-  final FarmLog? spray;
-  final FungicideOption? product;
-  final DateTime now;
-  const _LastSprayLine({required this.spray, required this.product, required this.now});
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final s = spray;
-    final String text;
-    if (s == null) {
-      text = l.lastSprayNone;
-    } else {
-      final when = l.daysAgoInline(s.daysBefore(now));
-      text = product == null ? l.lastSpray(when) : l.lastSprayWithProduct(when, productLabel(product!));
-    }
-    return Row(children: [
-      const Icon(Icons.sanitizer, size: 20),
-      const SizedBox(width: 8),
-      Expanded(child: Text(text, style: Theme.of(context).textTheme.bodySmall)),
-    ]);
-  }
-}
-
-class _DecisionCard extends StatelessWidget {
-  final RustAdvice advice;
-  final Map<String, String> sources;
-  final VoidCallback? onSprayed;
-  const _DecisionCard({required this.advice, required this.sources, this.onSprayed});
-
-  @override
-  Widget build(BuildContext context) {
-    final t = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
-    final l = AppLocalizations.of(context);
-    final (Color bg, Color fg, IconData icon) = switch (advice.decision) {
-      SprayDecision.noSpray => (Colors.green.shade50, Colors.green.shade900, Icons.check_circle),
-      SprayDecision.monitor => (Colors.amber.shade50, Colors.brown.shade800, Icons.visibility),
-      SprayDecision.spray => (Colors.red.shade50, Colors.red.shade900, Icons.sanitizer),
+IconData _noteIcon(String id) => switch (id) {
+      'patches_only' => Symbols.filter_center_focus_rounded,
+      'flag_leaf' => Symbols.eco_rounded,
+      'second_spray' => Symbols.event_repeat_rounded,
+      'rotate' => Symbols.sync_alt_rounded,
+      'stage_unknown' => Symbols.help_rounded,
+      'label' => Symbols.masks_rounded,
+      _ => Symbols.info_rounded,
     };
-    final rescout = advice.rule.rescoutDays;
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Container(
-            color: bg,
-            padding: const EdgeInsets.all(16),
-            child: Row(children: [
-              Icon(icon, color: fg, size: 32),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(l.decision(advice.decision),
-                    style: t.titleLarge?.copyWith(color: fg, fontWeight: FontWeight.w600)),
-              ),
-            ]),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(pick(context, advice.rule.en, advice.rule.ur), style: t.bodyLarge),
-                if (rescout != null) ...[
-                  const SizedBox(height: 8),
-                  Text(l.checkAgainInDays(rescout), style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
-                ],
-                for (final n in advice.notes) ...[
-                  const SizedBox(height: 8),
-                  Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    const Text('•  '),
-                    Expanded(child: Text(pick(context, n.en, n.ur))),
+
+/// The answer, in the verdict's colour, with the reasons as chips.
+class _Verdict extends StatelessWidget {
+  final RustAdvice advice;
+  final List<(IconData, String)> chips;
+  const _Verdict({required this.advice, required this.chips});
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final t = Theme.of(context).textTheme;
+    final (Color bg, Color fg, IconData icon) = switch (advice.decision) {
+      SprayDecision.spray => (Fasal.error, Colors.white, Symbols.sprinkler_rounded),
+      SprayDecision.monitor => (Fasal.tertiaryContainer, Fasal.onTertiaryContainer, Symbols.visibility_rounded),
+      SprayDecision.noSpray => (Fasal.primaryContainer, Fasal.onPrimaryContainer, Symbols.check_circle_rounded),
+    };
+    return Semantics(
+      container: true,
+      liveRegion: true,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(20, 14, 20, 18),
+        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(36)),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            Icon(icon, size: 48, fill: 1, opticalSize: 48, color: fg),
+            const SizedBox(width: 12),
+            Expanded(child: Text(l.decision(advice.decision), style: t.displaySmall!.copyWith(color: fg))),
+          ]),
+          Text(pick(context, advice.rule.en, advice.rule.ur), style: t.bodyLarge!.copyWith(color: fg)),
+          if (chips.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Wrap(spacing: 8, runSpacing: 8, children: [
+              for (final (i, label) in chips)
+                Container(
+                  constraints: const BoxConstraints(minHeight: 36),
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: fg.withValues(alpha: 0.5)),
+                  ),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    Icon(i, size: 20, color: fg),
+                    const SizedBox(width: 6),
+                    Text(label, style: t.bodyMedium!.copyWith(color: fg, height: 1.7)),
                   ]),
-                ],
-                if (advice.products.isNotEmpty) ...[
-                  const Divider(height: 32),
-                  Text(l.fungicidesTitle, style: t.titleSmall),
-                  const SizedBox(height: 4),
-                  Text(l.pickOneProduct, style: t.bodySmall),
-                  for (final p in advice.products) _ProductTile(p),
-                ],
-                if (onSprayed != null) ...[
-                  const SizedBox(height: 16),
-                  SizedBox(
-                    height: 52,
-                    child: OutlinedButton.icon(
-                      onPressed: onSprayed,
-                      icon: const Icon(Icons.check),
-                      label: Text(l.iSprayedButton),
-                    ),
-                  ),
-                ],
-                if (!advice.reviewed) ...[
-                  const SizedBox(height: 12),
-                  Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(color: cs.surfaceContainerHighest, borderRadius: BorderRadius.circular(8)),
-                    child: Text(l.notReviewedWarning, style: t.bodySmall),
-                  ),
-                ],
-                Theme(
-                  data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
-                  child: ExpansionTile(
-                    tilePadding: EdgeInsets.zero,
-                    title: Text(l.whySources(advice.sourceIds.length), style: t.bodyMedium),
-                    children: [
-                      for (final id in advice.sourceIds)
-                        Align(
-                          alignment: AlignmentDirectional.centerStart,
-                          child: Padding(
-                            padding: const EdgeInsets.only(bottom: 6),
-                            child: Text('${sources[id] ?? id}  [$id]', style: t.bodySmall),
-                          ),
-                        ),
-                    ],
-                  ),
                 ),
-              ],
-            ),
-          ),
-        ],
+            ]),
+          ],
+        ]),
       ),
     );
   }
 }
 
-class _ProductTile extends StatelessWidget {
-  final FungicideOption p;
-  const _ProductTile(this.p);
+/// Five leaves from clean to covered, the farmer's one highlighted, and a
+/// plain sentence instead of the Cobb score (UX audit 5.2).
+class _SeverityScale extends StatelessWidget {
+  final double percent;
+  const _SeverityScale({required this.percent});
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context).textTheme;
     final l = AppLocalizations.of(context);
-    final brands = p.brands.isEmpty ? '' : ' (${p.brands.join(', ')})';
-    return Padding(
-      padding: const EdgeInsets.only(top: 10),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('${p.active}$brands', style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
-          Text('${pick(context, p.dose, p.doseUr)}  ·  ${l.fracGroup(p.frac.join(' + '))}', style: t.bodySmall),
-          Text(
-            p.phiDays != null ? l.phiDays(p.phiDays!) : l.phiReadLabel,
-            style: t.bodySmall,
+    final t = Theme.of(context).textTheme;
+    final step = rustScaleStep(percent);
+    final labels = [l.scaleClean, l.scaleLittle, l.scaleMedium, l.scaleMuch, l.scaleSevere];
+    final fraction = percent <= 0
+        ? null
+        : percent < 5
+            ? l.fractionTiny
+            : percent < 15
+                ? l.fractionTenth
+                : percent < 28
+                    ? l.fractionFifth
+                    : percent < 42
+                        ? l.fractionThird
+                        : percent < 65
+                            ? l.fractionHalf
+                            : l.fractionMost;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+      decoration: BoxDecoration(color: Fasal.surfaceContainer, borderRadius: BorderRadius.circular(28)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        SectionTitle(icon: Symbols.speed_rounded, text: l.howMuchRust),
+        Row(children: [
+          for (var i = 0; i < 5; i++)
+            Expanded(
+              child: Container(
+                margin: const EdgeInsets.symmetric(horizontal: 2),
+                padding: const EdgeInsets.only(top: 6),
+                decoration: BoxDecoration(
+                  color: i == step ? (step >= 2 ? Fasal.errorContainer : Fasal.primaryContainer) : null,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Column(children: [
+                  RustLeaf(i),
+                  Text(
+                    labels[i],
+                    maxLines: 1,
+                    overflow: TextOverflow.visible,
+                    style: t.bodyMedium!.copyWith(color: i == step ? Fasal.onSurface : Fasal.onSurfaceVariant),
+                  ),
+                ]),
+              ),
+            ),
+        ]),
+        if (fraction != null) ...[
+          const SizedBox(height: 6),
+          Text.rich(
+            TextSpan(children: [
+              TextSpan(text: l.rustShareSentence(fraction)),
+              const TextSpan(text: '  '),
+              numSpan(context, '${percent.toStringAsFixed(0)}%'),
+            ]),
+            style: t.bodyLarge,
           ),
-          if (p.doseNote != null) Text(pick(context, p.doseNote!, p.doseNoteUr ?? ''), style: t.bodySmall?.copyWith(fontStyle: FontStyle.italic)),
         ],
+      ]),
+    );
+  }
+}
+
+/// Which medicine: the brand first, dose per tank and per acre, the dealer button.
+class _Medicine extends StatelessWidget {
+  final List<FungicideOption> products;
+  final void Function(FungicideOption) onDealer;
+  const _Medicine({required this.products, required this.onDealer});
+
+  String _amount(AppLocalizations l, FungicideOption p) {
+    final n = p.amount == p.amount.roundToDouble() ? p.amount.toInt().toString() : '${p.amount}';
+    return p.unit == 'ml' ? l.amountMl(n) : l.amountGrams(n);
+  }
+
+  void _showOthers(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (c) => SafeArea(
+        child: ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(16, 0, 16, 16), children: [
+          Text(l.otherMedicines, style: Theme.of(c).textTheme.headlineSmall),
+          const SizedBox(height: 8),
+          SegmentedGroup(children: [
+            for (final p in products)
+              SegmentRow(
+                icon: Symbols.medication_rounded,
+                title: p.brands.isEmpty ? p.active : p.brands.join(' / '),
+                overline: '${_amount(l, p)} · ${l.perAcre}',
+                trailing: const Icon(Symbols.storefront_rounded),
+                onTap: () {
+                  Navigator.pop(c);
+                  onDealer(p);
+                },
+              ),
+          ]),
+        ]),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final t = Theme.of(context).textTheme;
+    final p = products.first;
+    final brand = p.brands.isEmpty ? p.active : p.brands.first;
+    final brandUr = p.brandsUr.isEmpty ? '' : p.brandsUr.first;
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(color: Fasal.surfaceContainer, borderRadius: BorderRadius.circular(28)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        SectionTitle(icon: Symbols.medication_rounded, text: l.whichMedicine),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: Text(brand,
+              textDirection: TextDirection.ltr,
+              style: numStyle(context, size: 30, weight: FontWeight.w700, color: Fasal.onSurface)),
+        ),
+        Text(
+          [if (Fasal.isUrdu(context) && brandUr.isNotEmpty) brandUr, l.orSameIngredient].join(' · '),
+          style: t.bodyMedium!.copyWith(color: Fasal.onSurfaceVariant),
+        ),
+        const SizedBox(height: 10),
+        IntrinsicHeight(
+          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Expanded(
+              child: _DoseTile(
+                icon: Symbols.backpack_rounded,
+                label: l.perTank,
+                value: Text(l.perTankPending, style: t.titleMedium!.copyWith(color: Fasal.onTertiaryContainer)),
+                background: Fasal.tertiaryContainer,
+                foreground: Fasal.onTertiaryContainer,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: _DoseTile(
+                icon: Symbols.landscape_rounded,
+                label: l.perAcre,
+                value: Text(_amount(l, p), style: t.headlineSmall),
+                background: Fasal.surface,
+                foreground: Fasal.onSurfaceVariant,
+              ),
+            ),
+          ]),
+        ),
+        const SizedBox(height: 6),
+        IconLine(
+          icon: Symbols.schedule_rounded,
+          color: Fasal.tertiary,
+          text: p.phiDays != null ? l.phiDays(p.phiDays!) : l.phiReadLabel,
+        ),
+        const SizedBox(height: 8),
+        Row(children: [
+          Expanded(
+            child: FilledButton.tonalIcon(
+              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
+              onPressed: () => onDealer(p),
+              icon: const Icon(Symbols.storefront_rounded),
+              label: Text(l.showDealer),
+            ),
+          ),
+          if (products.length > 1) ...[
+            const SizedBox(width: 8),
+            IconButton.outlined(
+              tooltip: l.otherMedicines,
+              style: IconButton.styleFrom(
+                  minimumSize: const Size(56, 56), side: const BorderSide(color: Fasal.outlineVariant)),
+              onPressed: () => _showOthers(context),
+              icon: const Icon(Symbols.more_horiz_rounded),
+            ),
+          ],
+        ]),
+      ]),
+    );
+  }
+}
+
+class _DoseTile extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final Widget value;
+  final Color background;
+  final Color foreground;
+  const _DoseTile(
+      {required this.icon, required this.label, required this.value, required this.background, required this.foreground});
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.fromLTRB(14, 8, 14, 10),
+        decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(22)),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            Icon(icon, size: 20, color: foreground),
+            const SizedBox(width: 6),
+            Flexible(child: Text(label, style: Theme.of(context).textTheme.bodyMedium!.copyWith(color: foreground))),
+          ]),
+          value,
+        ]),
+      );
+}
+
+/// Cobb score, confidence, coordinates and sources, collapsed: for extension
+/// officers, out of the farmer's way (UX audit 5.2).
+class _ExpertDetails extends StatelessWidget {
+  final ScanRecord record;
+  final RustAdvice advice;
+  final Map<String, String> sources;
+  const _ExpertDetails({required this.record, required this.advice, required this.sources});
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final small = numStyle(context, size: 13.5, weight: FontWeight.w400, color: Fasal.onSurfaceVariant);
+    final lines = [
+      if (record.cobbLabel != null) 'Cobb ${record.cobbLabel}',
+      if (!record.dummyModel) '${(record.confidence * 100).round()}% confidence',
+      '${(record.rustPercent ?? 0).toStringAsFixed(1)}% rust patches',
+      if (record.hasLocation) '${record.lat!.toStringAsFixed(4)}, ${record.lon!.toStringAsFixed(4)}',
+      'Rule: ${advice.rule.id}',
+    ];
+    return Theme(
+      data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+      child: Material(
+        color: Fasal.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(20),
+        clipBehavior: Clip.antiAlias,
+        child: ExpansionTile(
+          leading: const Icon(Symbols.science_rounded),
+          title: Text(l.expertDetails, style: Theme.of(context).textTheme.bodyLarge),
+          childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+          expandedCrossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Directionality(
+              textDirection: TextDirection.ltr,
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(lines.join(' · '), style: small),
+                const SizedBox(height: 6),
+                for (final id in advice.sourceIds) Text('• ${sources[id] ?? id} [$id]', style: small),
+              ]),
+            ),
+          ],
+        ),
       ),
     );
   }

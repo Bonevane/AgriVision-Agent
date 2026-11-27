@@ -9,6 +9,8 @@ import 'package:wheat_agent_mobile/logs/farm_log.dart';
 import 'package:wheat_agent_mobile/rules/rust_rules.dart';
 import 'package:wheat_agent_mobile/scan/scan_record.dart';
 import 'package:wheat_agent_mobile/screens/diary_tab.dart';
+import 'package:wheat_agent_mobile/screens/farmer/crop_stage_screen.dart';
+import 'package:wheat_agent_mobile/screens/farmer/dealer_screen.dart';
 import 'package:wheat_agent_mobile/screens/scan_result_screen.dart';
 
 import 'l10n_helper.dart';
@@ -94,12 +96,12 @@ void main() {
 
     expect(Directionality.of(tester.element(find.byType(ScanResultScreen))), TextDirection.rtl);
     expect(find.text('گندم کی پیلی کنگی'), findsOneWidget);
-    expect(find.text('سکین کا نتیجہ'), findsOneWidget);
-    expect(find.text('درمیانی'), findsOneWidget); // MODERATE
     await tester.scrollUntilVisible(find.text('سپرے کریں'), 300);
     expect(find.textContaining('متاثرہ حصے پر سپرے کریں'), findsOneWidget);
-    expect(find.textContaining('200 ملی لیٹر فی ایکڑ'), findsWidgets);
-    expect(find.textContaining('Spray'), findsNothing);
+    expect(find.text('درمیانی', skipOffstage: false), findsOneWidget); // severity scale step
+    expect(find.text('65 گرام', skipOffstage: false), findsOneWidget); // per acre
+    expect(find.text('معلوم نہیں', skipOffstage: false), findsWidgets); // stage / variety not set
+    expect(find.textContaining('Spray', skipOffstage: false), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -117,4 +119,18 @@ void main() {
     expect(find.text('میں نے پانی لگایا'), findsOneWidget);
     expect(find.text('میں نے کھاد ڈالی'), findsOneWidget);
   });
+
+  for (final (name, screen) in [
+    ('crop stage', CropStageScreen(initialStage: 'jointing', initialVariety: 'akbar_2019', rules: rules)),
+    ('dealer', DealerScreen(product: rules.products.first, initialAcres: 120)),
+  ]) {
+    testWidgets('$name screen in Urdu fits a 360 dp phone', (tester) async {
+      tester.view.physicalSize = const Size(720, 1280);
+      tester.view.devicePixelRatio = 2;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(localizedApp(screen, locale: urdu));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    });
+  }
 }

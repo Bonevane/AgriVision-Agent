@@ -157,6 +157,11 @@ class FungicideOption {
   final Set<String> frac;
   final String dose;
   final String doseUr;
+
+  /// Per-acre amount in [unit] ('g' or 'ml'), for the dealer screen's total.
+  final num amount;
+  final String unit;
+  final List<String> brandsUr;
   final String? doseNote;
   final String? doseNoteUr;
 
@@ -171,6 +176,9 @@ class FungicideOption {
     required this.frac,
     required this.dose,
     this.doseUr = '',
+    required this.amount,
+    required this.unit,
+    this.brandsUr = const [],
     this.doseNote,
     this.doseNoteUr,
     this.phiDays,
@@ -184,6 +192,9 @@ class FungicideOption {
         frac: (j['frac'] as List).cast<String>().toSet(),
         dose: j['dose'] as String,
         doseUr: j['dose_ur'] as String? ?? '',
+        amount: j['amount'] as num,
+        unit: j['unit'] as String,
+        brandsUr: (j['brands_ur'] as List?)?.cast<String>() ?? const [],
         doseNote: j['dose_note'] as String?,
         doseNoteUr: j['dose_note_ur'] as String?,
         phiDays: j['phi_days'] as int?,
@@ -212,6 +223,25 @@ class RustAdvice {
         for (final n in notes) ...n.sources,
         for (final p in products) ...p.sources,
       }.toList();
+}
+
+/// A named Pakistani variety and its standing yellow-rust rating, so farmers
+/// pick the name they know instead of a resistance level (UX audit 6.4).
+class WheatVariety {
+  final String id;
+  final String en;
+  final String ur;
+  final VarietyResistance resistance;
+  final List<String> sources;
+  const WheatVariety({required this.id, required this.en, required this.ur, required this.resistance, required this.sources});
+
+  factory WheatVariety.fromJson(Map<String, dynamic> j) => WheatVariety(
+        id: j['id'] as String,
+        en: j['en'] as String,
+        ur: j['ur'] as String,
+        resistance: VarietyResistance.values.byName(j['resistance'] as String),
+        sources: (j['sources'] as List).cast<String>(),
+      );
 }
 
 class RustWeatherThresholds {
@@ -245,11 +275,12 @@ class RustRules {
   final List<RustRule> rules;
   final Map<String, RustNote> notes;
   final List<FungicideOption> products;
+  final List<WheatVariety> varieties;
   final Map<String, String> sources;
   final RustWeatherThresholds weather;
   final String reviewedBy;
 
-  RustRules._(this.rules, this.notes, this.products, this.sources, this.weather, this.reviewedBy) {
+  RustRules._(this.rules, this.notes, this.products, this.varieties, this.sources, this.weather, this.reviewedBy) {
     if (rules.isEmpty) throw const FormatException('No rules');
     if (rules.last._when.matches(const RustContext(severity: 0)) == false) {
       // The last rule must be a catch-all so every context gets an answer.
@@ -259,6 +290,7 @@ class RustRules {
       for (final r in rules) ...r.sources,
       for (final n in notes.values) ...n.sources,
       for (final p in products) ...p.sources,
+      for (final v in varieties) ...v.sources,
     };
     final missing = cited.where((s) => !sources.containsKey(s));
     if (missing.isNotEmpty) throw FormatException('Sources cited but not listed: ${missing.join(', ')}');
@@ -275,11 +307,23 @@ class RustRules {
       (j['rules'] as List).map((e) => RustRule.fromJson(e as Map<String, dynamic>)).toList(),
       notes,
       (j['products'] as List).map((e) => FungicideOption.fromJson(e as Map<String, dynamic>)).toList(),
+      ((j['varieties'] as List?) ?? const []).map((e) => WheatVariety.fromJson(e as Map<String, dynamic>)).toList(),
       (j['sources'] as Map<String, dynamic>).cast<String, String>(),
       RustWeatherThresholds.fromJson(j['weather'] as Map<String, dynamic>),
       j['reviewed_by'] as String? ?? '',
     );
   }
+
+  WheatVariety? variety(String key) => varieties.where((v) => v.id == key).firstOrNull;
+
+  /// What the farmer picked (a variety id, or a resistance level for "another"
+  /// or "don't know") as a resistance level for the rules.
+  VarietyResistance resistanceFor(String key) =>
+      variety(key)?.resistance ??
+      VarietyResistance.values.where((v) => v.name == key).firstOrNull ??
+      VarietyResistance.unknown;
+
+  FungicideOption? product(String? id) => products.where((p) => p.id == id).firstOrNull;
 
   RustAdvice advise(RustContext c) {
     final rule = rules.firstWhere((r) => r.matches(c));

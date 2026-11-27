@@ -697,6 +697,354 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save'**
   String get save;
+
+  /// No description provided for @rustLegend.
+  ///
+  /// In en, this message translates to:
+  /// **'Red = rust'**
+  String get rustLegend;
+
+  /// No description provided for @holdForOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold: original'**
+  String get holdForOriginal;
+
+  /// No description provided for @howMuchRust.
+  ///
+  /// In en, this message translates to:
+  /// **'How much rust?'**
+  String get howMuchRust;
+
+  /// No description provided for @scaleClean.
+  ///
+  /// In en, this message translates to:
+  /// **'Clean'**
+  String get scaleClean;
+
+  /// No description provided for @scaleLittle.
+  ///
+  /// In en, this message translates to:
+  /// **'A little'**
+  String get scaleLittle;
+
+  /// No description provided for @scaleMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get scaleMedium;
+
+  /// No description provided for @scaleMuch.
+  ///
+  /// In en, this message translates to:
+  /// **'A lot'**
+  String get scaleMuch;
+
+  /// No description provided for @scaleSevere.
+  ///
+  /// In en, this message translates to:
+  /// **'Severe'**
+  String get scaleSevere;
+
+  /// No description provided for @fractionTiny.
+  ///
+  /// In en, this message translates to:
+  /// **'a tiny part'**
+  String get fractionTiny;
+
+  /// No description provided for @fractionTenth.
+  ///
+  /// In en, this message translates to:
+  /// **'about a tenth'**
+  String get fractionTenth;
+
+  /// No description provided for @fractionFifth.
+  ///
+  /// In en, this message translates to:
+  /// **'about a fifth'**
+  String get fractionFifth;
+
+  /// No description provided for @fractionThird.
+  ///
+  /// In en, this message translates to:
+  /// **'about a third'**
+  String get fractionThird;
+
+  /// No description provided for @fractionHalf.
+  ///
+  /// In en, this message translates to:
+  /// **'about half'**
+  String get fractionHalf;
+
+  /// No description provided for @fractionMost.
+  ///
+  /// In en, this message translates to:
+  /// **'most'**
+  String get fractionMost;
+
+  /// No description provided for @rustShareSentence.
+  ///
+  /// In en, this message translates to:
+  /// **'{fraction} of the leaf has rust'**
+  String rustShareSentence(String fraction);
+
+  /// No description provided for @chipDampNights.
+  ///
+  /// In en, this message translates to:
+  /// **'Cool, damp nights'**
+  String get chipDampNights;
+
+  /// No description provided for @chipHotDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Hot days'**
+  String get chipHotDays;
+
+  /// No description provided for @chipDryWeather.
+  ///
+  /// In en, this message translates to:
+  /// **'No rust weather'**
+  String get chipDryWeather;
+
+  /// No description provided for @chipNoSprayYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No spray yet'**
+  String get chipNoSprayYet;
+
+  /// No description provided for @chipSprayedAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'Sprayed {when}'**
+  String chipSprayedAgo(String when);
+
+  /// No description provided for @varietyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Wheat variety'**
+  String get varietyLabel;
+
+  /// No description provided for @tellUs.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us'**
+  String get tellUs;
+
+  /// No description provided for @change.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get change;
+
+  /// No description provided for @otherVariety.
+  ///
+  /// In en, this message translates to:
+  /// **'Another'**
+  String get otherVariety;
+
+  /// No description provided for @whichMedicine.
+  ///
+  /// In en, this message translates to:
+  /// **'Which medicine?'**
+  String get whichMedicine;
+
+  /// No description provided for @orSameIngredient.
+  ///
+  /// In en, this message translates to:
+  /// **'or any with the same ingredient'**
+  String get orSameIngredient;
+
+  /// No description provided for @perTank.
+  ///
+  /// In en, this message translates to:
+  /// **'One tank (16 L)'**
+  String get perTank;
+
+  /// No description provided for @perTankPending.
+  ///
+  /// In en, this message translates to:
+  /// **'[expert to confirm]'**
+  String get perTankPending;
+
+  /// No description provided for @perAcre.
+  ///
+  /// In en, this message translates to:
+  /// **'One acre'**
+  String get perAcre;
+
+  /// No description provided for @amountGrams.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} g'**
+  String amountGrams(String amount);
+
+  /// No description provided for @amountMl.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} ml'**
+  String amountMl(String amount);
+
+  /// No description provided for @showDealer.
+  ///
+  /// In en, this message translates to:
+  /// **'Show to the dealer'**
+  String get showDealer;
+
+  /// No description provided for @otherMedicines.
+  ///
+  /// In en, this message translates to:
+  /// **'Other medicines'**
+  String get otherMedicines;
+
+  /// No description provided for @askAboutThis.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask about this'**
+  String get askAboutThis;
+
+  /// No description provided for @expertDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Details for experts'**
+  String get expertDetails;
+
+  /// No description provided for @listen.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen'**
+  String get listen;
+
+  /// No description provided for @stageQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Does your crop look like this?'**
+  String get stageQuestion;
+
+  /// No description provided for @stageShortTillering.
+  ///
+  /// In en, this message translates to:
+  /// **'Tillering'**
+  String get stageShortTillering;
+
+  /// No description provided for @stageShortJointing.
+  ///
+  /// In en, this message translates to:
+  /// **'Stem growing'**
+  String get stageShortJointing;
+
+  /// No description provided for @stageShortFlagLeaf.
+  ///
+  /// In en, this message translates to:
+  /// **'Flag leaf'**
+  String get stageShortFlagLeaf;
+
+  /// No description provided for @stageShortHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Ears out'**
+  String get stageShortHeading;
+
+  /// No description provided for @stageShortGrainFill.
+  ///
+  /// In en, this message translates to:
+  /// **'Grain filling'**
+  String get stageShortGrainFill;
+
+  /// No description provided for @stageShortRipening.
+  ///
+  /// In en, this message translates to:
+  /// **'Ripening'**
+  String get stageShortRipening;
+
+  /// No description provided for @iNeedThis.
+  ///
+  /// In en, this message translates to:
+  /// **'I need this medicine'**
+  String get iNeedThis;
+
+  /// No description provided for @yourArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Your area'**
+  String get yourArea;
+
+  /// No description provided for @acres.
+  ///
+  /// In en, this message translates to:
+  /// **'acres'**
+  String get acres;
+
+  /// No description provided for @totalAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get totalAmount;
+
+  /// No description provided for @dealerNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the amount against the packet. This screen is large so it reads in sunlight.'**
+  String get dealerNote;
+
+  /// No description provided for @increase.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get increase;
+
+  /// No description provided for @decrease.
+  ///
+  /// In en, this message translates to:
+  /// **'Less'**
+  String get decrease;
+
+  /// No description provided for @close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get close;
+
+  /// No description provided for @back.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get back;
+
+  /// No description provided for @askExpertTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask an expert'**
+  String get askExpertTitle;
+
+  /// No description provided for @askExpertBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The full advice for this problem isn\'t in the app yet. Talk to your agriculture officer before spraying.'**
+  String get askExpertBody;
+
+  /// No description provided for @askAdvisorRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the app\'s advisor'**
+  String get askAdvisorRow;
+
+  /// No description provided for @speakQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask by speaking'**
+  String get speakQuestion;
+
+  /// No description provided for @wrongRetake.
+  ///
+  /// In en, this message translates to:
+  /// **'Looks wrong? Take another photo'**
+  String get wrongRetake;
+
+  /// No description provided for @appIsSure.
+  ///
+  /// In en, this message translates to:
+  /// **'The app is {percent} sure'**
+  String appIsSure(String percent);
 }
 
 class _AppLocalizationsDelegate

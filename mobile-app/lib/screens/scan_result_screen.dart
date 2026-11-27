@@ -1,23 +1,32 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
+import '../app/locale_controller.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/labels.dart';
-import '../app/locale_controller.dart';
 import '../logs/farm_log.dart';
 import '../rules/rust_rules.dart';
 import '../scan/scan_record.dart';
+import '../ui/fasal_theme.dart';
+import '../ui/fasal_widgets.dart';
 import 'rust_advice_card.dart';
 
-/// One scan's result: photo (with the rust mask for stripe rust), what it is,
-/// how bad, and the advice. Opened right after a scan and from history.
+/// One scan's result: the photo (rust in red; hold to see the original), what
+/// it is, and what to do. Opened right after a scan and from history.
 class ScanResultScreen extends StatefulWidget {
   final ScanRecord record;
   final Future<void> Function()? onDelete;
   final RustRules? rules;
   final void Function(String cropStage, String variety)? onContextChanged;
   final FarmLogStore? logs;
+
+  /// Opens the Advisor; null hides the "ask" actions.
+  final VoidCallback? onAsk;
+
+  /// Back to the camera; null hides "take another photo".
+  final VoidCallback? onRetake;
 
   const ScanResultScreen({
     super.key,
@@ -26,6 +35,8 @@ class ScanResultScreen extends StatefulWidget {
     this.rules,
     this.onContextChanged,
     this.logs,
+    this.onAsk,
+    this.onRetake,
   });
 
   @override
@@ -33,7 +44,7 @@ class ScanResultScreen extends StatefulWidget {
 }
 
 class _ScanResultScreenState extends State<ScanResultScreen> {
-  bool _showMask = true;
+  bool _original = false;
 
   ScanRecord get r => widget.record;
 
@@ -42,6 +53,7 @@ class _ScanResultScreenState extends State<ScanResultScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
+        icon: const Icon(Symbols.delete_rounded),
         title: Text(l.deleteScanTitle),
         content: Text(l.deleteScanBody),
         actions: [
@@ -57,69 +69,170 @@ class _ScanResultScreenState extends State<ScanResultScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final t = Theme.of(context).textTheme;
     final l = AppLocalizations.of(context);
-    final imagePath = _showMask && r.overlayPath != null ? r.overlayPath! : r.photoPath;
     return Scaffold(
       appBar: AppBar(
-        title: Text(l.scanResultTitle),
+        title: Text(formatDateTime(context, r.createdAt),
+            style: t.bodyLarge!.copyWith(color: Fasal.onSurfaceVariant)),
         actions: [
           if (widget.onDelete != null)
-            IconButton(icon: const Icon(Icons.delete_outline), tooltip: l.delete, onPressed: _confirmDelete),
+            IconButton(icon: const Icon(Symbols.delete_rounded), tooltip: l.delete, onPressed: _confirmDelete),
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
         children: [
-          if (r.dummyModel)
-            _Banner(icon: Icons.science_outlined, text: l.dummyModelBanner),
-          AspectRatio(
-            aspectRatio: 4 / 3,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: Container(
-                color: Colors.black,
-                child: Image.file(File(imagePath), fit: BoxFit.contain,
-                    errorBuilder: (_, _, _) => const Center(child: Icon(Icons.broken_image, color: Colors.white54))),
-              ),
-            ),
+          _Photo(record: r, original: _original, onHold: (v) => setState(() => _original = v)),
+          const SizedBox(height: 6),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Text(scanHeadline(context, r), style: t.headlineLarge),
           ),
-          if (r.overlayPath != null)
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(l.showRustInRed),
-              value: _showMask,
-              onChanged: (v) => setState(() => _showMask = v),
+          if (r.dummyModel)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
+              child: IconLine(icon: Symbols.science_rounded, color: Fasal.tertiary, text: l.dummyModelBanner),
             ),
-          const SizedBox(height: 12),
-          Text(scanHeadline(context, r), style: theme.textTheme.headlineSmall),
-          const SizedBox(height: 4),
-          Text(_subline(context), style: theme.textTheme.bodySmall),
-          const SizedBox(height: 16),
-          if (r.kind == ScanKind.rust) _RustCard(record: r),
-          if (r.kind == ScanKind.rust && widget.rules != null) ...[
-            const SizedBox(height: 8),
+          const SizedBox(height: 6),
+          if (r.kind == ScanKind.rust && widget.rules != null)
             RustAdviceCard(
               record: r,
               rules: widget.rules!,
               onContextChanged: widget.onContextChanged,
               logs: widget.logs,
+              onAsk: widget.onAsk,
             ),
-          ],
-          if (r.kind == ScanKind.other) _AdviceCard(record: r),
+          if (r.kind == ScanKind.other) _OtherBody(record: r, onAsk: widget.onAsk, onRetake: widget.onRetake),
         ],
       ),
     );
   }
+}
 
-  String _subline(BuildContext context) {
+/// The photo with the rust overlay; press and hold to see the original.
+class _Photo extends StatelessWidget {
+  final ScanRecord record;
+  final bool original;
+  final ValueChanged<bool> onHold;
+  const _Photo({required this.record, required this.original, required this.onHold});
+
+  @override
+  Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final parts = <String>[
-      formatDateTime(context, r.createdAt),
-      if (!r.dummyModel) l.percentSure((r.confidence * 100).round()),
-      if (r.hasLocation) '${r.lat!.toStringAsFixed(4)}, ${r.lon!.toStringAsFixed(4)}',
-    ];
-    return parts.join('  ·  ');
+    final hasMask = record.overlayPath != null;
+    final path = hasMask && !original ? record.overlayPath! : record.photoPath;
+    Widget chip(Widget lead, String text) => Container(
+          constraints: const BoxConstraints(minHeight: 36),
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          decoration: BoxDecoration(color: const Color(0xB8111410), borderRadius: BorderRadius.circular(18)),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            lead,
+            const SizedBox(width: 6),
+            Text(text, style: Theme.of(context).textTheme.bodyMedium!.copyWith(color: Colors.white, height: 1.7)),
+          ]),
+        );
+    return GestureDetector(
+      onLongPressStart: hasMask ? (_) => onHold(true) : null,
+      onLongPressEnd: hasMask ? (_) => onHold(false) : null,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(32),
+        child: AspectRatio(
+          aspectRatio: 16 / 10,
+          child: Stack(fit: StackFit.expand, children: [
+            ColoredBox(
+              color: Fasal.onSurface,
+              child: Image.file(
+                File(path),
+                fit: BoxFit.cover,
+                gaplessPlayback: true,
+                errorBuilder: (_, _, _) =>
+                    const Center(child: Icon(Symbols.broken_image_rounded, size: 40, color: Fasal.outline)),
+              ),
+            ),
+            if (hasMask)
+              PositionedDirectional(
+                bottom: 12,
+                start: 12,
+                child: chip(
+                  Container(width: 12, height: 12, decoration: const BoxDecoration(color: Color(0xFFE53935), shape: BoxShape.circle)),
+                  l.rustLegend,
+                ),
+              ),
+            if (hasMask)
+              PositionedDirectional(
+                bottom: 12,
+                end: 12,
+                child: chip(const Icon(Symbols.touch_app_rounded, size: 18, color: Colors.white), l.holdForOriginal),
+              ),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// Another crop or disease: its advice if written, otherwise ask an expert —
+/// never a dead end (UX audit 8.1).
+class _OtherBody extends StatelessWidget {
+  final ScanRecord record;
+  final VoidCallback? onAsk;
+  final VoidCallback? onRetake;
+  const _OtherBody({required this.record, this.onAsk, this.onRetake});
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final t = Theme.of(context).textTheme;
+    final advice = pick(context, record.adviceEn, record.adviceUr);
+    final written = advice.isNotEmpty;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      if (!record.dummyModel)
+        Padding(
+          padding: const EdgeInsetsDirectional.only(start: 4, bottom: 10),
+          child: Row(children: [
+            const Icon(Symbols.verified_rounded, size: 20),
+            const SizedBox(width: 6),
+            Text(l.appIsSure('${(record.confidence * 100).round()}%'),
+                style: t.bodyMedium!.copyWith(color: Fasal.onSurfaceVariant)),
+          ]),
+        ),
+      Container(
+        padding: const EdgeInsets.fromLTRB(18, 12, 18, 16),
+        decoration: BoxDecoration(
+          color: written ? Fasal.primaryContainer : Fasal.tertiaryContainer,
+          borderRadius: BorderRadius.circular(32),
+        ),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            Icon(written ? Symbols.eco_rounded : Symbols.support_agent_rounded,
+                size: 36, fill: 1, color: written ? Fasal.primary : Fasal.tertiary),
+            const SizedBox(width: 10),
+            Expanded(child: Text(written ? l.whatToDo : l.askExpertTitle, style: t.headlineSmall)),
+          ]),
+          Text(written ? advice : l.askExpertBody, style: t.bodyLarge),
+        ]),
+      ),
+      const SizedBox(height: 14),
+      if (onAsk != null)
+        SegmentedGroup(children: [
+          SegmentRow(
+            icon: Symbols.mic_rounded,
+            title: l.askAdvisorRow,
+            overline: l.speakQuestion,
+            trailing: const ForwardChevron(),
+            onTap: onAsk,
+          ),
+        ]),
+      if (onRetake != null) ...[
+        const SizedBox(height: 14),
+        OutlinedButton.icon(
+          onPressed: onRetake,
+          icon: const Icon(Symbols.photo_camera_rounded),
+          label: Text(l.wrongRetake),
+        ),
+      ],
+    ]);
   }
 }
 
@@ -130,109 +243,10 @@ String scanHeadline(BuildContext context, ScanRecord r) {
   return pick(context, r.labelEn, r.labelUr);
 }
 
-class _RustCard extends StatelessWidget {
-  final ScanRecord record;
-  const _RustCard({required this.record});
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final pct = record.rustPercent ?? 0;
-    final color = severityColor(record.severityLevel);
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(child: _Stat(label: l.leafAreaWithRust, value: '${pct.toStringAsFixed(1)}%')),
-                Expanded(child: _Stat(label: l.severity, value: l.severityLevel(record.severityLevel), color: color)),
-                Expanded(child: _Stat(label: l.cobbScore, value: record.cobbLabel ?? '-')),
-              ],
-            ),
-            const SizedBox(height: 12),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(4),
-              child: LinearProgressIndicator(value: (pct / 100).clamp(0, 1), minHeight: 8, color: color),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _AdviceCard extends StatelessWidget {
-  final ScanRecord record;
-  const _AdviceCard({required this.record});
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final advice = pick(context, record.adviceEn, record.adviceUr);
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(l.whatToDo, style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(height: 4),
-            Text(advice.isNotEmpty ? advice : l.noAdviceYet),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _Stat extends StatelessWidget {
-  final String label;
-  final String value;
-  final Color? color;
-  const _Stat({required this.label, required this.value, this.color});
-
-  @override
-  Widget build(BuildContext context) {
-    final t = Theme.of(context).textTheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(value, style: t.titleLarge?.copyWith(color: color, fontWeight: FontWeight.w600)),
-        Text(label, style: t.bodySmall),
-      ],
-    );
-  }
-}
-
-class _Banner extends StatelessWidget {
-  final IconData icon;
-  final String text;
-  const _Banner({required this.icon, required this.text});
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: cs.tertiaryContainer, borderRadius: BorderRadius.circular(8)),
-      child: Row(children: [
-        Icon(icon, color: cs.onTertiaryContainer),
-        const SizedBox(width: 8),
-        Expanded(child: Text(text, style: TextStyle(color: cs.onTertiaryContainer))),
-      ]),
-    );
-  }
-}
-
+/// Verdict-style colour for a Cobb severity level (always shown with an icon or word).
 Color severityColor(String? level) => switch (level) {
-      'HEALTHY' => Colors.green.shade700,
-      'TRACE' || 'VERY LOW' => Colors.lightGreen.shade800,
-      'LOW' => Colors.amber.shade800,
-      'MODERATE' => Colors.orange.shade800,
-      'HIGH' || 'VERY HIGH' || 'SEVERE' => Colors.red.shade700,
-      _ => Colors.grey,
+      'HEALTHY' || 'TRACE' || 'VERY LOW' => Fasal.primary,
+      'LOW' || 'MODERATE' => Fasal.tertiary,
+      'HIGH' || 'VERY HIGH' || 'SEVERE' => Fasal.error,
+      _ => Fasal.outline,
     };

@@ -346,4 +346,190 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get save => 'Save';
+
+  @override
+  String get rustLegend => 'Red = rust';
+
+  @override
+  String get holdForOriginal => 'Hold: original';
+
+  @override
+  String get howMuchRust => 'How much rust?';
+
+  @override
+  String get scaleClean => 'Clean';
+
+  @override
+  String get scaleLittle => 'A little';
+
+  @override
+  String get scaleMedium => 'Medium';
+
+  @override
+  String get scaleMuch => 'A lot';
+
+  @override
+  String get scaleSevere => 'Severe';
+
+  @override
+  String get fractionTiny => 'a tiny part';
+
+  @override
+  String get fractionTenth => 'about a tenth';
+
+  @override
+  String get fractionFifth => 'about a fifth';
+
+  @override
+  String get fractionThird => 'about a third';
+
+  @override
+  String get fractionHalf => 'about half';
+
+  @override
+  String get fractionMost => 'most';
+
+  @override
+  String rustShareSentence(String fraction) {
+    return '$fraction of the leaf has rust';
+  }
+
+  @override
+  String get chipDampNights => 'Cool, damp nights';
+
+  @override
+  String get chipHotDays => 'Hot days';
+
+  @override
+  String get chipDryWeather => 'No rust weather';
+
+  @override
+  String get chipNoSprayYet => 'No spray yet';
+
+  @override
+  String chipSprayedAgo(String when) {
+    return 'Sprayed $when';
+  }
+
+  @override
+  String get varietyLabel => 'Wheat variety';
+
+  @override
+  String get tellUs => 'Tell us';
+
+  @override
+  String get change => 'Change';
+
+  @override
+  String get otherVariety => 'Another';
+
+  @override
+  String get whichMedicine => 'Which medicine?';
+
+  @override
+  String get orSameIngredient => 'or any with the same ingredient';
+
+  @override
+  String get perTank => 'One tank (16 L)';
+
+  @override
+  String get perTankPending => '[expert to confirm]';
+
+  @override
+  String get perAcre => 'One acre';
+
+  @override
+  String amountGrams(String amount) {
+    return '$amount g';
+  }
+
+  @override
+  String amountMl(String amount) {
+    return '$amount ml';
+  }
+
+  @override
+  String get showDealer => 'Show to the dealer';
+
+  @override
+  String get otherMedicines => 'Other medicines';
+
+  @override
+  String get askAboutThis => 'Ask about this';
+
+  @override
+  String get expertDetails => 'Details for experts';
+
+  @override
+  String get listen => 'Listen';
+
+  @override
+  String get stageQuestion => 'Does your crop look like this?';
+
+  @override
+  String get stageShortTillering => 'Tillering';
+
+  @override
+  String get stageShortJointing => 'Stem growing';
+
+  @override
+  String get stageShortFlagLeaf => 'Flag leaf';
+
+  @override
+  String get stageShortHeading => 'Ears out';
+
+  @override
+  String get stageShortGrainFill => 'Grain filling';
+
+  @override
+  String get stageShortRipening => 'Ripening';
+
+  @override
+  String get iNeedThis => 'I need this medicine';
+
+  @override
+  String get yourArea => 'Your area';
+
+  @override
+  String get acres => 'acres';
+
+  @override
+  String get totalAmount => 'Total';
+
+  @override
+  String get dealerNote =>
+      'Check the amount against the packet. This screen is large so it reads in sunlight.';
+
+  @override
+  String get increase => 'More';
+
+  @override
+  String get decrease => 'Less';
+
+  @override
+  String get close => 'Close';
+
+  @override
+  String get back => 'Back';
+
+  @override
+  String get askExpertTitle => 'Ask an expert';
+
+  @override
+  String get askExpertBody =>
+      'The full advice for this problem isn\'t in the app yet. Talk to your agriculture officer before spraying.';
+
+  @override
+  String get askAdvisorRow => 'Ask the app\'s advisor';
+
+  @override
+  String get speakQuestion => 'Ask by speaking';
+
+  @override
+  String get wrongRetake => 'Looks wrong? Take another photo';
+
+  @override
+  String appIsSure(String percent) {
+    return 'The app is $percent sure';
+  }
 }

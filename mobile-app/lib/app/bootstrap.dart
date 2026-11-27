@@ -7,6 +7,7 @@ import 'package:flutter_gemma_rag_qdrant/flutter_gemma_rag_qdrant.dart';
 import '../screens/farmer_home_screen.dart';
 import '../screens/home_screen.dart';
 import '../l10n/app_localizations.dart';
+import '../ui/fasal_theme.dart';
 import 'flavor.dart';
 import 'locale_controller.dart';
 
@@ -46,7 +47,10 @@ class AgriVisionApp extends StatelessWidget {
       builder: (context, l, _) => MaterialApp(
         title: config.appTitle,
         debugShowCheckedModeBanner: false,
-        theme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: Colors.green)),
+        // Farmer build: the Fasal design system (lib/ui/). Research keeps the plain bench theme.
+        theme: config.flavor == AppFlavor.farmer
+            ? fasalTheme(l)
+            : ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: Colors.green)),
         // Urdu switches the whole app to right-to-left through these delegates.
         locale: l,
         supportedLocales: AppLocalizations.supportedLocales,

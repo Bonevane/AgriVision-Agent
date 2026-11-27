@@ -200,5 +200,98 @@
   "otherDay": "Other day",
   "whichFungicide": "Which fungicide?",
   "otherFungicide": "Another one / don't know",
-  "save": "Save"
+  "save": "Save",
+  "rustLegend": "Red = rust",
+  "holdForOriginal": "Hold: original",
+  "howMuchRust": "How much rust?",
+  "scaleClean": "Clean",
+  "scaleLittle": "A little",
+  "scaleMedium": "Medium",
+  "scaleMuch": "A lot",
+  "scaleSevere": "Severe",
+  "fractionTiny": "a tiny part",
+  "fractionTenth": "about a tenth",
+  "fractionFifth": "about a fifth",
+  "fractionThird": "about a third",
+  "fractionHalf": "about half",
+  "fractionMost": "most",
+  "rustShareSentence": "{fraction} of the leaf has rust",
+  "@rustShareSentence": {
+    "placeholders": {
+      "fraction": {
+        "type": "String"
+      }
+    }
+  },
+  "chipDampNights": "Cool, damp nights",
+  "chipHotDays": "Hot days",
+  "chipDryWeather": "No rust weather",
+  "chipNoSprayYet": "No spray yet",
+  "chipSprayedAgo": "Sprayed {when}",
+  "@chipSprayedAgo": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "varietyLabel": "Wheat variety",
+  "tellUs": "Tell us",
+  "change": "Change",
+  "otherVariety": "Another",
+  "whichMedicine": "Which medicine?",
+  "orSameIngredient": "or any with the same ingredient",
+  "perTank": "One tank (16 L)",
+  "perTankPending": "[expert to confirm]",
+  "perAcre": "One acre",
+  "amountGrams": "{amount} g",
+  "@amountGrams": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "amountMl": "{amount} ml",
+  "@amountMl": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "showDealer": "Show to the dealer",
+  "otherMedicines": "Other medicines",
+  "askAboutThis": "Ask about this",
+  "expertDetails": "Details for experts",
+  "listen": "Listen",
+  "stageQuestion": "Does your crop look like this?",
+  "stageShortTillering": "Tillering",
+  "stageShortJointing": "Stem growing",
+  "stageShortFlagLeaf": "Flag leaf",
+  "stageShortHeading": "Ears out",
+  "stageShortGrainFill": "Grain filling",
+  "stageShortRipening": "Ripening",
+  "iNeedThis": "I need this medicine",
+  "yourArea": "Your area",
+  "acres": "acres",
+  "totalAmount": "Total",
+  "dealerNote": "Check the amount against the packet. This screen is large so it reads in sunlight.",
+  "increase": "More",
+  "decrease": "Less",
+  "close": "Close",
+  "back": "Back",
+  "askExpertTitle": "Ask an expert",
+  "askExpertBody": "The full advice for this problem isn't in the app yet. Talk to your agriculture officer before spraying.",
+  "askAdvisorRow": "Ask the app's advisor",
+  "speakQuestion": "Ask by speaking",
+  "wrongRetake": "Looks wrong? Take another photo",
+  "appIsSure": "The app is {percent} sure",
+  "@appIsSure": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  }
 }
