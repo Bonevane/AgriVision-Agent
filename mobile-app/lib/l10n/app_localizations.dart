@@ -491,7 +491,7 @@ abstract class AppLocalizations {
   /// No description provided for @decisionSpray.
   ///
   /// In en, this message translates to:
-  /// **'Spray recommended'**
+  /// **'Time to spray'**
   String get decisionSpray;
 
   /// No description provided for @weatherLoading.
@@ -1379,7 +1379,7 @@ abstract class AppLocalizations {
   /// No description provided for @advisorDownloadTitle.
   ///
   /// In en, this message translates to:
-  /// **'Download the advisor ({size} GB)?'**
+  /// **'Download the advisor ({size})?'**
   String advisorDownloadTitle(String size);
 
   /// No description provided for @advisorDownloadBody.

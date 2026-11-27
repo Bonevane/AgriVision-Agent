@@ -100,7 +100,7 @@
   "varietyResistant": "Yes, resistant",
   "decisionNoSpray": "No spray needed",
   "decisionMonitor": "Keep watching",
-  "decisionSpray": "Spray recommended",
+  "decisionSpray": "Time to spray",
   "weatherLoading": "Checking the last 3 days of weather...",
   "weatherFavourable": "Weather: the last 3 days had cool, damp hours that let rust spread ({hours} h in a row).",
   "@weatherFavourable": {
@@ -377,7 +377,7 @@
   "locationBody": "The local weather tells whether rust will spread. Your location never leaves the phone.",
   "allowAndStart": "Allow and start",
   "startWithoutLocation": "Start without location",
-  "advisorDownloadTitle": "Download the advisor ({size} GB)?",
+  "advisorDownloadTitle": "Download the advisor ({size})?",
   "@advisorDownloadTitle": {
     "placeholders": {
       "size": {

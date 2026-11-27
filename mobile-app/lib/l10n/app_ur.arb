@@ -214,7 +214,7 @@
   "locationBody": "علاقے کا موسم بتاتا ہے کہ کنگی پھیلے گی یا نہیں۔ مقام فون سے باہر نہیں جاتا۔",
   "allowAndStart": "اجازت دیں اور شروع کریں",
   "startWithoutLocation": "مقام کے بغیر شروع کریں",
-  "advisorDownloadTitle": "مشیر ڈاؤن لوڈ کریں ({size} GB)؟",
+  "advisorDownloadTitle": "مشیر ڈاؤن لوڈ کریں؟ ({size})",
   "advisorDownloadBody": "یہ ایک بار کا ڈاؤن لوڈ ہے، تقریباً 3 گھنٹے کی ویڈیو جتنا ڈیٹا۔ ہو سکے تو وائی فائی استعمال کریں۔ اس کے بعد مشیر انٹرنیٹ کے بغیر چلے گا۔",
   "advisorDownloadConfirm": "ڈاؤن لوڈ کریں",
   "thisWeek": "اس ہفتے",

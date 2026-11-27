@@ -86,7 +86,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Your crop now, about'), findsOneWidget);
     expect(find.text('Tillering (plants spreading)'), findsOneWidget);
-    expect(find.textContaining('Day 13 after sowing'), findsOneWidget);
+    expect(find.textContaining('13 days ago'), findsOneWidget);
 
     await tester.scrollUntilVisible(find.byTooltip('More'), 200);
     await tester.pumpAndSettle();

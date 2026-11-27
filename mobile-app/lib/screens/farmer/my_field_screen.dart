@@ -137,7 +137,7 @@ class _MyFieldScreenState extends State<MyFieldScreen> {
                     children: [
                       for (final (i, label) in [(0, l.sowStart), (1, l.sowMiddle), (2, l.sowEnd)])
                         _Segment(
-                          selected: _part == i && sown != null,
+                          selected: _part == i && sown != null && months.contains(_month),
                           onTap: _month == null || _future(_month!, i)
                               ? null
                               : () => setState(() => _sown = _dateFor(_month!, i)),
@@ -246,7 +246,7 @@ class _StageCard extends StatelessWidget {
                     Text(l.cropNowAbout, style: t.bodyMedium!.copyWith(color: Fasal.onPrimaryContainer)),
                     Text(l.stage(stage), style: t.titleLarge!.copyWith(color: Fasal.onPrimaryContainer)),
                     Text(
-                      '${l.sownOnDate(formatDate(context, sown))} · ${l.fieldDay(days)}',
+                      '${l.sownOnDate(formatDate(context, sown))} · ${l.daysAgo(days)}',
                       style: t.bodyMedium!.copyWith(color: Fasal.onPrimaryContainer),
                     ),
                   ],

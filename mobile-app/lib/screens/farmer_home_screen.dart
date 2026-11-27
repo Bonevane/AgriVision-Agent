@@ -132,15 +132,28 @@ class _FarmerHomeScreenState extends State<FarmerHomeScreen> {
           FarmerAdvisorTab(gemma: _gemma, rag: _rag, agent: _agent),
         ],
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
-        onDestinationSelected: _select,
-        destinations: [
-          NavigationDestination(icon: const Icon(Symbols.photo_camera_rounded), label: l.navScan),
-          NavigationDestination(icon: const Icon(Symbols.event_note_rounded), label: l.navDiary),
-          NavigationDestination(icon: const Icon(Symbols.forum_rounded), label: l.navAdvisor),
-        ],
-      ),
+      bottomNavigationBar: FarmerNavigationBar(index: _index, onSelected: _select),
+    );
+  }
+}
+
+/// Scan, Diary, Advisor. Public so the screenshot harness shows the real bar.
+class FarmerNavigationBar extends StatelessWidget {
+  final int index;
+  final ValueChanged<int> onSelected;
+  const FarmerNavigationBar({super.key, required this.index, required this.onSelected});
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return NavigationBar(
+      selectedIndex: index,
+      onDestinationSelected: onSelected,
+      destinations: [
+        NavigationDestination(icon: const Icon(Symbols.photo_camera_rounded), label: l.navScan),
+        NavigationDestination(icon: const Icon(Symbols.event_note_rounded), label: l.navDiary),
+        NavigationDestination(icon: const Icon(Symbols.forum_rounded), label: l.navAdvisor),
+      ],
     );
   }
 }

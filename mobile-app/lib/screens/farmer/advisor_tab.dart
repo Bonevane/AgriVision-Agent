@@ -77,7 +77,8 @@ class FarmerAdvisorTabState extends State<FarmerAdvisorTab> {
       context: context,
       builder: (c) => AlertDialog(
         icon: const Icon(Symbols.download_rounded),
-        title: Text(l.advisorDownloadTitle(gb)),
+        // Isolate the size so "2.6 GB" stays in one piece inside Urdu.
+        title: Text(l.advisorDownloadTitle('\u2066$gb GB\u2069')),
         content: Text(l.advisorDownloadBody),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: Text(l.cancel)),

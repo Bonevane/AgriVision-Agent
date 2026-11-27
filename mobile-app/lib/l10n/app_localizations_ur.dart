@@ -714,7 +714,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String advisorDownloadTitle(String size) {
-    return 'مشیر ڈاؤن لوڈ کریں ($size GB)؟';
+    return 'مشیر ڈاؤن لوڈ کریں؟ ($size)';
   }
 
   @override

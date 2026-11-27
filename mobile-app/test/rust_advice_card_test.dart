@@ -55,7 +55,7 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    expect(find.text('Spray recommended'), findsOneWidget);
+    expect(find.text('Time to spray'), findsOneWidget);
     expect(find.text('Nativo'), findsOneWidget);
     expect(find.text('65 g'), findsOneWidget); // per acre
     expect(find.textContaining('not yet been checked by an agronomist'), findsOneWidget);

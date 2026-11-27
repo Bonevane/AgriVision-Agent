@@ -218,7 +218,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get decisionMonitor => 'Keep watching';
 
   @override
-  String get decisionSpray => 'Spray recommended';
+  String get decisionSpray => 'Time to spray';
 
   @override
   String get weatherLoading => 'Checking the last 3 days of weather...';
@@ -713,7 +713,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String advisorDownloadTitle(String size) {
-    return 'Download the advisor ($size GB)?';
+    return 'Download the advisor ($size)?';
   }
 
   @override

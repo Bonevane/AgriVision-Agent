@@ -84,7 +84,7 @@ class _AgentTabState extends State<AgentTab> {
       context: context,
       builder: (c) => AlertDialog(
         icon: const Icon(Icons.download_rounded),
-        title: Text(l.advisorDownloadTitle(gb)),
+        title: Text(l.advisorDownloadTitle('$gb GB')),
         content: Text(l.advisorDownloadBody),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: Text(l.cancel)),

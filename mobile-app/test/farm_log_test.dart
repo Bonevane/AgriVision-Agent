@@ -112,7 +112,7 @@ void main() {
 
     testWidgets('"I sprayed" logs the spray and the advice switches to watching', (tester) async {
       await pumpCard(tester);
-      expect(find.text('Spray recommended'), findsOneWidget);
+      expect(find.text('Time to spray'), findsOneWidget);
       expect(find.text('No spray yet'), findsOneWidget);
 
       await tester.ensureVisible(find.text('I sprayed'));
@@ -143,7 +143,7 @@ void main() {
       await tester.runAsync(() => logs().add(
           FarmLog(at: now.subtract(const Duration(days: 20)), activity: FarmActivity.spray, productId: 'propiconazole')));
       await pumpCard(tester);
-      expect(find.text('Spray recommended'), findsOneWidget);
+      expect(find.text('Time to spray'), findsOneWidget);
       expect(find.text('Sprayed 20 days ago'), findsOneWidget);
       expect(find.textContaining('different kind (FRAC group)'), findsOneWidget);
     });

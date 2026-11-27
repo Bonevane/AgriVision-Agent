@@ -143,11 +143,10 @@ class AcreStepper extends StatelessWidget {
     // Outer corners round, inner ones tight.
     return Row(children: [
       _StepButton(
-        icon: Symbols.add_rounded,
-        tooltip: l.increase,
-        filled: true,
+        icon: Symbols.remove_rounded,
+        tooltip: l.decrease,
         start: true,
-        onPressed: value < 500 ? () => onChanged(value + 1) : null,
+        onPressed: value > 1 ? () => onChanged(value - 1) : null,
       ),
       const SizedBox(width: 6),
       Expanded(
@@ -167,10 +166,11 @@ class AcreStepper extends StatelessWidget {
       ),
       const SizedBox(width: 6),
       _StepButton(
-        icon: Symbols.remove_rounded,
-        tooltip: l.decrease,
+        icon: Symbols.add_rounded,
+        tooltip: l.increase,
+        filled: true,
         start: false,
-        onPressed: value > 1 ? () => onChanged(value - 1) : null,
+        onPressed: value < 500 ? () => onChanged(value + 1) : null,
       ),
     ]);
   }

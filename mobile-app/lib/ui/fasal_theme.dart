@@ -125,6 +125,9 @@ TextTheme _textTheme({required bool urdu}) {
   );
 }
 
+/// Digits in Google Sans Flex at [base]'s size, with a normal line height.
+TextStyle numStyleFor(TextStyle base) => base.copyWith(fontFamily: Fasal.latinFont, height: 1.2);
+
 ThemeData fasalTheme(Locale locale) {
   final urdu = locale.languageCode == 'ur';
   final text = _textTheme(urdu: urdu);
@@ -193,6 +196,16 @@ ThemeData fasalTheme(Locale locale) {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
       titleTextStyle: text.headlineSmall,
       contentTextStyle: text.bodyLarge,
+    ),
+    // The calendar packs text into fixed-height cells: Nastaliq's 2.0 line
+    // height overflows them, so the picker uses tighter lines.
+    datePickerTheme: DatePickerThemeData(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+      headerHeadlineStyle: text.headlineMedium!.copyWith(height: urdu ? 1.45 : 1.2),
+      headerHelpStyle: text.titleSmall!.copyWith(height: urdu ? 1.4 : 1.2),
+      weekdayStyle: text.bodyMedium!.copyWith(height: urdu ? 1.3 : 1.2),
+      dayStyle: numStyleFor(text.bodyLarge!),
+      yearStyle: numStyleFor(text.bodyLarge!),
     ),
     bottomSheetTheme: const BottomSheetThemeData(
       backgroundColor: Fasal.surface,
