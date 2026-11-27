@@ -532,4 +532,139 @@ class AppLocalizationsEn extends AppLocalizations {
   String appIsSure(String percent) {
     return 'The app is $percent sure';
   }
+
+  @override
+  String get greeting => 'Assalam o Alaikum';
+
+  @override
+  String get todayTitle => 'Today';
+
+  @override
+  String get todayCheckField => 'Check your field again';
+
+  @override
+  String todayCheckFieldWhy(int days) {
+    return 'It\'s been $days days since your last scan';
+  }
+
+  @override
+  String todayCheckInDays(int days) {
+    return 'Next field check in $days days';
+  }
+
+  @override
+  String get todaySprayProtecting => 'Your spray is protecting the crop';
+
+  @override
+  String todaySprayDaysLeft(int days) {
+    return '$days more days';
+  }
+
+  @override
+  String get todaySprayWornOff => 'Your last spray has worn off';
+
+  @override
+  String get todayDidYouSpray => 'Did you spray?';
+
+  @override
+  String get yesSprayed => 'Yes';
+
+  @override
+  String get notYet => 'Not yet';
+
+  @override
+  String get worksOffline => 'Works without internet';
+
+  @override
+  String get fromGallery => 'From gallery';
+
+  @override
+  String get seeAll => 'All';
+
+  @override
+  String get firstScanHint =>
+      'Take a close photo of one wheat leaf. The app tells you if it has rust and what to do.';
+
+  @override
+  String get verdictChipSpray => 'Spray';
+
+  @override
+  String get verdictChipWatch => 'Watch';
+
+  @override
+  String get verdictChipOk => 'OK';
+
+  @override
+  String get photoGuideTitle => 'Take a good photo like this';
+
+  @override
+  String get photoGuideGood => 'One leaf, close up, filling the picture';
+
+  @override
+  String get photoGuideFar => 'Too far';
+
+  @override
+  String get photoGuideBlurry => 'Blurry';
+
+  @override
+  String get photoGuideDark => 'Too dark';
+
+  @override
+  String get photoGuideDaylight => 'In daylight, not in shade';
+
+  @override
+  String get photoGuideSteady => 'Hold the phone still';
+
+  @override
+  String get openCamera => 'Open the camera';
+
+  @override
+  String get photoTips => 'Photo tips';
+
+  @override
+  String get processingTitle => 'Checking the photo';
+
+  @override
+  String get stepLeafFound => 'Wheat leaf found';
+
+  @override
+  String get stepChecking => 'Looking at the photo';
+
+  @override
+  String get stepMeasuring => 'Measuring the rust';
+
+  @override
+  String get stepAdvice => 'Preparing advice';
+
+  @override
+  String processingHint(int seconds) {
+    return 'No internet needed · about $seconds seconds';
+  }
+
+  @override
+  String get retakeCloserTitle => 'A bit closer';
+
+  @override
+  String get retakeNotLeafBody =>
+      'This doesn\'t look like a crop leaf. Show one leaf, close up.';
+
+  @override
+  String get retakeUnsureBody =>
+      'The app isn\'t sure about this photo. Take it closer, in daylight.';
+
+  @override
+  String get yourPhoto => 'Your photo';
+
+  @override
+  String get likeThis => 'Like this';
+
+  @override
+  String get takeAgain => 'Take the photo again';
+
+  @override
+  String get scanFailedFriendly => 'Something went wrong. Please try again.';
+
+  @override
+  String get modelsFailedFriendly =>
+      'The app couldn\'t start its checker. Close the app and open it again.';
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:flutter/services.dart' show rootBundle;
 
 import '../agent/wheat_agent_service.dart';
@@ -52,6 +53,7 @@ class _FarmerHomeScreenState extends State<FarmerHomeScreen> {
   final _scan = ValueNotifier<ScanService?>(null);
   final _loadError = ValueNotifier<String?>(null);
   final _diaryKey = GlobalKey<DiaryTabState>();
+  final _scanKey = GlobalKey<ScanTabState>();
   int _index = 0;
 
   @override
@@ -96,42 +98,40 @@ class _FarmerHomeScreenState extends State<FarmerHomeScreen> {
     super.dispose();
   }
 
+  void _select(int i) {
+    setState(() => _index = i);
+    // Scans and sprays can be added from other tabs, so reload when shown.
+    if (i == 0) _scanKey.currentState?.refresh();
+    if (i == 1) _diaryKey.currentState?.refresh();
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l.appTitle),
-        actions: [
-          if (widget.locale != null)
-            Tooltip(
-              message: l.switchLanguageTooltip,
-              child: TextButton(
-                onPressed: widget.locale!.toggle,
-                child: Text(l.switchLanguage, style: const TextStyle(fontSize: 16)),
-              ),
-            ),
-        ],
-      ),
+      // Scan and Diary draw their own headers; the Advisor keeps a plain bar.
+      appBar: _index == 2 ? AppBar(title: Text(l.navAdvisor)) : null,
       body: IndexedStack(
         index: _index,
         children: [
-          ScanTab(service: _scan, loadError: _loadError),
-          DiaryTab(key: _diaryKey, service: _scan),
+          ScanTab(
+            key: _scanKey,
+            service: _scan,
+            loadError: _loadError,
+            locale: widget.locale,
+            onAsk: () => _select(2),
+          ),
+          SafeArea(bottom: false, child: DiaryTab(key: _diaryKey, service: _scan)),
           AgentTab(gemma: _gemma, rag: _rag, agent: _agent),
         ],
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
-        onDestinationSelected: (i) {
-          setState(() => _index = i);
-          // Sprays can be logged from a scan result, so reload when shown.
-          if (i == 1) _diaryKey.currentState?.refresh();
-        },
+        onDestinationSelected: _select,
         destinations: [
-          NavigationDestination(icon: const Icon(Icons.grass), label: l.navScan),
-          NavigationDestination(icon: const Icon(Icons.edit_calendar), label: l.navDiary),
-          NavigationDestination(icon: const Icon(Icons.smart_toy), label: l.navAdvisor),
+          NavigationDestination(icon: const Icon(Symbols.photo_camera_rounded), label: l.navScan),
+          NavigationDestination(icon: const Icon(Symbols.event_note_rounded), label: l.navDiary),
+          NavigationDestination(icon: const Icon(Symbols.forum_rounded), label: l.navAdvisor),
         ],
       ),
     );

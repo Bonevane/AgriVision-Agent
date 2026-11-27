@@ -293,5 +293,74 @@
         "type": "String"
       }
     }
-  }
+  },
+  "greeting": "Assalam o Alaikum",
+  "todayTitle": "Today",
+  "todayCheckField": "Check your field again",
+  "todayCheckFieldWhy": "It's been {days} days since your last scan",
+  "@todayCheckFieldWhy": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "todayCheckInDays": "Next field check in {days} days",
+  "@todayCheckInDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "todaySprayProtecting": "Your spray is protecting the crop",
+  "todaySprayDaysLeft": "{days} more days",
+  "@todaySprayDaysLeft": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "todaySprayWornOff": "Your last spray has worn off",
+  "todayDidYouSpray": "Did you spray?",
+  "yesSprayed": "Yes",
+  "notYet": "Not yet",
+  "worksOffline": "Works without internet",
+  "fromGallery": "From gallery",
+  "seeAll": "All",
+  "firstScanHint": "Take a close photo of one wheat leaf. The app tells you if it has rust and what to do.",
+  "verdictChipSpray": "Spray",
+  "verdictChipWatch": "Watch",
+  "verdictChipOk": "OK",
+  "photoGuideTitle": "Take a good photo like this",
+  "photoGuideGood": "One leaf, close up, filling the picture",
+  "photoGuideFar": "Too far",
+  "photoGuideBlurry": "Blurry",
+  "photoGuideDark": "Too dark",
+  "photoGuideDaylight": "In daylight, not in shade",
+  "photoGuideSteady": "Hold the phone still",
+  "openCamera": "Open the camera",
+  "photoTips": "Photo tips",
+  "processingTitle": "Checking the photo",
+  "stepLeafFound": "Wheat leaf found",
+  "stepChecking": "Looking at the photo",
+  "stepMeasuring": "Measuring the rust",
+  "stepAdvice": "Preparing advice",
+  "processingHint": "No internet needed · about {seconds} seconds",
+  "@processingHint": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "retakeCloserTitle": "A bit closer",
+  "retakeNotLeafBody": "This doesn't look like a crop leaf. Show one leaf, close up.",
+  "retakeUnsureBody": "The app isn't sure about this photo. Take it closer, in daylight.",
+  "yourPhoto": "Your photo",
+  "likeThis": "Like this",
+  "takeAgain": "Take the photo again",
+  "scanFailedFriendly": "Something went wrong. Please try again.",
+  "modelsFailedFriendly": "The app couldn't start its checker. Close the app and open it again."
 }

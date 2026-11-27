@@ -533,4 +533,139 @@ class AppLocalizationsUr extends AppLocalizations {
   String appIsSure(String percent) {
     return 'ایپ کو $percent یقین ہے';
   }
+
+  @override
+  String get greeting => 'السلام علیکم';
+
+  @override
+  String get todayTitle => 'آج';
+
+  @override
+  String get todayCheckField => 'کھیت دوبارہ دیکھیں';
+
+  @override
+  String todayCheckFieldWhy(int days) {
+    return 'پچھلے سکین کو $days دن ہو گئے';
+  }
+
+  @override
+  String todayCheckInDays(int days) {
+    return '$days دن بعد کھیت دیکھیں';
+  }
+
+  @override
+  String get todaySprayProtecting => 'سپرے فصل کو بچا رہا ہے';
+
+  @override
+  String todaySprayDaysLeft(int days) {
+    return '$days دن مزید';
+  }
+
+  @override
+  String get todaySprayWornOff => 'پچھلے سپرے کا اثر ختم ہو گیا';
+
+  @override
+  String get todayDidYouSpray => 'کیا آپ نے سپرے کیا؟';
+
+  @override
+  String get yesSprayed => 'ہاں';
+
+  @override
+  String get notYet => 'ابھی نہیں';
+
+  @override
+  String get worksOffline => 'انٹرنیٹ کے بغیر';
+
+  @override
+  String get fromGallery => 'گیلری سے';
+
+  @override
+  String get seeAll => 'سب';
+
+  @override
+  String get firstScanHint =>
+      'گندم کے ایک پتے کی قریب سے تصویر لیں۔ ایپ بتائے گی کہ کنگی ہے یا نہیں اور کیا کرنا ہے۔';
+
+  @override
+  String get verdictChipSpray => 'سپرے';
+
+  @override
+  String get verdictChipWatch => 'نظر رکھیں';
+
+  @override
+  String get verdictChipOk => 'ٹھیک';
+
+  @override
+  String get photoGuideTitle => 'اچھی تصویر ایسے لیں';
+
+  @override
+  String get photoGuideGood => 'ایک پتہ، قریب سے، پوری تصویر بھرے';
+
+  @override
+  String get photoGuideFar => 'بہت دور';
+
+  @override
+  String get photoGuideBlurry => 'دھندلی';
+
+  @override
+  String get photoGuideDark => 'اندھیرا';
+
+  @override
+  String get photoGuideDaylight => 'دن کی روشنی میں، سائے میں نہیں';
+
+  @override
+  String get photoGuideSteady => 'فون ساکن رکھیں تاکہ تصویر صاف آئے';
+
+  @override
+  String get openCamera => 'کیمرہ کھولیں';
+
+  @override
+  String get photoTips => 'تصویر کے طریقے';
+
+  @override
+  String get processingTitle => 'تصویر دیکھی جا رہی ہے';
+
+  @override
+  String get stepLeafFound => 'گندم کا پتہ ملا';
+
+  @override
+  String get stepChecking => 'تصویر دیکھی جا رہی ہے';
+
+  @override
+  String get stepMeasuring => 'کنگی ناپی جا رہی ہے';
+
+  @override
+  String get stepAdvice => 'مشورہ تیار ہو رہا ہے';
+
+  @override
+  String processingHint(int seconds) {
+    return 'انٹرنیٹ کی ضرورت نہیں · تقریباً $seconds سیکنڈ';
+  }
+
+  @override
+  String get retakeCloserTitle => 'ذرا قریب سے';
+
+  @override
+  String get retakeNotLeafBody =>
+      'یہ فصل کا پتہ نہیں لگتا۔ ایک پتہ قریب سے دکھائیں۔';
+
+  @override
+  String get retakeUnsureBody =>
+      'ایپ کو اس تصویر کا یقین نہیں۔ قریب سے، دن کی روشنی میں لیں۔';
+
+  @override
+  String get yourPhoto => 'آپ کی تصویر';
+
+  @override
+  String get likeThis => 'ایسی تصویر';
+
+  @override
+  String get takeAgain => 'دوبارہ تصویر لیں';
+
+  @override
+  String get scanFailedFriendly => 'کچھ غلط ہو گیا۔ دوبارہ کوشش کریں۔';
+
+  @override
+  String get modelsFailedFriendly =>
+      'ایپ جانچ شروع نہیں کر سکی۔ ایپ بند کر کے دوبارہ کھولیں۔';
 }

@@ -1045,6 +1045,252 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The app is {percent} sure'**
   String appIsSure(String percent);
+
+  /// No description provided for @greeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Assalam o Alaikum'**
+  String get greeting;
+
+  /// No description provided for @todayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get todayTitle;
+
+  /// No description provided for @todayCheckField.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your field again'**
+  String get todayCheckField;
+
+  /// No description provided for @todayCheckFieldWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'It\'s been {days} days since your last scan'**
+  String todayCheckFieldWhy(int days);
+
+  /// No description provided for @todayCheckInDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Next field check in {days} days'**
+  String todayCheckInDays(int days);
+
+  /// No description provided for @todaySprayProtecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Your spray is protecting the crop'**
+  String get todaySprayProtecting;
+
+  /// No description provided for @todaySprayDaysLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} more days'**
+  String todaySprayDaysLeft(int days);
+
+  /// No description provided for @todaySprayWornOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Your last spray has worn off'**
+  String get todaySprayWornOff;
+
+  /// No description provided for @todayDidYouSpray.
+  ///
+  /// In en, this message translates to:
+  /// **'Did you spray?'**
+  String get todayDidYouSpray;
+
+  /// No description provided for @yesSprayed.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get yesSprayed;
+
+  /// No description provided for @notYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not yet'**
+  String get notYet;
+
+  /// No description provided for @worksOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Works without internet'**
+  String get worksOffline;
+
+  /// No description provided for @fromGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'From gallery'**
+  String get fromGallery;
+
+  /// No description provided for @seeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get seeAll;
+
+  /// No description provided for @firstScanHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a close photo of one wheat leaf. The app tells you if it has rust and what to do.'**
+  String get firstScanHint;
+
+  /// No description provided for @verdictChipSpray.
+  ///
+  /// In en, this message translates to:
+  /// **'Spray'**
+  String get verdictChipSpray;
+
+  /// No description provided for @verdictChipWatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch'**
+  String get verdictChipWatch;
+
+  /// No description provided for @verdictChipOk.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get verdictChipOk;
+
+  /// No description provided for @photoGuideTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a good photo like this'**
+  String get photoGuideTitle;
+
+  /// No description provided for @photoGuideGood.
+  ///
+  /// In en, this message translates to:
+  /// **'One leaf, close up, filling the picture'**
+  String get photoGuideGood;
+
+  /// No description provided for @photoGuideFar.
+  ///
+  /// In en, this message translates to:
+  /// **'Too far'**
+  String get photoGuideFar;
+
+  /// No description provided for @photoGuideBlurry.
+  ///
+  /// In en, this message translates to:
+  /// **'Blurry'**
+  String get photoGuideBlurry;
+
+  /// No description provided for @photoGuideDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Too dark'**
+  String get photoGuideDark;
+
+  /// No description provided for @photoGuideDaylight.
+  ///
+  /// In en, this message translates to:
+  /// **'In daylight, not in shade'**
+  String get photoGuideDaylight;
+
+  /// No description provided for @photoGuideSteady.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold the phone still'**
+  String get photoGuideSteady;
+
+  /// No description provided for @openCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the camera'**
+  String get openCamera;
+
+  /// No description provided for @photoTips.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo tips'**
+  String get photoTips;
+
+  /// No description provided for @processingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking the photo'**
+  String get processingTitle;
+
+  /// No description provided for @stepLeafFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Wheat leaf found'**
+  String get stepLeafFound;
+
+  /// No description provided for @stepChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking at the photo'**
+  String get stepChecking;
+
+  /// No description provided for @stepMeasuring.
+  ///
+  /// In en, this message translates to:
+  /// **'Measuring the rust'**
+  String get stepMeasuring;
+
+  /// No description provided for @stepAdvice.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing advice'**
+  String get stepAdvice;
+
+  /// No description provided for @processingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet needed · about {seconds} seconds'**
+  String processingHint(int seconds);
+
+  /// No description provided for @retakeCloserTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A bit closer'**
+  String get retakeCloserTitle;
+
+  /// No description provided for @retakeNotLeafBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This doesn\'t look like a crop leaf. Show one leaf, close up.'**
+  String get retakeNotLeafBody;
+
+  /// No description provided for @retakeUnsureBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The app isn\'t sure about this photo. Take it closer, in daylight.'**
+  String get retakeUnsureBody;
+
+  /// No description provided for @yourPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Your photo'**
+  String get yourPhoto;
+
+  /// No description provided for @likeThis.
+  ///
+  /// In en, this message translates to:
+  /// **'Like this'**
+  String get likeThis;
+
+  /// No description provided for @takeAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Take the photo again'**
+  String get takeAgain;
+
+  /// No description provided for @scanFailedFriendly.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Please try again.'**
+  String get scanFailedFriendly;
+
+  /// No description provided for @modelsFailedFriendly.
+  ///
+  /// In en, this message translates to:
+  /// **'The app couldn\'t start its checker. Close the app and open it again.'**
+  String get modelsFailedFriendly;
 }
 
 class _AppLocalizationsDelegate

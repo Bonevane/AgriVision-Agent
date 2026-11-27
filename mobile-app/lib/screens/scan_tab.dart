@@ -3,221 +3,474 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:material_symbols_icons/symbols.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import '../app/locale_controller.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/labels.dart';
+import '../logs/farm_log.dart';
+import '../rules/rust_rules.dart';
 import '../scan/scan_record.dart';
 import '../scan/scan_service.dart';
 import '../scan/scan_store.dart';
+import '../ui/fasal_theme.dart';
+import '../ui/fasal_widgets.dart';
+import 'farmer/photo_guide_screen.dart';
+import 'farmer/processing_screen.dart';
+import 'log_activity_sheet.dart';
 import 'scan_result_screen.dart';
 
-/// Farmer home tab: take or pick a photo, and the list of past scans.
+/// Farmer home (UX audit 2.1–2.5): greeting, what to do today, the one big
+/// scan action, and past scans with their verdicts.
 class ScanTab extends StatefulWidget {
   /// Null while the models and history are still loading.
   final ValueListenable<ScanService?> service;
   final ValueListenable<String?> loadError;
+  final LocaleController? locale;
 
-  const ScanTab({super.key, required this.service, required this.loadError});
+  /// Opens the Advisor tab.
+  final VoidCallback? onAsk;
+  final DateTime Function() now;
+
+  const ScanTab({
+    super.key,
+    required this.service,
+    required this.loadError,
+    this.locale,
+    this.onAsk,
+    this.now = DateTime.now,
+  });
 
   @override
-  State<ScanTab> createState() => _ScanTabState();
+  State<ScanTab> createState() => ScanTabState();
 }
 
-class _ScanTabState extends State<ScanTab> {
+class ScanTabState extends State<ScanTab> {
+  static const _guideKey = 'photo_guide_seen';
+  static const _guideTimes = 3;
+
   final _picker = ImagePicker();
   List<ScanRecord> _history = [];
-  ScanStage? _stage;
+  FarmLog? _lastSpray;
+  bool _sprayPromptDismissed = false;
 
   ScanStore? get _store => widget.service.value?.store;
+  RustRules? get _rules => widget.service.value?.rules;
 
   @override
   void initState() {
     super.initState();
-    widget.service.addListener(_refresh);
-    _refresh();
+    widget.service.addListener(refresh);
+    refresh();
   }
 
   @override
   void dispose() {
-    widget.service.removeListener(_refresh);
+    widget.service.removeListener(refresh);
     super.dispose();
   }
 
-  Future<void> _refresh() async {
+  /// Reloads history and the diary (called when the tab is shown again).
+  Future<void> refresh() async {
     final store = _store;
     if (store == null) return;
     final list = await store.list();
-    if (mounted) setState(() => _history = list);
+    final spray = await store.logs.lastSpray(now: widget.now());
+    if (mounted) {
+      setState(() {
+        _history = list;
+        _lastSpray = spray;
+      });
+    }
+  }
+
+  /// The photo guide shows before the first few photos, then only on request.
+  Future<bool> _guideIfNew() async {
+    var seen = _guideTimes;
+    try {
+      seen = (await SharedPreferences.getInstance()).getInt(_guideKey) ?? 0;
+    } catch (_) {}
+    if (seen >= _guideTimes || !mounted) return true;
+    final go = await Navigator.of(context).push<bool>(MaterialPageRoute(builder: (_) => const PhotoGuideScreen()));
+    try {
+      await (await SharedPreferences.getInstance()).setInt(_guideKey, seen + 1);
+    } catch (_) {}
+    return go == true;
   }
 
   Future<void> _scan(ImageSource source) async {
     final service = widget.service.value;
     if (service == null) return;
+    if (source == ImageSource.camera && !await _guideIfNew()) return;
     final picked = await _picker.pickImage(source: source, maxWidth: 4000, maxHeight: 4000, imageQuality: 92);
-    if (picked == null) return;
+    if (picked == null || !mounted) return;
     final bytes = await picked.readAsBytes();
+    if (!mounted) return;
 
-    setState(() => _stage = ScanStage.checking);
-    try {
-      final record = await service.scan(bytes, onStage: (s) {
-        if (mounted) setState(() => _stage = s);
-      });
-      if (!mounted) return;
-      setState(() => _stage = null);
-      if (record.kind == ScanKind.retake) {
-        await _showRetake(record);
-      } else {
-        await _refresh();
-        if (mounted) await _open(record);
-      }
-    } catch (e, st) {
-      debugPrint('Scan failed: $e\n$st');
-      if (!mounted) return;
-      setState(() => _stage = null);
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).scanFailed('$e'))));
-    }
-  }
-
-  Future<void> _showRetake(ScanRecord r) {
-    final notALeaf = r.classId == 'other__not_a_leaf';
-    final l = AppLocalizations.of(context);
-    return showDialog<void>(
-      context: context,
-      builder: (c) => AlertDialog(
-        icon: const Icon(Icons.camera_alt_outlined),
-        title: Text(notALeaf ? l.retakeNotLeafTitle : l.retakeUnsureTitle),
-        content: Text(l.retakeTips),
-        actions: [FilledButton(onPressed: () => Navigator.pop(c), child: Text(l.ok))],
-      ),
+    final record = await Navigator.of(context).push<ScanRecord>(
+      MaterialPageRoute(builder: (_) => ProcessingScreen(photo: bytes, service: service)),
     );
+    if (record == null || !mounted) return;
+    if (record.kind == ScanKind.retake) {
+      final again = await Navigator.of(context).push<bool>(MaterialPageRoute(
+        builder: (_) => RetakeScreen(photo: bytes, notALeaf: record.classId == 'other__not_a_leaf'),
+      ));
+      if (again == true && mounted) await _scan(source);
+      return;
+    }
+    await refresh();
+    if (mounted) await _open(record);
   }
 
-  Future<void> _open(ScanRecord r) => Navigator.of(context).push(MaterialPageRoute(
-        builder: (_) => ScanResultScreen(
-          record: r,
-          rules: widget.service.value?.rules,
-          logs: _store?.logs,
-          onDelete: () async {
-            await _store?.delete(r.id);
-            await _refresh();
-          },
-          onContextChanged: (stage, variety) async {
-            await _store?.updateContext(r.id, cropStage: stage, variety: variety);
-            await _refresh();
-          },
-        ),
-      ));
+  Future<void> _open(ScanRecord r) async {
+    await Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => ScanResultScreen(
+        record: r,
+        rules: _rules,
+        logs: _store?.logs,
+        onAsk: widget.onAsk == null
+            ? null
+            : () {
+                Navigator.of(context).popUntil((route) => route.isFirst);
+                widget.onAsk!();
+              },
+        onRetake: () {
+          Navigator.of(context).pop();
+          _scan(ImageSource.camera);
+        },
+        onDelete: () async {
+          await _store?.delete(r.id);
+        },
+        onContextChanged: (stage, variety) async {
+          await _store?.updateContext(r.id, cropStage: stage, variety: variety);
+        },
+      ),
+    ));
+    await refresh();
+  }
+
+  Future<void> _logSpray() async {
+    final store = _store;
+    final rules = _rules;
+    if (store == null) return;
+    final saved = await showLogActivitySheet(
+      context,
+      activity: FarmActivity.spray,
+      store: store.logs,
+      products: rules?.products ?? const [],
+      now: widget.now,
+    );
+    if (saved != null) await refresh();
+  }
+
+  /// The verdict a saved rust scan would get today (no weather: that needs the network).
+  RustAdvice? _adviceFor(ScanRecord r) {
+    final rules = _rules;
+    if (rules == null || r.kind != ScanKind.rust) return null;
+    return rules.advise(RustContext(
+      severity: r.rustPercent ?? 0,
+      stage: cropStageFromKey(r.cropStage),
+      variety: rules.resistanceFor(r.variety),
+    ));
+  }
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final t = Theme.of(context).textTheme;
     return ValueListenableBuilder<ScanService?>(
       valueListenable: widget.service,
       builder: (context, service, _) {
-        final l = AppLocalizations.of(context);
-        final ready = service != null && _stage == null;
-        return CustomScrollView(
-          slivers: [
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-              sliver: SliverList.list(children: [
-                ValueListenableBuilder<String?>(
-                  valueListenable: widget.loadError,
-                  builder: (_, err, _) => err == null
-                      ? const SizedBox.shrink()
-                      : Padding(
-                          padding: const EdgeInsets.only(bottom: 12),
-                          child: Text(l.modelsFailed(err),
-                              style: TextStyle(color: Theme.of(context).colorScheme.error)),
-                        ),
-                ),
-                SizedBox(
-                  height: 72,
-                  child: FilledButton.icon(
-                    onPressed: ready ? () => _scan(ImageSource.camera) : null,
-                    icon: const Icon(Icons.camera_alt, size: 28),
-                    label: Text(l.takePhoto, style: const TextStyle(fontSize: 18)),
+        final ready = service != null;
+        return CustomScrollView(slivers: [
+          SliverSafeArea(
+            bottom: false,
+            sliver: SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 8, 0),
+              sliver: SliverToBoxAdapter(
+                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(l.greeting, style: t.bodyLarge!.copyWith(color: Fasal.onSurfaceVariant)),
+                      Text(l.appTitle, style: t.headlineLarge),
+                    ]),
                   ),
-                ),
-                const SizedBox(height: 8),
-                SizedBox(
-                  height: 56,
-                  child: OutlinedButton.icon(
-                    onPressed: ready ? () => _scan(ImageSource.gallery) : null,
-                    icon: const Icon(Icons.photo_library),
-                    label: Text(l.chooseFromGallery),
+                  IconButton(
+                    tooltip: l.photoTips,
+                    onPressed: () => Navigator.of(context)
+                        .push<bool>(MaterialPageRoute(builder: (_) => const PhotoGuideScreen()))
+                        .then((go) {
+                      if (go == true) _scan(ImageSource.camera);
+                    }),
+                    icon: const Icon(Symbols.help_rounded),
                   ),
-                ),
-                const SizedBox(height: 12),
-                if (service == null && widget.loadError.value == null) _Progress(l.gettingReady),
-                if (_stage != null) _Progress(_stageText(l, _stage!)),
-                const SizedBox(height: 12),
-                Text(l.pastScans, style: Theme.of(context).textTheme.titleMedium),
-              ]),
-            ),
-            if (_history.isEmpty)
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Text(l.noScansYet),
-                ),
-              )
-            else
-              SliverList.builder(
-                itemCount: _history.length,
-                itemBuilder: (_, i) => _HistoryTile(record: _history[i], onTap: () => _open(_history[i])),
+                  if (widget.locale != null)
+                    TextButton.icon(
+                      onPressed: widget.locale!.toggle,
+                      icon: const Icon(Symbols.translate_rounded),
+                      label: Text(l.switchLanguage),
+                    ),
+                ]),
               ),
-          ],
-        );
+            ),
+          ),
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+            sliver: SliverList.list(children: [
+              ValueListenableBuilder<String?>(
+                valueListenable: widget.loadError,
+                builder: (_, err, _) => err == null
+                    ? const SizedBox.shrink()
+                    : Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: IconLine(icon: Symbols.error_rounded, color: Fasal.error, text: l.modelsFailedFriendly),
+                      ),
+              ),
+              _TodayCard(
+                history: _history,
+                lastSpray: _lastSpray,
+                now: widget.now(),
+                adviceFor: _adviceFor,
+                showSprayPrompt: !_sprayPromptDismissed,
+                onSprayed: _logSpray,
+                onNotYet: () => setState(() => _sprayPromptDismissed = true),
+              ),
+              const SizedBox(height: 18),
+              Center(
+                child: CookieAction(
+                  icon: Symbols.photo_camera_rounded,
+                  label: l.takePhoto,
+                  onPressed: ready ? () => _scan(ImageSource.camera) : null,
+                ),
+              ),
+              if (!ready && widget.loadError.value == null)
+                const Padding(padding: EdgeInsets.only(top: 8), child: Center(child: LoadingCookie(size: 28))),
+              const SizedBox(height: 6),
+              Wrap(
+                alignment: WrapAlignment.center,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 10,
+                runSpacing: 8,
+                children: [
+                  FilledButton.tonalIcon(
+                    style: FilledButton.styleFrom(minimumSize: const Size(48, 48), textStyle: t.titleMedium),
+                    onPressed: ready ? () => _scan(ImageSource.gallery) : null,
+                    icon: const Icon(Symbols.photo_library_rounded, size: 22),
+                    label: Text(l.fromGallery),
+                  ),
+                  Container(
+                    constraints: const BoxConstraints(minHeight: 40),
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: Fasal.outlineVariant),
+                    ),
+                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                      const Icon(Symbols.wifi_off_rounded, size: 20),
+                      const SizedBox(width: 6),
+                      Text(l.worksOffline, style: t.bodyMedium!.copyWith(color: Fasal.onSurfaceVariant, height: 1.7)),
+                    ]),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 18),
+              SectionTitle(icon: Symbols.history_rounded, text: l.pastScans),
+              if (_history.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(4, 4, 4, 0),
+                  child: Text(l.firstScanHint, style: t.bodyLarge!.copyWith(color: Fasal.onSurfaceVariant)),
+                )
+              else
+                SegmentedGroup(outer: 24, children: [
+                  for (final r in _history.take(20))
+                    _HistoryRow(record: r, advice: _adviceFor(r), now: widget.now(), onTap: () => _open(r)),
+                ]),
+            ]),
+          ),
+        ]);
       },
     );
   }
-
-  String _stageText(AppLocalizations l, ScanStage s) => switch (s) {
-        ScanStage.checking => l.stageChecking,
-        ScanStage.measuringRust => l.stageMeasuring,
-        ScanStage.saving => l.stageSaving,
-        ScanStage.done => l.stageDone,
-      };
 }
 
-class _Progress extends StatelessWidget {
-  final String text;
-  const _Progress(this.text);
+/// "Today": when to look at the field again, and whether a spray is still
+/// protecting the crop (UX audit 2.1, 9.1). Hidden until there is something to say.
+class _TodayCard extends StatelessWidget {
+  final List<ScanRecord> history;
+  final FarmLog? lastSpray;
+  final DateTime now;
+  final RustAdvice? Function(ScanRecord) adviceFor;
+  final bool showSprayPrompt;
+  final VoidCallback onSprayed;
+  final VoidCallback onNotYet;
 
-  @override
-  Widget build(BuildContext context) => Row(children: [
-        const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
-        const SizedBox(width: 12),
-        Expanded(child: Text(text)),
-      ]);
-}
+  const _TodayCard({
+    required this.history,
+    required this.lastSpray,
+    required this.now,
+    required this.adviceFor,
+    required this.showSprayPrompt,
+    required this.onSprayed,
+    required this.onNotYet,
+  });
 
-class _HistoryTile extends StatelessWidget {
-  final ScanRecord record;
-  final VoidCallback onTap;
-  const _HistoryTile({required this.record, required this.onTap});
+  /// Matches the rules' "recent spray" window (rust_rules.json: recent_spray).
+  static const _protectionDays = 14;
 
   @override
   Widget build(BuildContext context) {
-    final r = record;
     final l = AppLocalizations.of(context);
-    final isRust = r.kind == ScanKind.rust;
-    final title = scanHeadline(context, r);
-    final subtitle = [
-      formatDate(context, r.createdAt),
-      if (isRust) l.historyRustPercent((r.rustPercent ?? 0).toStringAsFixed(1)),
-      if (isRust && r.severityLevel != null) l.severityLevel(r.severityLevel),
-    ].join('  ·  ');
-    return ListTile(
+    final t = Theme.of(context).textTheme;
+    final today = DateUtils.dateOnly(now);
+    final lastRust = history.where((r) => r.kind == ScanKind.rust).firstOrNull;
+    final advice = lastRust == null ? null : adviceFor(lastRust);
+
+    final items = <Widget>[];
+    if (lastRust != null && advice?.rule.rescoutDays != null) {
+      final since = today.difference(DateUtils.dateOnly(lastRust.createdAt)).inDays;
+      final left = advice!.rule.rescoutDays! - since;
+      items.add(left <= 0
+          ? _item(context, Symbols.visibility_rounded, Fasal.tertiary, l.todayCheckField, l.todayCheckFieldWhy(since))
+          : _item(context, Symbols.event_upcoming_rounded, Fasal.tertiary, l.todayCheckInDays(left), null));
+    }
+    final spray = lastSpray;
+    if (spray != null) {
+      final days = spray.daysBefore(now);
+      if (days < _protectionDays) {
+        items.add(_item(context, Symbols.verified_user_rounded, Fasal.primary, l.todaySprayProtecting,
+            l.todaySprayDaysLeft(_protectionDays - days),
+            filled: true));
+      } else if (days < _protectionDays + 7) {
+        items.add(_item(context, Symbols.gpp_maybe_rounded, Fasal.tertiary, l.todaySprayWornOff, null));
+      }
+    }
+    final sprayAdvised = advice?.decision == SprayDecision.spray &&
+        (spray == null || spray.at.isBefore(lastRust!.createdAt));
+    if (sprayAdvised && showSprayPrompt) {
+      items.add(Padding(
+        padding: const EdgeInsets.only(top: 4),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(children: [
+            const Icon(Symbols.sprinkler_rounded, size: 30, color: Fasal.error),
+            const SizedBox(width: 12),
+            Expanded(child: Text(l.todayDidYouSpray, style: t.titleMedium!.copyWith(color: Fasal.onTertiaryContainer))),
+          ]),
+          Padding(
+            padding: const EdgeInsetsDirectional.only(start: 42, top: 2),
+            child: Row(children: [
+              FilledButton.icon(
+                style: FilledButton.styleFrom(minimumSize: const Size(48, 48), textStyle: t.titleMedium),
+                onPressed: onSprayed,
+                icon: const Icon(Symbols.check_rounded, size: 22),
+                label: Text(l.yesSprayed),
+              ),
+              const SizedBox(width: 8),
+              TextButton(onPressed: onNotYet, child: Text(l.notYet)),
+            ]),
+          ),
+        ]),
+      ));
+    }
+    if (items.isEmpty) return const SizedBox.shrink();
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(18, 10, 18, 14),
+      decoration: BoxDecoration(color: Fasal.tertiaryContainer, borderRadius: BorderRadius.circular(28)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          const Icon(Symbols.today_rounded, fill: 1, color: Fasal.tertiary),
+          const SizedBox(width: 8),
+          Text(l.todayTitle, style: t.titleLarge!.copyWith(color: Fasal.onTertiaryContainer)),
+        ]),
+        ...items,
+      ]),
+    );
+  }
+
+  Widget _item(BuildContext context, IconData icon, Color color, String title, String? sub, {bool filled = false}) {
+    final t = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.only(top: 4),
+      child: Row(children: [
+        Icon(icon, size: 30, color: color, fill: filled ? 1 : 0),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(title, style: t.titleMedium!.copyWith(color: Fasal.onTertiaryContainer)),
+            if (sub != null) Text(sub, style: t.bodyMedium!.copyWith(color: const Color(0xFF5C4A1A))),
+          ]),
+        ),
+      ]),
+    );
+  }
+}
+
+class _HistoryRow extends StatelessWidget {
+  final ScanRecord record;
+  final RustAdvice? advice;
+  final DateTime now;
+  final VoidCallback onTap;
+  const _HistoryRow({required this.record, required this.advice, required this.now, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final t = Theme.of(context).textTheme;
+    final r = record;
+    final days = DateUtils.dateOnly(now).difference(DateUtils.dateOnly(r.createdAt)).inDays;
+    final chip = switch (advice?.decision) {
+      SprayDecision.spray => StatusChip(
+          icon: Symbols.sprinkler_rounded,
+          label: l.verdictChipSpray,
+          background: Fasal.errorContainer,
+          foreground: Fasal.onErrorContainer,
+          iconColor: Fasal.error),
+      SprayDecision.monitor => StatusChip(
+          icon: Symbols.visibility_rounded,
+          label: l.verdictChipWatch,
+          background: Fasal.tertiaryContainer,
+          foreground: Fasal.onTertiaryContainer,
+          iconColor: Fasal.tertiary),
+      SprayDecision.noSpray => StatusChip(
+          icon: Symbols.check_circle_rounded,
+          label: l.verdictChipOk,
+          background: Fasal.primaryContainer,
+          foreground: Fasal.onPrimaryContainer,
+          iconColor: Fasal.primary),
+      null => null,
+    };
+    return InkWell(
       onTap: onTap,
-      leading: ClipRRect(
-        borderRadius: BorderRadius.circular(6),
-        child: Image.file(File(r.photoPath), width: 56, height: 56, fit: BoxFit.cover, cacheWidth: 168,
-            errorBuilder: (_, _, _) => const SizedBox(width: 56, height: 56, child: Icon(Icons.image))),
+      child: Padding(
+        padding: const EdgeInsets.all(10),
+        child: Row(children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(18),
+            child: Image.file(
+              File(r.photoPath),
+              width: 56,
+              height: 56,
+              fit: BoxFit.cover,
+              cacheWidth: 168,
+              errorBuilder: (_, _, _) => Container(
+                width: 56,
+                height: 56,
+                color: Fasal.surfaceContainerHigh,
+                child: const Icon(Symbols.eco_rounded),
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(scanHeadline(context, r), style: t.titleMedium, maxLines: 1, overflow: TextOverflow.ellipsis),
+              Text(l.daysAgoLabel(days), style: t.bodyMedium!.copyWith(color: Fasal.onSurfaceVariant)),
+            ]),
+          ),
+          ?chip,
+        ]),
       ),
-      title: Text(title),
-      subtitle: Text(subtitle),
-      trailing: isRust ? Icon(Icons.circle, size: 14, color: severityColor(r.severityLevel)) : null,
     );
   }
 }

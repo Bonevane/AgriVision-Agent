@@ -52,7 +52,8 @@ class DirIcon extends StatelessWidget {
   Widget build(BuildContext context) {
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final child = Icon(icon, size: size, color: color);
-    return rtl ? Transform.flip(flipX: true, child: child) : child;
+    // Directional symbols (chevrons, arrows) already mirror themselves.
+    return rtl && !icon.matchTextDirection ? Transform.flip(flipX: true, child: child) : child;
   }
 }
 
@@ -436,8 +437,12 @@ class IconLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 2),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-          Icon(icon, size: 26, color: color, fill: filled ? 1 : 0),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          // Sits on the first line of the text, whatever the line height.
+          Padding(
+            padding: EdgeInsets.only(top: Fasal.isUrdu(context) ? 9 : 2),
+            child: Icon(icon, size: 26, color: color, fill: filled ? 1 : 0),
+          ),
           const SizedBox(width: 12),
           Expanded(child: Text(text, style: Theme.of(context).textTheme.bodyLarge)),
         ]),

@@ -64,8 +64,12 @@ class _DealerScreenState extends State<DealerScreen> {
                 ),
               ),
               const SizedBox(height: 6),
-              Text(p.active, textDirection: TextDirection.ltr,
-                  style: numStyle(context, size: 18, weight: FontWeight.w400, color: Fasal.outlineVariant)),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(p.active,
+                    textDirection: TextDirection.ltr,
+                    style: numStyle(context, size: 18, weight: FontWeight.w400, color: Fasal.outlineVariant)),
+              ),
               const SizedBox(height: 10),
               Row(children: [
                 const Icon(Symbols.swap_horiz_rounded, size: 20, color: Fasal.outlineVariant),
@@ -126,7 +130,8 @@ class _DealerScreenState extends State<DealerScreen> {
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(l.totalAmount, style: t.titleMedium!.copyWith(color: Fasal.onTertiaryContainer)),
-                  Num('${_amount(l, p.amount)} × $_acres', size: 15, weight: FontWeight.w400, color: Fasal.tertiary),
+                  // Numbers only: an Urdu unit inside a forced-LTR run comes out jumbled.
+                  Num('${p.amount} × $_acres', size: 15, weight: FontWeight.w400, color: Fasal.tertiary),
                 ]),
               ),
               const SizedBox(width: 8),
