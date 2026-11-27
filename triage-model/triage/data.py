@@ -1,6 +1,6 @@
 """Dataset over data/manifest.csv, and the preprocessing shared by training, eval and export.
 
-The app must reproduce `eval_transform` exactly: resize the whole photo to 224x224
+The app must reproduce `eval_transform` exactly: apply EXIF rotation, resize the whole photo to 224x224
 (bilinear, no crop), scale to [0,1], normalise with the model's mean/std, NCHW float32.
 export.py writes these numbers to triage_preprocess.json.
 """
@@ -11,7 +11,7 @@ import csv
 from pathlib import Path
 
 import torch
-from PIL import Image
+from PIL import Image, ImageOps
 from torch.utils.data import Dataset
 from torchvision import transforms as T
 
@@ -58,7 +58,7 @@ class ManifestDataset(Dataset):
     def __getitem__(self, i):
         r = self.rows[i]
         with Image.open(ROOT / r["path"]) as im:
-            x = self.transform(im.convert("RGB"))
+            x = self.transform(ImageOps.exif_transpose(im).convert("RGB"))
         return x, self.index[r["class_id"]]
 
     def targets(self) -> list[int]:

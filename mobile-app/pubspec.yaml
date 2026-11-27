@@ -80,6 +80,9 @@ flutter:
     # Farmer pair (also in research): ViT-Tiny + PIDNet-S.
     - assets/models/vit_tiny_quantized_mobile.onnx
     - assets/models/pidnet_quantized_mobile.onnx
+    # Triage model (triage-model/exports/<run>/): crop + problem -> route.
+    # Currently the untrained dummy; replace the files, not the paths.
+    - assets/triage/
     # Research-only candidates.
     - path: assets/models/vit_model_quantized_mobile.onnx
       flavors: [research]
