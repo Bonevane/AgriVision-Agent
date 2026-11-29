@@ -92,42 +92,24 @@ classes:
     patterns: ['healthy', 'control', 'normal']
 
   # ---- cotton ----
-  - id: cotton__bollworm
+  - id: cotton__pest
     crop: cotton
-    en: Cotton bollworm
-    ur: کپاس کی امریکن سنڈی
+    en: Cotton insect pest (bollworm, mealybug, thrips, aphid, whitefly)
+    ur: کپاس کے کیڑے
     route: advice_card
-    patterns: ['bollworm']
-  - id: cotton__mealybug
+    patterns: ['bollworm', 'mealy ?bug', 'thrip', 'aphid', 'white ?fly', '\bbug']
+  - id: cotton__diseased
     crop: cotton
-    en: Cotton mealybug
-    ur: کپاس کی سفید جوں (مِیلی بگ)
+    en: Diseased cotton (wilt, blight or other)
+    ur: بیمار کپاس
     route: advice_card
-    patterns: ['mealy ?bug']
-  - id: cotton__thrips
-    crop: cotton
-    en: Cotton thrips
-    ur: کپاس کا تھرپس
-    route: advice_card
-    patterns: ['thrip']
-  - id: cotton__fusarium_wilt
-    crop: cotton
-    en: Cotton fusarium wilt
-    ur: کپاس کا مرجھاؤ
-    route: advice_card
-    patterns: ['fusarium', 'wilt']
+    patterns: ['fusarium', 'wilt', 'diseas']
   - id: cotton__leaf_curl
     crop: cotton
     en: Cotton leaf curl virus
     ur: کپاس کا پتہ مروڑ وائرس
     route: advice_card
     patterns: ['curl']
-  - id: cotton__diseased
-    crop: cotton
-    en: Diseased cotton (unspecified)
-    ur: بیمار کپاس
-    route: advice_card
-    patterns: ['diseas']
   - id: cotton__healthy
     crop: cotton
     en: Healthy cotton
@@ -162,24 +144,18 @@ classes:
     patterns: ['healthy']
 
   # ---- maize ----
-  - id: maize__leaf_blight
+  - id: maize__leaf_disease
     crop: maize
-    en: Maize leaf blight
-    ur: مکئی کا پتوں کا جھلساؤ
+    en: Maize leaf blight or leaf spot
+    ur: مکئی کے پتوں کا جھلساؤ یا دھبے
     route: advice_card
-    patterns: ['blight']
+    patterns: ['blight', 'spot']
   - id: maize__rust
     crop: maize
     en: Maize rust
     ur: مکئی کی کنگی
     route: advice_card
     patterns: ['rust']
-  - id: maize__leaf_spot
-    crop: maize
-    en: Maize grey leaf spot
-    ur: مکئی کے پتوں کے دھبے
-    route: advice_card
-    patterns: ['spot']
   - id: maize__healthy
     crop: maize
     en: Healthy maize

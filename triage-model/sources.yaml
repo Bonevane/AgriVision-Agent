@@ -23,7 +23,7 @@ sources:
     crop: wheat
     field: true
     split: both
-    map: {
+    map:
       'Leaf Blight': null
       'Tan spot': null
       'Blast': null
@@ -34,7 +34,11 @@ sources:
       'fusarium_head_blight_test': null
       'leaf_blight_test': null
       'tan_spot_test': null
-    }
+      'blast_test_valid': null
+      'common_root_rot_valid': null
+      'fusarium_head_blight_valid': null
+      'leaf_blight_valid': null
+      'tan_spot_valid': null
 
   - id: wheat_iari_n
     name: Wheat nitrogen deficiency and leaf rust (IARI, Mendeley th422bg4yd)
@@ -44,10 +48,10 @@ sources:
     crop: wheat
     field: true
     split: both
-    map: {
+    map:
       'deficiency': wheat__nitrogen_deficiency
       'diseased': wheat__brown_rust      # dataset is N-deficiency vs leaf rust; leaf rust = brown rust
-    }
+
 
   - id: wheat_ethiopia
     name: Wheat Leaf Dataset (Holeta, Ethiopia, Mendeley wgd66f8n6h)
@@ -69,9 +73,8 @@ sources:
     split: both
     # Images can carry several tags (multi-label); the folder layout is only known after download.
     # "Seedlings" is a growth stage, not a disease: map it to null.
-    map: {
+    map:
       'wfd_dataset': null               # multi-label, one folder; needs the tag file to use
-    }
 
   - id: wheat_cgiar
     name: CGIAR Computer Vision for Crop Disease (ICLR 2020)
@@ -82,9 +85,8 @@ sources:
     crop: wheat
     field: true
     split: both
-    map: {
+    map:
       'cgiar-computer-vision-for-crop-disease': null # labels are in the filenames, not folders
-    }
 
   - id: cotton_punjab
     name: Cotton Crop Diseases, Southern Punjab (Zenodo 17011709)
@@ -95,9 +97,8 @@ sources:
     crop: cotton
     field: true
     split: both
-    map: {
+    map:
       'red anti': null           # 3 images, unclear label
-    }
 
   - id: cotton_sindh
     name: Cotton leaves, Shaheed Benazirabad (Mendeley nmjxz73z6y)
@@ -107,9 +108,8 @@ sources:
     crop: cotton
     field: true
     split: test     # Pakistani cotton from a different province: unseen-source test
-    map: {
+    map:
       'patesdataset': null              # label unknown; test-only source
-    }
 
   - id: cotton_cosev
     name: CoSEV cotton leaf curl severity (Islamia University of Bahawalpur, Mendeley y7544ghy3y)
@@ -119,9 +119,8 @@ sources:
     crop: cotton
     field: true     # smartphone, mix of field and controlled shots
     split: both
-    map: {
+    map:
       'leaf_enation': cotton__leaf_curl  # enation is a leaf curl virus symptom
-    }
 
   - id: sugarcane
     name: Sugarcane Disease Dataset (Mendeley 7fbnxcbnhp)
@@ -131,11 +130,10 @@ sources:
     crop: sugarcane
     field: true
     split: both
-    map: {
+    map:
       'RedSpot': null                    # not the same as red rot
       'Mawa': null                       # aphid pest, no class
       'Mites': null
-    }
 
   - id: multi15
     name: 15 Crop and 45 Disease and Healthy (Mendeley 8fr7grr73p)
@@ -146,12 +144,11 @@ sources:
     field: false    # mixes field photos with public lab sets
     split: both
     only_crops: [wheat, rice, maize, cotton, sugarcane]
-    map: {
+    map:
       'Sugarcane Brown Spot': null
       'Maize streak virus': null
       'Cotton Bacterial Blight': cotton__diseased
       'Sugarcane Grassy shoot': null
-    }
 
   - id: multi20k
     name: 20k+ Multi-Class Crop Disease Images (Kaggle)
@@ -163,18 +160,20 @@ sources:
     field: false    # provenance not stated; treat as non-field until checked
     split: both
     only_crops: [wheat, rice, maize, cotton, sugarcane]
-    map: {
+    map:
       'bacterial_blight in Cotton': cotton__diseased
       'Bacterial Blight in cotton': cotton__diseased
-      'Cotton Aphid': null
+      'Cotton Aphid': cotton__pest
       'maize fall armyworm': null
       'maize stem borer': null
       'maize ear rot': null
       'Wheat leaf blight': null
+      'red cotton bug': cotton__pest
+      'cotton whitefly': cotton__pest
+      'thirps on  cotton': cotton__pest
       'Wheat scab': null
-      'red cotton bug': null
-      'cotton whitefly': null
-    }
+      'Anthracnose on Cotton': cotton__diseased
+      'bollrot on Cotton': null             # boll rot is a boll disease, not a leaf one; only 4 images
 
   - id: plantwild
     name: PlantWild v1 (in-the-wild web images, 89 classes; ACM MM 2024)
@@ -186,13 +185,12 @@ sources:
     field: true
     split: both
     only_crops: [wheat, rice, maize, cotton, sugarcane]
-    map: {
+    map:
       'corn smut': null
       'wheat head scab': null
       'rice leaf': null                  # no disease stated
       'corn leaf': null
       'wheat bacterial leaf streak (black chaff)': null
-    }
 
   - id: plantdoc
     name: PlantDoc (web images, 13 species)
