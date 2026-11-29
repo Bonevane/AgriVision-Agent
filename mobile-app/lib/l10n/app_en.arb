@@ -1,0 +1,504 @@
+{
+  "@@locale": "en",
+  "appTitle": "AgriVision",
+  "navScan": "Scan",
+  "navDiary": "Diary",
+  "navAdvisor": "Advisor",
+  "switchLanguage": "اردو",
+  "switchLanguageTooltip": "Switch to Urdu",
+  "cancel": "Cancel",
+  "delete": "Delete",
+  "ok": "OK",
+  "undo": "Undo",
+  "today": "Today",
+  "yesterday": "Yesterday",
+  "todayInline": "today",
+  "yesterdayInline": "yesterday",
+  "daysAgo": "{days} days ago",
+  "@daysAgo": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "takePhoto": "Take photo of a leaf",
+  "chooseFromGallery": "Choose from gallery",
+  "gettingReady": "Getting ready...",
+  "pastScans": "Past scans",
+  "noScansYet": "No scans yet. Your scans are saved on this phone.",
+  "stageChecking": "Checking the photo...",
+  "stageMeasuring": "Measuring the rust...",
+  "stageSaving": "Saving...",
+  "stageDone": "Done",
+  "scanFailed": "Scan failed: {error}",
+  "@scanFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "modelsFailed": "Could not load the models: {error}",
+  "@modelsFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "retakeNotLeafTitle": "This doesn't look like a crop leaf",
+  "retakeUnsureTitle": "Not sure about this photo",
+  "retakeTips": "Please take another photo:\n\n•  one leaf, filling most of the picture\n•  in daylight, not in shade\n•  held still and in focus",
+  "historyRustPercent": "{percent}% rust",
+  "@historyRustPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "scanResultTitle": "Scan result",
+  "deleteScanTitle": "Delete this scan?",
+  "deleteScanBody": "The photo and result will be removed from this phone.",
+  "dummyModelBanner": "Test build: the crop check is not trained yet, so only wheat stripe rust is checked.",
+  "showRustInRed": "Show rust in red",
+  "noStripeRustFound": "No stripe rust found",
+  "percentSure": "{percent}% sure",
+  "@percentSure": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "leafAreaWithRust": "Leaf area with rust",
+  "severity": "Severity",
+  "cobbScore": "Cobb score",
+  "severityHealthy": "Healthy",
+  "severityTrace": "Trace",
+  "severityVeryLow": "Very low",
+  "severityLow": "Low",
+  "severityModerate": "Moderate",
+  "severityHigh": "High",
+  "severityVeryHigh": "Very high",
+  "severitySevere": "Severe",
+  "whatToDo": "What to do",
+  "noAdviceYet": "No advice written for this problem yet. Ask the Advisor tab or your local extension officer.",
+  "aboutYourCrop": "About your crop",
+  "cropStage": "Crop stage",
+  "varietyQuestion": "Is your variety resistant to yellow rust?",
+  "dontKnow": "Don't know",
+  "stageTillering": "Tillering (plants spreading)",
+  "stageJointing": "Stem growing (jointing)",
+  "stageFlagLeaf": "Flag leaf out / boot",
+  "stageHeading": "Ear out / flowering",
+  "stageGrainFill": "Grain filling (milky or doughy)",
+  "stageRipening": "Ripening (turning yellow)",
+  "varietySusceptible": "No, it gets rust easily",
+  "varietyModerate": "Somewhat resistant",
+  "varietyResistant": "Yes, resistant",
+  "decisionNoSpray": "No spray needed",
+  "decisionMonitor": "Keep watching",
+  "decisionSpray": "Time to spray",
+  "weatherLoading": "Checking the last 3 days of weather...",
+  "weatherFavourable": "Weather: the last 3 days had cool, damp hours that let rust spread ({hours} h in a row).",
+  "@weatherFavourable": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "weatherHot": "Weather: hot days recently. Rust slows down in heat.",
+  "weatherNoRisk": "Weather: no rust-spreading conditions in the last 3 days.",
+  "weatherOffline": "Weather: not available (offline).",
+  "weatherNoLocation": "Weather: not available (no location for this scan).",
+  "lastSprayNone": "Last spray: none logged. Log sprays in the Diary tab.",
+  "lastSpray": "Last spray: {when}.",
+  "@lastSpray": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "lastSprayWithProduct": "Last spray: {when} ({product}).",
+  "@lastSprayWithProduct": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      },
+      "product": {
+        "type": "String"
+      }
+    }
+  },
+  "checkAgainInDays": "Check the field again in {days} days.",
+  "@checkAgainInDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "fungicidesTitle": "Fungicides used for yellow rust in Pakistan",
+  "pickOneProduct": "Pick one. Buy by the active ingredient on the label, not the brand.",
+  "fracGroup": "FRAC group {groups}",
+  "@fracGroup": {
+    "placeholders": {
+      "groups": {
+        "type": "String"
+      }
+    }
+  },
+  "phiDays": "Wait {days} days after spraying before harvest.",
+  "@phiDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "phiReadLabel": "Waiting days before harvest: read the label.",
+  "notReviewedWarning": "This advice has not yet been checked by an agronomist. Confirm with your local agriculture extension officer before spraying.",
+  "whySources": "Why? ({count} sources)",
+  "@whySources": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "iSprayedButton": "I sprayed",
+  "activitySprayed": "Sprayed",
+  "activityIrrigated": "Irrigated",
+  "activityFertilised": "Fertilised",
+  "logSpray": "I sprayed",
+  "logIrrigate": "I irrigated",
+  "logFertilise": "I fertilised",
+  "whatDidYouDo": "What did you do today?",
+  "diaryTitle": "Diary",
+  "diaryEmpty": "Nothing logged yet. Logging your sprays helps the app know when you can spray again.",
+  "savedActivity": "Saved: {activity}",
+  "@savedActivity": {
+    "placeholders": {
+      "activity": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteEntryTitle": "Delete this entry?",
+  "activityWhen": "{activity}: when?",
+  "@activityWhen": {
+    "placeholders": {
+      "activity": {
+        "type": "String"
+      }
+    }
+  },
+  "otherDay": "Other day",
+  "whichFungicide": "Which fungicide?",
+  "otherFungicide": "Another one / don't know",
+  "save": "Save",
+  "rustLegend": "Red = rust",
+  "holdForOriginal": "Hold: original",
+  "howMuchRust": "How much rust?",
+  "scaleClean": "Clean",
+  "scaleLittle": "A little",
+  "scaleMedium": "Medium",
+  "scaleMuch": "A lot",
+  "scaleSevere": "Severe",
+  "fractionTiny": "a tiny part",
+  "fractionTenth": "about a tenth",
+  "fractionFifth": "about a fifth",
+  "fractionThird": "about a third",
+  "fractionHalf": "about half",
+  "fractionMost": "most",
+  "rustShareSentence": "{fraction} of the leaf has rust",
+  "@rustShareSentence": {
+    "placeholders": {
+      "fraction": {
+        "type": "String"
+      }
+    }
+  },
+  "chipDampNights": "Cool, damp nights",
+  "chipHotDays": "Hot days",
+  "chipDryWeather": "No rust weather",
+  "chipNoSprayYet": "No spray yet",
+  "chipSprayedAgo": "Sprayed {when}",
+  "@chipSprayedAgo": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "varietyLabel": "Wheat variety",
+  "tellUs": "Tell us",
+  "change": "Change",
+  "otherVariety": "Another",
+  "whichMedicine": "Which medicine?",
+  "orSameIngredient": "or any with the same ingredient",
+  "perTank": "One tank (16 L)",
+  "perTankPending": "[expert to confirm]",
+  "perAcre": "One acre",
+  "amountGrams": "{amount} g",
+  "@amountGrams": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "amountMl": "{amount} ml",
+  "@amountMl": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "showDealer": "Show to the dealer",
+  "otherMedicines": "Other medicines",
+  "askAboutThis": "Ask about this",
+  "expertDetails": "Details for experts",
+  "listen": "Listen",
+  "stageQuestion": "Does your crop look like this?",
+  "stageShortTillering": "Tillering",
+  "stageShortJointing": "Stem growing",
+  "stageShortFlagLeaf": "Flag leaf",
+  "stageShortHeading": "Ears out",
+  "stageShortGrainFill": "Grain filling",
+  "stageShortRipening": "Ripening",
+  "iNeedThis": "I need this medicine",
+  "yourArea": "Your area",
+  "acres": "acres",
+  "totalAmount": "Total",
+  "dealerNote": "Check the amount against the packet. This screen is large so it reads in sunlight.",
+  "increase": "More",
+  "decrease": "Less",
+  "close": "Close",
+  "back": "Back",
+  "askExpertTitle": "Ask an expert",
+  "askExpertBody": "The full advice for this problem isn't in the app yet. Talk to your agriculture officer before spraying.",
+  "askAdvisorRow": "Ask the app's advisor",
+  "speakQuestion": "Ask by speaking",
+  "wrongRetake": "Looks wrong? Take another photo",
+  "appIsSure": "The app is {percent} sure",
+  "@appIsSure": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "greeting": "Assalam o Alaikum",
+  "todayTitle": "Today",
+  "todayCheckField": "Check your field again",
+  "todayCheckFieldWhy": "It's been {days} days since your last scan",
+  "@todayCheckFieldWhy": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "todayCheckInDays": "Next field check in {days} days",
+  "@todayCheckInDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "todaySprayProtecting": "Your spray is protecting the crop",
+  "todaySprayDaysLeft": "{days} more days",
+  "@todaySprayDaysLeft": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "todaySprayWornOff": "Your last spray has worn off",
+  "todayDidYouSpray": "Did you spray?",
+  "yesSprayed": "Yes",
+  "notYet": "Not yet",
+  "worksOffline": "Works without internet",
+  "fromGallery": "From gallery",
+  "seeAll": "All",
+  "firstScanHint": "Take a close photo of one wheat leaf. The app tells you if it has rust and what to do.",
+  "verdictChipSpray": "Spray",
+  "verdictChipWatch": "Watch",
+  "verdictChipOk": "OK",
+  "photoGuideTitle": "Take a good photo like this",
+  "photoGuideGood": "One leaf, close up, filling the picture",
+  "photoGuideFar": "Too far",
+  "photoGuideBlurry": "Blurry",
+  "photoGuideDark": "Too dark",
+  "photoGuideDaylight": "In daylight, not in shade",
+  "photoGuideSteady": "Hold the phone still",
+  "openCamera": "Open the camera",
+  "photoTips": "Photo tips",
+  "processingTitle": "Checking the photo",
+  "stepLeafFound": "Wheat leaf found",
+  "stepChecking": "Looking at the photo",
+  "stepMeasuring": "Measuring the rust",
+  "stepAdvice": "Preparing advice",
+  "processingHint": "No internet needed · about {seconds} seconds",
+  "@processingHint": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "retakeCloserTitle": "A bit closer",
+  "retakeNotLeafBody": "This doesn't look like a crop leaf. Show one leaf, close up.",
+  "retakeUnsureBody": "The app isn't sure about this photo. Take it closer, in daylight.",
+  "yourPhoto": "Your photo",
+  "likeThis": "Like this",
+  "takeAgain": "Take the photo again",
+  "scanFailedFriendly": "Something went wrong. Please try again.",
+  "modelsFailedFriendly": "The app couldn't start its checker. Close the app and open it again.",
+  "chooseLanguage": "Choose your language",
+  "comingSoon": "Coming soon",
+  "punjabi": "Punjabi",
+  "welcomeTitle": "Spot wheat rust, spray at the right time",
+  "welcomeStep1": "Take a photo of one leaf",
+  "welcomeStep1Sub": "Close up, in daylight",
+  "welcomeStep2": "The app measures the rust",
+  "welcomeStep2Sub": "How much of the leaf is affected",
+  "welcomeStep3": "Spray or not",
+  "welcomeStep3Sub": "Which medicine, how much",
+  "locationTitle": "Your location, for the weather",
+  "locationBody": "The local weather tells whether rust will spread. Your location never leaves the phone.",
+  "allowAndStart": "Allow and start",
+  "startWithoutLocation": "Start without location",
+  "advisorDownloadTitle": "Download the advisor ({size})?",
+  "@advisorDownloadTitle": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "advisorDownloadBody": "This is a one-time download, about as much data as 3 hours of video. Use Wi-Fi if you can. After that the advisor works without internet.",
+  "advisorDownloadConfirm": "Download",
+  "thisWeek": "This week",
+  "earlier": "Earlier",
+  "protectionDaysLeft": "{days} more days of protection",
+  "@protectionDaysLeft": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "sprayedOnDay": "Sprayed {when}",
+  "@sprayedOnDay": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "checkAgainOn": "Check again {date}",
+  "@checkAgainOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "entryDeleted": "Entry deleted",
+  "advisorIntroTitle": "Ask about your wheat",
+  "advisorIntroBody": "Ask by speaking, in Urdu or English. The advisor answers from checked farming sources and runs on your phone.",
+  "advisorStart": "Start the advisor",
+  "advisorDownloading": "Downloading the advisor",
+  "advisorPreparing": "Getting the advisor ready",
+  "advisorFailed": "The advisor couldn't start. Check the internet and try again.",
+  "tryAgain": "Try again",
+  "holdToSpeak": "Hold and speak",
+  "listening": "Listening...",
+  "typeQuestion": "Type instead",
+  "askWithPhoto": "Ask with a photo",
+  "typeHint": "Type your question",
+  "send": "Send",
+  "voiceUnavailable": "Voice isn't available on this phone. Please type instead.",
+  "youCanAsk": "You can ask",
+  "suggestMix": "How do I mix the spray?",
+  "suggestVariety": "Which variety resists rust?",
+  "suggestWater": "When should I irrigate?",
+  "suggestWeather": "Is the weather good for rust this week?",
+  "toolPhoto": "Checking the photo",
+  "toolKnowledge": "Looking in farming sources",
+  "toolWeather": "Checking the weather",
+  "toolWeb": "Searching the internet",
+  "thinking": "Thinking...",
+  "runsOnPhone": "Runs on your phone",
+  "photoAttached": "Photo attached",
+  "removePhoto": "Remove photo",
+  "voiceReadUnavailable": "This phone has no voice for this language. Ask someone to read it, or install a voice in the phone's settings.",
+  "stopListening": "Stop",
+  "myFieldTitle": "My field",
+  "whenSown": "When did you sow?",
+  "sowStart": "Start",
+  "sowMiddle": "Middle",
+  "sowEnd": "End",
+  "exactDate": "Pick the exact date",
+  "sownOnDate": "Sown {date}",
+  "@sownOnDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "fieldDay": "Day {days} after sowing",
+  "@fieldDay": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "cropNowAbout": "Your crop now, about",
+  "stageEstimateNote": "Worked out from the sowing date. If your crop looks different, change it on a result.",
+  "skipForNow": "Skip for now",
+  "addSowingDate": "Add your sowing date",
+  "addSowingDateWhy": "Then the app knows your crop's stage",
+  "newSeasonSowing": "New crop? Add the sowing date",
+  "stageFromSowing": "Crop stage · day {days} after sowing",
+  "@stageFromSowing": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "editField": "Change",
+  "fieldSaved": "Field saved",
+  "whyAndSafety": "Why, and safety",
+  "notReviewedShort": "Not yet checked by an agronomist",
+  "questionQueued": "Your question will be asked as soon as the advisor is ready.",
+  "askAboutScanShown": "What should I do about this scan?",
+  "toolSprayAdvice": "Working out the spray advice",
+  "toolFarmRecord": "Looking at your diary and scans",
+  "stepSprayAdvice": "Spray advice",
+  "stepFarmRecord": "Your diary",
+  "stepPhoto": "Photo",
+  "stepGuide": "Farming guide",
+  "stepWeather": "Weather",
+  "stepWeb": "Internet",
+  "advisorStopped": "Stopped.",
+  "advisorTimedOut": "That took too long. Try a shorter question.",
+  "advisorCouldNotAnswer": "The advisor could not answer this. Try asking another way.",
+  "advisorNotLoaded": "The app is still loading. Ask again in a moment.",
+  "doseNotFromApp": "This amount is not from the app's spray advice. Check it on the packet or with the agriculture officer.",
+  "newConversation": "New conversation",
+  "fromGuide": "From the farming guide",
+  "readAnswer": "Read the answer aloud"
+}

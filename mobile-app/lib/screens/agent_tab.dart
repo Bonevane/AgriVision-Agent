@@ -1,6 +1,8 @@
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+
+import '../l10n/app_localizations.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../agent/wheat_agent_service.dart';
@@ -71,7 +73,30 @@ class _AgentTabState extends State<AgentTab> {
   String? _error;
   Uint8List? _pendingImage;
 
+  /// Asks before the one-off model download: it is large, and on prepaid
+  /// mobile data it can cost a month's allowance (UX audit 10.1).
+  Future<bool> _confirmDownload() async {
+    if (await widget.gemma.isModelDownloaded()) return true;
+    if (!mounted) return false;
+    final l = AppLocalizations.of(context);
+    final gb = (GemmaService.downloadBytes / 1e9).toStringAsFixed(1);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        icon: const Icon(Icons.download_rounded),
+        title: Text(l.advisorDownloadTitle('$gb GB')),
+        content: Text(l.advisorDownloadBody),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(l.cancel)),
+          FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(l.advisorDownloadConfirm)),
+        ],
+      ),
+    );
+    return ok == true;
+  }
+
   Future<void> _loadAgent() async {
+    if (!await _confirmDownload()) return;
     setState(() {
       _state = _AgentState.loading;
       _error = null;

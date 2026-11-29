@@ -46,6 +46,15 @@ dependencies:
   http: ^1.6.0
   html: ^0.15.6
   geolocator: ^14.0.3
+  sqflite: ^2.4.6
+  path: ^1.9.1
+  flutter_localizations:
+    sdk: flutter
+  intl: ^0.20.2
+  shared_preferences: ^2.5.6
+  material_symbols_icons: ^4.2960.0
+  speech_to_text: ^7.5.0
+  flutter_tts: ^4.2.5
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -58,12 +67,16 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
+  sqflite_common_ffi: ^2.4.7
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
 
 # The following section is specific to Flutter packages.
 flutter:
+  # English + Urdu strings: lib/l10n/*.arb -> generated AppLocalizations (l10n.yaml).
+  generate: true
+
   # Plain `flutter run` / `flutter build apk` builds the research flavour.
   default-flavor: research
 
@@ -80,6 +93,11 @@ flutter:
     # Farmer pair (also in research): ViT-Tiny + PIDNet-S.
     - assets/models/vit_tiny_quantized_mobile.onnx
     - assets/models/pidnet_quantized_mobile.onnx
+    # Triage model (triage-model/exports/<run>/): crop + problem -> route.
+    # Currently the untrained dummy; replace the files, not the paths.
+    - assets/triage/
+    # Stripe rust spray rules (lib/rules/rust_rules.dart).
+    - assets/rules/
     # Research-only candidates.
     - path: assets/models/vit_model_quantized_mobile.onnx
       flavors: [research]
@@ -106,6 +124,22 @@ flutter:
 
   # For details regarding adding assets from package dependencies, see
   # https://flutter.dev/to/asset-from-package
+
+  # Farmer UI fonts (OFL, licences beside them): Gulzar for Urdu (Nastaliq),
+  # Google Sans Flex for Latin text and numbers (subset to Latin; variable
+  # wght/opsz/ROND axes). See lib/ui/fasal_theme.dart.
+  fonts:
+    - family: Gulzar
+      fonts:
+        - asset: assets/fonts/Gulzar-Regular.ttf
+    - family: GoogleSansFlex
+      fonts:
+        - asset: assets/fonts/GoogleSansFlex.ttf
+    # Same font without the space character: used first in Urdu text so
+    # digits and Latin names use Google Sans Flex but spaces come from Gulzar.
+    - family: GoogleSansFlexUrdu
+      fonts:
+        - asset: assets/fonts/GoogleSansFlexUrdu.ttf
 
   # To add custom fonts to your application, add a fonts section here,
   # in this "flutter" section. Each entry in this list should have a

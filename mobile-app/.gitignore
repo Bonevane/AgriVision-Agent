@@ -52,3 +52,6 @@ app.*.map.json
 wattson_trace.cfg
 memory_benchmark_native_res.csv
 memory_benchmark_native_res.json
+test_screens/out/
+test_screens/baseline/
+tool/out/

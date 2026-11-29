@@ -35,6 +35,16 @@ class GemmaService {
   /// downloads to local storage ourselves (resuming a partial file across
   /// retries), then hands the finished file to flutter_gemma via
   /// `.fromFile()` instead of `.fromNetwork()`.
+  /// Download size, for the warning shown before downloading (UX audit 10.1).
+  static const downloadBytes = _expectedBytes;
+
+  /// True when the full model file is already on the phone (no download needed).
+  Future<bool> isModelDownloaded() async {
+    final appDir = await getApplicationDocumentsDirectory();
+    final f = File('${appDir.path}/downloads/$_modelFileName');
+    return await f.exists() && await f.length() == _expectedBytes;
+  }
+
   Future<void> ensureModelInstalled({
     void Function(ResumableDownloadProgress progress)? onProgress,
   }) async {

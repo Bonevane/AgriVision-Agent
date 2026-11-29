@@ -1,0 +1,453 @@
+import 'dart:typed_data';
+
+import '../agent/cobb_scale.dart';
+import '../field/my_field.dart';
+import '../logs/farm_log.dart';
+import '../rules/rust_rules.dart';
+import '../rules/rust_weather.dart';
+import '../scan/scan_record.dart';
+import '../scan/scan_store.dart';
+import '../vision/rust_pipeline.dart';
+import 'model.dart';
+
+/// Everything the Advisor's tools can read. Built once by the home screen
+/// from the same stores and rules the rest of the app uses, so the Advisor
+/// never disagrees with a result screen. Every source is a function, so tests
+/// swap in fakes.
+class AdvisorContext {
+  final RustRules rules;
+  final DateTime Function() now;
+  final Future<MyField?> Function() field;
+  final FarmLogStore? diary;
+  final ScanStore? scans;
+
+  /// The phone's location without asking for permission (onboarding asks once).
+  final Future<({double lat, double lon})?> Function() location;
+  final Future<HourlyWeather?> Function(double lat, double lon) pastWeather;
+  final Future<List<DayForecast>?> Function(double lat, double lon) forecast;
+
+  /// Knowledge-base search; English queries only (the embedder is English).
+  final Future<List<GuideHit>> Function(String englishQuery)? searchGuide;
+
+  /// Stripe rust measurement of a photo (the scan pipeline).
+  final Future<RustPipelineResult> Function(Uint8List photo)? measureRust;
+
+  /// Research build only: unvetted web results have no place in farmer advice.
+  final Future<String> Function(String query)? webSearch;
+
+  AdvisorContext({
+    required this.rules,
+    required this.field,
+    this.diary,
+    this.scans,
+    Future<({double lat, double lon})?> Function()? location,
+    Future<HourlyWeather?> Function(double lat, double lon)? pastWeather,
+    Future<List<DayForecast>?> Function(double lat, double lon)? forecast,
+    this.searchGuide,
+    this.measureRust,
+    this.webSearch,
+    DateTime Function()? now,
+  })  : now = now ?? DateTime.now,
+        location = location ?? (() async => null),
+        pastWeather = pastWeather ?? fetchHourlyWeather,
+        forecast = forecast ?? fetchDailyForecast;
+}
+
+/// One knowledge-base passage.
+class GuideHit {
+  final String id;
+  final String topic;
+  final String source;
+  final String text;
+  const GuideHit({required this.id, required this.topic, required this.source, required this.text});
+}
+
+/// What the current question carries besides its text.
+class TurnInput {
+  final Uint8List? photo;
+  const TurnInput({this.photo});
+}
+
+/// A tool's answer: compact facts for the model, and optionally a card and
+/// sources for the chat screen.
+class ToolResult {
+  final Map<String, Object?> forModel;
+  final AdvisorCard? card;
+  final List<GuideHit> sources;
+  final bool failed;
+
+  const ToolResult(this.forModel, {this.card, this.sources = const [], this.failed = false}) : _error = null;
+  const ToolResult.error(String message)
+      : forModel = const {},
+        card = null,
+        sources = const [],
+        failed = true,
+        _error = message;
+
+  final String? _error;
+  Map<String, Object?> get payload => failed ? {'error': _error} : forModel;
+}
+
+/// Small structured things the chat screen draws under an answer.
+sealed class AdvisorCard {
+  const AdvisorCard();
+}
+
+class SprayCard extends AdvisorCard {
+  final RustAdvice advice;
+  const SprayCard(this.advice);
+}
+
+class WeatherCard extends AdvisorCard {
+  final WeatherRisk risk;
+  final List<DayForecast> days;
+  const WeatherCard(this.risk, this.days);
+}
+
+class PhotoCard extends AdvisorCard {
+  final Uint8List? overlayPng;
+  final double rustPercent;
+  final RustAdvice? advice;
+  const PhotoCard({this.overlayPng, required this.rustPercent, this.advice});
+}
+
+abstract class AdvisorTool {
+  ToolSpec get spec;
+  String get name => spec.name;
+
+  /// [args] come from the model and may be wrong: check everything.
+  Future<ToolResult> run(Map<String, Object?> args, AdvisorContext c, TurnInput turn);
+}
+
+// ------------------------------------------------------------------ helpers
+
+int _daysBetween(DateTime from, DateTime to) =>
+    DateTime(to.year, to.month, to.day).difference(DateTime(from.year, from.month, from.day)).inDays;
+
+String _decisionWords(SprayDecision d) => switch (d) {
+      SprayDecision.spray => 'spray',
+      SprayDecision.monitor => 'do not spray yet; keep watching',
+      SprayDecision.noSpray => 'no spray needed',
+    };
+
+String _amount(FungicideOption p) {
+  final n = p.amount == p.amount.roundToDouble() ? p.amount.toInt().toString() : '${p.amount}';
+  return '$n ${p.unit}';
+}
+
+String _cut(String s, int max) => s.length <= max ? s : '${s.substring(0, max).trimRight()}…';
+
+Future<ScanRecord?> _lastRustScan(AdvisorContext c) async =>
+    (await c.scans?.list(limit: 20))?.where((r) => r.kind == ScanKind.rust).firstOrNull;
+
+Future<WeatherRisk> _weatherRisk(AdvisorContext c) async {
+  try {
+    final loc = await c.location();
+    if (loc == null) return WeatherRisk.unknown;
+    final w = await c.pastWeather(loc.lat, loc.lon);
+    return w == null ? WeatherRisk.unknown : assessRustWeather(w, c.rules.weather).risk;
+  } catch (_) {
+    return WeatherRisk.unknown;
+  }
+}
+
+/// The app's spray rules on this farm's facts, with [severity] from a photo
+/// or the last scan. Shared by get_spray_advice and check_photo.
+Future<(RustAdvice, Map<String, Object?>)> _advise(AdvisorContext c, double severity, {ScanRecord? scan}) async {
+  final now = c.now();
+  final f = await c.field();
+  var stage = f?.stageOn(now) ?? CropStage.unknown;
+  if (stage == CropStage.unknown && scan != null) stage = cropStageFromKey(scan.cropStage);
+  var variety = f != null && f.variety != 'unknown' ? f.variety : (scan?.variety ?? 'unknown');
+  final spray = await c.diary?.lastSpray(now: now);
+  final weather = await _weatherRisk(c);
+  final advice = c.rules.advise(RustContext(
+    severity: severity,
+    stage: stage,
+    variety: c.rules.resistanceFor(variety),
+    weather: weather,
+    daysSinceSpray: spray?.daysBefore(now),
+    lastSprayFrac: c.rules.product(spray?.productId)?.frac ?? const {},
+  ));
+  final v = c.rules.variety(variety);
+  final facts = <String, Object?>{
+    'decision': _decisionWords(advice.decision),
+    'reason': advice.rule.en,
+    if (advice.products.isNotEmpty)
+      'medicine': {
+        'brand': advice.products.first.brands.isEmpty ? advice.products.first.active : advice.products.first.brands.first,
+        'active_ingredient': advice.products.first.active,
+        'dose_per_acre': _amount(advice.products.first),
+      },
+    if (advice.products.length > 1)
+      'other_medicines': [
+        for (final p in advice.products.skip(1).take(2)) p.brands.isEmpty ? p.active : p.brands.first,
+      ],
+    if (advice.rule.rescoutDays != null) 'check_field_again_in_days': advice.rule.rescoutDays,
+    'notes': [for (final n in advice.notes) n.en],
+    'based_on': {
+      'rust_percent_of_leaf': double.parse(severity.toStringAsFixed(1)),
+      'crop_stage': cropStageKey(stage).replaceAll('_', ' '),
+      'variety': v == null ? (variety == 'unknown' ? 'not known' : 'other') : '${v.en} (${v.resistance.name})',
+      'weather_last_3_days': switch (weather) {
+        WeatherRisk.favourable => 'favours rust',
+        WeatherRisk.unfavourable => 'does not favour rust',
+        WeatherRisk.unknown => 'not known (no location or no internet)',
+      },
+      'last_spray': spray == null
+          ? 'none logged'
+          : '${spray.daysBefore(now)} days ago${c.rules.product(spray.productId) == null ? '' : ' with ${c.rules.product(spray.productId)!.brands.firstOrNull ?? spray.productId}'}',
+    },
+    'checked_by_agronomist': advice.reviewed,
+  };
+  return (advice, facts);
+}
+
+// ------------------------------------------------------------------ tools
+
+class SprayAdviceTool extends AdvisorTool {
+  @override
+  final spec = const ToolSpec(
+    'get_spray_advice',
+    'The app\'s fixed spray rules for stripe (yellow) rust, applied to this farm: '
+        'whether to spray, which medicine and how much per acre. Uses the last leaf scan unless a rust '
+        'percentage is given. Call this for any question about spraying, medicine, fungicide or dose.',
+    {
+      'type': 'object',
+      'properties': {
+        'rust_percent': {
+          'type': 'number',
+          'description': 'Percent of the leaf covered by rust, only if the farmer said it. Usually leave out.',
+        },
+      },
+    },
+  );
+
+  @override
+  Future<ToolResult> run(Map<String, Object?> args, AdvisorContext c, TurnInput turn) async {
+    final given = (args['rust_percent'] as num?)?.toDouble();
+    final scan = await _lastRustScan(c);
+    final severity = given ?? scan?.rustPercent;
+    if (severity == null || severity < 0 || severity > 100) {
+      return const ToolResult.error(
+          'No rust measurement yet. Tell the farmer to take a photo of a leaf with the camera button on the '
+          'home screen; the app then says whether to spray.');
+    }
+    final (advice, facts) = await _advise(c, severity, scan: given == null ? scan : null);
+    if (given == null && scan != null) {
+      facts['scan_was_days_ago'] = _daysBetween(scan.createdAt, c.now());
+    }
+    return ToolResult(facts, card: SprayCard(advice));
+  }
+}
+
+class FarmRecordTool extends AdvisorTool {
+  @override
+  final spec = const ToolSpec(
+    'get_farm_record',
+    'This farm\'s records in the app: sowing date and crop stage, variety, acres, the diary of sprays, '
+        'irrigation and fertiliser, and recent leaf scans. Call for "when did I...", "what did I spray", '
+        '"my last scan", or anything about the farmer\'s own field.',
+  );
+
+  @override
+  Future<ToolResult> run(Map<String, Object?> args, AdvisorContext c, TurnInput turn) async {
+    final now = c.now();
+    final f = await c.field();
+    final stage = f?.stageOn(now);
+    final logs = (await c.diary?.list()) ?? const <FarmLog>[];
+    final scans = (await c.scans?.list(limit: 4)) ?? const <ScanRecord>[];
+    return ToolResult({
+      'field': f == null
+          ? 'not set up in the app'
+          : {
+              if (f.sownOn != null) 'sown_days_ago': f.daysSinceSowing(now),
+              if (stage != null) 'crop_stage_estimate': cropStageKey(stage).replaceAll('_', ' '),
+              'variety': c.rules.variety(f.variety)?.en ?? (f.variety == 'unknown' ? 'not known' : 'other'),
+              'acres': f.acres,
+            },
+      'diary': [
+        for (final e in logs.take(6))
+          {
+            'what': e.activity.name,
+            if (e.productId != null)
+              'medicine': c.rules.product(e.productId)?.brands.firstOrNull ?? e.productId,
+            'days_ago': e.daysBefore(now),
+          },
+      ],
+      'scans': [
+        for (final r in scans)
+          {
+            'days_ago': _daysBetween(r.createdAt, now),
+            'finding': switch (r.kind) {
+              ScanKind.rust => (r.rustPercent ?? 0) == 0 ? 'no stripe rust' : 'stripe rust',
+              ScanKind.other => r.labelEn,
+              ScanKind.retake => 'unclear photo',
+            },
+            if (r.kind == ScanKind.rust) 'rust_percent_of_leaf': double.parse((r.rustPercent ?? 0).toStringAsFixed(1)),
+          },
+      ],
+    });
+  }
+}
+
+class PhotoTool extends AdvisorTool {
+  @override
+  final spec = const ToolSpec(
+    'check_photo',
+    'Measures stripe (yellow) rust on the leaf photo attached to this message, and gives the app\'s spray '
+        'decision for it. Call first whenever a photo is attached.',
+  );
+
+  @override
+  Future<ToolResult> run(Map<String, Object?> args, AdvisorContext c, TurnInput turn) async {
+    final photo = turn.photo;
+    if (photo == null) {
+      return const ToolResult.error('No photo is attached. Ask the farmer to add a leaf photo, or to scan from home.');
+    }
+    final measure = c.measureRust;
+    if (measure == null) return const ToolResult.error('The photo checker is still loading. Ask again in a moment.');
+    try {
+      final r = await measure(photo);
+      final cobb = CobbScaleSeverity.fromRustPercentage(r.rustPercentage);
+      final (advice, facts) = await _advise(c, r.rustPercentage);
+      return ToolResult({
+        'rust_found': r.rustPatchCount > 0,
+        'rust_percent_of_leaf': double.parse(r.rustPercentage.toStringAsFixed(1)),
+        'severity': cobb.level.toLowerCase(),
+        ...facts,
+      }, card: PhotoCard(overlayPng: r.overlayPng, rustPercent: r.rustPercentage, advice: advice));
+    } catch (e) {
+      return ToolResult.error('The photo could not be checked ($e). Ask for a closer photo of one leaf in daylight.');
+    }
+  }
+}
+
+class GuideTool extends AdvisorTool {
+  static final _nonLatin = RegExp(r'[\u0600-\u06FF]');
+
+  @override
+  final spec = const ToolSpec(
+    'search_guide',
+    'Searches the app\'s checked wheat farming guide (Pakistan): rust and other diseases, varieties, '
+        'fungicide groups, spraying practice, fertiliser, irrigation. The query MUST be in English, even when '
+        'the farmer writes in Urdu: translate first.',
+    {
+      'type': 'object',
+      'properties': {
+        'query': {'type': 'string', 'description': 'Short English search query, e.g. "brown rust symptoms"'},
+      },
+      'required': ['query'],
+    },
+  );
+
+  @override
+  Future<ToolResult> run(Map<String, Object?> args, AdvisorContext c, TurnInput turn) async {
+    final query = (args['query'] as String? ?? '').trim();
+    if (query.isEmpty) return const ToolResult.error('Give a short English query.');
+    if (_nonLatin.hasMatch(query)) {
+      return const ToolResult.error('The query is not in English. Translate it to English and call search_guide again.');
+    }
+    final search = c.searchGuide;
+    if (search == null) return const ToolResult.error('The guide is still loading. Ask again in a moment.');
+    final hits = (await search(query)).take(3).toList();
+    if (hits.isEmpty) {
+      return const ToolResult({'found': 'nothing relevant in the guide'});
+    }
+    return ToolResult({
+      'passages': [
+        for (final h in hits) {'id': h.id, 'topic': h.topic, 'text': _cut(h.text, 600)},
+      ],
+    }, sources: hits);
+  }
+}
+
+class WeatherTool extends AdvisorTool {
+  @override
+  final spec = const ToolSpec(
+    'get_weather',
+    'Weather at the farm: whether the last 3 days favoured stripe rust, and rain and temperature for the '
+        'next 5 days. Call for questions about rain, weather, irrigation timing or when to spray.',
+  );
+
+  static const _weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+  @override
+  Future<ToolResult> run(Map<String, Object?> args, AdvisorContext c, TurnInput turn) async {
+    final loc = await c.location();
+    if (loc == null) {
+      return const ToolResult.error(
+          'The phone\'s location is not available (location off or not allowed). Weather needs it; the farmer '
+          'can allow location in the phone settings.');
+    }
+    final past = await c.pastWeather(loc.lat, loc.lon);
+    final days = await c.forecast(loc.lat, loc.lon);
+    if (past == null && days == null) {
+      return const ToolResult.error('No internet connection, so no weather. Everything else works offline.');
+    }
+    final rust = past == null ? null : assessRustWeather(past, c.rules.weather);
+    final today = DateTime(c.now().year, c.now().month, c.now().day);
+    return ToolResult({
+      if (rust != null)
+        'rust_weather_last_3_days': switch (rust.risk) {
+          WeatherRisk.favourable =>
+            'favours rust: ${rust.longestRunHours} cool, very humid hours in a row (dew). Check the field within 3 days.',
+          WeatherRisk.unfavourable => 'does not favour rust',
+          WeatherRisk.unknown => 'not known',
+        },
+      if (days != null)
+        'next_days': [
+          for (final d in days)
+            {
+              'day': _daysBetween(today, d.day) == 0
+                  ? 'today'
+                  : _daysBetween(today, d.day) == 1
+                      ? 'tomorrow'
+                      : _weekdays[d.day.weekday - 1],
+              if (d.rainMm != null) 'rain_mm': double.parse(d.rainMm!.toStringAsFixed(1)),
+              if (d.rainChance != null) 'rain_chance_percent': d.rainChance,
+              if (d.minC != null) 'min_c': d.minC!.round(),
+              if (d.maxC != null) 'max_c': d.maxC!.round(),
+            },
+        ],
+    }, card: WeatherCard(rust?.risk ?? WeatherRisk.unknown, days ?? const []));
+  }
+}
+
+/// Research build only.
+class WebSearchTool extends AdvisorTool {
+  @override
+  final spec = const ToolSpec(
+    'web_search',
+    'Searches the internet. Only for things the guide does not cover. Results are not checked.',
+    {
+      'type': 'object',
+      'properties': {
+        'query': {'type': 'string'},
+      },
+      'required': ['query'],
+    },
+  );
+
+  @override
+  Future<ToolResult> run(Map<String, Object?> args, AdvisorContext c, TurnInput turn) async {
+    final q = (args['query'] as String? ?? '').trim();
+    final search = c.webSearch;
+    if (q.isEmpty || search == null) return const ToolResult.error('Web search is not available.');
+    try {
+      return ToolResult({'results': _cut(await search(q), 1500)});
+    } catch (e) {
+      return ToolResult.error('Web search failed: $e');
+    }
+  }
+}
+
+/// The farmer build's tools. [web] adds web search (research build).
+List<AdvisorTool> advisorTools({bool web = false}) => [
+      SprayAdviceTool(),
+      FarmRecordTool(),
+      PhotoTool(),
+      GuideTool(),
+      WeatherTool(),
+      if (web) WebSearchTool(),
+    ];

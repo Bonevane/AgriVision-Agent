@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
+import 'l10n_helper.dart';
+
 import 'package:wheat_agent_mobile/app/flavor.dart';
 import 'package:wheat_agent_mobile/screens/farmer_home_screen.dart';
 import 'package:wheat_agent_mobile/screens/home_screen.dart';
@@ -13,7 +15,7 @@ Future<void> _pump(WidgetTester tester, Widget home) async {
   final errors = <FlutterErrorDetails>[];
   final previous = FlutterError.onError;
   FlutterError.onError = errors.add;
-  await tester.pumpWidget(MaterialApp(home: home));
+  await tester.pumpWidget(localizedApp(home));
   await tester.pump();
   FlutterError.onError = previous;
   final layoutErrors = errors.where((e) => e.exceptionAsString().contains('overflowed'));
@@ -31,13 +33,16 @@ void main() {
     expect(find.text('Benchmark'), findsOneWidget);
   });
 
-  testWidgets('Farmer flavour shows Scan and Advisor only', (tester) async {
+  testWidgets('Farmer flavour shows Scan, Diary and Advisor only', (tester) async {
     await _pump(tester, const FarmerHomeScreen(config: FlavorConfig.farmer));
 
     expect(find.text('AgriVision'), findsOneWidget);
     expect(find.text('Scan'), findsOneWidget);
     expect(find.text('Advisor'), findsOneWidget);
+    expect(find.text('Diary'), findsOneWidget);
     expect(find.text('Benchmark'), findsNothing);
+    expect(find.text('Take photo of a leaf'), findsOneWidget);
+    expect(find.text('From gallery'), findsOneWidget);
   });
 
   test('Farmer flavour is locked to the small model pair', () {

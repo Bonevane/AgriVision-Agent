@@ -29,7 +29,7 @@ import onnxruntime as ort
 import timm
 import torch
 from onnxruntime.quantization import CalibrationDataReader, QuantFormat, QuantType, quantize_dynamic, quantize_static
-from PIL import Image
+from PIL import Image, ImageOps
 
 from .config import ROOT, load_classes
 from .data import SIZE, eval_transform, load_checkpoint, read_manifest
@@ -48,7 +48,7 @@ def sample_inputs(class_ids, mean, std, split: str, n: int) -> list[np.ndarray]:
     out = []
     for r in rows[:n]:
         with Image.open(ROOT / r["path"]) as im:
-            out.append(tf(im.convert("RGB")).unsqueeze(0).numpy())
+            out.append(tf(ImageOps.exif_transpose(im).convert("RGB")).unsqueeze(0).numpy())
     if not out:
         g = torch.Generator().manual_seed(0)
         out = [torch.randn(1, 3, SIZE, SIZE, generator=g).numpy() for _ in range(n)]

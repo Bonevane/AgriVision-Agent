@@ -4,6 +4,9 @@ import 'dart:convert';
 import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
 
+import '../rules/rust_rules.dart';
+import '../rules/rust_weather.dart';
+
 /// Why the device could not be located, so the agent can tell the user
 /// something actionable instead of one catch-all message.
 ///
@@ -14,8 +17,9 @@ import 'package:http/http.dart' as http;
 enum LocationFailure { servicesOff, denied, deniedForever, timedOut, unknown }
 
 /// Ports the desktop agent's `tools/weather.py` — free, keyless geocoding
-/// (Nominatim) + weather (Open-Meteo) APIs, plus the same rust-disease risk
-/// heuristic (temperature/humidity/precipitation/soil-moisture thresholds).
+/// (Nominatim) + weather (Open-Meteo) APIs. Stripe rust risk comes from the
+/// infection-event model the spray rules use (see [buildWeatherReport]), not
+/// the desktop agent's old temperature/rain heuristic.
 ///
 /// Desktop always requires a typed location name (its system prompt tells
 /// the LLM to ask the farmer for one). On a phone that's an unnecessary
@@ -78,8 +82,12 @@ class WeatherService {
   }
 
   /// Returns the device's coordinates, or the reason it could not.
+  ///
+  /// [requestPermission] false never shows the system prompt (scans use this:
+  /// the farmer is asked once, with an explanation, during onboarding).
   Future<({double lat, double lon})?> getDeviceLocation({
     void Function(LocationFailure reason)? onFailure,
+    bool requestPermission = true,
   }) async {
     if (!await Geolocator.isLocationServiceEnabled()) {
       // Distinct from permission: the user can have granted the app location
@@ -89,7 +97,7 @@ class WeatherService {
     }
 
     var permission = await Geolocator.checkPermission();
-    if (permission == LocationPermission.denied) {
+    if (permission == LocationPermission.denied && requestPermission) {
       permission = await Geolocator.requestPermission();
     }
     if (permission == LocationPermission.denied) {
@@ -129,7 +137,7 @@ class WeatherService {
     }
   }
 
-  Future<Map<String, double?>> _getOpenMeteoData(double lat, double lon) async {
+  Future<({Map<String, double?> summary, HourlyWeather past})> _getOpenMeteoData(double lat, double lon) async {
     final uri = Uri.parse(_openMeteoUrl).replace(queryParameters: {
       'latitude': lat.toString(),
       'longitude': lon.toString(),
@@ -138,6 +146,8 @@ class WeatherService {
       'hourly':
           'precipitation,soil_moisture_0_to_1cm,temperature_2m,relative_humidity_2m,wind_speed_10m',
       'daily': 'temperature_2m_max,temperature_2m_min,precipitation_sum',
+      // Local times, so the forecast hours can be told apart from past ones.
+      'timezone': 'auto',
     });
     final response = await http.get(uri);
     if (response.statusCode != 200) {
@@ -158,16 +168,26 @@ class WeatherService {
     double? first(List<dynamic>? values) =>
         (values != null && values.isNotEmpty) ? (values.first as num?)?.toDouble() : null;
 
-    return {
-      'avg_precipitation': avg(hourly['precipitation'] as List<dynamic>?),
-      'avg_soil_moisture': avg(hourly['soil_moisture_0_to_1cm'] as List<dynamic>?),
-      'avg_temperature': avg(hourly['temperature_2m'] as List<dynamic>?),
-      'avg_humidity': avg(hourly['relative_humidity_2m'] as List<dynamic>?),
-      'avg_wind_speed': avg(hourly['wind_speed_10m'] as List<dynamic>?),
-      'daily_temp_max': first(daily['temperature_2m_max'] as List<dynamic>?),
-      'daily_temp_min': first(daily['temperature_2m_min'] as List<dynamic>?),
-      'daily_precipitation': first(daily['precipitation_sum'] as List<dynamic>?),
-    };
+    // Infection events can only be judged on hours that have happened.
+    final times = (hourly['time'] as List?)?.cast<String>() ?? const [];
+    final now = DateTime.now();
+    final pastCount = times.where((t) => !DateTime.parse(t).isAfter(now)).length;
+    List<double?> past(String k) =>
+        ((hourly[k] as List?) ?? const []).take(pastCount).map((e) => (e as num?)?.toDouble()).toList();
+
+    return (
+      summary: {
+        'avg_precipitation': avg(hourly['precipitation'] as List<dynamic>?),
+        'avg_soil_moisture': avg(hourly['soil_moisture_0_to_1cm'] as List<dynamic>?),
+        'avg_temperature': avg(hourly['temperature_2m'] as List<dynamic>?),
+        'avg_humidity': avg(hourly['relative_humidity_2m'] as List<dynamic>?),
+        'avg_wind_speed': avg(hourly['wind_speed_10m'] as List<dynamic>?),
+        'daily_temp_max': first(daily['temperature_2m_max'] as List<dynamic>?),
+        'daily_temp_min': first(daily['temperature_2m_min'] as List<dynamic>?),
+        'daily_precipitation': first(daily['precipitation_sum'] as List<dynamic>?),
+      },
+      past: HourlyWeather(tempC: past('temperature_2m'), rh: past('relative_humidity_2m'), rainMm: past('precipitation')),
+    );
   }
 
   /// Returns a formatted weather + rust-risk report for a typed [location]
@@ -204,88 +224,108 @@ class WeatherService {
 
   Future<String> _buildReport(String label, double lat, double lon) async {
     final w = await _getOpenMeteoData(lat, lon);
-
-    final temp = w['avg_temperature'] ?? 0;
-    final humidity = w['avg_humidity'] ?? 0;
-    final precipitation = w['avg_precipitation'] ?? 0;
-    final soilMoisture = w['avg_soil_moisture'] ?? 0;
-
-    final riskFactors = <String>[];
-    var riskLevel = 'LOW';
-
-    // Temperature risk (optimal rust temperature: 15-25C).
-    if (temp >= 15 && temp <= 25) {
-      riskFactors.add('Temperature favorable for rust development (15-25C)');
-      riskLevel = 'MODERATE';
-    } else if (temp < 10 || temp > 30) {
-      riskFactors.add('Temperature unfavorable for rust (too cold/hot)');
-    } else {
-      riskFactors.add('Temperature moderately suitable for rust');
-    }
-
-    // Humidity risk (high humidity favors rust).
-    if (humidity >= 80) {
-      riskFactors.add('High humidity favorable for rust spore germination (>=80%)');
-      riskLevel = riskLevel != 'LOW' ? 'HIGH' : 'MODERATE';
-    } else if (humidity >= 60) {
-      riskFactors.add('Moderate humidity, some rust risk (60-80%)');
-      riskLevel = riskLevel == 'LOW' ? 'MODERATE' : riskLevel;
-    } else {
-      riskFactors.add('Low humidity unfavorable for rust (<60%)');
-    }
-
-    // Precipitation risk.
-    if (precipitation > 0.5) {
-      riskFactors.add('Recent precipitation increases rust infection risk');
-      riskLevel = riskLevel != 'LOW' ? 'HIGH' : 'MODERATE';
-    } else if (precipitation > 0.1) {
-      riskFactors.add('Light precipitation, moderate rust risk');
-      riskLevel = riskLevel == 'LOW' ? 'MODERATE' : riskLevel;
-    } else {
-      riskFactors.add('Dry conditions unfavorable for rust');
-    }
-
-    // Soil moisture consideration.
-    if (soilMoisture > 0.3) {
-      riskFactors.add('High soil moisture may increase disease pressure');
-    }
-
-    final buffer = StringBuffer()
-      ..writeln('WEATHER INFORMATION FOR ${label.toUpperCase()}')
-      ..writeln()
-      ..writeln('COORDINATES:')
-      ..writeln('  Latitude: ${lat.toStringAsFixed(4)} deg')
-      ..writeln('  Longitude: ${lon.toStringAsFixed(4)} deg')
-      ..writeln()
-      ..writeln('TEMPERATURE:')
-      ..writeln('  Current Average: ${temp.toStringAsFixed(1)}C')
-      ..writeln('  Daily Maximum: ${(w['daily_temp_max'] ?? temp).toStringAsFixed(1)}C')
-      ..writeln('  Daily Minimum: ${(w['daily_temp_min'] ?? temp).toStringAsFixed(1)}C')
-      ..writeln()
-      ..writeln('PRECIPITATION & MOISTURE:')
-      ..writeln('  Average Precipitation: ${precipitation.toStringAsFixed(2)} mm/hour')
-      ..writeln('  Daily Precipitation: ${(w['daily_precipitation'] ?? 0).toStringAsFixed(1)} mm')
-      ..writeln('  Soil Moisture (0-1cm): ${soilMoisture.toStringAsFixed(3)} m3/m3')
-      ..writeln()
-      ..writeln('ATMOSPHERIC CONDITIONS:')
-      ..writeln('  Relative Humidity: ${humidity.toStringAsFixed(1)}%')
-      ..writeln('  Wind Speed: ${(w['avg_wind_speed'] ?? 0).toStringAsFixed(1)} km/h')
-      ..writeln()
-      ..writeln('WHEAT RUST DISEASE RISK ASSESSMENT:')
-      ..writeln('  Risk Level: $riskLevel');
-    for (final factor in riskFactors) {
-      buffer.writeln('  - $factor');
-    }
-    buffer
-      ..writeln()
-      ..writeln('RECOMMENDATIONS:')
-      ..writeln('  - Monitor fields closely if risk level is MODERATE or HIGH')
-      ..writeln('  - Consider preventive fungicide application in HIGH risk conditions')
-      ..writeln('  - Check weather forecast for extended periods of favorable conditions')
-      ..writeln('  - Scout fields more frequently during favorable weather periods')
-      ..writeln()
-      ..write('Data provided by Open-Meteo API (past 3 days average + today\'s forecast)');
-
-    return buffer.toString();
+    return buildWeatherReport(
+      label: label,
+      lat: lat,
+      lon: lon,
+      summary: w.summary,
+      rust: assessRustWeather(w.past, rustThresholds),
+    );
   }
+
+  /// Same values as assets/rules/rust_rules.json `weather` (a test checks).
+  static const rustThresholds = RustWeatherThresholds();
+}
+
+/// The text report the agent's weather tool returns. Pure, so the wording is
+/// unit-tested.
+///
+/// Rust risk uses the same infection-event model as the farmer spray rules
+/// (lib/rules/rust_weather.dart; El Jarroudi et al. 2017, rag_v4 rv4_0007):
+/// RH above 92% at 4-16 C for 4+ hours in a row with almost no rain. It
+/// replaces the desktop agent's old heuristic, which treated 15-25 C and rain
+/// as favourable; the knowledge base says 10-18 C with dew, and heavy rain
+/// washes spores off (rv4_0004, rv4_0008).
+String buildWeatherReport({
+  required String label,
+  required double lat,
+  required double lon,
+  required Map<String, double?> summary,
+  required RustWeatherResult rust,
+  RustWeatherThresholds t = WeatherService.rustThresholds,
+}) {
+  final w = summary;
+  final temp = w['avg_temperature'] ?? 0;
+  final humidity = w['avg_humidity'] ?? 0;
+  final precipitation = w['avg_precipitation'] ?? 0;
+  final soilMoisture = w['avg_soil_moisture'] ?? 0;
+
+  final buffer = StringBuffer()
+    ..writeln('WEATHER INFORMATION FOR ${label.toUpperCase()}')
+    ..writeln()
+    ..writeln('COORDINATES:')
+    ..writeln('  Latitude: ${lat.toStringAsFixed(4)} deg')
+    ..writeln('  Longitude: ${lon.toStringAsFixed(4)} deg')
+    ..writeln()
+    ..writeln('TEMPERATURE:')
+    ..writeln('  Current Average: ${temp.toStringAsFixed(1)}C')
+    ..writeln('  Daily Maximum: ${(w['daily_temp_max'] ?? temp).toStringAsFixed(1)}C')
+    ..writeln('  Daily Minimum: ${(w['daily_temp_min'] ?? temp).toStringAsFixed(1)}C')
+    ..writeln()
+    ..writeln('PRECIPITATION & MOISTURE:')
+    ..writeln('  Average Precipitation: ${precipitation.toStringAsFixed(2)} mm/hour')
+    ..writeln('  Daily Precipitation: ${(w['daily_precipitation'] ?? 0).toStringAsFixed(1)} mm')
+    ..writeln('  Soil Moisture (0-1cm): ${soilMoisture.toStringAsFixed(3)} m3/m3')
+    ..writeln()
+    ..writeln('ATMOSPHERIC CONDITIONS:')
+    ..writeln('  Relative Humidity: ${humidity.toStringAsFixed(1)}%')
+    ..writeln('  Wind Speed: ${(w['avg_wind_speed'] ?? 0).toStringAsFixed(1)} km/h')
+    ..writeln();
+  for (final line in rustRiskLines(rust, t)) {
+    buffer.writeln(line);
+  }
+  buffer.write("Data provided by Open-Meteo API (past 3 days + today's forecast)");
+  return buffer.toString();
+}
+
+/// The stripe rust part of the report.
+List<String> rustRiskLines(RustWeatherResult rust, [RustWeatherThresholds t = WeatherService.rustThresholds]) {
+  final model = '  Model: an infection event is relative humidity above ${t.rhMin.round()}% at '
+      '${t.tempMin.round()}-${t.tempMax.round()}C for at least ${t.minHours} hours in a row, with rain of '
+      '${t.rainMaxMm} mm/hour or less (El Jarroudi et al. 2017). Heavy rain washes spores off; dew is what matters.';
+  final lines = <String>['WHEAT STRIPE RUST WEATHER RISK (past 3 days):'];
+  switch (rust.risk) {
+    case WeatherRisk.favourable:
+      lines
+        ..add('  Risk Level: HIGH')
+        ..add('  - Infection event found: ${rust.longestRunHours} hours in a row of cool, very humid, dry weather')
+        ..add(model)
+        ..add('')
+        ..add('RECOMMENDATIONS:')
+        ..add('  - Scout the field within 3 days: a new spore generation can appear in as few as 10 days')
+        ..add('  - Weather alone is not a reason to spray. Scan a leaf: the spray decision follows the rust severity');
+    case WeatherRisk.unfavourable:
+      lines
+        ..add('  Risk Level: LOW')
+        ..add('  - No infection event: the longest run of rust-friendly hours was ${rust.longestRunHours} '
+            '(${t.minHours} needed)');
+      if (rust.hot(t)) {
+        lines.add('  - Hot weather (${rust.maxTempC!.toStringAsFixed(0)}C reached): stripe rust slows at '
+            '${t.hotC.round()}C and above');
+      }
+      lines
+        ..add(model)
+        ..add('')
+        ..add('RECOMMENDATIONS:')
+        ..add('  - Keep scouting about twice a week from tillering')
+        ..add('  - Low weather risk does not clear rust already in the field. Scan a leaf if you see yellow stripes');
+    case WeatherRisk.unknown:
+      lines
+        ..add('  Risk Level: UNKNOWN (no hourly data for the past days)')
+        ..add('')
+        ..add('RECOMMENDATIONS:')
+        ..add('  - Keep scouting about twice a week from tillering');
+  }
+  lines.add('');
+  return lines;
 }
