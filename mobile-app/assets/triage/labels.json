@@ -55,6 +55,15 @@
  },
  {
   "index": 6,
+  "id": "wheat__powdery_mildew",
+  "crop": "wheat",
+  "condition": "powdery_mildew",
+  "en": "Wheat powdery mildew",
+  "ur": "گندم کی سفوفی پھپھوندی",
+  "route": "advice_card"
+ },
+ {
+  "index": 7,
   "id": "wheat__septoria",
   "crop": "wheat",
   "condition": "septoria",
@@ -63,7 +72,7 @@
   "route": "advice_card"
  },
  {
-  "index": 7,
+  "index": 8,
   "id": "wheat__nitrogen_deficiency",
   "crop": "wheat",
   "condition": "nitrogen_deficiency",
@@ -72,7 +81,7 @@
   "route": "advice_card"
  },
  {
-  "index": 8,
+  "index": 9,
   "id": "wheat__smut",
   "crop": "wheat",
   "condition": "smut",
@@ -81,7 +90,7 @@
   "route": "advice_card"
  },
  {
-  "index": 9,
+  "index": 10,
   "id": "wheat__healthy",
   "crop": "wheat",
   "condition": "healthy",
@@ -90,43 +99,25 @@
   "route": "advice_card"
  },
  {
-  "index": 10,
-  "id": "cotton__bollworm",
-  "crop": "cotton",
-  "condition": "bollworm",
-  "en": "Cotton bollworm",
-  "ur": "کپاس کی امریکن سنڈی",
-  "route": "advice_card"
- },
- {
   "index": 11,
-  "id": "cotton__mealybug",
+  "id": "cotton__pest",
   "crop": "cotton",
-  "condition": "mealybug",
-  "en": "Cotton mealybug",
-  "ur": "کپاس کی سفید جوں (مِیلی بگ)",
+  "condition": "pest",
+  "en": "Cotton insect pest (bollworm, mealybug, thrips, aphid, whitefly)",
+  "ur": "کپاس کے کیڑے",
   "route": "advice_card"
  },
  {
   "index": 12,
-  "id": "cotton__thrips",
+  "id": "cotton__diseased",
   "crop": "cotton",
-  "condition": "thrips",
-  "en": "Cotton thrips",
-  "ur": "کپاس کا تھرپس",
+  "condition": "diseased",
+  "en": "Diseased cotton (wilt, blight or other)",
+  "ur": "بیمار کپاس",
   "route": "advice_card"
  },
  {
   "index": 13,
-  "id": "cotton__fusarium_wilt",
-  "crop": "cotton",
-  "condition": "fusarium_wilt",
-  "en": "Cotton fusarium wilt",
-  "ur": "کپاس کا مرجھاؤ",
-  "route": "advice_card"
- },
- {
-  "index": 14,
   "id": "cotton__leaf_curl",
   "crop": "cotton",
   "condition": "leaf_curl",
@@ -135,16 +126,7 @@
   "route": "advice_card"
  },
  {
-  "index": 15,
-  "id": "cotton__diseased",
-  "crop": "cotton",
-  "condition": "diseased",
-  "en": "Diseased cotton (unspecified)",
-  "ur": "بیمار کپاس",
-  "route": "advice_card"
- },
- {
-  "index": 16,
+  "index": 14,
   "id": "cotton__healthy",
   "crop": "cotton",
   "condition": "healthy",
@@ -153,7 +135,7 @@
   "route": "advice_card"
  },
  {
-  "index": 17,
+  "index": 15,
   "id": "rice__blast",
   "crop": "rice",
   "condition": "blast",
@@ -162,7 +144,7 @@
   "route": "advice_card"
  },
  {
-  "index": 18,
+  "index": 16,
   "id": "rice__brown_spot",
   "crop": "rice",
   "condition": "brown_spot",
@@ -171,7 +153,7 @@
   "route": "advice_card"
  },
  {
-  "index": 19,
+  "index": 17,
   "id": "rice__bacterial_blight",
   "crop": "rice",
   "condition": "bacterial_blight",
@@ -180,7 +162,7 @@
   "route": "advice_card"
  },
  {
-  "index": 20,
+  "index": 18,
   "id": "rice__healthy",
   "crop": "rice",
   "condition": "healthy",
@@ -189,16 +171,16 @@
   "route": "advice_card"
  },
  {
-  "index": 21,
-  "id": "maize__leaf_blight",
+  "index": 19,
+  "id": "maize__leaf_disease",
   "crop": "maize",
-  "condition": "leaf_blight",
-  "en": "Maize leaf blight",
-  "ur": "مکئی کا پتوں کا جھلساؤ",
+  "condition": "leaf_disease",
+  "en": "Maize leaf blight or leaf spot",
+  "ur": "مکئی کے پتوں کا جھلساؤ یا دھبے",
   "route": "advice_card"
  },
  {
-  "index": 22,
+  "index": 20,
   "id": "maize__rust",
   "crop": "maize",
   "condition": "rust",
@@ -207,16 +189,7 @@
   "route": "advice_card"
  },
  {
-  "index": 23,
-  "id": "maize__leaf_spot",
-  "crop": "maize",
-  "condition": "leaf_spot",
-  "en": "Maize grey leaf spot",
-  "ur": "مکئی کے پتوں کے دھبے",
-  "route": "advice_card"
- },
- {
-  "index": 24,
+  "index": 21,
   "id": "maize__healthy",
   "crop": "maize",
   "condition": "healthy",
@@ -225,7 +198,7 @@
   "route": "advice_card"
  },
  {
-  "index": 25,
+  "index": 22,
   "id": "sugarcane__red_rot",
   "crop": "sugarcane",
   "condition": "red_rot",
@@ -234,7 +207,7 @@
   "route": "advice_card"
  },
  {
-  "index": 26,
+  "index": 23,
   "id": "sugarcane__mosaic",
   "crop": "sugarcane",
   "condition": "mosaic",
@@ -243,7 +216,7 @@
   "route": "advice_card"
  },
  {
-  "index": 27,
+  "index": 24,
   "id": "sugarcane__rust",
   "crop": "sugarcane",
   "condition": "rust",
@@ -252,7 +225,7 @@
   "route": "advice_card"
  },
  {
-  "index": 28,
+  "index": 25,
   "id": "sugarcane__yellow_leaf",
   "crop": "sugarcane",
   "condition": "yellow_leaf",
@@ -261,7 +234,7 @@
   "route": "advice_card"
  },
  {
-  "index": 29,
+  "index": 26,
   "id": "sugarcane__dried",
   "crop": "sugarcane",
   "condition": "dried",
@@ -270,7 +243,7 @@
   "route": "advice_card"
  },
  {
-  "index": 30,
+  "index": 27,
   "id": "sugarcane__healthy",
   "crop": "sugarcane",
   "condition": "healthy",
@@ -279,7 +252,7 @@
   "route": "advice_card"
  },
  {
-  "index": 31,
+  "index": 28,
   "id": "other__not_a_leaf",
   "crop": "other",
   "condition": "not_a_leaf",

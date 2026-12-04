@@ -24,6 +24,11 @@
   "ur": "",
   "checked_by": ""
  },
+ "wheat__powdery_mildew": {
+  "en": "",
+  "ur": "",
+  "checked_by": ""
+ },
  "wheat__septoria": {
   "en": "",
   "ur": "",
@@ -44,32 +49,17 @@
   "ur": "",
   "checked_by": ""
  },
- "cotton__bollworm": {
-  "en": "",
-  "ur": "",
-  "checked_by": ""
- },
- "cotton__mealybug": {
-  "en": "",
-  "ur": "",
-  "checked_by": ""
- },
- "cotton__thrips": {
-  "en": "",
-  "ur": "",
-  "checked_by": ""
- },
- "cotton__fusarium_wilt": {
-  "en": "",
-  "ur": "",
-  "checked_by": ""
- },
- "cotton__leaf_curl": {
+ "cotton__pest": {
   "en": "",
   "ur": "",
   "checked_by": ""
  },
  "cotton__diseased": {
+  "en": "",
+  "ur": "",
+  "checked_by": ""
+ },
+ "cotton__leaf_curl": {
   "en": "",
   "ur": "",
   "checked_by": ""
@@ -99,17 +89,12 @@
   "ur": "",
   "checked_by": ""
  },
- "maize__leaf_blight": {
+ "maize__leaf_disease": {
   "en": "",
   "ur": "",
   "checked_by": ""
  },
  "maize__rust": {
-  "en": "",
-  "ur": "",
-  "checked_by": ""
- },
- "maize__leaf_spot": {
   "en": "",
   "ur": "",
   "checked_by": ""
