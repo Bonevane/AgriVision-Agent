@@ -1,0 +1,263 @@
+[
+ {
+  "index": 0,
+  "id": "wheat__yellow_rust",
+  "crop": "wheat",
+  "condition": "yellow_rust",
+  "en": "Wheat yellow (stripe) rust",
+  "ur": "گندم کی پیلی کنگی",
+  "route": "rust_pipeline"
+ },
+ {
+  "index": 1,
+  "id": "wheat__brown_rust",
+  "crop": "wheat",
+  "condition": "brown_rust",
+  "en": "Wheat brown (leaf) rust",
+  "ur": "گندم کی بھوری کنگی",
+  "route": "advice_card"
+ },
+ {
+  "index": 2,
+  "id": "wheat__stem_rust",
+  "crop": "wheat",
+  "condition": "stem_rust",
+  "en": "Wheat black (stem) rust",
+  "ur": "گندم کی کالی کنگی",
+  "route": "advice_card"
+ },
+ {
+  "index": 3,
+  "id": "wheat__aphid",
+  "crop": "wheat",
+  "condition": "aphid",
+  "en": "Wheat aphid",
+  "ur": "گندم کا سست تیلا",
+  "route": "advice_card"
+ },
+ {
+  "index": 4,
+  "id": "wheat__mite",
+  "crop": "wheat",
+  "condition": "mite",
+  "en": "Wheat mite",
+  "ur": "گندم کی جوں",
+  "route": "advice_card"
+ },
+ {
+  "index": 5,
+  "id": "wheat__stem_fly",
+  "crop": "wheat",
+  "condition": "stem_fly",
+  "en": "Wheat stem fly",
+  "ur": "گندم کی تنے کی مکھی",
+  "route": "advice_card"
+ },
+ {
+  "index": 6,
+  "id": "wheat__powdery_mildew",
+  "crop": "wheat",
+  "condition": "powdery_mildew",
+  "en": "Wheat powdery mildew",
+  "ur": "گندم کی سفوفی پھپھوندی",
+  "route": "advice_card"
+ },
+ {
+  "index": 7,
+  "id": "wheat__septoria",
+  "crop": "wheat",
+  "condition": "septoria",
+  "en": "Wheat septoria leaf blotch",
+  "ur": "گندم کا سیپٹوریا",
+  "route": "advice_card"
+ },
+ {
+  "index": 8,
+  "id": "wheat__nitrogen_deficiency",
+  "crop": "wheat",
+  "condition": "nitrogen_deficiency",
+  "en": "Wheat nitrogen deficiency",
+  "ur": "گندم میں نائٹروجن کی کمی",
+  "route": "advice_card"
+ },
+ {
+  "index": 9,
+  "id": "wheat__smut",
+  "crop": "wheat",
+  "condition": "smut",
+  "en": "Wheat smut or bunt",
+  "ur": "گندم کی کانگیاری",
+  "route": "advice_card"
+ },
+ {
+  "index": 10,
+  "id": "wheat__healthy",
+  "crop": "wheat",
+  "condition": "healthy",
+  "en": "Healthy wheat",
+  "ur": "صحت مند گندم",
+  "route": "advice_card"
+ },
+ {
+  "index": 11,
+  "id": "cotton__pest",
+  "crop": "cotton",
+  "condition": "pest",
+  "en": "Cotton insect pest (bollworm, mealybug, thrips, aphid, whitefly)",
+  "ur": "کپاس کے کیڑے",
+  "route": "advice_card"
+ },
+ {
+  "index": 12,
+  "id": "cotton__diseased",
+  "crop": "cotton",
+  "condition": "diseased",
+  "en": "Diseased cotton (wilt, blight or other)",
+  "ur": "بیمار کپاس",
+  "route": "advice_card"
+ },
+ {
+  "index": 13,
+  "id": "cotton__leaf_curl",
+  "crop": "cotton",
+  "condition": "leaf_curl",
+  "en": "Cotton leaf curl virus",
+  "ur": "کپاس کا پتہ مروڑ وائرس",
+  "route": "advice_card"
+ },
+ {
+  "index": 14,
+  "id": "cotton__healthy",
+  "crop": "cotton",
+  "condition": "healthy",
+  "en": "Healthy cotton",
+  "ur": "صحت مند کپاس",
+  "route": "advice_card"
+ },
+ {
+  "index": 15,
+  "id": "rice__blast",
+  "crop": "rice",
+  "condition": "blast",
+  "en": "Rice blast",
+  "ur": "دھان کا جھلساؤ (بلاسٹ)",
+  "route": "advice_card"
+ },
+ {
+  "index": 16,
+  "id": "rice__brown_spot",
+  "crop": "rice",
+  "condition": "brown_spot",
+  "en": "Rice brown spot",
+  "ur": "دھان کے بھورے دھبے",
+  "route": "advice_card"
+ },
+ {
+  "index": 17,
+  "id": "rice__bacterial_blight",
+  "crop": "rice",
+  "condition": "bacterial_blight",
+  "en": "Rice bacterial leaf blight",
+  "ur": "دھان کا بیکٹیریل جھلساؤ",
+  "route": "advice_card"
+ },
+ {
+  "index": 18,
+  "id": "rice__healthy",
+  "crop": "rice",
+  "condition": "healthy",
+  "en": "Healthy rice",
+  "ur": "صحت مند دھان",
+  "route": "advice_card"
+ },
+ {
+  "index": 19,
+  "id": "maize__leaf_disease",
+  "crop": "maize",
+  "condition": "leaf_disease",
+  "en": "Maize leaf blight or leaf spot",
+  "ur": "مکئی کے پتوں کا جھلساؤ یا دھبے",
+  "route": "advice_card"
+ },
+ {
+  "index": 20,
+  "id": "maize__rust",
+  "crop": "maize",
+  "condition": "rust",
+  "en": "Maize rust",
+  "ur": "مکئی کی کنگی",
+  "route": "advice_card"
+ },
+ {
+  "index": 21,
+  "id": "maize__healthy",
+  "crop": "maize",
+  "condition": "healthy",
+  "en": "Healthy maize",
+  "ur": "صحت مند مکئی",
+  "route": "advice_card"
+ },
+ {
+  "index": 22,
+  "id": "sugarcane__red_rot",
+  "crop": "sugarcane",
+  "condition": "red_rot",
+  "en": "Sugarcane red rot",
+  "ur": "گنے کا سرخ سڑاؤ",
+  "route": "advice_card"
+ },
+ {
+  "index": 23,
+  "id": "sugarcane__mosaic",
+  "crop": "sugarcane",
+  "condition": "mosaic",
+  "en": "Sugarcane mosaic",
+  "ur": "گنے کا موزیک",
+  "route": "advice_card"
+ },
+ {
+  "index": 24,
+  "id": "sugarcane__rust",
+  "crop": "sugarcane",
+  "condition": "rust",
+  "en": "Sugarcane rust",
+  "ur": "گنے کی کنگی",
+  "route": "advice_card"
+ },
+ {
+  "index": 25,
+  "id": "sugarcane__yellow_leaf",
+  "crop": "sugarcane",
+  "condition": "yellow_leaf",
+  "en": "Sugarcane yellow leaf",
+  "ur": "گنے کے پیلے پتے",
+  "route": "advice_card"
+ },
+ {
+  "index": 26,
+  "id": "sugarcane__dried",
+  "crop": "sugarcane",
+  "condition": "dried",
+  "en": "Dried sugarcane leaves",
+  "ur": "گنے کے سوکھے پتے",
+  "route": "advice_card"
+ },
+ {
+  "index": 27,
+  "id": "sugarcane__healthy",
+  "crop": "sugarcane",
+  "condition": "healthy",
+  "en": "Healthy sugarcane",
+  "ur": "صحت مند گنا",
+  "route": "advice_card"
+ },
+ {
+  "index": 28,
+  "id": "other__not_a_leaf",
+  "crop": "other",
+  "condition": "not_a_leaf",
+  "en": "Not a crop leaf",
+  "ur": "یہ فصل کا پتہ نہیں",
+  "route": "reject"
+ }
+]

@@ -115,3 +115,15 @@ INT8 changes the answer; above 2% is a warning.
 On held-out field photos, yellow-rust photos reach the rust pipeline at least 90% of the time,
 few other photos are wrongly sent there, most non-leaf photos are rejected, and `triage.onnx` is
 under 10 MB.
+
+## Training on Colab
+
+`notebooks/training_pipeline.ipynb` trains on Google Colab (free T4), with the data zip and
+all checkpoints on Google Drive. Run the cells top to bottom once per backbone, then use the
+"Compare" cells, pick a winner, and run the test and export for the winner only.
+Colab notes: export uses the legacy TorchScript exporter (torch 2.9+ defaults to the new one,
+which needs onnxscript) and `onnxruntime==1.20.1` (1.19.2 has no Python 3.13 wheel).
+
+Result (Dec 2026): ViT-Tiny chosen. MobileNetV3 had the best fp32 val macro-F1 (0.938) but
+only 91% INT8 agreement; EfficientNet-Lite0 97%; ViT-Tiny 99.1% with equal INT8 val
+macro-F1 (0.912). Test: macro-F1 0.911, yellow rust to rust pipeline 94.6%, 6.0 MB.

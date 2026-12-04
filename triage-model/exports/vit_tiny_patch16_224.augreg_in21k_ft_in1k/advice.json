@@ -1,0 +1,137 @@
+{
+ "wheat__brown_rust": {
+  "en": "",
+  "ur": "",
+  "checked_by": ""
+ },
+ "wheat__stem_rust": {
+  "en": "",
+  "ur": "",
+  "checked_by": ""
+ },
+ "wheat__aphid": {
+  "en": "",
+  "ur": "",
+  "checked_by": ""
+ },
+ "wheat__mite": {
+  "en": "",
+  "ur": "",
+  "checked_by": ""
+ },
+ "wheat__stem_fly": {
+  "en": "",
+  "ur": "",
+  "checked_by": ""
+ },
+ "wheat__powdery_mildew": {
+  "en": "",
+  "ur": "",
+  "checked_by": ""
+ },
+ "wheat__septoria": {
+  "en": "",
+  "ur": "",
+  "checked_by": ""
+ },
+ "wheat__nitrogen_deficiency": {
+  "en": "",
+  "ur": "",
+  "checked_by": ""
+ },
+ "wheat__smut": {
+  "en": "",
+  "ur": "",
+  "checked_by": ""
+ },
+ "wheat__healthy": {
+  "en": "",
+  "ur": "",
+  "checked_by": ""
+ },
+ "cotton__pest": {
+  "en": "",
+  "ur": "",
+  "checked_by": ""
+ },
+ "cotton__diseased": {
+  "en": "",
+  "ur": "",
+  "checked_by": ""
+ },
+ "cotton__leaf_curl": {
+  "en": "",
+  "ur": "",
+  "checked_by": ""
+ },
+ "cotton__healthy": {
+  "en": "",
+  "ur": "",
+  "checked_by": ""
+ },
+ "rice__blast": {
+  "en": "",
+  "ur": "",
+  "checked_by": ""
+ },
+ "rice__brown_spot": {
+  "en": "",
+  "ur": "",
+  "checked_by": ""
+ },
+ "rice__bacterial_blight": {
+  "en": "",
+  "ur": "",
+  "checked_by": ""
+ },
+ "rice__healthy": {
+  "en": "",
+  "ur": "",
+  "checked_by": ""
+ },
+ "maize__leaf_disease": {
+  "en": "",
+  "ur": "",
+  "checked_by": ""
+ },
+ "maize__rust": {
+  "en": "",
+  "ur": "",
+  "checked_by": ""
+ },
+ "maize__healthy": {
+  "en": "",
+  "ur": "",
+  "checked_by": ""
+ },
+ "sugarcane__red_rot": {
+  "en": "",
+  "ur": "",
+  "checked_by": ""
+ },
+ "sugarcane__mosaic": {
+  "en": "",
+  "ur": "",
+  "checked_by": ""
+ },
+ "sugarcane__rust": {
+  "en": "",
+  "ur": "",
+  "checked_by": ""
+ },
+ "sugarcane__yellow_leaf": {
+  "en": "",
+  "ur": "",
+  "checked_by": ""
+ },
+ "sugarcane__dried": {
+  "en": "",
+  "ur": "",
+  "checked_by": ""
+ },
+ "sugarcane__healthy": {
+  "en": "",
+  "ur": "",
+  "checked_by": ""
+ }
+}

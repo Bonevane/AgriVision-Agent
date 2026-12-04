@@ -1,0 +1,30 @@
+{
+ "input_name": "pixel_values",
+ "output_name": "logits",
+ "layout": "NCHW",
+ "dtype": "float32",
+ "width": 224,
+ "height": 224,
+ "resize": "bilinear, whole image, no crop, aspect not kept",
+ "scale": "divide by 255",
+ "mean": [
+  0.5,
+  0.5,
+  0.5
+ ],
+ "std": [
+  0.5,
+  0.5,
+  0.5
+ ],
+ "color": "RGB",
+ "retake_threshold": 0.54,
+ "model": "vit_tiny_patch16_224.augreg_in21k_ft_in1k",
+ "quantization": "dynamic",
+ "dummy": false,
+ "parity": {
+  "images": 1000,
+  "fp32_onnx_max_abs_diff": 1.5020370483398438e-05,
+  "int8_top1_agreement": 0.991
+ }
+}
