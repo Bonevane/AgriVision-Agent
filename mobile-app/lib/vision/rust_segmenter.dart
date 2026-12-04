@@ -1,11 +1,11 @@
 import 'dart:math';
 import 'dart:typed_data';
 
-import 'package:flutter/foundation.dart' show compute;
 import 'package:flutter_onnxruntime/flutter_onnxruntime.dart';
 import 'package:image/image.dart' as img;
 
 import 'rust_mask_segmenter.dart';
+import 'vision_worker.dart';
 
 const _mean = [0.485, 0.456, 0.406];
 const _std = [0.229, 0.224, 0.225];
@@ -73,10 +73,10 @@ class RustSegmenter implements RustMaskSegmenter {
         .toList(growable: false);
 
     // Same isolate-offload rationale as RustClassifier: this batched CHW
-    // normalize loop runs on a background isolate via compute() so it
+    // normalize loop runs on the vision worker so it
     // doesn't jank the UI thread, and its scratch memory is reclaimed when
     // the isolate exits instead of piling up on the main isolate's heap.
-    final input = await compute(
+    final input = await onVisionWorker(
       _chwNormalizeBatch,
       _ChwNormalizeBatchRequest(rgbBytesPerPatch, inputSize),
     );
@@ -126,16 +126,15 @@ class RustSegmenter implements RustMaskSegmenter {
 }
 
 /// Request payload for [_chwNormalizeBatch]. Only TypedData/primitive
-/// fields, so it crosses cleanly into the background isolate spawned by
-/// compute().
+/// fields, so it crosses cleanly to the vision worker.
 class _ChwNormalizeBatchRequest {
   final List<Uint8List> rgbBytesPerPatch;
   final int size;
   const _ChwNormalizeBatchRequest(this.rgbBytesPerPatch, this.size);
 }
 
-/// Top-level (not a class method) so compute() can run it in a spawned
-/// isolate. Converts a batch of HWC-RGB uint8 patches into one
+/// Top-level (not a class method) so it can run on the vision worker.
+/// Converts a batch of HWC-RGB uint8 patches into one
 /// ImageNet-normalized, batch-major CHW float32 tensor.
 Float32List _chwNormalizeBatch(_ChwNormalizeBatchRequest request) {
   final size = request.size;

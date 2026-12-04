@@ -1,9 +1,9 @@
 import 'dart:math';
 import 'dart:typed_data';
 
-import 'package:flutter/foundation.dart' show compute;
 import 'package:flutter_onnxruntime/flutter_onnxruntime.dart';
 import 'package:image/image.dart' as img;
+import 'vision_worker.dart';
 
 /// Wraps a quantized ViT-family rust classifier (ViT-base or the ViT-Tiny
 /// replacement candidate -- see classifier_models.dart for the selectable
@@ -90,14 +90,8 @@ class RustClassifier {
   /// [inputSize]) in one native inference call, matching the backend's
   /// classify_patches_with_vit(batch_size=8).
   ///
-  /// Batching matters here for more than throughput: compute() spawns a
-  /// fresh isolate per call, and isolate-spawn overhead is real (new heap,
-  /// VM setup, message serialization). Calling it once per patch in an
-  /// 88-patch loop means ~88 isolate spawns per run — for work this small
-  /// per item, that overhead can exceed the work itself, making things both
-  /// slower AND transiently heavier than doing the preprocessing inline
-  /// ever was. Batching drops that to ~11 calls for 88 patches (8 per
-  /// batch), matching how DCFM's group-of-12 batching already behaves.
+  /// Batching keeps the per-call cost (one message to the vision worker,
+  /// one native inference call) small next to the work itself.
   Future<List<RustClassification>> classifyBatch(
     List<img.Image> patches,
   ) async {
@@ -121,7 +115,7 @@ class RustClassifier {
         })
         .toList(growable: false);
 
-    final input = await compute(
+    final input = await onVisionWorker(
       _chwNormalizeBatch,
       _ChwNormalizeBatchRequest(rgbBytesPerPatch, inputSize, mean, std),
     );
@@ -168,7 +162,7 @@ class RustClassifier {
 
 /// Request payload for [_chwNormalizeBatch]. Only TypedData/primitive
 /// fields, so it crosses cleanly into the background isolate spawned by
-/// compute(). mean/std travel with the request (not a module-level
+/// the vision worker. mean/std travel with the request (not a module-level
 /// constant) since different RustClassifier instances (ViT-base vs
 /// ViT-Tiny) can be normalized differently in principle, even though both
 /// currently resolve to the same [0.5,0.5,0.5] -- see classifier_models.dart.
@@ -180,8 +174,8 @@ class _ChwNormalizeBatchRequest {
   const _ChwNormalizeBatchRequest(this.rgbBytesPerPatch, this.size, this.mean, this.std);
 }
 
-/// Top-level (not a class method) so compute() can run it in a spawned
-/// isolate. Converts a batch of HWC-RGB uint8 patches into one normalized,
+/// Top-level (not a class method) so it can run on the vision worker.
+/// Converts a batch of HWC-RGB uint8 patches into one normalized,
 /// batch-major CHW float32 tensor using request.mean/request.std.
 Float32List _chwNormalizeBatch(_ChwNormalizeBatchRequest request) {
   final size = request.size;
