@@ -184,22 +184,32 @@ for ai, frac, moa, prod, rate, dil, tim, phi, extra in [
      "375-500 litres water/ha", "Yellow rust and powdery mildew", "5 days",
      " NOTE the 5-day waiting period is dramatically shorter than the 40-55 days for other wheat rust products; "
      "useful when harvest is close, but verify against the physical label."),
-    ("Fluopyram 17.7% + Tebuconazole 17.7% w/w SC", "7 + 3", "SDHI + triazole (two modes)", "",
-     "300 g/ha formulation (150 g a.i./ha)", "500 litres water/ha", "Rust", "55 days", ""),
-    ("Kresoxim-methyl 44.3% SC", "11", "QoI strobilurin", "", "500 g/ha formulation (250 g a.i./ha)",
+    ("Fluxapyroxad 167 g/l + Pyraclostrobin 333 g/l SC", "7 + 11", "SDHI carboxamide + strobilurin (two modes)", "",
+     "300 ml/ha formulation (150 g a.i./ha)", "500 litres water/ha", "Rust", "55 days",
+     " CORRECTED Dec 2026: previously credited to fluopyram + tebuconazole, the product listed just above it in "
+     "the PDF, which has no wheat registration."),
+    ("Kresoxim-methyl 44.3% SC", "11", "QoI strobilurin", "", "500 ml/ha formulation (250 g a.i./ha)",
      "500 litres water/ha", "Rust, leaf blight", "25 days", ""),
     ("Azoxystrobin 11% + Tebuconazole 18.3% w/w SC", "11 + 3", "Strobilurin + triazole (two modes)", "",
      "750 g/ha formulation (82.5+137.25 g a.i./ha)", "500 litres water/ha", "Yellow rust",
      "Not specified in the CIB&RC table for wheat (shown as '-')", ""),
-    ("Pymetrozine 25% + Thiamethoxam 17.5% + Hexaconazole 12.5% WG", "3 (fungicide component)",
-     "Insecticide + insecticide + triazole fungicide", "", "750 g/ha formulation (137.25 g a.i./ha)",
+    ("Pyraclostrobin 133 g/l + Epoxiconazole 50 g/l SE", "11 + 3", "Strobilurin + triazole (two modes)", "",
+     "750 ml/ha formulation (137.25 g a.i./ha)",
      "500 litres water/ha, OR 25 litres/ha with drone as spraying equipment", "Yellow rust", "47 days",
-     " Includes a separate registered DRONE application volume of 25 litres/ha."),
+     " Includes a separate registered DRONE application volume of 25 litres/ha. CORRECTED Dec 2026: previously "
+     "credited to pymetrozine + thiamethoxam + hexaconazole, the product listed just above it in the PDF, which is "
+     "registered for paddy only."),
     ("Propiconazole 25% EC", "3", "DMI / triazole", "Tilt / Shine / Bumper / Compas / Stilt / Markzole",
-     "500 g/ha formulation (125 g a.i./ha)", "750 litres water/ha", "KARNAL BUNT - not rust", "30 days",
-     " IMPORTANT: propiconazole 25 EC's registered wheat label claim in India is KARNAL BUNT, not rust, even "
-     "though PAU recommends it for yellow rust at 200 ml/acre. Extension recommendation and registered label "
-     "claim do not match here; flagged rather than resolved."),
+     "500 g/ha formulation (125 g a.i./ha)", "750 litres water/ha",
+     "Stripe/yellow rust; also leaf rust, stem rust and Karnal bunt at the same rate", "30 days",
+     " PAU's 200 ml/acre for yellow rust (~495 ml/ha) is in line with this registered rate. CORRECTED Dec 2026: "
+     "previously recorded as registered for Karnal bunt only; the extraction had stopped at the first wheat line."),
+    ("Azoxystrobin 18.2% + Cyproconazole 7.3% w/w SC", "11 + 3", "Strobilurin + triazole (two modes)", "",
+     "1 litre/ha formulation (0.26 kg a.i./ha)", "500 litres water/ha by knapsack sprayer, OR 20 litres/ha by drone",
+     "Rust and powdery mildew", "50 days", " Added Dec 2026 from the same list; it had been missed."),
+    ("Picoxystrobin 7.05% + Propiconazole 11.7% SC", "11 + 3", "Strobilurin + triazole (two modes)", "",
+     "1000 ml/ha formulation (200 g a.i./ha)", "500 litres water/ha", "Yellow rust", "52 days",
+     " Added Dec 2026 from the same list; it had been missed."),
 ]:
     TREATMENTS.append(t(active_ingredient=ai, frac_group=frac, mode_of_action=moa, product_example=prod,
                         application_rate=rate, rate_basis="per hectare", dilution=dil, timing_growth_stage=tim,
@@ -210,7 +220,7 @@ PAU_SRC = ("Punjab Agricultural University - Package of Practices for Crops of P
            "https://pau.edu/content/ccil/pf/pp_rabi.pdf")
 PAU_CONF = "High - read directly from the PAU Package of Practices PDF in Content/, extracted with pypdf."
 W = {
-    "PBW 872": ("2025", "", "", "", "", "", "4th wk Oct - 4th wk Nov", "Entire state", "Suitable under poplar plantation"),
+    "PBW 872": ("2025", "100", "152", "Moderately resistant", "Moderately resistant", "24.4", "4th wk Oct - 4th wk Nov", "Entire state", "Bold, lustrous grains. Suitable under poplar plantation"),
     "PBW 826": ("2022", "100", "148", "Moderately resistant", "Moderately resistant", "24.0", "4th wk Oct - 4th wk Nov", "Entire state", "Lustrous bold grains"),
     "PBW 869": ("2021", "101", "158", "Moderately resistant", "Resistant", "23.2", "4th wk Oct - 4th wk Nov", "Entire state / Happy Seeder & Super Seeder sowing", "Bold grains, longer coleoptile. Use 45 kg seed per acre"),
     "PBW 824": ("2021", "104", "156", "Moderately resistant", "Resistant", "23.3", "4th wk Oct - 4th wk Nov", "Entire state", ""),

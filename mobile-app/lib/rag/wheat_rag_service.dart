@@ -10,7 +10,7 @@ import 'minilm_embedder.dart';
 import 'rag_corpus_loader.dart';
 import 'selective_content_reduction.dart';
 
-/// On-device RAG over the rag_v4 wheat knowledge base (200 rows).
+/// On-device RAG over the rag_v4 wheat knowledge base (202 rows).
 ///
 /// Embeddings come from MiniLM on onnxruntime rather than flutter_gemma's
 /// embedding backend: that backend is SentencePiece-only with Gemma's special

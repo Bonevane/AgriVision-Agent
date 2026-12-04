@@ -1,11 +1,11 @@
 import 'dart:math';
 import 'dart:typed_data';
 
-import 'package:flutter/foundation.dart' show compute;
 import 'package:flutter_onnxruntime/flutter_onnxruntime.dart';
 import 'package:image/image.dart' as img;
 
 import 'rust_mask_segmenter.dart';
+import 'vision_worker.dart';
 
 /// Wraps the YOLO26-seg ONNX export (Ultralytics `nms=True` export: NMS is
 /// already baked into the graph). Fixed batch size 1 (Ultralytics' NMS
@@ -80,7 +80,7 @@ class YoloSegmenter implements RustMaskSegmenter {
         })
         .toList(growable: false);
 
-    final normalized = await compute(_chwScaleBatch, _ChwScaleBatchRequest(rgbBytesPerPatch, inputSize));
+    final normalized = await onVisionWorker(_chwScaleBatch, _ChwScaleBatchRequest(rgbBytesPerPatch, inputSize));
 
     final masks = <Float32List>[];
     final patchFloats = 3 * inputSize * inputSize;

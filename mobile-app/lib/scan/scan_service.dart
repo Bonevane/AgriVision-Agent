@@ -5,13 +5,15 @@ import '../field/my_field.dart';
 import '../rules/rust_rules.dart';
 import '../triage/triage_contract.dart';
 import '../vision/rust_pipeline.dart';
+import '../vision/scan_photo.dart';
 import 'scan_record.dart';
 import 'scan_store.dart';
 
 enum ScanStage { checking, measuringRust, saving, done }
 
-typedef Classify = Future<TriageResult> Function(Uint8List photo);
-typedef MeasureRust = Future<RustPipelineResult> Function(Uint8List photo);
+/// Both get the same [ScanPhoto], so the photo is decoded once per scan.
+typedef Classify = Future<TriageResult> Function(ScanPhoto photo);
+typedef MeasureRust = Future<RustPipelineResult> Function(ScanPhoto photo);
 typedef Locate = Future<({double lat, double lon})?> Function();
 
 /// One scan, start to finish: triage -> (stripe rust) segmentation + Cobb
@@ -45,12 +47,21 @@ class ScanService {
 
   /// Returns the saved record, or an unsaved one with kind [ScanKind.retake].
   Future<ScanRecord> scan(Uint8List photo, {void Function(ScanStage)? onStage}) async {
+    final decoded = ScanPhoto(photo);
+    try {
+      return await _scan(photo, decoded, onStage);
+    } finally {
+      await decoded.release();
+    }
+  }
+
+  Future<ScanRecord> _scan(Uint8List photo, ScanPhoto decoded, void Function(ScanStage)? onStage) async {
     final startedAt = now();
     // Location runs alongside the models; a slow or refused fix never blocks a scan.
     final location = _locate();
 
     onStage?.call(ScanStage.checking);
-    final triage = await classify(photo);
+    final triage = await classify(decoded);
 
     // The bundled triage model is an untrained placeholder until Zain's lands:
     // its answers are noise, so check every photo for stripe rust instead.
@@ -70,7 +81,7 @@ class ScanService {
     CobbScaleSeverity? cobb;
     if (kind == ScanKind.rust) {
       onStage?.call(ScanStage.measuringRust);
-      rust = await measureRust(photo);
+      rust = await measureRust(decoded);
       cobb = CobbScaleSeverity.fromRustPercentage(rust.rustPercentage);
     }
 

@@ -74,10 +74,10 @@ class _FarmerHomeScreenState extends State<FarmerHomeScreen> {
       final rules = RustRules.parse(await rootBundle.loadString('assets/rules/rust_rules.json'));
       if (!mounted) return;
       _scan.value = ScanService(
-        classify: _triage.classify,
+        classify: _triage.classifyPhoto,
         // 2000 px is the production operating point (Status.md): ~88 patches
         // instead of ~430 on a 12 MP photo.
-        measureRust: (photo) => pipeline.run(photo, maxDim: 2000),
+        measureRust: (photo) => pipeline.runPhoto(photo, maxDim: 2000),
         store: store,
         // Never prompt mid-scan (UX audit 1.1): onboarding asks once, with a reason.
         locate: () => weather.getDeviceLocation(requestPermission: false),

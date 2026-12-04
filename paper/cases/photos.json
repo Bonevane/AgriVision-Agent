@@ -1,0 +1,1651 @@
+{
+ "about": "Leaf photos for the case set: NWRD images the rust classifier never\ntrained on, plus crops of them so rust amounts span healthy to heavy.",
+ "bins_oracle_pct": [
+  [
+   0,
+   0
+  ],
+  [
+   0,
+   1
+  ],
+  [
+   1,
+   3
+  ],
+  [
+   3,
+   7
+  ],
+  [
+   7,
+   15
+  ],
+  [
+   15,
+   101
+  ]
+ ],
+ "photos": [
+  {
+   "photo_id": "nwrd120_t30",
+   "split": "dev",
+   "nwrd_image": "val/120.jpg",
+   "crop": "t30",
+   "box": [
+    2304,
+    0,
+    3456,
+    1536
+   ],
+   "measured_pct": 0.0,
+   "rust_patches": 0,
+   "patches": 48,
+   "oracle_pct_of_leaf": 0.0,
+   "oracle_rust_px_pct_of_photo": 0.0,
+   "leaf_fraction": 0.93
+  },
+  {
+   "photo_id": "nwrd120_full",
+   "split": "dev",
+   "nwrd_image": "val/120.jpg",
+   "crop": "full",
+   "box": [
+    0,
+    0,
+    3456,
+    4608
+   ],
+   "measured_pct": 35.2,
+   "rust_patches": 31,
+   "patches": 88,
+   "oracle_pct_of_leaf": 0.72,
+   "oracle_rust_px_pct_of_photo": 0.62,
+   "leaf_fraction": 0.87
+  },
+  {
+   "photo_id": "nwrd120_t22",
+   "split": "dev",
+   "nwrd_image": "val/120.jpg",
+   "crop": "t22",
+   "box": [
+    1536,
+    2048,
+    2688,
+    3584
+   ],
+   "measured_pct": 16.7,
+   "rust_patches": 8,
+   "patches": 48,
+   "oracle_pct_of_leaf": 1.85,
+   "oracle_rust_px_pct_of_photo": 1.4,
+   "leaf_fraction": 0.75
+  },
+  {
+   "photo_id": "nwrd120_t13",
+   "split": "dev",
+   "nwrd_image": "val/120.jpg",
+   "crop": "t13",
+   "box": [
+    768,
+    3072,
+    1920,
+    4608
+   ],
+   "measured_pct": 14.6,
+   "rust_patches": 7,
+   "patches": 48,
+   "oracle_pct_of_leaf": 1.62,
+   "oracle_rust_px_pct_of_photo": 1.54,
+   "leaf_fraction": 0.95
+  },
+  {
+   "photo_id": "nwrd120_t10",
+   "split": "dev",
+   "nwrd_image": "val/120.jpg",
+   "crop": "t10",
+   "box": [
+    768,
+    0,
+    1920,
+    1536
+   ],
+   "measured_pct": 2.1,
+   "rust_patches": 1,
+   "patches": 48,
+   "oracle_pct_of_leaf": 0.3,
+   "oracle_rust_px_pct_of_photo": 0.26,
+   "leaf_fraction": 0.85
+  },
+  {
+   "photo_id": "nwrd120_t02",
+   "split": "dev",
+   "nwrd_image": "val/120.jpg",
+   "crop": "t02",
+   "box": [
+    0,
+    2048,
+    1152,
+    3584
+   ],
+   "measured_pct": 6.2,
+   "rust_patches": 3,
+   "patches": 48,
+   "oracle_pct_of_leaf": 0.0,
+   "oracle_rust_px_pct_of_photo": 0.0,
+   "leaf_fraction": 0.84
+  },
+  {
+   "photo_id": "nwrd22_t32",
+   "split": "dev",
+   "nwrd_image": "val/22.jpg",
+   "crop": "t32",
+   "box": [
+    4011,
+    1778,
+    6016,
+    3111
+   ],
+   "measured_pct": 0.0,
+   "rust_patches": 0,
+   "patches": 77,
+   "oracle_pct_of_leaf": 0.0,
+   "oracle_rust_px_pct_of_photo": 0.0,
+   "leaf_fraction": 0.73
+  },
+  {
+   "photo_id": "nwrd22_full",
+   "split": "dev",
+   "nwrd_image": "val/22.jpg",
+   "crop": "full",
+   "box": [
+    0,
+    0,
+    6016,
+    4000
+   ],
+   "measured_pct": 13.0,
+   "rust_patches": 10,
+   "patches": 77,
+   "oracle_pct_of_leaf": 0.07,
+   "oracle_rust_px_pct_of_photo": 0.06,
+   "leaf_fraction": 0.81
+  },
+  {
+   "photo_id": "nwrd22_h20",
+   "split": "dev",
+   "nwrd_image": "val/22.jpg",
+   "crop": "h20",
+   "box": [
+    3008,
+    0,
+    6016,
+    2000
+   ],
+   "measured_pct": 5.2,
+   "rust_patches": 4,
+   "patches": 77,
+   "oracle_pct_of_leaf": 0.19,
+   "oracle_rust_px_pct_of_photo": 0.16,
+   "leaf_fraction": 0.83
+  },
+  {
+   "photo_id": "nwrd22_h21",
+   "split": "dev",
+   "nwrd_image": "val/22.jpg",
+   "crop": "h21",
+   "box": [
+    3008,
+    1000,
+    6016,
+    3000
+   ],
+   "measured_pct": 3.9,
+   "rust_patches": 3,
+   "patches": 77,
+   "oracle_pct_of_leaf": 0.2,
+   "oracle_rust_px_pct_of_photo": 0.16,
+   "leaf_fraction": 0.8
+  },
+  {
+   "photo_id": "nwrd22_t22",
+   "split": "dev",
+   "nwrd_image": "val/22.jpg",
+   "crop": "t22",
+   "box": [
+    2674,
+    1778,
+    4679,
+    3111
+   ],
+   "measured_pct": 6.5,
+   "rust_patches": 5,
+   "patches": 77,
+   "oracle_pct_of_leaf": 0.2,
+   "oracle_rust_px_pct_of_photo": 0.17,
+   "leaf_fraction": 0.83
+  },
+  {
+   "photo_id": "nwrd22_h12",
+   "split": "dev",
+   "nwrd_image": "val/22.jpg",
+   "crop": "h12",
+   "box": [
+    1504,
+    2000,
+    4512,
+    4000
+   ],
+   "measured_pct": 3.9,
+   "rust_patches": 3,
+   "patches": 77,
+   "oracle_pct_of_leaf": 0.11,
+   "oracle_rust_px_pct_of_photo": 0.08,
+   "leaf_fraction": 0.77
+  },
+  {
+   "photo_id": "nwrd61_t00",
+   "split": "dev",
+   "nwrd_image": "val/61.jpg",
+   "crop": "t00",
+   "box": [
+    0,
+    0,
+    2005,
+    1333
+   ],
+   "measured_pct": 0.0,
+   "rust_patches": 0,
+   "patches": 77,
+   "oracle_pct_of_leaf": 0.1,
+   "oracle_rust_px_pct_of_photo": 0.09,
+   "leaf_fraction": 0.92
+  },
+  {
+   "photo_id": "nwrd61_full",
+   "split": "dev",
+   "nwrd_image": "val/61.jpg",
+   "crop": "full",
+   "box": [
+    0,
+    0,
+    6016,
+    4000
+   ],
+   "measured_pct": 57.1,
+   "rust_patches": 44,
+   "patches": 77,
+   "oracle_pct_of_leaf": 1.58,
+   "oracle_rust_px_pct_of_photo": 1.42,
+   "leaf_fraction": 0.9
+  },
+  {
+   "photo_id": "nwrd61_t13",
+   "split": "dev",
+   "nwrd_image": "val/61.jpg",
+   "crop": "t13",
+   "box": [
+    1337,
+    2667,
+    3342,
+    4000
+   ],
+   "measured_pct": 51.9,
+   "rust_patches": 40,
+   "patches": 77,
+   "oracle_pct_of_leaf": 3.24,
+   "oracle_rust_px_pct_of_photo": 3.1,
+   "leaf_fraction": 0.96
+  },
+  {
+   "photo_id": "nwrd61_h12",
+   "split": "dev",
+   "nwrd_image": "val/61.jpg",
+   "crop": "h12",
+   "box": [
+    1504,
+    2000,
+    4512,
+    4000
+   ],
+   "measured_pct": 58.4,
+   "rust_patches": 45,
+   "patches": 77,
+   "oracle_pct_of_leaf": 2.46,
+   "oracle_rust_px_pct_of_photo": 2.34,
+   "leaf_fraction": 0.95
+  },
+  {
+   "photo_id": "nwrd61_t01",
+   "split": "dev",
+   "nwrd_image": "val/61.jpg",
+   "crop": "t01",
+   "box": [
+    0,
+    889,
+    2005,
+    2222
+   ],
+   "measured_pct": 14.3,
+   "rust_patches": 11,
+   "patches": 77,
+   "oracle_pct_of_leaf": 0.61,
+   "oracle_rust_px_pct_of_photo": 0.55,
+   "leaf_fraction": 0.91
+  },
+  {
+   "photo_id": "nwrd61_t20",
+   "split": "dev",
+   "nwrd_image": "val/61.jpg",
+   "crop": "t20",
+   "box": [
+    2674,
+    0,
+    4679,
+    1333
+   ],
+   "measured_pct": 11.7,
+   "rust_patches": 9,
+   "patches": 77,
+   "oracle_pct_of_leaf": 1.11,
+   "oracle_rust_px_pct_of_photo": 0.88,
+   "leaf_fraction": 0.79
+  },
+  {
+   "photo_id": "nwrd7_t31",
+   "split": "dev",
+   "nwrd_image": "val/7.jpg",
+   "crop": "t31",
+   "box": [
+    4011,
+    889,
+    6016,
+    2222
+   ],
+   "measured_pct": 0.0,
+   "rust_patches": 0,
+   "patches": 77,
+   "oracle_pct_of_leaf": 0.0,
+   "oracle_rust_px_pct_of_photo": 0.0,
+   "leaf_fraction": 0.81
+  },
+  {
+   "photo_id": "nwrd7_full",
+   "split": "dev",
+   "nwrd_image": "val/7.jpg",
+   "crop": "full",
+   "box": [
+    0,
+    0,
+    6016,
+    4000
+   ],
+   "measured_pct": 11.7,
+   "rust_patches": 9,
+   "patches": 77,
+   "oracle_pct_of_leaf": 0.38,
+   "oracle_rust_px_pct_of_photo": 0.31,
+   "leaf_fraction": 0.81
+  },
+  {
+   "photo_id": "nwrd7_t22",
+   "split": "dev",
+   "nwrd_image": "val/7.jpg",
+   "crop": "t22",
+   "box": [
+    2674,
+    1778,
+    4679,
+    3111
+   ],
+   "measured_pct": 7.8,
+   "rust_patches": 6,
+   "patches": 77,
+   "oracle_pct_of_leaf": 1.35,
+   "oracle_rust_px_pct_of_photo": 1.06,
+   "leaf_fraction": 0.79
+  },
+  {
+   "photo_id": "nwrd7_h12",
+   "split": "dev",
+   "nwrd_image": "val/7.jpg",
+   "crop": "h12",
+   "box": [
+    1504,
+    2000,
+    4512,
+    4000
+   ],
+   "measured_pct": 0.0,
+   "rust_patches": 0,
+   "patches": 77,
+   "oracle_pct_of_leaf": 0.04,
+   "oracle_rust_px_pct_of_photo": 0.03,
+   "leaf_fraction": 0.76
+  },
+  {
+   "photo_id": "nwrd7_t10",
+   "split": "dev",
+   "nwrd_image": "val/7.jpg",
+   "crop": "t10",
+   "box": [
+    1337,
+    0,
+    3342,
+    1333
+   ],
+   "measured_pct": 2.6,
+   "rust_patches": 2,
+   "patches": 77,
+   "oracle_pct_of_leaf": 0.16,
+   "oracle_rust_px_pct_of_photo": 0.14,
+   "leaf_fraction": 0.89
+  },
+  {
+   "photo_id": "nwrd7_t30",
+   "split": "dev",
+   "nwrd_image": "val/7.jpg",
+   "crop": "t30",
+   "box": [
+    4011,
+    0,
+    6016,
+    1333
+   ],
+   "measured_pct": 0.0,
+   "rust_patches": 0,
+   "patches": 77,
+   "oracle_pct_of_leaf": 0.0,
+   "oracle_rust_px_pct_of_photo": 0.0,
+   "leaf_fraction": 0.81
+  },
+  {
+   "photo_id": "nwrd84_t31",
+   "split": "dev",
+   "nwrd_image": "val/84.jpg",
+   "crop": "t31",
+   "box": [
+    2304,
+    1024,
+    3456,
+    2560
+   ],
+   "measured_pct": 2.1,
+   "rust_patches": 1,
+   "patches": 48,
+   "oracle_pct_of_leaf": 0.0,
+   "oracle_rust_px_pct_of_photo": 0.0,
+   "leaf_fraction": 0.75
+  },
+  {
+   "photo_id": "nwrd84_t03",
+   "split": "dev",
+   "nwrd_image": "val/84.jpg",
+   "crop": "t03",
+   "box": [
+    0,
+    3072,
+    1152,
+    4608
+   ],
+   "measured_pct": 4.2,
+   "rust_patches": 2,
+   "patches": 48,
+   "oracle_pct_of_leaf": 0.01,
+   "oracle_rust_px_pct_of_photo": 0.01,
+   "leaf_fraction": 0.89
+  },
+  {
+   "photo_id": "nwrd84_full",
+   "split": "dev",
+   "nwrd_image": "val/84.jpg",
+   "crop": "full",
+   "box": [
+    0,
+    0,
+    3456,
+    4608
+   ],
+   "measured_pct": 18.2,
+   "rust_patches": 16,
+   "patches": 88,
+   "oracle_pct_of_leaf": 1.19,
+   "oracle_rust_px_pct_of_photo": 1.01,
+   "leaf_fraction": 0.85
+  },
+  {
+   "photo_id": "nwrd84_h11",
+   "split": "dev",
+   "nwrd_image": "val/84.jpg",
+   "crop": "h11",
+   "box": [
+    864,
+    1152,
+    2592,
+    3456
+   ],
+   "measured_pct": 21.6,
+   "rust_patches": 19,
+   "patches": 88,
+   "oracle_pct_of_leaf": 4.44,
+   "oracle_rust_px_pct_of_photo": 3.6,
+   "leaf_fraction": 0.81
+  },
+  {
+   "photo_id": "nwrd84_t02",
+   "split": "dev",
+   "nwrd_image": "val/84.jpg",
+   "crop": "t02",
+   "box": [
+    0,
+    2048,
+    1152,
+    3584
+   ],
+   "measured_pct": 2.1,
+   "rust_patches": 1,
+   "patches": 48,
+   "oracle_pct_of_leaf": 0.0,
+   "oracle_rust_px_pct_of_photo": 0.0,
+   "leaf_fraction": 0.77
+  },
+  {
+   "photo_id": "nwrd84_t01",
+   "split": "dev",
+   "nwrd_image": "val/84.jpg",
+   "crop": "t01",
+   "box": [
+    0,
+    1024,
+    1152,
+    2560
+   ],
+   "measured_pct": 8.3,
+   "rust_patches": 4,
+   "patches": 48,
+   "oracle_pct_of_leaf": 0.29,
+   "oracle_rust_px_pct_of_photo": 0.19,
+   "leaf_fraction": 0.68
+  },
+  {
+   "photo_id": "nwrd105_t21",
+   "split": "test",
+   "nwrd_image": "test/105.jpg",
+   "crop": "t21",
+   "box": [
+    2047,
+    632,
+    3581,
+    1580
+   ],
+   "measured_pct": 5.0,
+   "rust_patches": 2,
+   "patches": 40,
+   "oracle_pct_of_leaf": 0.0,
+   "oracle_rust_px_pct_of_photo": 0.0,
+   "leaf_fraction": 0.53
+  },
+  {
+   "photo_id": "nwrd105_h11",
+   "split": "test",
+   "nwrd_image": "test/105.jpg",
+   "crop": "h11",
+   "box": [
+    1151,
+    711,
+    3453,
+    2133
+   ],
+   "measured_pct": 39.0,
+   "rust_patches": 30,
+   "patches": 77,
+   "oracle_pct_of_leaf": 0.99,
+   "oracle_rust_px_pct_of_photo": 0.6,
+   "leaf_fraction": 0.61
+  },
+  {
+   "photo_id": "nwrd105_full",
+   "split": "test",
+   "nwrd_image": "test/105.jpg",
+   "crop": "full",
+   "box": [
+    0,
+    0,
+    4604,
+    2844
+   ],
+   "measured_pct": 55.8,
+   "rust_patches": 43,
+   "patches": 77,
+   "oracle_pct_of_leaf": 1.27,
+   "oracle_rust_px_pct_of_photo": 0.84,
+   "leaf_fraction": 0.66
+  },
+  {
+   "photo_id": "nwrd105_t23",
+   "split": "test",
+   "nwrd_image": "test/105.jpg",
+   "crop": "t23",
+   "box": [
+    2047,
+    1896,
+    3581,
+    2844
+   ],
+   "measured_pct": 47.5,
+   "rust_patches": 19,
+   "patches": 40,
+   "oracle_pct_of_leaf": 3.37,
+   "oracle_rust_px_pct_of_photo": 2.38,
+   "leaf_fraction": 0.71
+  },
+  {
+   "photo_id": "nwrd105_t31",
+   "split": "test",
+   "nwrd_image": "test/105.jpg",
+   "crop": "t31",
+   "box": [
+    3070,
+    632,
+    4604,
+    1580
+   ],
+   "measured_pct": 32.5,
+   "rust_patches": 13,
+   "patches": 40,
+   "oracle_pct_of_leaf": 2.41,
+   "oracle_rust_px_pct_of_photo": 1.56,
+   "leaf_fraction": 0.65
+  },
+  {
+   "photo_id": "nwrd105_t22",
+   "split": "test",
+   "nwrd_image": "test/105.jpg",
+   "crop": "t22",
+   "box": [
+    2047,
+    1264,
+    3581,
+    2212
+   ],
+   "measured_pct": 47.5,
+   "rust_patches": 19,
+   "patches": 40,
+   "oracle_pct_of_leaf": 1.71,
+   "oracle_rust_px_pct_of_photo": 1.07,
+   "leaf_fraction": 0.63
+  },
+  {
+   "photo_id": "nwrd123_t00",
+   "split": "test",
+   "nwrd_image": "test/123.jpg",
+   "crop": "t00",
+   "box": [
+    0,
+    0,
+    1152,
+    1536
+   ],
+   "measured_pct": 0.0,
+   "rust_patches": 0,
+   "patches": 48,
+   "oracle_pct_of_leaf": 0.0,
+   "oracle_rust_px_pct_of_photo": 0.0,
+   "leaf_fraction": 0.84
+  },
+  {
+   "photo_id": "nwrd123_t31",
+   "split": "test",
+   "nwrd_image": "test/123.jpg",
+   "crop": "t31",
+   "box": [
+    2304,
+    1024,
+    3456,
+    2560
+   ],
+   "measured_pct": 12.5,
+   "rust_patches": 6,
+   "patches": 48,
+   "oracle_pct_of_leaf": 0.48,
+   "oracle_rust_px_pct_of_photo": 0.43,
+   "leaf_fraction": 0.89
+  },
+  {
+   "photo_id": "nwrd123_full",
+   "split": "test",
+   "nwrd_image": "test/123.jpg",
+   "crop": "full",
+   "box": [
+    0,
+    0,
+    3456,
+    4608
+   ],
+   "measured_pct": 47.7,
+   "rust_patches": 42,
+   "patches": 88,
+   "oracle_pct_of_leaf": 2.67,
+   "oracle_rust_px_pct_of_photo": 2.37,
+   "leaf_fraction": 0.89
+  },
+  {
+   "photo_id": "nwrd123_h21",
+   "split": "test",
+   "nwrd_image": "test/123.jpg",
+   "crop": "h21",
+   "box": [
+    1728,
+    1152,
+    3456,
+    3456
+   ],
+   "measured_pct": 31.8,
+   "rust_patches": 28,
+   "patches": 88,
+   "oracle_pct_of_leaf": 4.87,
+   "oracle_rust_px_pct_of_photo": 4.0,
+   "leaf_fraction": 0.82
+  },
+  {
+   "photo_id": "nwrd123_t12",
+   "split": "test",
+   "nwrd_image": "test/123.jpg",
+   "crop": "t12",
+   "box": [
+    768,
+    2048,
+    1920,
+    3584
+   ],
+   "measured_pct": 35.4,
+   "rust_patches": 17,
+   "patches": 48,
+   "oracle_pct_of_leaf": 7.69,
+   "oracle_rust_px_pct_of_photo": 6.57,
+   "leaf_fraction": 0.86
+  },
+  {
+   "photo_id": "nwrd123_t10",
+   "split": "test",
+   "nwrd_image": "test/123.jpg",
+   "crop": "t10",
+   "box": [
+    768,
+    0,
+    1920,
+    1536
+   ],
+   "measured_pct": 16.7,
+   "rust_patches": 8,
+   "patches": 48,
+   "oracle_pct_of_leaf": 1.95,
+   "oracle_rust_px_pct_of_photo": 1.87,
+   "leaf_fraction": 0.96
+  },
+  {
+   "photo_id": "nwrd25_t31",
+   "split": "test",
+   "nwrd_image": "test/25.jpg",
+   "crop": "t31",
+   "box": [
+    4011,
+    889,
+    6016,
+    2222
+   ],
+   "measured_pct": 2.6,
+   "rust_patches": 2,
+   "patches": 77,
+   "oracle_pct_of_leaf": 0.0,
+   "oracle_rust_px_pct_of_photo": 0.0,
+   "leaf_fraction": 0.99
+  },
+  {
+   "photo_id": "nwrd25_full",
+   "split": "test",
+   "nwrd_image": "test/25.jpg",
+   "crop": "full",
+   "box": [
+    0,
+    0,
+    6016,
+    4000
+   ],
+   "measured_pct": 18.2,
+   "rust_patches": 14,
+   "patches": 77,
+   "oracle_pct_of_leaf": 0.58,
+   "oracle_rust_px_pct_of_photo": 0.57,
+   "leaf_fraction": 0.99
+  },
+  {
+   "photo_id": "nwrd25_t10",
+   "split": "test",
+   "nwrd_image": "test/25.jpg",
+   "crop": "t10",
+   "box": [
+    1337,
+    0,
+    3342,
+    1333
+   ],
+   "measured_pct": 16.9,
+   "rust_patches": 13,
+   "patches": 77,
+   "oracle_pct_of_leaf": 1.39,
+   "oracle_rust_px_pct_of_photo": 1.35,
+   "leaf_fraction": 0.98
+  },
+  {
+   "photo_id": "nwrd25_t12",
+   "split": "test",
+   "nwrd_image": "test/25.jpg",
+   "crop": "t12",
+   "box": [
+    1337,
+    1778,
+    3342,
+    3111
+   ],
+   "measured_pct": 11.7,
+   "rust_patches": 9,
+   "patches": 77,
+   "oracle_pct_of_leaf": 1.13,
+   "oracle_rust_px_pct_of_photo": 1.13,
+   "leaf_fraction": 1.0
+  },
+  {
+   "photo_id": "nwrd25_h02",
+   "split": "test",
+   "nwrd_image": "test/25.jpg",
+   "crop": "h02",
+   "box": [
+    0,
+    2000,
+    3008,
+    4000
+   ],
+   "measured_pct": 22.1,
+   "rust_patches": 17,
+   "patches": 77,
+   "oracle_pct_of_leaf": 0.93,
+   "oracle_rust_px_pct_of_photo": 0.92,
+   "leaf_fraction": 0.99
+  },
+  {
+   "photo_id": "nwrd25_t00",
+   "split": "test",
+   "nwrd_image": "test/25.jpg",
+   "crop": "t00",
+   "box": [
+    0,
+    0,
+    2005,
+    1333
+   ],
+   "measured_pct": 14.3,
+   "rust_patches": 11,
+   "patches": 77,
+   "oracle_pct_of_leaf": 1.32,
+   "oracle_rust_px_pct_of_photo": 1.29,
+   "leaf_fraction": 0.98
+  },
+  {
+   "photo_id": "nwrd29_t00",
+   "split": "test",
+   "nwrd_image": "test/29.jpg",
+   "crop": "t00",
+   "box": [
+    0,
+    0,
+    2005,
+    1333
+   ],
+   "measured_pct": 0.0,
+   "rust_patches": 0,
+   "patches": 77,
+   "oracle_pct_of_leaf": 0.0,
+   "oracle_rust_px_pct_of_photo": 0.0,
+   "leaf_fraction": 0.49
+  },
+  {
+   "photo_id": "nwrd29_full",
+   "split": "test",
+   "nwrd_image": "test/29.jpg",
+   "crop": "full",
+   "box": [
+    0,
+    0,
+    6016,
+    4000
+   ],
+   "measured_pct": 26.0,
+   "rust_patches": 20,
+   "patches": 77,
+   "oracle_pct_of_leaf": 0.86,
+   "oracle_rust_px_pct_of_photo": 0.65,
+   "leaf_fraction": 0.75
+  },
+  {
+   "photo_id": "nwrd29_h11",
+   "split": "test",
+   "nwrd_image": "test/29.jpg",
+   "crop": "h11",
+   "box": [
+    1504,
+    1000,
+    4512,
+    3000
+   ],
+   "measured_pct": 18.2,
+   "rust_patches": 14,
+   "patches": 77,
+   "oracle_pct_of_leaf": 1.92,
+   "oracle_rust_px_pct_of_photo": 1.67,
+   "leaf_fraction": 0.87
+  },
+  {
+   "photo_id": "nwrd29_t11",
+   "split": "test",
+   "nwrd_image": "test/29.jpg",
+   "crop": "t11",
+   "box": [
+    1337,
+    889,
+    3342,
+    2222
+   ],
+   "measured_pct": 20.8,
+   "rust_patches": 16,
+   "patches": 77,
+   "oracle_pct_of_leaf": 3.1,
+   "oracle_rust_px_pct_of_photo": 2.55,
+   "leaf_fraction": 0.82
+  },
+  {
+   "photo_id": "nwrd29_t01",
+   "split": "test",
+   "nwrd_image": "test/29.jpg",
+   "crop": "t01",
+   "box": [
+    0,
+    889,
+    2005,
+    2222
+   ],
+   "measured_pct": 3.9,
+   "rust_patches": 3,
+   "patches": 77,
+   "oracle_pct_of_leaf": 0.29,
+   "oracle_rust_px_pct_of_photo": 0.19,
+   "leaf_fraction": 0.68
+  },
+  {
+   "photo_id": "nwrd29_t22",
+   "split": "test",
+   "nwrd_image": "test/29.jpg",
+   "crop": "t22",
+   "box": [
+    2674,
+    1778,
+    4679,
+    3111
+   ],
+   "measured_pct": 22.1,
+   "rust_patches": 17,
+   "patches": 77,
+   "oracle_pct_of_leaf": 2.33,
+   "oracle_rust_px_pct_of_photo": 2.0,
+   "leaf_fraction": 0.86
+  },
+  {
+   "photo_id": "nwrd62_t20",
+   "split": "test",
+   "nwrd_image": "test/62.jpg",
+   "crop": "t20",
+   "box": [
+    2674,
+    0,
+    4679,
+    1333
+   ],
+   "measured_pct": 13.0,
+   "rust_patches": 10,
+   "patches": 77,
+   "oracle_pct_of_leaf": 0.74,
+   "oracle_rust_px_pct_of_photo": 0.65,
+   "leaf_fraction": 0.87
+  },
+  {
+   "photo_id": "nwrd62_full",
+   "split": "test",
+   "nwrd_image": "test/62.jpg",
+   "crop": "full",
+   "box": [
+    0,
+    0,
+    6016,
+    4000
+   ],
+   "measured_pct": 71.4,
+   "rust_patches": 55,
+   "patches": 77,
+   "oracle_pct_of_leaf": 2.64,
+   "oracle_rust_px_pct_of_photo": 2.49,
+   "leaf_fraction": 0.94
+  },
+  {
+   "photo_id": "nwrd62_t33",
+   "split": "test",
+   "nwrd_image": "test/62.jpg",
+   "crop": "t33",
+   "box": [
+    4011,
+    2667,
+    6016,
+    4000
+   ],
+   "measured_pct": 41.6,
+   "rust_patches": 32,
+   "patches": 77,
+   "oracle_pct_of_leaf": 4.53,
+   "oracle_rust_px_pct_of_photo": 4.46,
+   "leaf_fraction": 0.98
+  },
+  {
+   "photo_id": "nwrd62_h10",
+   "split": "test",
+   "nwrd_image": "test/62.jpg",
+   "crop": "h10",
+   "box": [
+    1504,
+    0,
+    4512,
+    2000
+   ],
+   "measured_pct": 27.3,
+   "rust_patches": 21,
+   "patches": 77,
+   "oracle_pct_of_leaf": 1.64,
+   "oracle_rust_px_pct_of_photo": 1.48,
+   "leaf_fraction": 0.9
+  },
+  {
+   "photo_id": "nwrd62_t01",
+   "split": "test",
+   "nwrd_image": "test/62.jpg",
+   "crop": "t01",
+   "box": [
+    0,
+    889,
+    2005,
+    2222
+   ],
+   "measured_pct": 35.1,
+   "rust_patches": 27,
+   "patches": 77,
+   "oracle_pct_of_leaf": 2.39,
+   "oracle_rust_px_pct_of_photo": 2.21,
+   "leaf_fraction": 0.93
+  },
+  {
+   "photo_id": "nwrd62_h02",
+   "split": "test",
+   "nwrd_image": "test/62.jpg",
+   "crop": "h02",
+   "box": [
+    0,
+    2000,
+    3008,
+    4000
+   ],
+   "measured_pct": 57.1,
+   "rust_patches": 44,
+   "patches": 77,
+   "oracle_pct_of_leaf": 2.85,
+   "oracle_rust_px_pct_of_photo": 2.7,
+   "leaf_fraction": 0.95
+  },
+  {
+   "photo_id": "nwrd63_t00",
+   "split": "test",
+   "nwrd_image": "test/63.jpg",
+   "crop": "t00",
+   "box": [
+    0,
+    0,
+    2005,
+    1333
+   ],
+   "measured_pct": 20.8,
+   "rust_patches": 16,
+   "patches": 77,
+   "oracle_pct_of_leaf": 0.95,
+   "oracle_rust_px_pct_of_photo": 0.88,
+   "leaf_fraction": 0.93
+  },
+  {
+   "photo_id": "nwrd63_full",
+   "split": "test",
+   "nwrd_image": "test/63.jpg",
+   "crop": "full",
+   "box": [
+    0,
+    0,
+    6016,
+    4000
+   ],
+   "measured_pct": 62.3,
+   "rust_patches": 48,
+   "patches": 77,
+   "oracle_pct_of_leaf": 1.89,
+   "oracle_rust_px_pct_of_photo": 1.79,
+   "leaf_fraction": 0.94
+  },
+  {
+   "photo_id": "nwrd63_h12",
+   "split": "test",
+   "nwrd_image": "test/63.jpg",
+   "crop": "h12",
+   "box": [
+    1504,
+    2000,
+    4512,
+    4000
+   ],
+   "measured_pct": 63.6,
+   "rust_patches": 49,
+   "patches": 77,
+   "oracle_pct_of_leaf": 3.65,
+   "oracle_rust_px_pct_of_photo": 3.52,
+   "leaf_fraction": 0.96
+  },
+  {
+   "photo_id": "nwrd63_t32",
+   "split": "test",
+   "nwrd_image": "test/63.jpg",
+   "crop": "t32",
+   "box": [
+    4011,
+    1778,
+    6016,
+    3111
+   ],
+   "measured_pct": 23.4,
+   "rust_patches": 18,
+   "patches": 77,
+   "oracle_pct_of_leaf": 1.28,
+   "oracle_rust_px_pct_of_photo": 1.23,
+   "leaf_fraction": 0.97
+  },
+  {
+   "photo_id": "nwrd63_t11",
+   "split": "test",
+   "nwrd_image": "test/63.jpg",
+   "crop": "t11",
+   "box": [
+    1337,
+    889,
+    3342,
+    2222
+   ],
+   "measured_pct": 29.9,
+   "rust_patches": 23,
+   "patches": 77,
+   "oracle_pct_of_leaf": 2.69,
+   "oracle_rust_px_pct_of_photo": 2.44,
+   "leaf_fraction": 0.91
+  },
+  {
+   "photo_id": "nwrd63_t12",
+   "split": "test",
+   "nwrd_image": "test/63.jpg",
+   "crop": "t12",
+   "box": [
+    1337,
+    1778,
+    3342,
+    3111
+   ],
+   "measured_pct": 33.8,
+   "rust_patches": 26,
+   "patches": 77,
+   "oracle_pct_of_leaf": 3.5,
+   "oracle_rust_px_pct_of_photo": 3.24,
+   "leaf_fraction": 0.93
+  },
+  {
+   "photo_id": "nwrd67_t32",
+   "split": "test",
+   "nwrd_image": "test/67.jpg",
+   "crop": "t32",
+   "box": [
+    2304,
+    2048,
+    3456,
+    3584
+   ],
+   "measured_pct": 2.1,
+   "rust_patches": 1,
+   "patches": 48,
+   "oracle_pct_of_leaf": 0.0,
+   "oracle_rust_px_pct_of_photo": 0.0,
+   "leaf_fraction": 0.87
+  },
+  {
+   "photo_id": "nwrd67_t22",
+   "split": "test",
+   "nwrd_image": "test/67.jpg",
+   "crop": "t22",
+   "box": [
+    1536,
+    2048,
+    2688,
+    3584
+   ],
+   "measured_pct": 6.2,
+   "rust_patches": 3,
+   "patches": 48,
+   "oracle_pct_of_leaf": 0.02,
+   "oracle_rust_px_pct_of_photo": 0.02,
+   "leaf_fraction": 0.82
+  },
+  {
+   "photo_id": "nwrd67_full",
+   "split": "test",
+   "nwrd_image": "test/67.jpg",
+   "crop": "full",
+   "box": [
+    0,
+    0,
+    3456,
+    4608
+   ],
+   "measured_pct": 23.9,
+   "rust_patches": 21,
+   "patches": 88,
+   "oracle_pct_of_leaf": 1.55,
+   "oracle_rust_px_pct_of_photo": 1.09,
+   "leaf_fraction": 0.71
+  },
+  {
+   "photo_id": "nwrd67_h01",
+   "split": "test",
+   "nwrd_image": "test/67.jpg",
+   "crop": "h01",
+   "box": [
+    0,
+    1152,
+    1728,
+    3456
+   ],
+   "measured_pct": 30.7,
+   "rust_patches": 27,
+   "patches": 88,
+   "oracle_pct_of_leaf": 4.99,
+   "oracle_rust_px_pct_of_photo": 2.82,
+   "leaf_fraction": 0.57
+  },
+  {
+   "photo_id": "nwrd67_t12",
+   "split": "test",
+   "nwrd_image": "test/67.jpg",
+   "crop": "t12",
+   "box": [
+    768,
+    2048,
+    1920,
+    3584
+   ],
+   "measured_pct": 43.8,
+   "rust_patches": 21,
+   "patches": 48,
+   "oracle_pct_of_leaf": 7.54,
+   "oracle_rust_px_pct_of_photo": 5.05,
+   "leaf_fraction": 0.67
+  },
+  {
+   "photo_id": "nwrd67_h21",
+   "split": "test",
+   "nwrd_image": "test/67.jpg",
+   "crop": "h21",
+   "box": [
+    1728,
+    1152,
+    3456,
+    3456
+   ],
+   "measured_pct": 1.1,
+   "rust_patches": 1,
+   "patches": 88,
+   "oracle_pct_of_leaf": 0.0,
+   "oracle_rust_px_pct_of_photo": 0.0,
+   "leaf_fraction": 0.78
+  },
+  {
+   "photo_id": "nwrd77_t33",
+   "split": "test",
+   "nwrd_image": "test/77.jpg",
+   "crop": "t33",
+   "box": [
+    3072,
+    2304,
+    4608,
+    3456
+   ],
+   "measured_pct": 0.0,
+   "rust_patches": 0,
+   "patches": 48,
+   "oracle_pct_of_leaf": 0.0,
+   "oracle_rust_px_pct_of_photo": 0.0,
+   "leaf_fraction": 0.89
+  },
+  {
+   "photo_id": "nwrd77_full",
+   "split": "test",
+   "nwrd_image": "test/77.jpg",
+   "crop": "full",
+   "box": [
+    0,
+    0,
+    4608,
+    3456
+   ],
+   "measured_pct": 17.0,
+   "rust_patches": 15,
+   "patches": 88,
+   "oracle_pct_of_leaf": 0.56,
+   "oracle_rust_px_pct_of_photo": 0.49,
+   "leaf_fraction": 0.87
+  },
+  {
+   "photo_id": "nwrd77_t32",
+   "split": "test",
+   "nwrd_image": "test/77.jpg",
+   "crop": "t32",
+   "box": [
+    3072,
+    1536,
+    4608,
+    2688
+   ],
+   "measured_pct": 10.4,
+   "rust_patches": 5,
+   "patches": 48,
+   "oracle_pct_of_leaf": 1.45,
+   "oracle_rust_px_pct_of_photo": 1.29,
+   "leaf_fraction": 0.89
+  },
+  {
+   "photo_id": "nwrd77_h00",
+   "split": "test",
+   "nwrd_image": "test/77.jpg",
+   "crop": "h00",
+   "box": [
+    0,
+    0,
+    2304,
+    1728
+   ],
+   "measured_pct": 4.5,
+   "rust_patches": 4,
+   "patches": 88,
+   "oracle_pct_of_leaf": 0.21,
+   "oracle_rust_px_pct_of_photo": 0.17,
+   "leaf_fraction": 0.84
+  },
+  {
+   "photo_id": "nwrd77_t03",
+   "split": "test",
+   "nwrd_image": "test/77.jpg",
+   "crop": "t03",
+   "box": [
+    0,
+    2304,
+    1536,
+    3456
+   ],
+   "measured_pct": 12.5,
+   "rust_patches": 6,
+   "patches": 48,
+   "oracle_pct_of_leaf": 0.88,
+   "oracle_rust_px_pct_of_photo": 0.79,
+   "leaf_fraction": 0.9
+  },
+  {
+   "photo_id": "nwrd77_h21",
+   "split": "test",
+   "nwrd_image": "test/77.jpg",
+   "crop": "h21",
+   "box": [
+    2304,
+    864,
+    4608,
+    2592
+   ],
+   "measured_pct": 11.4,
+   "rust_patches": 10,
+   "patches": 88,
+   "oracle_pct_of_leaf": 0.96,
+   "oracle_rust_px_pct_of_photo": 0.86,
+   "leaf_fraction": 0.9
+  },
+  {
+   "photo_id": "nwrd80_t00",
+   "split": "test",
+   "nwrd_image": "test/80.jpg",
+   "crop": "t00",
+   "box": [
+    0,
+    0,
+    1536,
+    1152
+   ],
+   "measured_pct": 0.0,
+   "rust_patches": 0,
+   "patches": 48,
+   "oracle_pct_of_leaf": 0.0,
+   "oracle_rust_px_pct_of_photo": 0.0,
+   "leaf_fraction": 0.93
+  },
+  {
+   "photo_id": "nwrd80_full",
+   "split": "test",
+   "nwrd_image": "test/80.jpg",
+   "crop": "full",
+   "box": [
+    0,
+    0,
+    4608,
+    3456
+   ],
+   "measured_pct": 11.4,
+   "rust_patches": 10,
+   "patches": 88,
+   "oracle_pct_of_leaf": 0.43,
+   "oracle_rust_px_pct_of_photo": 0.37,
+   "leaf_fraction": 0.86
+  },
+  {
+   "photo_id": "nwrd80_t12",
+   "split": "test",
+   "nwrd_image": "test/80.jpg",
+   "crop": "t12",
+   "box": [
+    1024,
+    1536,
+    2560,
+    2688
+   ],
+   "measured_pct": 16.7,
+   "rust_patches": 8,
+   "patches": 48,
+   "oracle_pct_of_leaf": 2.06,
+   "oracle_rust_px_pct_of_photo": 1.6,
+   "leaf_fraction": 0.78
+  },
+  {
+   "photo_id": "nwrd80_t22",
+   "split": "test",
+   "nwrd_image": "test/80.jpg",
+   "crop": "t22",
+   "box": [
+    2048,
+    1536,
+    3584,
+    2688
+   ],
+   "measured_pct": 16.7,
+   "rust_patches": 8,
+   "patches": 48,
+   "oracle_pct_of_leaf": 3.03,
+   "oracle_rust_px_pct_of_photo": 1.87,
+   "leaf_fraction": 0.62
+  },
+  {
+   "photo_id": "nwrd80_t20",
+   "split": "test",
+   "nwrd_image": "test/80.jpg",
+   "crop": "t20",
+   "box": [
+    2048,
+    0,
+    3584,
+    1152
+   ],
+   "measured_pct": 0.0,
+   "rust_patches": 0,
+   "patches": 48,
+   "oracle_pct_of_leaf": 0.0,
+   "oracle_rust_px_pct_of_photo": 0.0,
+   "leaf_fraction": 0.92
+  },
+  {
+   "photo_id": "nwrd80_h11",
+   "split": "test",
+   "nwrd_image": "test/80.jpg",
+   "crop": "h11",
+   "box": [
+    1152,
+    864,
+    3456,
+    2592
+   ],
+   "measured_pct": 10.2,
+   "rust_patches": 9,
+   "patches": 88,
+   "oracle_pct_of_leaf": 1.5,
+   "oracle_rust_px_pct_of_photo": 1.06,
+   "leaf_fraction": 0.71
+  },
+  {
+   "photo_id": "nwrd89_t30",
+   "split": "test",
+   "nwrd_image": "test/89.jpg",
+   "crop": "t30",
+   "box": [
+    2304,
+    0,
+    3456,
+    1536
+   ],
+   "measured_pct": 8.3,
+   "rust_patches": 4,
+   "patches": 48,
+   "oracle_pct_of_leaf": 0.0,
+   "oracle_rust_px_pct_of_photo": 0.0,
+   "leaf_fraction": 0.93
+  },
+  {
+   "photo_id": "nwrd89_t23",
+   "split": "test",
+   "nwrd_image": "test/89.jpg",
+   "crop": "t23",
+   "box": [
+    1536,
+    3072,
+    2688,
+    4608
+   ],
+   "measured_pct": 6.2,
+   "rust_patches": 3,
+   "patches": 48,
+   "oracle_pct_of_leaf": 0.35,
+   "oracle_rust_px_pct_of_photo": 0.26,
+   "leaf_fraction": 0.72
+  },
+  {
+   "photo_id": "nwrd89_full",
+   "split": "test",
+   "nwrd_image": "test/89.jpg",
+   "crop": "full",
+   "box": [
+    0,
+    0,
+    3456,
+    4608
+   ],
+   "measured_pct": 38.6,
+   "rust_patches": 34,
+   "patches": 88,
+   "oracle_pct_of_leaf": 1.84,
+   "oracle_rust_px_pct_of_photo": 1.64,
+   "leaf_fraction": 0.89
+  },
+  {
+   "photo_id": "nwrd89_t31",
+   "split": "test",
+   "nwrd_image": "test/89.jpg",
+   "crop": "t31",
+   "box": [
+    2304,
+    1024,
+    3456,
+    2560
+   ],
+   "measured_pct": 20.8,
+   "rust_patches": 10,
+   "patches": 48,
+   "oracle_pct_of_leaf": 3.38,
+   "oracle_rust_px_pct_of_photo": 3.1,
+   "leaf_fraction": 0.92
+  },
+  {
+   "photo_id": "nwrd89_t00",
+   "split": "test",
+   "nwrd_image": "test/89.jpg",
+   "crop": "t00",
+   "box": [
+    0,
+    0,
+    1152,
+    1536
+   ],
+   "measured_pct": 4.2,
+   "rust_patches": 2,
+   "patches": 48,
+   "oracle_pct_of_leaf": 1.39,
+   "oracle_rust_px_pct_of_photo": 1.33,
+   "leaf_fraction": 0.96
+  },
+  {
+   "photo_id": "nwrd89_t01",
+   "split": "test",
+   "nwrd_image": "test/89.jpg",
+   "crop": "t01",
+   "box": [
+    0,
+    1024,
+    1152,
+    2560
+   ],
+   "measured_pct": 10.4,
+   "rust_patches": 5,
+   "patches": 48,
+   "oracle_pct_of_leaf": 2.12,
+   "oracle_rust_px_pct_of_photo": 1.98,
+   "leaf_fraction": 0.94
+  }
+ ]
+}

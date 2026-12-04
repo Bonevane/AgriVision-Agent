@@ -1,11 +1,11 @@
 import 'dart:math';
 import 'dart:typed_data';
 
-import 'package:flutter/foundation.dart' show compute;
 import 'package:flutter_onnxruntime/flutter_onnxruntime.dart';
 import 'package:image/image.dart' as img;
 
 import 'rust_mask_segmenter.dart';
+import 'vision_worker.dart';
 
 const _mean = [0.485, 0.456, 0.406];
 const _std = [0.229, 0.224, 0.225];
@@ -68,7 +68,7 @@ class SimpleMaskSegmenter implements RustMaskSegmenter {
         })
         .toList(growable: false);
 
-    final input = await compute(
+    final input = await onVisionWorker(
       _chwNormalizeBatch,
       _ChwNormalizeBatchRequest(rgbBytesPerPatch, inputSize),
     );

@@ -6,6 +6,39 @@ Built from `Dataset/rag_staging/rag_v4_candidates_STAGING.xlsx` (131 candidates)
 **Only rows whose source I fetched and read myself are written to the corpus files.**
 Everything else is quarantined in `pending_verification.csv` and is not ingestable.
 
+**Current state (4 Dec 2026).** The figures below this section describe the first build
+(August 2026) and are kept for the record.
+
+| | Rows |
+|---|---|
+| **Prose rows** (14 files, ids `rv4_NNNN`, source read first-hand) | **135** |
+| **Lookup-table rows** (3 files, `build_tables.py`) | **67** |
+| Quarantined in `pending_verification.csv` | 0 |
+| Rejected at review, with reasons in `decisions.csv` | 46 |
+
+The mobile app bundles all 17 files unchanged in `mobile-app/assets/rag/v4/` and loads every
+row (`mobile-app/test/rag_corpus_test.dart` checks this). The Q&A evaluation set is in `eval/`:
+149 pairs covering all 202 rows, none yet signed off by an expert.
+
+**Corrections, 4 Dec 2026** (all against the CIB&RC list and PAU Package of Practices in
+`_txt/`; each corrected row says so in its `confidence` column):
+
+- Propiconazole 25% EC *is* registered in India for wheat stripe (yellow) rust, at the same rate
+  as for leaf rust, stem rust and Karnal bunt. `rv4_0096` and `tx_036` had said Karnal bunt only.
+- The 25 l/ha drone entry (47-day PHI) belongs to pyraclostrobin + epoxiconazole SE, not
+  pymetrozine + thiamethoxam + hexaconazole (`rv4_0097`, `tx_035`).
+- The 55-day PHI entry belongs to fluxapyroxad + pyraclostrobin SC, not fluopyram +
+  tebuconazole (`rv4_0095`, `tx_032`).
+- Two missed registrations added: azoxystrobin + cyproconazole SC (`tx_037`, with a 20 l/ha
+  drone volume) and picoxystrobin + propiconazole SC (`tx_038`).
+- PBW 872 in the PAU variety table was blank; filled from the PAU text (`varin_001`).
+- Kresoxim-methyl SC dose unit corrected from g to ml (`tx_033`).
+
+The first three were the PDF table read one product too early. Every other CIB&RC row and
+every PAU variety row was re-checked against the source and matches.
+
+*First build (August 2026):*
+
 | | Rows |
 |---|---|
 | **Ingestable** (source read first-hand, content quoted from it) | **76** |
@@ -88,7 +121,7 @@ source was inaccessible, says so.
 
 ## Known limits
 
-- **18 rows sit in `pending_verification.csv`** and are NOT ingestable. They are not known
+- *(Resolved: `pending_verification.csv` is now empty.)* **18 rows sat in `pending_verification.csv`** and were NOT ingestable. They are not known
   to be wrong — they are simply not backed by text I read myself. Two groups:
   (a) sources that block automated fetching (ResearchGate, academia.edu, MDPI,
   ScienceDirect, Springer, Nature, IOPscience and some PMC pages return 403, CAPTCHA or a
@@ -116,9 +149,12 @@ source was inaccessible, says so.
 - **One row is season-dated** (`monitoring_forecasting_02`, the 2026 WSU forecast). It is
   included as an illustration of forecast output and labelled as such; it should be
   refreshed or dropped rather than served as current advice.
-- **Nothing here is ingested yet.** These are CSVs on disk. `database/load_wheat_rust_data.py`
-  still points at the original `Dataset/wheat_varieties.csv`, and the mobile app's
-  `assets/rag/` still bundles the v2 expanded files via `rag_corpus_loader.dart`.
+- *(Resolved.)* The mobile app now bundles and loads this corpus. The desktop
+  `database/load_wheat_rust_data.py` still points at the original `Dataset/wheat_varieties.csv`;
+  the desktop app is legacy and will not be updated.
+- **Scope is wheat stripe rust.** The app's photo triage now names 29 conditions across five
+  crops (brown rust, cotton leaf curl, maize rust and others). Their advice cards come from
+  `triage-model/exports/advice.json`, not from this corpus, and all 31 are still empty.
 
 ## Relationship to earlier versions
 

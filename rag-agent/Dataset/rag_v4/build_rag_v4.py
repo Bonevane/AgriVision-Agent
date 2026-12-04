@@ -935,40 +935,49 @@ CORPUS["spray_operations"] = [
      "drawn from FRAC's general cross-resistance principle rather than from rust-specific evidence. Both are "
      "retained deliberately: the general principle, and the rust-specific caveat.", "Global"),
     (250, "Registered pre-harvest intervals for wheat yellow rust in India",
-     "Official CIB&RC registered label claims give these waiting periods for wheat yellow rust: tebuconazole 38.39% "
-     "SC = 5 days; kresoxim-methyl 44.3% SC = 25 days; azoxystrobin 18.2% + difenoconazole 11.4% SC = 35 days; "
-     "tebuconazole 50% + trifloxystrobin 25% WG (Nativo) = 40 days; tebuconazole 25% WG = 41 days; azoxystrobin "
-     "7.1% + propiconazole 11.9% SE = 45 days; pymetrozine + thiamethoxam + hexaconazole WG = 47 days; and "
-     "fluopyram 17.7% + tebuconazole 17.7% SC = 55 days. The spread is enormous -- 5 days to 55 days -- so PHI is a "
-     "genuine product-selection criterion when harvest is close, not a formality.",
+     "Official CIB&RC registered label claims give these waiting periods for wheat rust: tebuconazole 38.39% "
+     "SC = 5 days; kresoxim-methyl 44.3% SC = 25 days; propiconazole 25% EC = 30 days; azoxystrobin 18.2% + "
+     "difenoconazole 11.4% SC = 35 days; tebuconazole 50% + trifloxystrobin 25% WG (Nativo) = 40 days; tebuconazole "
+     "25% WG = 41 days; azoxystrobin 7.1% + propiconazole 11.9% SE = 45 days; pyraclostrobin 133 g/l + "
+     "epoxiconazole 50 g/l SE = 47 days; azoxystrobin 18.2% + cyproconazole 7.3% SC = 50 days; picoxystrobin 7.05% "
+     "+ propiconazole 11.7% SC = 52 days; and fluxapyroxad 167 g/l + pyraclostrobin 333 g/l SC = 55 days. The "
+     "spread is enormous -- 5 days to 55 days -- so PHI is a genuine product-selection criterion when harvest is "
+     "close, not a formality.",
      ("CIB&RC / Directorate of Plant Protection, Quarantine & Storage — Major Uses of Pesticides: Fungicides, "
       "31.03.2024 (official registered label claims for India)",
       "https://ppqs.gov.in/divisions/cib-rc/major-uses-of-pesticides"),
      "High (read directly from the official CIB&RC list supplied in Content/; extracted with pypdf). This REPLACES "
      "the guardrail row that previously said no South Asian PHI was established, and definitively refutes the "
-     "uniform 35-day PHI in the original wheat_rust_treatment.csv.", "India (registered label claims)"),
-    (251, "Propiconazole's registered wheat claim in India is Karnal bunt, not rust",
-     "An important mismatch between extension advice and the registered label: Punjab Agricultural University "
-     "recommends propiconazole 25 EC at 200 ml/acre for yellow rust, but the CIB&RC registered label claim for "
-     "propiconazole 25% EC on WHEAT is Karnal bunt (Neovossia indica) at 500 g/ha formulation in 750 litres of "
-     "water, with a 30-day waiting period. Rust is not listed as a registered wheat claim for this product in "
-     "India. Both facts are recorded here; this corpus does not resolve which to follow, and the question should go "
-     "to local extension.",
+     "uniform 35-day PHI in the original wheat_rust_treatment.csv. CORRECTED Dec 2026 against the same list: the "
+     "47-day and 55-day entries had been credited to the product listed just above them in the PDF "
+     "(pymetrozine + thiamethoxam + hexaconazole, and fluopyram + tebuconazole, neither of which is registered on "
+     "wheat); propiconazole 25% EC and two missing registrations were added.", "India (registered label claims)"),
+    (251, "Propiconazole 25 EC is registered in India for wheat yellow rust",
+     "The CIB&RC registered label claims for propiconazole 25% EC on wheat cover stripe (yellow) rust, leaf "
+     "(brown) rust, stem rust and Karnal bunt, each at 500 g/ha formulation (125 g a.i./ha) in 750 litres of water, "
+     "with a 30-day waiting period. Punjab Agricultural University's recommendation of 200 ml per acre for yellow "
+     "rust is about 495 ml per hectare, in line with that registered rate.",
      ("CIB&RC / Directorate of Plant Protection, Quarantine & Storage — Major Uses of Pesticides: Fungicides, "
       "31.03.2024 (official registered label claims for India)",
       "https://ppqs.gov.in/divisions/cib-rc/major-uses-of-pesticides"),
-     "High (both sides read first-hand -- the PAU recommendation from extension sources, the label claim from the "
-     "official CIB&RC list). Flagged rather than resolved because recommending an off-label use is not something "
-     "this dataset should do implicitly.", "India"),
+     "High (read directly from the official CIB&RC list in Content/). CORRECTED Dec 2026: an earlier version of "
+     "this row said rust was not a registered wheat claim for propiconazole in India. The extraction had stopped "
+     "at the first wheat line (Karnal bunt); the list continues with leaf rust, stem rust and stripe/yellow rust at "
+     "the same rate.", "India"),
     (252, "Registered drone application volume",
-     "The CIB&RC list includes a separate registered entry for drone application on wheat yellow rust: pymetrozine "
-     "25% + thiamethoxam 17.5% + hexaconazole 12.5% WG at 750 g/ha formulation, but with a dilution of only 25 "
-     "litres per hectare when a drone is the spraying equipment, versus 500 litres per hectare for conventional "
-     "spraying. The waiting period is 47 days either way. Spray volume is equipment-dependent, and a drone volume "
-     "cannot be inferred from a knapsack recommendation.",
+     "The CIB&RC list includes separate registered entries for drone application on wheat rust. Pyraclostrobin "
+     "133 g/l + epoxiconazole 50 g/l SE at 750 ml/ha formulation (137.25 g a.i./ha) is registered for yellow rust "
+     "with 25 litres of water per hectare when a drone is the spraying equipment, versus 500 litres per hectare for "
+     "conventional spraying; the waiting period is 47 days either way. Azoxystrobin 18.2% + cyproconazole 7.3% SC "
+     "at 1 litre/ha formulation is registered for wheat rust and powdery mildew with 500 litres per hectare by "
+     "knapsack sprayer or 20 litres per hectare by drone, with a 50-day waiting period. Spray volume is "
+     "equipment-dependent, and a drone volume cannot be inferred from a knapsack recommendation.",
      ("CIB&RC / Directorate of Plant Protection, Quarantine & Storage — Major Uses of Pesticides: Fungicides, "
       "31.03.2024 (official registered label claims for India)",
-      "https://ppqs.gov.in/divisions/cib-rc/major-uses-of-pesticides"), "High (read directly from the official CIB&RC list supplied in Content/)", "India"),
+      "https://ppqs.gov.in/divisions/cib-rc/major-uses-of-pesticides"),
+     "High (read directly from the official CIB&RC list supplied in Content/). CORRECTED Dec 2026: the 25 l/ha "
+     "drone entry had been credited to pymetrozine + thiamethoxam + hexaconazole, the product listed just above it "
+     "in the PDF, which is registered for paddy only.", "India"),
     (253, "Registered seed treatments for wheat in India",
      "CIB&RC registered wheat seed treatments include: carbendazim 50% WP at 2 g/kg seed for loose smut (wet slurry, "
      "1 litre per 10 kg seed); carboxin 75% WP at 2-2.5 g/kg seed for flag smut; difenoconazole 3% WS for loose "
@@ -1022,8 +1031,8 @@ CORPUS["variety_agronomy"] = [
     (233, "Varieties resistant to yellow rust",
      "PAU lists these Punjab varieties as RESISTANT (not merely moderately resistant) to yellow rust: HD 3226, "
      "Unnat PBW 550, PBW 725, PBW Biscuit 1, PBW Zinc 2, PBW RS1, PBW 757, and the durum varieties WHD 943 and "
-     "PDW 291. A further eleven, including PBW 826, DBW 187, Sunehri (PBW 766) and Unnat PBW 343, are moderately "
-     "resistant. Moderate resistance slows an epidemic rather than preventing it, and does not remove the need to "
+     "PDW 291. A further twelve, including PBW 872, PBW 826, DBW 187, Sunehri (PBW 766) and Unnat PBW 343, are "
+     "moderately resistant. Moderate resistance slows an epidemic rather than preventing it, and does not remove the need to "
      "scout.",
      ("Punjab Agricultural University — Package of Practices for Crops of Punjab, Rabi 2025-26, Wheat chapter",
       "https://pau.edu/content/ccil/pf/pp_rabi.pdf"), "High (compiled from the per-variety descriptions read directly from the PDF you supplied). Full "

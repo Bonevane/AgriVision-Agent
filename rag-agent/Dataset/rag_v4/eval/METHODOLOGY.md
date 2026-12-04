@@ -78,6 +78,12 @@ Target: every corpus row exercised by at least one pair. Coverage is computed
 and reported, not assumed. Rows never exercised are listed so the gap is
 visible in the paper rather than silent.
 
+The three lookup tables are part of the corpus the app retrieves from, so they
+count. Most table rows repeat a fact a prose row already states; those are
+listed in the pair's `alt_context_ids` instead of getting a near-duplicate
+question (`eval/qa_batch_f.py`). As of 4 Dec 2026: 149 pairs, 202 / 202 rows
+covered (135 prose, 67 table).
+
 ## 7. Reproducibility
 
 - Row ids are allocated once from `id_registry.json` and never change
