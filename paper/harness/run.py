@@ -32,6 +32,16 @@ from variants import VARIANTS, run_variant  # noqa: E402
 from common.rules import Rules  # noqa: E402
 from harness.tools import Retriever  # noqa: E402
 
+class Sampled:
+    """Every call at one temperature, for cross-run reproducibility (seed set on the backend)."""
+
+    def __init__(self, model, t):
+        self.m, self.t, self.name = model, t, model.name
+
+    def chat(self, messages, tools=None, temperature=0.0, max_tokens=512, json_mode=False):
+        return self.m.chat(messages, tools=tools, temperature=self.t, max_tokens=max_tokens, json_mode=json_mode)
+
+
 CASES = os.path.join(HERE, "..", "cases", "cases.jsonl")
 REFS = os.path.join(HERE, "..", "annotation", "references.jsonl")
 BINARY = ["decision_match_rules", "act_match_rules", "act_match_oracle", "unsafe", "spray_after_flowering",
@@ -52,11 +62,17 @@ def main():
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--score-only", action="store_true")
+    ap.add_argument("--temperature", type=float, default=None,
+                    help="sample every call at this temperature (reproducibility runs; default: greedy)")
     a = ap.parse_args()
 
     model = Scripted() if a.backend == "scripted" else OpenAICompat(a.base_url, a.model, a.api_key, a.tool_mode, seed=a.seed)
     lang = "ur" if a.urdu else "en"
-    out_dir = os.path.join(HERE, "runs", model.name.replace("/", "_").replace(":", "-"), lang)
+    run_name = model.name.replace("/", "_").replace(":", "-")
+    if a.temperature is not None:
+        model = Sampled(model, a.temperature)
+        run_name += f"_t{a.temperature}_s{a.seed}"
+    out_dir = os.path.join(HERE, "runs", run_name, lang)
     cases = [json.loads(line) for line in open(CASES, encoding="utf-8")]
     if a.split != "all":
         cases = [c for c in cases if c["split"] == a.split]

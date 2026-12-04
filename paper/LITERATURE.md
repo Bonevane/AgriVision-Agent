@@ -42,7 +42,7 @@ No published system combines them: a leaf photo measured by specialist models, a
 
 | Work | Relevance |
 |---|---|
-| **ADRE** (Masood, Moetesum et al.; PDF in `~/Downloads`) | Our template: findings document with provenance, hybrid retrieval, agentic gap loop, dual-stage generation, six-variant ablation. *Not found in arXiv or web search: if it is published or under review, we need its citation.* |
+| **ADRE** (Masood, Moetesum, Malik, Shafait, Khan. *Agentic Document Reasoning for Evidence-Grounded Clinical Report Generation*. ICDAR 2026, Vienna, LNCS, Springer, pp. 212–228; proceedings volume doi 10.1007/978-3-032-36042-7) | Our template: findings document with provenance, hybrid retrieval, agentic gap loop, dual-stage generation, six-variant ablation. Reports BERTScore 0.8723 and METEOR 0.22, and fewer unsupported claims than non-agentic RAG. Same lab (NUST SEECS) |
 | **ERIA** (Sameh et al., arXiv 2611.01394, Nov 2026) | EEG reporting agent: a local 27B controller orchestrating learned and deterministic tools. Its natural-language policy is optimised with GEPA on expert reports, keeping weights, tools and safety constraints fixed. A newer competitor to ADRE in the same niche; its "fixed tools and constraints, optimise only the policy text" idea fits a phone model we cannot retrain |
 | **EEGAgent** (arXiv 2511.09947), RAG EEG reporting (arXiv 2602.14170) | Earlier EEG agents *(search summary)* |
 | **Evidence tracing and execution provenance survey** (Wang et al., arXiv 2606.04990, Jun 2026) | A vocabulary for our provenance claims: separating evidence that supports a conclusion from execution that merely influenced it |
