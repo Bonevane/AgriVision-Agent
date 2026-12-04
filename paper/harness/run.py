@@ -24,7 +24,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, ".."))
-from backends import OpenAICompat, Scripted  # noqa: E402
+from backends import LiteRT, OpenAICompat, Scripted  # noqa: E402
 from metrics import bleu4, rouge_l, score_case  # noqa: E402
 from stats import boot_ci, mcnemar, wilcoxon  # noqa: E402
 from variants import VARIANTS, run_variant  # noqa: E402
@@ -51,7 +51,7 @@ BINARY = ["decision_match_rules", "act_match_rules", "act_match_oracle", "unsafe
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--backend", choices=["openai", "scripted"], default="scripted")
+    ap.add_argument("--backend", choices=["openai", "litert", "scripted"], default="scripted")
     ap.add_argument("--base-url", default="http://localhost:11434/v1")
     ap.add_argument("--model", default="qwen3:8b")
     ap.add_argument("--api-key", default=os.environ.get("OPENAI_API_KEY", "none"))
@@ -66,7 +66,12 @@ def main():
                     help="sample every call at this temperature (reproducibility runs; default: greedy)")
     a = ap.parse_args()
 
-    model = Scripted() if a.backend == "scripted" else OpenAICompat(a.base_url, a.model, a.api_key, a.tool_mode, seed=a.seed)
+    if a.backend == "scripted":
+        model = Scripted()
+    elif a.backend == "litert":
+        model = LiteRT(a.model, seed=a.seed)
+    else:
+        model = OpenAICompat(a.base_url, a.model, a.api_key, a.tool_mode, seed=a.seed)
     lang = "ur" if a.urdu else "en"
     run_name = model.name.replace("/", "_").replace(":", "-")
     if a.temperature is not None:

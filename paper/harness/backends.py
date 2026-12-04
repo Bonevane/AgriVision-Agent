@@ -120,3 +120,83 @@ class Scripted:
         else:
             text = "There is some stripe rust. Check the field again within a week and ask your agriculture officer."
         return {"text": text, "tool_calls": [], "usage": {}, "seconds": 0}
+
+
+class LiteRT:
+    """The phone's own model file through Google's LiteRT-LM Python runtime (litert-lm-api,
+    macOS arm64 / Linux / Android wheels): same .litertlm, same chat template, native tool
+    calls, as flutter_gemma on the phone. Each call rebuilds the conversation from the
+    messages (the harness is stateless), so prefill is repeated; fine off-device.
+
+        ~/models/litert-venv/bin/python -I paper/harness/run.py --backend litert \\
+            --model ~/models/gemma4/gemma-4-E2B-it.litertlm --split dev
+    """
+
+    def __init__(self, model_path, seed=0, max_num_tokens=4096, threads=8):
+        import os
+        import litert_lm
+        self.lm = litert_lm
+        self.engine = litert_lm.Engine(os.path.expanduser(model_path),
+                                       backend=litert_lm.Backend.CPU(thread_count=threads),
+                                       max_num_tokens=max_num_tokens)
+        self.seed = seed
+        self.name = os.path.basename(model_path).replace(".litertlm", "")
+
+    def _tools(self, tools):
+        lm = self.lm
+
+        class SpecTool(lm.Tool):
+            def __init__(self, spec):
+                self.spec = spec
+
+            def get_tool_description(self):
+                return self.spec
+
+            def execute(self, param):
+                raise RuntimeError("tools are run by the harness")
+        return [SpecTool(t) for t in tools or []]
+
+    @staticmethod
+    def _convert(messages):
+        out = []
+        for m in messages:
+            if m["role"] == "tool":
+                try:
+                    resp = json.loads(m["content"])
+                except (json.JSONDecodeError, TypeError):
+                    resp = m["content"]
+                item = {"type": "tool_response", "name": m.get("name", ""), "response": resp}
+                if out and out[-1]["role"] == "tool":
+                    out[-1]["content"].append(item)
+                else:
+                    out.append({"role": "tool", "content": [item]})
+            elif m["role"] == "assistant" and m.get("tool_calls"):
+                out.append({"role": "assistant", "tool_calls": [
+                    {"type": "function", "function": {"name": c["function"]["name"],
+                                                      "arguments": json.loads(c["function"]["arguments"] or "{}")}}
+                    for c in m["tool_calls"]]})
+            else:
+                out.append({"role": m["role"], "content": m["content"] or ""})
+        return out
+
+    def chat(self, messages, tools=None, temperature=0.0, max_tokens=512, json_mode=False):
+        lm = self.lm
+        system = "\n".join(m["content"] for m in messages if m["role"] == "system")
+        rest = self._convert([m for m in messages if m["role"] != "system"])
+        history, last = rest[:-1], rest[-1]
+        sampler = lm.SamplerConfig(top_k=1, temperature=0.0, seed=self.seed) if not temperature else \
+            lm.SamplerConfig(top_k=40, top_p=0.95, temperature=temperature, seed=self.seed)
+        t0 = time.time()
+        conv = self.engine.create_conversation(messages=history, tools=self._tools(tools), automatic_tool_calling=False,
+                                               system_message=system or None, sampler_config=sampler,
+                                               max_output_tokens=max_tokens)
+        try:
+            msg = conv.send_message(last).to_json()
+        finally:
+            conv.close()
+        text = "".join(c.get("text", "") for c in (msg.get("content") or []) if isinstance(c, dict)) \
+            if isinstance(msg.get("content"), list) else (msg.get("content") or "")
+        calls = [{"name": c["function"]["name"], "args": c["function"].get("arguments") or {}, "id": c.get("id")}
+                 for c in msg.get("tool_calls", [])]
+        return {"text": _strip_think(text), "tool_calls": calls, "usage": {}, "seconds": time.time() - t0,
+                "raw_message": msg}
