@@ -1031,6 +1031,21 @@ import qa_batch_f  # noqa: E402
 BATCH_F = qa_batch_f.build(q)
 PAIRS = PAIRS + BATCH_A + BATCH_B + BATCH_C + BATCH_D + BATCH_E + BATCH_F
 
+# Expert sign-off, imported from the returned review workbook by
+# review/import_review.py. Only pairs marked Correct carry verified_by.
+import csv as _csv  # noqa: E402
+import os as _os  # noqa: E402
+
+_signoff = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "signoff.csv")
+if _os.path.exists(_signoff):
+    _pairs = {p["qid"]: p for p in PAIRS}
+    for _s in _csv.DictReader(open(_signoff, encoding="utf-8")):
+        _p = _pairs[_s["qid"]]
+        _p["verified_by"], _p["verified_date"] = _s["verified_by"], _s["verified_date"]
+        if _s["verdict"] != "Correct" or _s["comment"]:
+            _note = f"Reviewer: {_s['verdict']}" + (f" - {_s['comment']}" if _s["comment"] else "")
+            _p["reviewer_note"] = "; ".join(x for x in (_p["reviewer_note"], _note) if x)
+
 # Lookup-table rows that carry the same fact as an existing pair's references.
 _by_qid = {p["qid"]: p for p in PAIRS}
 for _qid, _alts in qa_batch_f.ALT.items():
