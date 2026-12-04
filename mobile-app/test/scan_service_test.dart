@@ -91,7 +91,9 @@ void main() {
   });
 
   test('other problem: advice card, no rust run, advice saved', () async {
-    final c = _contract(advice: {'cotton__leaf_curl': const TriageAdvice(en: 'Control whitefly.', ur: 'سفید مکھی')});
+    final c = _contract(advice: {
+      'cotton__leaf_curl': const TriageAdvice(en: 'Control whitefly.', ur: 'سفید مکھی', checkedBy: 'Dr X'),
+    });
     final r = await service(c, _confident(c, 'cotton__leaf_curl')).scan(photo);
 
     expect(r.kind, ScanKind.other);
@@ -99,6 +101,15 @@ void main() {
     expect(r.overlayPath, isNull);
     expect(r.adviceEn, 'Control whitefly.');
     expect((await store.get(r.id))!.adviceUr, 'سفید مکھی');
+  });
+
+  test('advice nobody has checked yet says so', () async {
+    final c = _contract(advice: {'cotton__leaf_curl': const TriageAdvice(en: 'Control whitefly.', ur: 'سفید مکھی')});
+    final r = await service(c, _confident(c, 'cotton__leaf_curl')).scan(photo);
+
+    expect(r.adviceEn, startsWith('Control whitefly.'));
+    expect(r.adviceEn, contains('not yet checked by an agronomist'));
+    expect(r.adviceUr, contains('زرعی ماہر'));
   });
 
   test('not a leaf: retake, nothing saved', () async {
