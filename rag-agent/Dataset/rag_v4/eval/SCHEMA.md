@@ -15,11 +15,19 @@ the property a reviewer will look for.
 | `question` | The user query, phrased as a farmer or agronomist would |
 | `ground_truth` | Reference answer, drawn only from the cited rows |
 | `reference_context_ids` | `;`-separated corpus row ids the answer requires |
+| `alt_context_ids` | Other rows that carry the same fact (usually a lookup-table row repeating a prose row). Count toward coverage; not gold contexts |
 | `category` | See below |
 | `region` | Which regional filter the query implies |
 | `difficulty` | single_hop / multi_hop |
 | `expected_behaviour` | For negative cases: what a correct system should do |
-| `source_note` | Which verified source underwrites the ground truth |
+| `source_quote` | Verbatim span from the primary source. In quotes from tables, ` ... ` joins cells or lines that are not adjacent |
+| `source_ref` | Which verified source underwrites the ground truth |
+| `parametric_claim`, `low_confidence_source`, `post_cutoff` | See METHODOLOGY.md |
+| `verified_by`, `verified_date`, `reviewer_note` | Filled in by the expert reviewer |
+
+Row ids: prose rows are `rv4_NNNN`. The three lookup tables have no id column; their rows are
+`tx_NNN` (treatment_application), `varin_NNN` (variety_agronomy_table) and `varpk_NNN`
+(pakistan_variety_table), numbered from 1 in file order, the same ids the app gives them.
 
 ## Categories
 

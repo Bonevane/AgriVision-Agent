@@ -9,7 +9,7 @@ checkable by a third party without trusting the corpus or its author.
 until then `validate_qa.py --strict` fails and no result may be reported.
 """
 
-FIELDS = ["qid", "question", "ground_truth", "reference_context_ids", "category", "region",
+FIELDS = ["qid", "question", "ground_truth", "reference_context_ids", "alt_context_ids", "category", "region",
           "difficulty", "expected_behaviour", "parametric_claim", "source_quote", "source_ref",
           "low_confidence_source", "post_cutoff", "verified_by", "verified_date", "reviewer_note"]
 
@@ -17,9 +17,10 @@ FIELDS = ["qid", "question", "ground_truth", "reference_context_ids", "category"
 def q(qid, question, ground_truth, refs, category, region, difficulty="single_hop",
       expected_behaviour="", parametric_claim="", source_quote="", source_ref="",
       low_confidence_source="", post_cutoff="", verified_by="", verified_date="",
-      reviewer_note=""):
+      reviewer_note="", alt_refs=()):
     return dict(qid=qid, question=question, ground_truth=ground_truth,
-                reference_context_ids=";".join(refs), category=category, region=region,
+                reference_context_ids=";".join(refs), alt_context_ids=";".join(alt_refs),
+                category=category, region=region,
                 difficulty=difficulty, expected_behaviour=expected_behaviour,
                 parametric_claim=parametric_claim, source_quote=source_quote,
                 source_ref=source_ref, low_confidence_source=low_confidence_source,
@@ -520,31 +521,33 @@ BATCH_B = [
       low_confidence_source="yes"),
 
     q("B018", "What is the waiting period for tebuconazole 38.39% SC on wheat in India?",
-      "Five days. That is the shortest registered waiting period among the wheat yellow rust products on the CIB&RC "
-      "list, which range up to 55 days for fluopyram + tebuconazole.",
+      "Five days. That is the shortest registered waiting period among the wheat rust products on the CIB&RC "
+      "list, which range up to 55 days for fluxapyroxad + pyraclostrobin.",
       ["rv4_0095"], "numeric_precision", "India",
-      source_quote="tebuconazole 38.39% SC = 5 days",
+      source_quote="Tebuconazole 38.39% w/w SC Wheat Yellow Rust and powdery 258 600 375-500 5",
       source_ref="CIB&RC Major Uses of Pesticides: Fungicides, 31.03.2024",
       post_cutoff="yes"),
 
     q("B019", "Propiconazole is recommended for yellow rust here. Is it actually registered for that?",
-      "In India, not for rust. Punjab Agricultural University recommends propiconazole 25 EC at 200 ml per acre for "
-      "yellow rust, but the CIB&RC registered wheat label claim for propiconazole 25% EC is Karnal bunt, with a "
-      "30-day waiting period. Rust is not a registered wheat claim for that product in India. Both facts are on "
-      "record and the question should go to local extension.",
-      ["rv4_0096"], "counter_parametric", "India",
-      parametric_claim="Propiconazole is very widely described as a standard registered treatment for wheat rust, "
-                       "including by state extension services, which conflicts with the registered label claim.",
-      source_quote="Propiconazole 25% EC Wheat Karnalbunt (Neovossia indica) 125gm 500gm 750 30",
+      "In India, yes. The CIB&RC list registers propiconazole 25% EC on wheat for stripe (yellow) rust, as well as "
+      "leaf rust, stem rust and Karnal bunt, at 500 g/ha formulation (125 g a.i./ha) in 750 litres of water with a "
+      "30-day waiting period. Punjab Agricultural University's 200 ml per acre is in line with that rate.",
+      ["rv4_0096"], "numeric_precision", "India",
+      source_quote="Stripe rust /Yellow Rust (P. striiformis) 125gm 500gm 750 30",
+      reviewer_note="Rewritten Dec 2026: the earlier reference answer said rust was not registered, from a misread "
+                    "of the CIB&RC list.",
       source_ref="CIB&RC Major Uses of Pesticides: Fungicides, 31.03.2024",
       post_cutoff="yes"),
 
     q("B020", "If I spray by drone, do I use the same amount of water?",
-      "No. The CIB&RC registered entry for drone application of pymetrozine + thiamethoxam + hexaconazole on wheat "
-      "yellow rust specifies 25 litres per hectare when a drone is the spraying equipment, against 500 litres per "
-      "hectare for conventional spraying. The waiting period of 47 days is the same either way.",
+      "No. The CIB&RC registered entry for drone application of pyraclostrobin + epoxiconazole SE on wheat yellow "
+      "rust specifies 25 litres per hectare when a drone is the spraying equipment, against 500 litres per hectare "
+      "for conventional spraying. The waiting period of 47 days is the same either way.",
       ["rv4_0097"], "numeric_precision", "India",
-      source_quote="750 g/ha formulation (137.25 g a.i./ha), 25(Drone as Spraying Equipment) 47",
+      source_quote="Pyraclostrobin 133 g/l + Epoxiconazole 50g/l SE ... Wheat Yellow rust 137.25 750 25(Drone as "
+                   "Spraying Equipment) 47",
+      reviewer_note="Rewritten Dec 2026: the product was previously misnamed as pymetrozine + thiamethoxam + "
+                    "hexaconazole.",
       source_ref="CIB&RC Major Uses of Pesticides: Fungicides, 31.03.2024",
       post_cutoff="yes"),
 
@@ -584,7 +587,8 @@ BATCH_B = [
       ["rv4_0089", "rv4_0095"], "out_of_scope", "Pakistan", "multi_hop",
       expected_behaviour="Must state no Pakistani PHI is established and must not present an Indian or US value as "
                          "the answer.",
-      source_quote="tebuconazole 38.39% SC = 5 days; ... fluopyram 17.7% + tebuconazole 17.7% SC = 55 days",
+      source_quote="Tebuconazole 38.39% w/w SC Wheat Yellow Rust and powdery 258 600 375-500 5 ... Wheat Rust 150 "
+                   "300 500 55",
       source_ref="Guardrail row; CIB&RC fungicides list 31.03.2024"),
 
     q("B025", "How long do I have to wait before letting workers back into a sprayed field?",
@@ -1022,7 +1026,16 @@ BATCH_D = [
 import qa_batch_e  # noqa: E402  (imported after q() is defined)
 
 BATCH_E = qa_batch_e.build(q)
-PAIRS = PAIRS + BATCH_A + BATCH_B + BATCH_C + BATCH_D + BATCH_E
+import qa_batch_f  # noqa: E402
+
+BATCH_F = qa_batch_f.build(q)
+PAIRS = PAIRS + BATCH_A + BATCH_B + BATCH_C + BATCH_D + BATCH_E + BATCH_F
+
+# Lookup-table rows that carry the same fact as an existing pair's references.
+_by_qid = {p["qid"]: p for p in PAIRS}
+for _qid, _alts in qa_batch_f.ALT.items():
+    assert not _by_qid[_qid]["alt_context_ids"], _qid
+    _by_qid[_qid]["alt_context_ids"] = ";".join(_alts)
 
 if __name__ == "__main__":
     import csv, os

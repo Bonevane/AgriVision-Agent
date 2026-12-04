@@ -160,7 +160,7 @@ candidate_id,decision,v4_ids,topic,reason
 245,KEPT,general_agronomy_13,Weed control -- mixed grass and broadleaf infestation,Retained; see the confidence column in the corpus file for what was corrected or stripped.
 246,KEPT,general_agronomy_14,November sowing checklist and rainfed/durum variety choice,Retained; see the confidence column in the corpus file for what was corrected or stripped.
 250,KEPT,spray_operations_12,Registered pre-harvest intervals for wheat yellow rust in India,Retained; see the confidence column in the corpus file for what was corrected or stripped.
-251,KEPT,spray_operations_13,"Propiconazole's registered wheat claim in India is Karnal bunt, not rust",Retained; see the confidence column in the corpus file for what was corrected or stripped.
+251,KEPT,spray_operations_13,Propiconazole 25 EC is registered in India for wheat yellow rust,Retained; see the confidence column in the corpus file for what was corrected or stripped.
 252,KEPT,spray_operations_14,Registered drone application volume,Retained; see the confidence column in the corpus file for what was corrected or stripped.
 253,KEPT,spray_operations_15,Registered seed treatments for wheat in India,Retained; see the confidence column in the corpus file for what was corrected or stripped.
 260,KEPT,general_agronomy_01,PAU's in-season yellow rust advisory -- the operational protocol,Retained; see the confidence column in the corpus file for what was corrected or stripped.

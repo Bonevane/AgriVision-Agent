@@ -1,3 +1,6 @@
+> **Resolved.** `pending_verification.csv` is empty: every row below was either rejected or
+> re-pointed at a source read first-hand (see `decisions.csv`). Kept for the record.
+
 # Rows still unverified (5)
 
 Everything else from the PDFs you supplied is now integrated. These five could not be

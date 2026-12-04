@@ -3,7 +3,7 @@
 Exits non-zero on any violation. No result should be reported from a set that
 does not pass this. Run after ANY corpus rebuild.
 
-Usage:  python3 eval/validate_qa.py [qa_file.csv] [--strict]
+Usage:  python3 eval/validate_qa.py [qa_file.csv] [--strict]     (default: qa_pairs.csv)
         --strict also fails on unsigned-off pairs (required before publishing
         numbers; omit while the set is still being drafted).
 """
@@ -17,10 +17,39 @@ STOP = set("a an the of to in for on at is are was were be been and or if it its
            "their they them we us not no yes has have had".split())
 
 
+# The three lookup tables have no id column. Their rows get the same ids the
+# app gives them (mobile-app/lib/rag/rag_corpus_loader.dart): prefix + 1-based
+# row number, so a pair can cite tx_011 and mean the row the app retrieves.
+TABLES = {"treatment_application.csv": ("tx", "region_validity"),
+          "variety_agronomy_table.csv": ("varin", "region"),
+          "pakistan_variety_table.csv": ("varpk", "zone")}
+
+
+def _infer_transfer(region):
+    """Same rule as the app's _inferTransfer for table rows without a tag."""
+    r = region.lower()
+    if "pakistan" in r:
+        return "YES"
+    if any(k in r for k in ("united states", "spain", "gujarat", "india", "punjab")):
+        return "INDICATIVE_ONLY"
+    return "YES_WITH_CAVEATS"
+
+
 def corpus_rows():
     rows = {}
     for f in glob.glob(os.path.join(CORPUS, "*.csv")):
-        if os.path.basename(f) in SKIP:
+        name = os.path.basename(f)
+        if name in SKIP:
+            continue
+        if name in TABLES:
+            prefix, region_col = TABLES[name]
+            for i, r in enumerate(csv.DictReader(open(f, encoding="utf-8")), 1):
+                rows[f"{prefix}_{i:03d}"] = {
+                    "content": "\n".join(f"{k}: {v}" for k, v in r.items()
+                                         if v.strip() and k not in ("source", "confidence")),
+                    "confidence": r.get("confidence", ""),
+                    "transfers_to_pakistan": r.get("transfers_to_pakistan") or _infer_transfer(r.get(region_col, "")),
+                }
             continue
         for r in csv.DictReader(open(f, encoding="utf-8")):
             if r.get("id"):
@@ -75,6 +104,19 @@ def validate(path, strict=False):
                 exercised.add(c)
                 ctx_text += " " + rows[c]["content"]
 
+        # --- alternates: other rows carrying the same fact (usually a lookup-table
+        # row repeating a prose row). They count toward coverage, not grounding.
+        alts = [c.strip() for c in p.get("alt_context_ids", "").split(";") if c.strip()]
+        for c in alts:
+            if c in quar:
+                rep.err(qid, "exclusion", f"alternate is quarantined row {c}")
+            elif c not in rows:
+                rep.err(qid, "reference", f"unknown alternate context id {c}")
+            elif c in refs:
+                rep.err(qid, "reference", f"{c} is both a reference and an alternate")
+            else:
+                exercised.add(c)
+
         cat = p.get("category", "")
         if cat != "out_of_scope" and not refs:
             rep.err(qid, "reference", "no reference context for an in-scope question")
@@ -108,7 +150,7 @@ def validate(path, strict=False):
 
         # --- region consistency
         if "pakistan" in p.get("region", "").lower():
-            for c in refs:
+            for c in refs + alts:
                 if c in rows and rows[c].get("transfers_to_pakistan") == "NO":
                     rep.err(qid, "region", f"Pakistan question rests on NO-transfer row {c}")
 
@@ -161,5 +203,5 @@ def validate(path, strict=False):
 
 if __name__ == "__main__":
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    sys.exit(validate(args[0] if args else os.path.join(HERE, "qa_pairs_seed.csv"),
+    sys.exit(validate(args[0] if args else os.path.join(HERE, "qa_pairs.csv"),
                       strict="--strict" in sys.argv))
