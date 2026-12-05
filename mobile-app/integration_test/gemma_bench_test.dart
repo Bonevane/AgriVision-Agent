@@ -17,6 +17,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:wheat_agent_mobile/llm/gemma_service.dart';
+import 'package:wheat_agent_mobile/llm/page_release.dart';
 
 const _backend = String.fromEnvironment('GEMMA_BACKEND', defaultValue: 'cpu');
 const _maxTokens = int.fromEnvironment('GEMMA_MAX_TOKENS', defaultValue: 4096);
@@ -25,6 +26,8 @@ const _prefillChunk = int.fromEnvironment('GEMMA_PREFILL_CHUNK');
 const _activation = int.fromEnvironment('GEMMA_ACTIVATION', defaultValue: -1);
 const _speculative = String.fromEnvironment('GEMMA_SPECULATIVE');
 const _parallelLoad = String.fromEnvironment('GEMMA_PARALLEL_LOAD');
+// Page out the mapped model file after loading and after each answer.
+const _release = bool.fromEnvironment('GEMMA_RELEASE_PAGES');
 
 const _paragraph = 'Stripe rust of wheat is caused by a fungus that spreads in cool, damp weather. '
     'Yellow stripes of powdery spores form between the leaf veins, and a susceptible variety can lose much of '
@@ -55,6 +58,14 @@ Map<String, int> _memKb() {
     }
   } catch (_) {}
   return out;
+}
+
+/// One tiny exchange, so everything loading does lazily has happened.
+Future<void> chatWarmup(InferenceModel model) async {
+  final chat = await model.createChat(temperature: 0, topK: 1, maxOutputTokens: 4, modelType: ModelType.gemma4);
+  await chat.addQueryChunk(Message.text(text: 'Hi', isUser: true));
+  await for (final _ in chat.generateChatResponseAsync()) {}
+  await chat.close();
 }
 
 void _emit(Map<String, Object?> j) => debugPrint('GEMMABENCH ${jsonEncode(j)}');
@@ -93,6 +104,12 @@ void main() {
     final model = await FlutterGemma.getActiveModel(maxTokens: _maxTokens, preferredBackend: backend);
     final loadMs = sw.elapsedMilliseconds;
     _emit({'phase': 'loaded', 'file': file, 'install_ms': installMs, 'load_ms': loadMs, 'mem_kb': _memKb()});
+    if (_release) {
+      await chatWarmup(model);
+      final b = releaseMappedFile(path);
+      await Future<void>.delayed(const Duration(seconds: 2));
+      _emit({'phase': 'released', 'file': file, 'advised_mb': b ~/ 1048576, 'mem_kb': _memKb()});
+    }
 
     for (final (id, prompt) in _prompts) {
       sw.reset();
@@ -128,6 +145,11 @@ void main() {
         'text': text.toString(),
       });
       await chat.close();
+      if (_release) {
+        releaseMappedFile(path);
+        await Future<void>.delayed(const Duration(seconds: 1));
+        _emit({'phase': 'released_after', 'file': file, 'id': id, 'mem_kb': _memKb()});
+      }
     }
     await model.close();
     _emit({'phase': 'done', 'file': file, 'mem_kb': _memKb()});
