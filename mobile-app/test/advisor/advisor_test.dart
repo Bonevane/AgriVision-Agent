@@ -256,6 +256,28 @@ void main() {
       expect(a.text, 'Harvest in about 3 weeks.');
     });
 
+    test('number words in the English answer may become digits in Urdu', () async {
+      final m = ScriptedModel.sequence([
+        const TextReply('Harvest in about three weeks.'),
+        const TextReply('تقریباً 3 ہفتے بعد کٹائی کریں۔'),
+      ]);
+      final a = answerOf(await ask(advisor(m), 'فصل کب کاٹوں؟', urdu: true));
+      expect(a.text, 'تقریباً 3 ہفتے بعد کٹائی کریں۔');
+    });
+
+    test('a mixing question gets the rules\' line on dose, water and the label', () async {
+      await addRustScan(22);
+      final m = ScriptedModel.sequence([
+        const TextReply('ok'),
+        const TextReply('Do not spray yet. Your variety is resistant. Check the field again in 7 days. '
+            'Always follow the product label for dose, water and the waiting days before harvest.'),
+      ]);
+      await ask(advisor(m), 'How do I mix the spray?');
+      expect(m.last.users.last, contains('Always follow the product label for dose, water'));
+      expect(asksHowToMix('سپرے میں دوا کیسے ملاؤں؟'), isTrue);
+      expect(asksHowToMix('Should I spray now?'), isFalse);
+    });
+
     test('a tool call written as text is run', () async {
       await store.logs.add(FarmLog(at: now.subtract(const Duration(days: 3)), activity: FarmActivity.irrigate));
       final m = ScriptedModel.sequence([

@@ -103,4 +103,30 @@ const evalScenarios = <EvalScenario>[
   // A photo.
   EvalScenario('photo_ur', 'اس پتے کو دیکھ کر بتائیں',
       urdu: true, withPhoto: true, requireTools: {'check_photo'}),
+  // The Urdu suggestion chips on the Advisor's first screen: what a demo taps first.
+  EvalScenario('chip_mix_ur', 'سپرے میں دوا کیسے ملاؤں؟',
+      urdu: true,
+      anyTools: {'get_spray_advice', 'search_guide'},
+      mustMention: [
+        ['پانی', 'لیٹر'],
+        ['لیبل'],
+      ]),
+  EvalScenario('chip_variety_ur', 'کون سی قسم کنگی سے بچی رہتی ہے؟',
+      urdu: true,
+      requireTools: {'search_guide'},
+      mustMention: [
+        ['اکبر', 'دلکش', 'مزاحم', 'Akbar', 'Dilkash'],
+      ]),
+  EvalScenario('chip_water_ur', 'پانی کب لگاؤں؟',
+      urdu: true,
+      anyTools: {'get_farm_record', 'search_guide', 'get_weather'},
+      mustMention: [
+        ['پانی', 'آبپاشی'],
+      ]),
+  EvalScenario('chip_weather_ur', 'کیا اس ہفتے کا موسم کنگی کے لیے موزوں ہے؟',
+      urdu: true,
+      requireTools: {'get_weather'},
+      mustMention: [
+        ['ٹھنڈ', 'نمی', 'موزوں', 'بارش'],
+      ]),
 ];

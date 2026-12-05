@@ -147,3 +147,10 @@ bool asksForGuide(String question) =>
     !asksAboutSpraying(question) &&
     !_health.hasMatch(question) &&
     !_recall.hasMatch(question);
+
+final _mixing = RegExp(r'\b(mix\w*|tank|how much water|litres? of water)\b|ملا(ؤں|نا|ئیں|یں)|گھول|مکس|کتنے پانی|کتنا پانی',
+    caseSensitive: false);
+
+/// "How do I mix the spray?": the locked answer also carries the rules' line
+/// on dose, water and safety.
+bool asksHowToMix(String question) => _mixing.hasMatch(question);

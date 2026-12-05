@@ -354,7 +354,7 @@ class Advisor {
     try {
       if (advice != null) {
         // Claim-locked: the rules decide; the model only words it, checked.
-        answer = await _lockedAnswer(s, advice, urdu: urdu);
+        answer = await _lockedAnswer(s, advice, urdu: urdu, mixing: asksHowToMix(question));
       } else {
         if (appNote != null && answer.isEmpty) {
           final ask = 'The app says: $appNote Tell the farmer this in 1 or 2 short sentences, in English.';
@@ -372,7 +372,7 @@ class Advisor {
           final t = retry is TextReply ? cleanAnswer(retry.text) : '';
           if ((t.isNotEmpty && isMostlyEnglish(t)) || answer.isEmpty) answer = t;
         }
-        if (urdu && answer.isNotEmpty) answer = await _toUrdu(s, answer);
+        if (urdu && answer.isNotEmpty) answer = await _toUrdu(s, answer, checked: outputs.join(' '));
       }
     } on _Stopped {
       yield const AdvisorFailed(AdvisorFailure.stopped);
@@ -406,7 +406,8 @@ class Advisor {
   static const _translateSystem = 'Translate the farmer\'s message about their wheat crop from Urdu into simple '
       'English. Reply with the translation only. Words: کنگی = rust (the wheat disease); پیلی کنگی = yellow rust; '
       'بھوری کنگی = brown rust; سپرے = spray; دوا = medicine (fungicide); کھیت = field; فصل = crop; پتا / پتے = '
-      'leaf / leaves; گندم = wheat; پانی = irrigation water; بارش = rain; سٹہ = wheat ear.';
+      'leaf / leaves; گندم = wheat; قسم / اقسام = variety / varieties (of wheat); بچی رہتی = resists; پانی لگانا = '
+      'to irrigate; ملانا = to mix; بارش = rain; موسم = weather; موزوں = favourable; سٹہ = wheat ear.';
 
   Future<String?> _inEnglish(String urdu) async {
     AdvisorSession? t;
@@ -438,8 +439,14 @@ class Advisor {
 
   /// The model words the rules' locked points; checked, one repair, then the
   /// plain template.
-  Future<String> _lockedAnswer(AdvisorSession s, RustAdvice a, {required bool urdu}) async {
+  Future<String> _lockedAnswer(AdvisorSession s, RustAdvice a, {required bool urdu, bool mixing = false}) async {
     final claims = sprayClaims(a, urdu: urdu);
+    // "How do I mix it?": the rules' checked line on dose, water and safety
+    // is one of the points, so the answer is not only "do not spray yet".
+    final label = context.rules.notes['label'];
+    if (mixing && label != null && !claims.any((c) => c.id == 'note_label')) {
+      claims.add(LockedClaim('note_label', urdu && label.ur.isNotEmpty ? label.ur : label.en));
+    }
     final names = productNames(context.rules);
     var ask = claimsPrompt(claims, urdu: urdu);
     for (var attempt = 0; attempt < 2; attempt++) {
@@ -457,19 +464,35 @@ class Advisor {
   /// The English answer in Urdu: Urdu script, no number the English did not
   /// have, no tool names. Two tries; otherwise the English answer, which is better than a
   /// wrong Urdu one.
-  Future<String> _toUrdu(AdvisorSession s, String english) async {
+  Future<String> _toUrdu(AdvisorSession s, String english, {String checked = ''}) async {
+    // Numbers the Urdu may carry: the English answer's, its number words
+    // ("three days" becomes "3 دن"), and the tool results this turn.
+    final allowed = {..._numbers(english), ..._numberWords(english), ..._numbers(checked)};
     var ask = 'Now write that answer for the farmer in Urdu script, with simple everyday words. Keep every number '
         'as digits and every product name in English letters, exactly. Add nothing.';
     for (var attempt = 0; attempt < 2; attempt++) {
       await _add(s, () => s.addUser(ask), ask);
       final r = await _generate(s);
       final t = r is TextReply ? cleanAnswer(r.text) : '';
-      if (t.isNotEmpty && isMostlyUrdu(t) && _numbers(t).difference(_numbers(english)).isEmpty && !mentionsToolName(t)) {
+      if (t.isNotEmpty && isMostlyUrdu(t) && _numbers(t).difference(allowed).isEmpty && !mentionsToolName(t)) {
         return t;
       }
       ask = 'Write it again in Urdu script only, with the same numbers and names, and nothing else.';
     }
     return english;
+  }
+
+  static const _words = {
+    'one': '1', 'two': '2', 'three': '3', 'four': '4', 'five': '5', 'six': '6', 'seven': '7', 'eight': '8',
+    'nine': '9', 'ten': '10', 'eleven': '11', 'twelve': '12', 'a week': '7', 'two weeks': '14',
+  };
+
+  static Set<String> _numberWords(String s) {
+    final t = s.toLowerCase();
+    return {
+      for (final e in _words.entries)
+        if (RegExp('\\b${e.key}\\b').hasMatch(t)) e.value,
+    };
   }
 
   static Set<String> _numbers(String s) =>
