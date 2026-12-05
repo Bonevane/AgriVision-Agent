@@ -41,7 +41,7 @@ void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets('Advisor evaluation', (tester) async {
-    FlutterGemma.initialize(inferenceEngines: const [LiteRtLmEngine()], vectorStore: QdrantVectorStore());
+    await FlutterGemma.initialize(inferenceEngines: const [LiteRtLmEngine()], vectorStore: QdrantVectorStore());
     final gemma = GemmaService();
     if (!await gemma.isModelDownloaded()) {
       debugPrint('ADVISOREVAL skipped: the model is not on this phone. Open the Advisor in the app once first.');

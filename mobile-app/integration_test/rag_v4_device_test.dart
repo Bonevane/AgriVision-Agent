@@ -16,8 +16,8 @@ import 'package:wheat_agent_mobile/rag/wheat_rag_service.dart';
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  setUpAll(() {
-    FlutterGemma.initialize(vectorStore: QdrantVectorStore());
+  setUpAll(() async {
+    await FlutterGemma.initialize(vectorStore: QdrantVectorStore());
   });
 
   test('corpus loads with the expected shape', () async {

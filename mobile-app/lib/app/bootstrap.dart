@@ -16,7 +16,7 @@ import 'locale_controller.dart';
 Future<void> bootstrap(FlavorConfig config) async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  FlutterGemma.initialize(
+  await FlutterGemma.initialize(
     inferenceEngines: const [LiteRtLmEngine()],
     // No embeddingBackends: embeddings run on MiniLM via onnxruntime
     // (see rag/minilm_embedder.dart). flutter_gemma's LiteRT embedder is

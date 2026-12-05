@@ -47,7 +47,7 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets('Gemma benchmark', (tester) async {
-    FlutterGemma.initialize(inferenceEngines: const [LiteRtLmEngine()], vectorStore: QdrantVectorStore());
+    await FlutterGemma.initialize(inferenceEngines: const [LiteRtLmEngine()], vectorStore: QdrantVectorStore());
     // Creates the app's external files folder (owned by the app) on a fresh
     // install, so models pushed there with adb afterwards are readable.
     final ext = await getExternalStorageDirectory();
