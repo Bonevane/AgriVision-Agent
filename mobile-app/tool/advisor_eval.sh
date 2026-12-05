@@ -12,6 +12,7 @@ cd "$(dirname "$0")/.."
 FLUTTER="${FLUTTER:-flutter}"
 command -v "$FLUTTER" >/dev/null || FLUTTER="$HOME/development/flutter/bin/flutter"
 
+. tool/phone_space_check.sh
 mkdir -p tool/out
 stamp=$(date +%Y-%m-%d_%H%M)
 log="tool/out/advisor_eval_$stamp.log"

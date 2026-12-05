@@ -18,6 +18,7 @@ FLUTTER="${FLUTTER:-flutter}"
 command -v "$FLUTTER" >/dev/null || FLUTTER="$HOME/development/flutter/bin/flutter"
 PKG=com.wheatagent.wheat_agent_mobile.farmer
 DIR=/storage/emulated/0/Android/data/$PKG/files
+. tool/phone_space_check.sh
 mkdir -p tool/out
 out="tool/out/gemma_bench_$(date +%Y-%m-%d_%H%M).jsonl"
 for f in "$@"; do
