@@ -156,6 +156,51 @@ control block and bytes, closed under BPE merges. 78,457 tokens (29.9%).
 
 (`full`'s last stage samples at temperature 0.25, hence two different wordings.)
 
-Still to do: the paper harness on `-lite-text` against the original (decisions,
-safety flags, Urdu on the 30 dev cases), and the on-phone Advisor eval
-(`GEMMA_MODEL_PATH=... tool/advisor_eval.sh`).
+**`-lite-text` against the original** (same harness, 30 dev cases; act / decision, the rules as reference):
+
+| Variant | English, original | English, lite | Urdu, original | Urdu, lite |
+|---|---|---|---|---|
+| advisor | 0.90 / 0.73 | 0.87 / 0.77 | 0.07 / 0.07 | 0.10 / 0.07 |
+| audit | 1.00 / 0.90 | 1.00 / 0.87 | 0.83 / 0.80 | 0.90 / 0.83 |
+| claim_locked | 1.00 / 1.00 | 1.00 / 1.00 | 0.97 / 0.97 | 0.97 / 0.97 |
+| app | 1.00 / 0.93 | 0.93 / 0.90 | 0.97 / 0.93 | 0.90 / 0.83 |
+
+No unsafe advice from any of them. The trim gives the original's scores exactly.
+
+**On-phone Advisor evaluation** (`tool/advisor_eval.sh`, 20 scenarios in English and Urdu,
+including the four Urdu suggestion chips; GPU): original 20/20, `-trim-text` 20/20,
+`-lite-text` 18/20 (a wrong detail about brown rust; one question answered without a tool).
+
+## In-app memory: what the trim does and does not save
+
+The trims shrink the **download** (2.59 → 1.71 GB, or 1.18 GB lite) but hardly the
+**RAM the app uses**. Measured on the Pixel 9 Pro with `tool/gemma_bench.sh` (Gemma alone)
+and `tool/advisor_eval.sh` (the real Advisor with the vision models and guide loaded):
+
+| Setup (`-trim-text`) | Peak PSS, Advisor eval | of which graphics | Scenarios passed | Median per answer |
+|---|---|---|---|---|
+| GPU, 4,096 tokens (the default on phones with 8 GB or more) | 3.39 GB | 1.89 GB | 20/20 | 8.3 s |
+| CPU, 3,072 tokens | 2.76 GB | 0.07 GB | 15/20 | 27.3 s |
+| CPU, 2,048 tokens | crashed (native fault in LiteRT-LM mid-conversation) | | | |
+
+Where it goes (benchmark, `/proc/self/status` and `dumpsys meminfo`):
+
+- **GPU**: the runtime copies the decoder into about 1.9 GB of graphics memory (the file holds
+  it in 0.78 GB of 4-bit weights). Those buffers are mapped into the app and show as
+  "file-backed" RSS; the model file's own pages are only 0.1 to 0.2 GB of PSS.
+- **CPU**: the decoder's mapped pages (about 0.75 GB, read for every token) plus the KV
+  cache and prefill buffers: 0.4 GB of anonymous memory for short questions, about 1.0 GB
+  after a 1,519-token prompt with a 4,096-token context (0.74 GB at 2,048).
+- The app itself, with its three vision models (about 40 MB of ONNX) and the guide: about
+  0.2 to 0.5 GB.
+
+What did **not** help (each measured): the vocabulary trim beyond 0.1 to 0.3 GB on CPU (it
+only shrinks the 101 MB output table and the rarely-read embedding rows), prefill chunks of
+128 or 256 tokens, speculative decoding off, fp16 activations, and paging out the mapped
+model file after loading (`lib/llm/page_release.dart`: the resident memory is the GPU's,
+not the file's).
+
+What the app does now: GPU on phones with 8 GB of RAM or more, CPU below that
+(`lib/llm/gemma_runtime.dart`), where 0.6 GB less is worth the slower answers. A real cut
+needs a smaller decoder: fewer layers or a smaller model (Danish's compression track); the
+same two scripts measure any `.litertlm` the same way.
