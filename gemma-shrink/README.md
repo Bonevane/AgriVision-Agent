@@ -77,4 +77,33 @@ The app's `flutter_gemma` bundles LiteRT-LM native 0.13.1, older than the 0.20.1
 The default build keeps Google's layout, so it should load wherever the original does. The
 `--dedupe` build must be tried on a phone first.
 
-Still to measure on a phone: load time, peak memory, decode speed.
+**Tier 1, vocabulary trim** (`trim_vocab.py`, script rule). Keeps 169,181 of 262,144 tokens
+(64.5%): every piece made only of Latin, Arabic-script, digit, punctuation, symbol (emoji
+included) or space characters, the whole control block at the front (ids below 599 never
+move, so stop and start ids stay valid), and the non-placeholder user-defined tokens; drops
+6,138 `<unused>` placeholders and 86,825 pieces of other scripts. Kept tokens keep their order.
+Edited in place, with Google's flatbuffer schema: the embedder table, the 35 per-layer tables,
+the decoder's and the drafter's output layers (rows and per-row scales), the logits shapes,
+and the two lookups' bounds checks. Untouched models are copied byte for byte. 16 s on a Mac.
+
+| File | Size | vs Google's |
+|---|---|---|
+| `-trim` (no audio, vision kept) | 1,939.6 MB | −25% |
+| `-trim-text` (no audio, no vision) | 1,710.7 MB | −34% |
+
+Checks (Mac, `litert-lm-api` 0.20.1):
+- Greedy answers to the English, Urdu and long prompts: identical to the original, both files.
+- Image descriptions of two case photos: identical to the original (`-trim`).
+- `check_tokenizer.py`: the same pieces as the original for all app text (knowledge base 2,351
+  texts, 150 case questions in English and in Urdu, advice cards, app strings). General text
+  differs only where it has other scripts: wiki EN 578/600, wiki UR 1,444/1,500, Roman Urdu
+  2,196/2,200 (stray Chinese characters in that dataset). Those characters fall back to bytes.
+
+**Gemma's vision as a second look:** shown three of the rustiest case photos (5 to 8% of the leaf
+by the hand-drawn masks), it describes "yellow stripes" correctly, but asked whether the leaf has
+stripe rust it says no on all three. So it should not check or overrule the classifier; at most
+it can describe the photo. Without vision the app saves another 229 MB (`-trim-text`).
+
+Still to do: run the paper harness on `-trim` against the original (decisions and tool calls on
+the 30 dev cases), then on a phone: load time, peak memory, decode speed, and whether
+`flutter_gemma`'s native 0.13.1 loads the edited files.
