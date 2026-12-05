@@ -100,22 +100,33 @@ final _textCall = RegExp(r'^\s*(?:<\|tool_call>)?\s*(?:call:)?\s*([a-z_]+)\s*(?:
   return (name: m.group(1)!, args: args);
 }
 
-final _sprayEn = RegExp(r'\b(spray\w*|fungicide\w*|medicine\w*|dose|dosage|nativo|tilt|amistar|topguard)\b',
+final _sprayEn = RegExp(r'\b(spray\w*|fungicide\w*|medicine\w*|dose|dosage|nativo|tilt|amistar|topguard|scan|scans)\b',
     caseSensitive: false);
-final _sprayUr = RegExp(r'(سپرے|اسپرے|سپرئے|دوا|دوائی|ادویات|فنجی|ٹلٹ|نیٹیو)');
+final _sprayUr = RegExp(r'(سپرے|اسپرے|سپرئے|دوا|دوائی|ادویات|فنجی|ٹلٹ|نیٹیو|سکین|اسکین)');
+
+/// The farmer feels unwell: never a spray question, whatever words it uses.
+final _health = RegExp(
+    r'\b(dizzy|sick|vomit\w*|nause\w*|poison\w*|headache|faint\w*|unwell|ill|itch\w*|rash|burn\w*|breath\w*|'
+    r'eyes?|skin|doctor|hospital|hurt|pain)\b|چکر|الٹی|متلی|زہر|طبیعت|بیمار|سر درد|ہسپتال|ڈاکٹر|جلن|خارش|سانس|آنکھ',
+    caseSensitive: false);
+
+/// A question about the farmer's own health (feeling ill after spraying).
+bool asksAboutHealth(String question) => _health.hasMatch(question);
 final _otherTarget = RegExp(
     r'\b(aphids?|weeds?|weedicide|herbicide|insect\w*|pests?|termites?|mites?|caterpillars?|worms?|urea|dap|'
     r'fertili[sz]\w*|nitrogen|zinc|cotton|rice|maize|sugarcane)\b|تیلا|جڑی بوٹی|کھاد|یوریا|سنڈی|کیڑ|دیمک|جوں|کپاس|چاول|مکئی|گنا',
     caseSensitive: false);
 
-/// The farmer is asking whether to spray their wheat for rust, or with what.
+/// The farmer is asking whether to spray their wheat for rust, with what, or
+/// what to do about a scan.
 /// Such questions always get the rust rules' answer, whether or not the model
 /// calls get_spray_advice. Questions about other pests, weeds, fertiliser or
 /// other crops are left to the model and the guide.
 bool asksAboutSpraying(String question) =>
     (_sprayEn.hasMatch(question) || _sprayUr.hasMatch(question)) &&
     !_otherTarget.hasMatch(question) &&
-    !_recall.hasMatch(question);
+    !_recall.hasMatch(question) &&
+    !_health.hasMatch(question);
 
 /// "What was that medicine again?", "when did I last spray": about the past,
 /// for the farm record, not a new spray decision.

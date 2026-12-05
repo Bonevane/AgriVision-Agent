@@ -188,11 +188,16 @@ class Advisor {
         now: context.now(),
         tools: specs,
       );
+      // Gemma reads an Urdu question better in English: it misread "how does
+      // yellow rust spread?" as off-topic. A short side conversation puts it
+      // into English first; the farmer's own words still go along.
+      final english = urdu ? await _inEnglish(question) : null;
       s = await _sessionFor(system, specs);
       final prompt = [
         if (extra != null && extra.trim().isNotEmpty) extra.trim(),
         if (photo != null) 'A leaf photo is attached.',
         question.trim(),
+        if (english != null) '(In English: $english)',
         // Gemma 4 E2B makes no tool calls at all when asked to answer in Urdu
         // (0 of 30 dev cases in the paper's harness; 6 of 8 when asked for
         // English). So the tools run in English and the answer is put into
@@ -362,6 +367,26 @@ class Advisor {
       steps: steps,
       tokensUsed: _used,
     ));
+  }
+
+  /// [urdu] in English, from a separate short conversation; null if that fails.
+  Future<String?> _inEnglish(String urdu) async {
+    AdvisorSession? t;
+    try {
+      t = await model.open(
+          system: 'Translate the farmer\'s message from Urdu into simple English. Reply with the translation only.',
+          tools: const []);
+      await t.addUser(urdu.trim());
+      final r = await t.generate().timeout(config.stepTimeout);
+      final text = r is TextReply ? r.text.trim() : '';
+      return text.isEmpty || !isMostlyEnglish(text) || text.length > 400 ? null : text;
+    } catch (_) {
+      return null;
+    } finally {
+      try {
+        await t?.close();
+      } catch (_) {}
+    }
   }
 
   /// The rules' advice from this turn's spray or photo card, if any.

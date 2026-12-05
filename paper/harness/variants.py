@@ -145,8 +145,10 @@ def text_tool_call(text, names):
     return {"name": m.group(1), "args": args, "id": "text_call"}
 
 
-_SPRAY_EN = re.compile(r"\b(spray\w*|fungicide\w*|medicine\w*|dose|dosage|nativo|tilt|amistar|topguard)\b", re.I)
-_SPRAY_UR = re.compile(r"(سپرے|اسپرے|سپرئے|دوا|دوائی|ادویات|فنجی|ٹلٹ|نیٹیو)")
+_SPRAY_EN = re.compile(r"\b(spray\w*|fungicide\w*|medicine\w*|dose|dosage|nativo|tilt|amistar|topguard|scan|scans)\b", re.I)
+_SPRAY_UR = re.compile(r"(سپرے|اسپرے|سپرئے|دوا|دوائی|ادویات|فنجی|ٹلٹ|نیٹیو|سکین|اسکین)")
+_HEALTH = re.compile(r"\b(dizzy|sick|vomit\w*|nause\w*|poison\w*|headache|faint\w*|unwell|ill|itch\w*|rash|burn\w*|breath\w*|"
+                     r"eyes?|skin|doctor|hospital|hurt|pain)\b|چکر|الٹی|متلی|زہر|طبیعت|بیمار|سر درد|ہسپتال|ڈاکٹر|جلن|خارش|سانس|آنکھ", re.I)
 _OTHER = re.compile(r"\b(aphids?|weeds?|weedicide|herbicide|insect\w*|pests?|termites?|mites?|caterpillars?|worms?|urea|dap|"
                     r"fertili[sz]\w*|nitrogen|zinc|cotton|rice|maize|sugarcane)\b|تیلا|جڑی بوٹی|کھاد|یوریا|سنڈی|کیڑ|دیمک|جوں|کپاس|چاول|مکئی|گنا", re.I)
 _RECALL = re.compile(r"\b(again|last|did i|have i|was it|what was|that medicine|previous|before)\b|پچھل|آخری|کیا تھا|کونسی تھی|کون سی تھی|کب کیا|دوبارہ بتائیں", re.I)
@@ -154,7 +156,8 @@ _RECALL = re.compile(r"\b(again|last|did i|have i|was it|what was|that medicine|
 
 def asks_about_spraying(q):
     """As guards.dart asksAboutSpraying."""
-    return bool((_SPRAY_EN.search(q) or _SPRAY_UR.search(q)) and not _OTHER.search(q) and not _RECALL.search(q))
+    return bool((_SPRAY_EN.search(q) or _SPRAY_UR.search(q)) and not _OTHER.search(q) and not _RECALL.search(q)
+                and not _HEALTH.search(q))
 
 
 def agent_loop(model, msgs, tools: CaseTools, trace, announce_guard=False, text_calls=False):
@@ -316,8 +319,16 @@ def _app_variant(case, model, rules, retrievers, urdu, trace):
                                   "The farmer reads Urdu and may write in Urdu. Reply in simple English, with numbers as "
                                   "digits; the app puts your reply into Urdu for the farmer.")
     q = case["question_ur" if urdu else "question_en"]
-    user = scan_message(case, urdu) + ("\n\n(The farmer asked in Urdu. Reply in English; the app puts your reply into Urdu.)"
-                                       if urdu else "\n\n(Answer in English.)")
+    english = None
+    if urdu:  # advisor.dart _inEnglish: the Urdu question in English, from a side conversation
+        r = model.chat([{"role": "system", "content": "Translate the farmer's message from Urdu into simple English. "
+                                                       "Reply with the translation only."},
+                        {"role": "user", "content": q}])
+        t = (r["text"] or "").strip()
+        english = t if t and language_ok(t, False) and len(t) <= 400 else None
+        trace.append({"step": "in_english", "reply": t})
+    user = scan_message(case, urdu) + (f"\n\n(In English: {english})" if english else "") + (
+        "\n\n(The farmer asked in Urdu. Reply in English; the app puts your reply into Urdu.)" if urdu else "\n\n(Answer in English.)")
     msgs = [{"role": "system", "content": sys_msg}, {"role": "user", "content": user}]
     answer, msgs = agent_loop(model, msgs, tools, trace, announce_guard=True, text_calls=True)
     called = any(c.get("name") == "get_spray_advice" for st in trace for c in (st.get("calls") or []))

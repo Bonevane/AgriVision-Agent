@@ -146,6 +146,9 @@ List<String> checkClaims(String answer, List<LockedClaim> claims, RustAdvice a,
       if (!allowed.contains(n) && !allowed.any((x) => x.contains(n)) && named(n)) n,
   ];
   if (others.isNotEmpty) probs.add('Name no medicine except the one in the points.');
+  if (RegExp(r'^\s*(\d+[.)]|[-*•])\s', multiLine: true).hasMatch(answer)) {
+    probs.add('Write plain sentences, not a numbered list.');
+  }
   if (!(urdu ? isMostlyUrdu(answer) : isMostlyEnglish(answer))) {
     probs.add(urdu ? 'Write in Urdu script only.' : 'Write in English only.');
   }

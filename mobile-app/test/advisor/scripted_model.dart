@@ -18,10 +18,15 @@ class ScriptedModel implements AdvisorModel {
 
   ScriptedSession get last => sessions.last;
 
+  /// The Advisor's side conversations that put an Urdu question into English.
+  /// They answer [translation] and stay out of [sessions] and the script.
+  final translations = <ScriptedSession>[];
+  String translation = 'The question in English.';
+
   @override
   Future<AdvisorSession> open({required String system, required List<ToolSpec> tools}) async {
     final s = ScriptedSession(this, system, tools);
-    sessions.add(s);
+    (system.startsWith('Translate') ? translations : sessions).add(s);
     return s;
   }
 }
@@ -52,7 +57,7 @@ class ScriptedSession implements AdvisorSession {
 
   @override
   Future<ModelReply> generate() async {
-    final r = await model.reply(this);
+    final r = system.startsWith('Translate') ? TextReply(model.translation) : await model.reply(this);
     if (r is TextReply) log.add(('model', r.text));
     if (r is ToolCallsReply) log.add(('model', 'calls ${r.calls}'));
     return r;

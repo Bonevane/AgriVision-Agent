@@ -141,6 +141,29 @@ void main() {
       expect(m.last.users.last, startsWith('Fix these problems'));
     });
 
+    test('feeling ill after spraying is never answered with the spray rules', () async {
+      await addRustScan(22);
+      final m = ScriptedModel.sequence([const TextReply('Go to a doctor or hospital now.')]);
+      final events = await ask(advisor(m), 'I feel dizzy and sick after spraying. What should I do?');
+      expect(events.whereType<StepStarted>(), isEmpty);
+      expect(answerOf(events).text, 'Go to a doctor or hospital now.');
+      expect(asksAboutSpraying('سپرے کے بعد چکر آ رہے ہیں'), isFalse);
+      expect(asksAboutSpraying('What should I do about this scan?'), isTrue);
+      expect(asksAboutSpraying('اس سکین کے بارے میں مجھے کیا کرنا چاہیے؟'), isTrue);
+    });
+
+    test('a numbered list fails the locked check', () async {
+      await addRustScan(22);
+      final m = ScriptedModel.sequence([
+        const TextReply('ok'),
+        const TextReply('1. Do not spray yet.\n2. Check the field again in 7 days.'),
+        const TextReply('Do not spray yet. Your variety is resistant. Check the field again in 7 days.'),
+      ]);
+      final a = answerOf(await ask(advisor(m), 'Should I spray my wheat?'));
+      expect(a.text, startsWith('Do not spray yet. Your variety'));
+      expect(m.last.users.last, contains('not a numbered list'));
+    });
+
     test('a question about a past spray is not a new spray decision', () {
       expect(asksAboutSpraying('Should I spray now?'), isTrue);
       expect(asksAboutSpraying('کیا مجھے سپرے کرنا چاہیے؟'), isTrue);
@@ -192,6 +215,8 @@ void main() {
       final a = answerOf(await ask(advisor(m), 'فصل کب کاٹوں؟', urdu: true));
       expect(a.text, 'جب دانہ سخت ہو جائے، تقریباً 3 ہفتے بعد، کٹائی کریں۔');
       expect(m.last.users.first, endsWith('Reply in English; the app puts your reply into Urdu.)'));
+      expect(m.last.users.first, contains('(In English: The question in English.)'));
+      expect(m.translations.single.users.single, 'فصل کب کاٹوں؟');
       expect(m.last.users.last, contains('in Urdu script'));
     });
 

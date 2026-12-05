@@ -12,6 +12,8 @@ audit (Pezego-HITL, Li et al. 2026, without the human step):
   (a clear decision that matches, listed products, dose, no spray after flowering or within
   the last spray's protection) and asks for a rewrite naming each violation, up to two rounds.
 """
+import re
+
 from metrics import AMOUNT, decision_of, language_ok, mentions, unverified_amounts, western_digits
 
 DECISION_EN = {"spray": "Spray", "monitor": "Do not spray yet", "no_spray": "No spray is needed"}
@@ -78,6 +80,8 @@ def check_claims(answer, claims, case, urdu):
     listed = set(case["rules_output"]["products"][:1])
     if other or (app - listed):
         probs.append("name no medicine except the one in the points")
+    if re.search(r"^\s*(\d+[.)]|[-*•])\s", answer, re.M):
+        probs.append("write plain sentences, not a numbered list")
     if not language_ok(answer, urdu):
         probs.append("write in Urdu script only" if urdu else "write in English only")
     return probs
