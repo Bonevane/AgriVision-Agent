@@ -59,11 +59,19 @@ Hybrid beats the phone's dense retriever by 8.4 points of recall@3 (95% CI +1.9 
 
 *For the app:* adding BM25 to the phone's retriever is cheap: about 200 rows, no new model.
 
-### E2. Does a vision error change the advice? **(numbers done; the agronomist's view to come)**
+### E2. Does a vision error change the advice? **(done; fixed in the app; the agronomist's view to come)**
 
-On the 90 photos, the app's rust % and the mask's rust % (rust pixels over leaf pixels) rank the photos the same way (rank correlation 0.84). **They are on different scales:** a mean of 19.0% measured against 1.4% from the mask. The app counts the share of 224 px patches with *any* rust. The rules' thresholds (2, 5 and 10% of the leaf) come from field scoring of leaf area. Run on the mask's figure instead, the rules give the same spray / don't-spray decision in **77 of 120** test cases and **21 of 30** dev cases. Most disagreements are "spray" from the app against "keep watching" from the mask.
+The rules' thresholds (2, 5 and 10% of the leaf) are leaf-area figures, but the app used to report the share of 224 px patches with *any* rust. On the 90 case photos (`cases/severity_def.py`), against the hand-drawn masks (rust pixels over leaf pixels, mean 1.41%):
 
-Neither number is a field rating. Raters score visible symptoms, which cover more of the leaf than pustule-level masks. The agronomist's own severity estimate for each photo, collected in the workbook, decides which scale the thresholds should use. The paper can report this as a calibration result, and the app needs it either way. **For the app:** until this is settled, the spray threshold is reached by almost any photo with rust in it.
+| What the app reports | mean % | mean abs. error | rank corr. | same Cobb band |
+|---|---|---|---|---|
+| Rust patches / all patches (the old app) | 19.04 | 17.64 | 0.84 | 0.19 |
+| Rust mask / whole photo | 0.97 | 0.58 | 0.92 | 0.87 |
+| **Rust mask / leaf pixels (the app now)** | 1.16 | 0.45 | 0.93 | 0.88 |
+
+With the old reading, the rules gave the same spray / don't-spray decision as the mask in only 77 of 120 test and 21 of 30 dev cases, mostly "spray" against "keep watching": almost any photo with rust passed the 2% spray line. The app now reports the PIDNet-S mask over plant-coloured pixels, the same definition as the oracle, and the cases were rebuilt on it: measured and oracle severity now agree on the decision in **113 of 120** test and **27 of 30** dev cases. The old patch share stays in `photos.json` as `patch_share_pct`.
+
+This is a result in its own right: a pipeline can rank photos well (0.84) yet sit on the wrong scale for the decision it feeds. Neither number is yet a field rating: raters score visible symptoms, which can cover more of the leaf than pustule-level masks. The agronomist's own severity estimate for each photo, collected in the workbook, says whether the thresholds need recalibrating on this scale.
 
 ### E3. The ablation: which design gives the best advice? **(harness done; needs a model server)**
 
