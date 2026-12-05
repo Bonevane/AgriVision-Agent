@@ -532,6 +532,15 @@ class LiteRtLmFfiClient {
         b.litert_lm_engine_settings_set_max_num_images(settings, maxNumImages);
       }
 
+      // AgriVision patch: memory-related settings (LiteRtLmTuning).
+      final chunk = LiteRtLmTuning.prefillChunkSize;
+      if (chunk != null) b.litert_lm_engine_settings_set_prefill_chunk_size(settings, chunk);
+      final act = LiteRtLmTuning.activationDataType;
+      if (act != null) b.litert_lm_engine_settings_set_activation_data_type(settings, act);
+      final par = LiteRtLmTuning.parallelFileSectionLoading;
+      if (par != null) b.litert_lm_engine_settings_set_parallel_file_section_loading(settings, par);
+      enableSpeculativeDecoding = LiteRtLmTuning.speculativeDecoding ?? enableSpeculativeDecoding;
+
       // MTP / speculative decoding (LiteRT-LM v0.11.0+). Skip when null so
       // the SDK uses the model's default; only call when caller explicitly
       // forces on/off.

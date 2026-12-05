@@ -17,3 +17,9 @@ it on whenever tools are passed. Constrained decoding is optional in LiteRT-LM
 
 Also removed: `resolution: workspace` in pubspec.yaml (it is a path package
 here) and the package's tests.
+
+## Memory settings (LiteRtLmTuning)
+
+`lib/src/constrained_decoding.dart` adds `LiteRtLmTuning` (prefill chunk size, activation
+type, parallel section loading, speculative decoding); `litert_lm_client.dart` passes any that
+are set to the engine settings through the existing C API. Unset keeps the runtime default.

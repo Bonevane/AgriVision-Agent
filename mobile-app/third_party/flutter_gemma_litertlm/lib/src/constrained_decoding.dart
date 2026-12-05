@@ -5,3 +5,21 @@
 /// ("Unsupported vocabulary type for Fst-Constraints library") unless this is
 /// false. Set before creating chats.
 bool liteRtLmConstrainedDecoding = true;
+
+/// AgriVision patch (see ../../PATCH.md): LiteRT-LM engine settings that
+/// change memory use, which the plugin does not expose. Null keeps the
+/// runtime's default. Set before the model is loaded.
+class LiteRtLmTuning {
+  /// Prompt tokens read per prefill step on CPU; smaller chunks need smaller
+  /// activation buffers.
+  static int? prefillChunkSize;
+
+  /// 0 F32, 1 F16, 2 I16, 3 I8 (LiteRT-LM's ActivationDataType).
+  static int? activationDataType;
+
+  /// Load the file's sections in parallel (runtime default: true).
+  static bool? parallelFileSectionLoading;
+
+  /// Forces multi-token-prediction drafting on or off.
+  static bool? speculativeDecoding;
+}

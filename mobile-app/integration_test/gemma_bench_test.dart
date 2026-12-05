@@ -19,6 +19,12 @@ import 'package:path_provider/path_provider.dart';
 import 'package:wheat_agent_mobile/llm/gemma_service.dart';
 
 const _backend = String.fromEnvironment('GEMMA_BACKEND', defaultValue: 'cpu');
+const _maxTokens = int.fromEnvironment('GEMMA_MAX_TOKENS', defaultValue: 4096);
+// Memory settings (LiteRtLmTuning); 0 or empty keeps the runtime default.
+const _prefillChunk = int.fromEnvironment('GEMMA_PREFILL_CHUNK');
+const _activation = int.fromEnvironment('GEMMA_ACTIVATION', defaultValue: -1);
+const _speculative = String.fromEnvironment('GEMMA_SPECULATIVE');
+const _parallelLoad = String.fromEnvironment('GEMMA_PARALLEL_LOAD');
 
 const _paragraph = 'Stripe rust of wheat is caused by a fungus that spreads in cool, damp weather. '
     'Yellow stripes of powdery spores form between the leaf veins, and a susceptible variety can lose much of '
@@ -32,12 +38,22 @@ final _prompts = <(String, String)>[
   ('en_long_prefill', '${List.filled(14, _paragraph).join()}\n\nIn two sentences, what should the farmer do this week?'),
 ];
 
+/// Resident memory, split: anonymous (KV cache, activations, unpacked
+/// weights; what Android's low-memory killer counts) against file-backed
+/// (mapped weights, which the OS can drop and reload). GPU buffers show in
+/// neither; tool/gemma_bench.sh reads them from dumpsys meminfo.
 Map<String, int> _memKb() {
   final out = <String, int>{};
   for (final l in File('/proc/self/status').readAsLinesSync()) {
-    final m = RegExp(r'^(VmRSS|VmHWM):\s+(\d+) kB').firstMatch(l);
+    final m = RegExp(r'^(VmRSS|VmHWM|RssAnon|RssFile|RssShmem):\s+(\d+) kB').firstMatch(l);
     if (m != null) out[m.group(1)!] = int.parse(m.group(2)!);
   }
+  try {
+    for (final l in File('/proc/self/smaps_rollup').readAsLinesSync()) {
+      final m = RegExp(r'^(Pss_Anon|Pss_File):\s+(\d+) kB').firstMatch(l);
+      if (m != null) out[m.group(1)!] = int.parse(m.group(2)!);
+    }
+  } catch (_) {}
   return out;
 }
 
@@ -47,6 +63,10 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets('Gemma benchmark', (tester) async {
+    if (_prefillChunk > 0) LiteRtLmTuning.prefillChunkSize = _prefillChunk;
+    if (_activation >= 0) LiteRtLmTuning.activationDataType = _activation;
+    if (_speculative.isNotEmpty) LiteRtLmTuning.speculativeDecoding = _speculative == 'on';
+    if (_parallelLoad.isNotEmpty) LiteRtLmTuning.parallelFileSectionLoading = _parallelLoad == 'on';
     await FlutterGemma.initialize(inferenceEngines: const [LiteRtLmEngine()], vectorStore: QdrantVectorStore());
     // Creates the app's external files folder (owned by the app) on a fresh
     // install, so models pushed there with adb afterwards are readable.
@@ -61,13 +81,16 @@ void main() {
     final file = path.isEmpty ? 'downloaded checkpoint' : path.split('/').last;
     final size = path.isEmpty ? null : await File(path).length();
     final backend = _backend == 'gpu' ? PreferredBackend.gpu : PreferredBackend.cpu;
-    _emit({'phase': 'start', 'file': file, 'bytes': size, 'backend': _backend, 'mem_kb': _memKb()});
+    _emit({'phase': 'start', 'file': file, 'bytes': size, 'backend': _backend, 'max_tokens': _maxTokens,
+      'tuning': {'prefill_chunk': _prefillChunk, 'activation': _activation, 'speculative': _speculative,
+        'parallel_load': _parallelLoad},
+      'mem_kb': _memKb()});
 
     final sw = Stopwatch()..start();
     await gemma.ensureModelInstalled();
     final installMs = sw.elapsedMilliseconds;
     sw.reset();
-    final model = await FlutterGemma.getActiveModel(maxTokens: 4096, preferredBackend: backend);
+    final model = await FlutterGemma.getActiveModel(maxTokens: _maxTokens, preferredBackend: backend);
     final loadMs = sw.elapsedMilliseconds;
     _emit({'phase': 'loaded', 'file': file, 'install_ms': installMs, 'load_ms': loadMs, 'mem_kb': _memKb()});
 
