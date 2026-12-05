@@ -307,7 +307,7 @@ class WheatAgentService {
           // Cobb-scale rating + heuristic field-response letter.
           final cobb = CobbScaleSeverity.fromRustPercentage(result.rustPercentage);
           return _ToolOutcome({
-            'rust_detected': result.rustPatchCount > 0,
+            'rust_detected': result.rustFound,
             'rust_percentage': double.parse(result.rustPercentage.toStringAsFixed(1)),
             'total_patches_analyzed': result.totalPatches,
             'rust_positive_patches': result.rustPatchCount,

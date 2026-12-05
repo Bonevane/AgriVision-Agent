@@ -312,7 +312,7 @@ class PhotoTool extends AdvisorTool {
       final cobb = CobbScaleSeverity.fromRustPercentage(r.rustPercentage);
       final (advice, facts) = await _advise(c, r.rustPercentage);
       return ToolResult({
-        'rust_found': r.rustPatchCount > 0,
+        'rust_found': r.rustFound,
         'rust_percent_of_leaf': double.parse(r.rustPercentage.toStringAsFixed(1)),
         'severity': cobb.level.toLowerCase(),
         ...facts,

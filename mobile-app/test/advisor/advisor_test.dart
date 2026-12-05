@@ -70,7 +70,8 @@ void main() {
         forecast: (_, _) async => days,
         searchGuide: (q) async => guide,
         measureRust: (_) async =>
-            RustPipelineResult(totalPatches: 100, rustPatchCount: 12, groupCount: 1, overlayPng: Uint8List(0)),
+            RustPipelineResult(
+                totalPatches: 100, rustPatchCount: 12, groupCount: 1, overlayPng: Uint8List(0), rustPixels: 12, leafPixels: 100),
       );
 
   Advisor advisor(AdvisorModel m, {AdvisorContext? c, AdvisorConfig config = const AdvisorConfig()}) =>

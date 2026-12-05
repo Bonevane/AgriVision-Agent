@@ -15,15 +15,55 @@ class RustPipelineResult {
   final int groupCount;
   final Uint8List overlayPng;
 
+  /// Pixels the stitched rust mask marks (> [RustPipeline.maskThreshold]).
+  final int rustPixels;
+
+  /// Plant-tissue pixels ([isLeafPixel]) plus rust pixels.
+  final int leafPixels;
+
   RustPipelineResult({
     required this.totalPatches,
     required this.rustPatchCount,
     required this.groupCount,
     required this.overlayPng,
+    required this.rustPixels,
+    required this.leafPixels,
   });
 
-  double get rustPercentage =>
-      totalPatches == 0 ? 0 : rustPatchCount / totalPatches * 100;
+  /// Severity as the spray rules and the Cobb scale define it: % of the leaf
+  /// area with rust. On the paper's 90 case photos this is within 0.45 points
+  /// of the hand-drawn masks on average and in the same Cobb band 88% of the
+  /// time (paper/cases/severity_def.py).
+  double get rustPercentage => leafPixels == 0 ? 0 : rustPixels / leafPixels * 100;
+
+  /// The share of 224 px patches the classifier called rust. Not a severity:
+  /// one rust stripe makes a whole patch count (mean 19% on the case photos,
+  /// against 1.4% of the leaf). Kept for the benchmark and logs.
+  double get patchSharePercent => totalPatches == 0 ? 0 : rustPatchCount / totalPatches * 100;
+
+  bool get rustFound => rustPixels > 0;
+}
+
+/// Plant tissue by colour, as eval_leaf_skip.py and the paper's oracle: HSV on
+/// PIL's 0-255 scale, hue 10..75 (orange to green), saturation >= 46 (drops
+/// sky, white, shadow), value >= 31 (drops near-black).
+bool isLeafPixel(int r, int g, int b) {
+  final maxc = max(r, max(g, b));
+  final minc = min(r, min(g, b));
+  if (maxc < 31 || maxc == minc) return false;
+  final delta = (maxc - minc).toDouble();
+  if ((delta / maxc * 255).floor() < 46) return false;
+  double h;
+  if (maxc == r) {
+    h = (g - b) / delta;
+  } else if (maxc == g) {
+    h = 2 + (b - r) / delta;
+  } else {
+    h = 4 + (r - g) / delta;
+  }
+  h = (h / 6) % 1.0;
+  final h255 = (h * 255).floor();
+  return h255 >= 10 && h255 <= 75;
 }
 
 /// Orchestrates the two-stage classify -> segment -> stitch pipeline,
@@ -179,12 +219,17 @@ class RustPipeline {
     await probe?.setPhase(phaseOverlay);
     log('Stage 4: building overlay image...');
     final overlay = _buildOverlay(decoded, canvasResult);
+    final (rustPx, leafPx) = _leafArea(decoded, canvasResult);
+    log('Rust on ${leafPx == 0 ? 0 : (rustPx / leafPx * 100).toStringAsFixed(2)}% of the leaf '
+        '($rustPx of $leafPx leaf pixels)');
 
     return RustPipelineResult(
       totalPatches: grid.patches.length,
       rustPatchCount: rustIndices.length,
       groupCount: groupCount,
       overlayPng: Uint8List.fromList(img.encodePng(overlay)),
+      rustPixels: rustPx,
+      leafPixels: leafPx,
     );
   }
 
@@ -224,6 +269,27 @@ class RustPipeline {
     for (var i = 0; i < canvasResult.length; i++) {
       if (canvasWeight[i] > 0) canvasResult[i] /= canvasWeight[i];
     }
+  }
+
+  /// Mask above this counts as rust (eval_leaf_skip.py MASK_THRESHOLD).
+  static const maskThreshold = 0.5;
+
+  /// (rust pixels, leaf pixels): leaf = plant-coloured or rust.
+  (int, int) _leafArea(img.Image image, Float32List mask) {
+    var rust = 0, leaf = 0;
+    for (var y = 0; y < image.height; y++) {
+      final row = y * image.width;
+      for (var x = 0; x < image.width; x++) {
+        if (mask[row + x] > maskThreshold) {
+          rust++;
+          leaf++;
+        } else {
+          final p = image.getPixel(x, y);
+          if (isLeafPixel(p.r.toInt(), p.g.toInt(), p.b.toInt())) leaf++;
+        }
+      }
+    }
+    return (rust, leaf);
   }
 
   /// Renders the original image with a red tint over rust-mask regions.

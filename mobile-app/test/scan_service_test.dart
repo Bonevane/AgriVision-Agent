@@ -34,11 +34,14 @@ TriageContract _contract({bool dummy = false, Map<String, TriageAdvice> advice =
 List<double> _confident(TriageContract c, String id) =>
     [for (final l in c.labels) l.id == id ? 10.0 : 0.0];
 
+/// [rustPatches] of [total] patches, with the mask covering the same share of the leaf.
 RustPipelineResult _rust(int rustPatches, {int total = 100}) => RustPipelineResult(
       totalPatches: total,
       rustPatchCount: rustPatches,
       groupCount: 1,
       overlayPng: Uint8List.fromList([137, 80, 78, 71]),
+      rustPixels: rustPatches * 1000,
+      leafPixels: total * 1000,
     );
 
 void main() {
