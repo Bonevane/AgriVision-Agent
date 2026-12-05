@@ -1,0 +1,722 @@
+[
+ {
+  "photo_id": "nwrd120_t30",
+  "split": "dev",
+  "oracle": 0.0,
+  "patch_share": 0.0,
+  "mask_photo": 0.0,
+  "mask_leaf": 0.0
+ },
+ {
+  "photo_id": "nwrd120_full",
+  "split": "dev",
+  "oracle": 0.72,
+  "patch_share": 35.23,
+  "mask_photo": 0.77,
+  "mask_leaf": 0.9
+ },
+ {
+  "photo_id": "nwrd120_t22",
+  "split": "dev",
+  "oracle": 1.85,
+  "patch_share": 16.67,
+  "mask_photo": 0.83,
+  "mask_leaf": 1.1
+ },
+ {
+  "photo_id": "nwrd120_t13",
+  "split": "dev",
+  "oracle": 1.62,
+  "patch_share": 14.58,
+  "mask_photo": 1.01,
+  "mask_leaf": 1.06
+ },
+ {
+  "photo_id": "nwrd120_t10",
+  "split": "dev",
+  "oracle": 0.3,
+  "patch_share": 2.08,
+  "mask_photo": 0.12,
+  "mask_leaf": 0.14
+ },
+ {
+  "photo_id": "nwrd120_t02",
+  "split": "dev",
+  "oracle": 0.0,
+  "patch_share": 6.25,
+  "mask_photo": 0.33,
+  "mask_leaf": 0.39
+ },
+ {
+  "photo_id": "nwrd22_t32",
+  "split": "dev",
+  "oracle": 0.0,
+  "patch_share": 0.0,
+  "mask_photo": 0.0,
+  "mask_leaf": 0.0
+ },
+ {
+  "photo_id": "nwrd22_full",
+  "split": "dev",
+  "oracle": 0.07,
+  "patch_share": 12.99,
+  "mask_photo": 0.27,
+  "mask_leaf": 0.33
+ },
+ {
+  "photo_id": "nwrd22_h20",
+  "split": "dev",
+  "oracle": 0.19,
+  "patch_share": 5.19,
+  "mask_photo": 0.85,
+  "mask_leaf": 1.02
+ },
+ {
+  "photo_id": "nwrd22_h21",
+  "split": "dev",
+  "oracle": 0.2,
+  "patch_share": 3.9,
+  "mask_photo": 0.47,
+  "mask_leaf": 0.59
+ },
+ {
+  "photo_id": "nwrd22_t22",
+  "split": "dev",
+  "oracle": 0.2,
+  "patch_share": 6.49,
+  "mask_photo": 0.29,
+  "mask_leaf": 0.35
+ },
+ {
+  "photo_id": "nwrd22_h12",
+  "split": "dev",
+  "oracle": 0.11,
+  "patch_share": 3.9,
+  "mask_photo": 0.13,
+  "mask_leaf": 0.17
+ },
+ {
+  "photo_id": "nwrd61_t00",
+  "split": "dev",
+  "oracle": 0.1,
+  "patch_share": 0.0,
+  "mask_photo": 0.0,
+  "mask_leaf": 0.0
+ },
+ {
+  "photo_id": "nwrd61_full",
+  "split": "dev",
+  "oracle": 1.58,
+  "patch_share": 57.14,
+  "mask_photo": 1.12,
+  "mask_leaf": 1.26
+ },
+ {
+  "photo_id": "nwrd61_t13",
+  "split": "dev",
+  "oracle": 3.24,
+  "patch_share": 51.95,
+  "mask_photo": 2.59,
+  "mask_leaf": 2.7
+ },
+ {
+  "photo_id": "nwrd61_h12",
+  "split": "dev",
+  "oracle": 2.46,
+  "patch_share": 58.44,
+  "mask_photo": 1.65,
+  "mask_leaf": 1.74
+ },
+ {
+  "photo_id": "nwrd61_t01",
+  "split": "dev",
+  "oracle": 0.61,
+  "patch_share": 14.29,
+  "mask_photo": 0.62,
+  "mask_leaf": 0.68
+ },
+ {
+  "photo_id": "nwrd61_t20",
+  "split": "dev",
+  "oracle": 1.11,
+  "patch_share": 11.69,
+  "mask_photo": 0.67,
+  "mask_leaf": 0.85
+ },
+ {
+  "photo_id": "nwrd7_t31",
+  "split": "dev",
+  "oracle": 0.0,
+  "patch_share": 0.0,
+  "mask_photo": 0.0,
+  "mask_leaf": 0.0
+ },
+ {
+  "photo_id": "nwrd7_full",
+  "split": "dev",
+  "oracle": 0.38,
+  "patch_share": 11.69,
+  "mask_photo": 0.28,
+  "mask_leaf": 0.34
+ },
+ {
+  "photo_id": "nwrd7_t22",
+  "split": "dev",
+  "oracle": 1.35,
+  "patch_share": 7.79,
+  "mask_photo": 0.82,
+  "mask_leaf": 1.05
+ },
+ {
+  "photo_id": "nwrd7_h12",
+  "split": "dev",
+  "oracle": 0.04,
+  "patch_share": 0.0,
+  "mask_photo": 0.0,
+  "mask_leaf": 0.0
+ },
+ {
+  "photo_id": "nwrd7_t10",
+  "split": "dev",
+  "oracle": 0.16,
+  "patch_share": 2.6,
+  "mask_photo": 0.12,
+  "mask_leaf": 0.14
+ },
+ {
+  "photo_id": "nwrd7_t30",
+  "split": "dev",
+  "oracle": 0.0,
+  "patch_share": 0.0,
+  "mask_photo": 0.0,
+  "mask_leaf": 0.0
+ },
+ {
+  "photo_id": "nwrd84_t31",
+  "split": "dev",
+  "oracle": 0.0,
+  "patch_share": 2.08,
+  "mask_photo": 0.05,
+  "mask_leaf": 0.07
+ },
+ {
+  "photo_id": "nwrd84_t03",
+  "split": "dev",
+  "oracle": 0.01,
+  "patch_share": 4.17,
+  "mask_photo": 0.2,
+  "mask_leaf": 0.22
+ },
+ {
+  "photo_id": "nwrd84_full",
+  "split": "dev",
+  "oracle": 1.19,
+  "patch_share": 18.18,
+  "mask_photo": 0.83,
+  "mask_leaf": 0.99
+ },
+ {
+  "photo_id": "nwrd84_h11",
+  "split": "dev",
+  "oracle": 4.44,
+  "patch_share": 21.59,
+  "mask_photo": 2.08,
+  "mask_leaf": 2.58
+ },
+ {
+  "photo_id": "nwrd84_t02",
+  "split": "dev",
+  "oracle": 0.0,
+  "patch_share": 2.08,
+  "mask_photo": 0.05,
+  "mask_leaf": 0.06
+ },
+ {
+  "photo_id": "nwrd84_t01",
+  "split": "dev",
+  "oracle": 0.29,
+  "patch_share": 8.33,
+  "mask_photo": 0.31,
+  "mask_leaf": 0.45
+ },
+ {
+  "photo_id": "nwrd105_t21",
+  "split": "test",
+  "oracle": 0.0,
+  "patch_share": 5.0,
+  "mask_photo": 0.04,
+  "mask_leaf": 0.08
+ },
+ {
+  "photo_id": "nwrd105_h11",
+  "split": "test",
+  "oracle": 0.99,
+  "patch_share": 38.96,
+  "mask_photo": 0.65,
+  "mask_leaf": 1.09
+ },
+ {
+  "photo_id": "nwrd105_full",
+  "split": "test",
+  "oracle": 1.27,
+  "patch_share": 55.84,
+  "mask_photo": 0.64,
+  "mask_leaf": 1.0
+ },
+ {
+  "photo_id": "nwrd105_t23",
+  "split": "test",
+  "oracle": 3.37,
+  "patch_share": 47.5,
+  "mask_photo": 1.83,
+  "mask_leaf": 2.59
+ },
+ {
+  "photo_id": "nwrd105_t31",
+  "split": "test",
+  "oracle": 2.41,
+  "patch_share": 32.5,
+  "mask_photo": 1.28,
+  "mask_leaf": 1.99
+ },
+ {
+  "photo_id": "nwrd105_t22",
+  "split": "test",
+  "oracle": 1.71,
+  "patch_share": 47.5,
+  "mask_photo": 1.07,
+  "mask_leaf": 1.74
+ },
+ {
+  "photo_id": "nwrd123_t00",
+  "split": "test",
+  "oracle": 0.0,
+  "patch_share": 0.0,
+  "mask_photo": 0.0,
+  "mask_leaf": 0.0
+ },
+ {
+  "photo_id": "nwrd123_t31",
+  "split": "test",
+  "oracle": 0.48,
+  "patch_share": 12.5,
+  "mask_photo": 0.5,
+  "mask_leaf": 0.56
+ },
+ {
+  "photo_id": "nwrd123_full",
+  "split": "test",
+  "oracle": 2.67,
+  "patch_share": 47.73,
+  "mask_photo": 1.26,
+  "mask_leaf": 1.43
+ },
+ {
+  "photo_id": "nwrd123_h21",
+  "split": "test",
+  "oracle": 4.87,
+  "patch_share": 31.82,
+  "mask_photo": 1.63,
+  "mask_leaf": 2.0
+ },
+ {
+  "photo_id": "nwrd123_t12",
+  "split": "test",
+  "oracle": 7.69,
+  "patch_share": 35.42,
+  "mask_photo": 2.9,
+  "mask_leaf": 3.4
+ },
+ {
+  "photo_id": "nwrd123_t10",
+  "split": "test",
+  "oracle": 1.95,
+  "patch_share": 16.67,
+  "mask_photo": 1.73,
+  "mask_leaf": 1.8
+ },
+ {
+  "photo_id": "nwrd25_t31",
+  "split": "test",
+  "oracle": 0.0,
+  "patch_share": 2.6,
+  "mask_photo": 0.1,
+  "mask_leaf": 0.1
+ },
+ {
+  "photo_id": "nwrd25_full",
+  "split": "test",
+  "oracle": 0.58,
+  "patch_share": 18.18,
+  "mask_photo": 0.54,
+  "mask_leaf": 0.55
+ },
+ {
+  "photo_id": "nwrd25_t10",
+  "split": "test",
+  "oracle": 1.39,
+  "patch_share": 16.88,
+  "mask_photo": 1.29,
+  "mask_leaf": 1.32
+ },
+ {
+  "photo_id": "nwrd25_t12",
+  "split": "test",
+  "oracle": 1.13,
+  "patch_share": 11.69,
+  "mask_photo": 1.28,
+  "mask_leaf": 1.29
+ },
+ {
+  "photo_id": "nwrd25_h02",
+  "split": "test",
+  "oracle": 0.93,
+  "patch_share": 22.08,
+  "mask_photo": 1.54,
+  "mask_leaf": 1.55
+ },
+ {
+  "photo_id": "nwrd25_t00",
+  "split": "test",
+  "oracle": 1.32,
+  "patch_share": 14.29,
+  "mask_photo": 1.09,
+  "mask_leaf": 1.12
+ },
+ {
+  "photo_id": "nwrd29_t00",
+  "split": "test",
+  "oracle": 0.0,
+  "patch_share": 0.0,
+  "mask_photo": 0.0,
+  "mask_leaf": 0.0
+ },
+ {
+  "photo_id": "nwrd29_full",
+  "split": "test",
+  "oracle": 0.86,
+  "patch_share": 25.97,
+  "mask_photo": 0.31,
+  "mask_leaf": 0.42
+ },
+ {
+  "photo_id": "nwrd29_h11",
+  "split": "test",
+  "oracle": 1.92,
+  "patch_share": 18.18,
+  "mask_photo": 1.41,
+  "mask_leaf": 1.62
+ },
+ {
+  "photo_id": "nwrd29_t11",
+  "split": "test",
+  "oracle": 3.1,
+  "patch_share": 20.78,
+  "mask_photo": 2.07,
+  "mask_leaf": 2.53
+ },
+ {
+  "photo_id": "nwrd29_t01",
+  "split": "test",
+  "oracle": 0.29,
+  "patch_share": 3.9,
+  "mask_photo": 0.17,
+  "mask_leaf": 0.25
+ },
+ {
+  "photo_id": "nwrd29_t22",
+  "split": "test",
+  "oracle": 2.33,
+  "patch_share": 22.08,
+  "mask_photo": 2.27,
+  "mask_leaf": 2.66
+ },
+ {
+  "photo_id": "nwrd62_t20",
+  "split": "test",
+  "oracle": 0.74,
+  "patch_share": 12.99,
+  "mask_photo": 0.43,
+  "mask_leaf": 0.5
+ },
+ {
+  "photo_id": "nwrd62_full",
+  "split": "test",
+  "oracle": 2.64,
+  "patch_share": 71.43,
+  "mask_photo": 1.69,
+  "mask_leaf": 1.8
+ },
+ {
+  "photo_id": "nwrd62_t33",
+  "split": "test",
+  "oracle": 4.53,
+  "patch_share": 41.56,
+  "mask_photo": 2.84,
+  "mask_leaf": 2.89
+ },
+ {
+  "photo_id": "nwrd62_h10",
+  "split": "test",
+  "oracle": 1.64,
+  "patch_share": 27.27,
+  "mask_photo": 1.07,
+  "mask_leaf": 1.19
+ },
+ {
+  "photo_id": "nwrd62_t01",
+  "split": "test",
+  "oracle": 2.39,
+  "patch_share": 35.06,
+  "mask_photo": 2.37,
+  "mask_leaf": 2.56
+ },
+ {
+  "photo_id": "nwrd62_h02",
+  "split": "test",
+  "oracle": 2.85,
+  "patch_share": 57.14,
+  "mask_photo": 2.03,
+  "mask_leaf": 2.15
+ },
+ {
+  "photo_id": "nwrd63_t00",
+  "split": "test",
+  "oracle": 0.95,
+  "patch_share": 20.78,
+  "mask_photo": 0.64,
+  "mask_leaf": 0.69
+ },
+ {
+  "photo_id": "nwrd63_full",
+  "split": "test",
+  "oracle": 1.89,
+  "patch_share": 62.34,
+  "mask_photo": 2.08,
+  "mask_leaf": 2.21
+ },
+ {
+  "photo_id": "nwrd63_h12",
+  "split": "test",
+  "oracle": 3.65,
+  "patch_share": 63.64,
+  "mask_photo": 4.53,
+  "mask_leaf": 4.7
+ },
+ {
+  "photo_id": "nwrd63_t32",
+  "split": "test",
+  "oracle": 1.28,
+  "patch_share": 23.38,
+  "mask_photo": 1.61,
+  "mask_leaf": 1.66
+ },
+ {
+  "photo_id": "nwrd63_t11",
+  "split": "test",
+  "oracle": 2.69,
+  "patch_share": 29.87,
+  "mask_photo": 2.07,
+  "mask_leaf": 2.29
+ },
+ {
+  "photo_id": "nwrd63_t12",
+  "split": "test",
+  "oracle": 3.5,
+  "patch_share": 33.77,
+  "mask_photo": 3.17,
+  "mask_leaf": 3.42
+ },
+ {
+  "photo_id": "nwrd67_t32",
+  "split": "test",
+  "oracle": 0.0,
+  "patch_share": 2.08,
+  "mask_photo": 0.24,
+  "mask_leaf": 0.27
+ },
+ {
+  "photo_id": "nwrd67_t22",
+  "split": "test",
+  "oracle": 0.02,
+  "patch_share": 6.25,
+  "mask_photo": 0.35,
+  "mask_leaf": 0.43
+ },
+ {
+  "photo_id": "nwrd67_full",
+  "split": "test",
+  "oracle": 1.55,
+  "patch_share": 23.86,
+  "mask_photo": 1.21,
+  "mask_leaf": 1.73
+ },
+ {
+  "photo_id": "nwrd67_h01",
+  "split": "test",
+  "oracle": 4.99,
+  "patch_share": 30.68,
+  "mask_photo": 2.51,
+  "mask_leaf": 4.48
+ },
+ {
+  "photo_id": "nwrd67_t12",
+  "split": "test",
+  "oracle": 7.54,
+  "patch_share": 43.75,
+  "mask_photo": 4.45,
+  "mask_leaf": 6.76
+ },
+ {
+  "photo_id": "nwrd67_h21",
+  "split": "test",
+  "oracle": 0.0,
+  "patch_share": 1.14,
+  "mask_photo": 0.13,
+  "mask_leaf": 0.16
+ },
+ {
+  "photo_id": "nwrd77_t33",
+  "split": "test",
+  "oracle": 0.0,
+  "patch_share": 0.0,
+  "mask_photo": 0.0,
+  "mask_leaf": 0.0
+ },
+ {
+  "photo_id": "nwrd77_full",
+  "split": "test",
+  "oracle": 0.56,
+  "patch_share": 17.05,
+  "mask_photo": 0.94,
+  "mask_leaf": 1.08
+ },
+ {
+  "photo_id": "nwrd77_t32",
+  "split": "test",
+  "oracle": 1.45,
+  "patch_share": 10.42,
+  "mask_photo": 0.89,
+  "mask_leaf": 1.0
+ },
+ {
+  "photo_id": "nwrd77_h00",
+  "split": "test",
+  "oracle": 0.21,
+  "patch_share": 4.55,
+  "mask_photo": 0.09,
+  "mask_leaf": 0.11
+ },
+ {
+  "photo_id": "nwrd77_t03",
+  "split": "test",
+  "oracle": 0.88,
+  "patch_share": 12.5,
+  "mask_photo": 1.46,
+  "mask_leaf": 1.62
+ },
+ {
+  "photo_id": "nwrd77_h21",
+  "split": "test",
+  "oracle": 0.96,
+  "patch_share": 11.36,
+  "mask_photo": 0.69,
+  "mask_leaf": 0.77
+ },
+ {
+  "photo_id": "nwrd80_t00",
+  "split": "test",
+  "oracle": 0.0,
+  "patch_share": 0.0,
+  "mask_photo": 0.0,
+  "mask_leaf": 0.0
+ },
+ {
+  "photo_id": "nwrd80_full",
+  "split": "test",
+  "oracle": 0.43,
+  "patch_share": 11.36,
+  "mask_photo": 0.36,
+  "mask_leaf": 0.42
+ },
+ {
+  "photo_id": "nwrd80_t12",
+  "split": "test",
+  "oracle": 2.06,
+  "patch_share": 16.67,
+  "mask_photo": 1.07,
+  "mask_leaf": 1.38
+ },
+ {
+  "photo_id": "nwrd80_t22",
+  "split": "test",
+  "oracle": 3.03,
+  "patch_share": 16.67,
+  "mask_photo": 1.29,
+  "mask_leaf": 2.1
+ },
+ {
+  "photo_id": "nwrd80_t20",
+  "split": "test",
+  "oracle": 0.0,
+  "patch_share": 0.0,
+  "mask_photo": 0.0,
+  "mask_leaf": 0.0
+ },
+ {
+  "photo_id": "nwrd80_h11",
+  "split": "test",
+  "oracle": 1.5,
+  "patch_share": 10.23,
+  "mask_photo": 0.72,
+  "mask_leaf": 1.03
+ },
+ {
+  "photo_id": "nwrd89_t30",
+  "split": "test",
+  "oracle": 0.0,
+  "patch_share": 8.33,
+  "mask_photo": 0.47,
+  "mask_leaf": 0.51
+ },
+ {
+  "photo_id": "nwrd89_t23",
+  "split": "test",
+  "oracle": 0.35,
+  "patch_share": 6.25,
+  "mask_photo": 0.24,
+  "mask_leaf": 0.33
+ },
+ {
+  "photo_id": "nwrd89_full",
+  "split": "test",
+  "oracle": 1.84,
+  "patch_share": 38.64,
+  "mask_photo": 0.91,
+  "mask_leaf": 1.03
+ },
+ {
+  "photo_id": "nwrd89_t31",
+  "split": "test",
+  "oracle": 3.38,
+  "patch_share": 20.83,
+  "mask_photo": 1.53,
+  "mask_leaf": 1.67
+ },
+ {
+  "photo_id": "nwrd89_t00",
+  "split": "test",
+  "oracle": 1.39,
+  "patch_share": 4.17,
+  "mask_photo": 0.22,
+  "mask_leaf": 0.22
+ },
+ {
+  "photo_id": "nwrd89_t01",
+  "split": "test",
+  "oracle": 2.12,
+  "patch_share": 10.42,
+  "mask_photo": 0.77,
+  "mask_leaf": 0.82
+ }
+]

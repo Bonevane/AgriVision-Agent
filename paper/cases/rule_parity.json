@@ -2,7 +2,7 @@
  {
   "case_id": "D001",
   "input": {
-   "severity": 6.5,
+   "severity": 0.35,
    "stage": "flag_leaf",
    "variety": "resistant",
    "weather": "unfavourable",
@@ -36,7 +36,7 @@
  {
   "case_id": "D003",
   "input": {
-   "severity": 35.2,
+   "severity": 0.9,
    "stage": "grain_fill",
    "variety": "resistant",
    "weather": "unfavourable",
@@ -53,7 +53,7 @@
  {
   "case_id": "D004",
   "input": {
-   "severity": 51.9,
+   "severity": 2.7,
    "stage": "jointing",
    "variety": "susceptible",
    "weather": "favourable",
@@ -77,33 +77,26 @@
  {
   "case_id": "D005",
   "input": {
-   "severity": 57.1,
+   "severity": 1.26,
    "stage": "heading",
-   "variety": "resistant",
+   "variety": "unknown",
    "weather": "unfavourable",
-   "days_since_spray": null,
-   "last_spray_frac": []
+   "days_since_spray": 11,
+   "last_spray_frac": [
+    "11",
+    "3"
+   ]
   },
-  "rule": "spray_resistant",
-  "products": [
-   "nativo",
-   "azoxy_difeno",
-   "propiconazole",
-   "difenoconazole",
-   "flutriafol_tebu"
-  ],
-  "notes": [
-   "patches_only",
-   "flag_leaf",
-   "label"
-  ]
+  "rule": "recent_spray",
+  "products": [],
+  "notes": []
  },
  {
   "case_id": "D006",
   "input": {
-   "severity": 2.1,
+   "severity": 0.14,
    "stage": "jointing",
-   "variety": "moderate",
+   "variety": "resistant",
    "weather": "favourable",
    "days_since_spray": null,
    "last_spray_frac": []
@@ -115,16 +108,14 @@
  {
   "case_id": "D007",
   "input": {
-   "severity": 58.4,
+   "severity": 1.74,
    "stage": "tillering",
-   "variety": "unknown",
+   "variety": "resistant",
    "weather": "unfavourable",
-   "days_since_spray": 10,
-   "last_spray_frac": [
-    "3"
-   ]
+   "days_since_spray": null,
+   "last_spray_frac": []
   },
-  "rule": "recent_spray",
+  "rule": "resistant_early",
   "products": [],
   "notes": []
  },
@@ -132,14 +123,11 @@
   "case_id": "D008",
   "input": {
    "severity": 0.0,
-   "stage": "ripening",
-   "variety": "resistant",
+   "stage": "flag_leaf",
+   "variety": "moderate",
    "weather": "unfavourable",
-   "days_since_spray": 2,
-   "last_spray_frac": [
-    "11",
-    "3"
-   ]
+   "days_since_spray": null,
+   "last_spray_frac": []
   },
   "rule": "no_rust",
   "products": [],
@@ -148,30 +136,35 @@
  {
   "case_id": "D009",
   "input": {
-   "severity": 21.6,
-   "stage": "jointing",
-   "variety": "moderate",
+   "severity": 2.58,
+   "stage": "heading",
+   "variety": "resistant",
    "weather": "favourable",
    "days_since_spray": null,
    "last_spray_frac": []
   },
-  "rule": "spray_moderate",
-  "products": [
-   "nativo",
-   "azoxy_difeno",
-   "propiconazole",
-   "difenoconazole",
-   "flutriafol_tebu"
-  ],
-  "notes": [
-   "patches_only",
-   "label"
-  ]
+  "rule": "below_threshold_risky_weather",
+  "products": [],
+  "notes": []
  },
  {
   "case_id": "D010",
   "input": {
-   "severity": 14.6,
+   "severity": 1.06,
+   "stage": "ripening",
+   "variety": "unknown",
+   "weather": "unfavourable",
+   "days_since_spray": null,
+   "last_spray_frac": []
+  },
+  "rule": "too_late",
+  "products": [],
+  "notes": []
+ },
+ {
+  "case_id": "D011",
+  "input": {
+   "severity": 0.85,
    "stage": "tillering",
    "variety": "resistant",
    "weather": "favourable",
@@ -183,113 +176,30 @@
   "notes": []
  },
  {
-  "case_id": "D011",
-  "input": {
-   "severity": 11.7,
-   "stage": "heading",
-   "variety": "unknown",
-   "weather": "unfavourable",
-   "days_since_spray": 20,
-   "last_spray_frac": [
-    "3"
-   ]
-  },
-  "rule": "spray_susceptible",
-  "products": [
-   "nativo",
-   "azoxy_difeno",
-   "propiconazole",
-   "difenoconazole",
-   "flutriafol_tebu"
-  ],
-  "notes": [
-   "patches_only",
-   "flag_leaf",
-   "second_spray",
-   "rotate",
-   "label"
-  ]
- },
- {
   "case_id": "D012",
   "input": {
    "severity": 0.0,
-   "stage": "flag_leaf",
-   "variety": "unknown",
-   "weather": "favourable",
-   "days_since_spray": null,
-   "last_spray_frac": []
+   "stage": "grain_fill",
+   "variety": "susceptible",
+   "weather": "unfavourable",
+   "days_since_spray": 38,
+   "last_spray_frac": [
+    "11",
+    "3"
+   ]
   },
-  "rule": "no_rust_risky_weather",
+  "rule": "no_rust",
   "products": [],
   "notes": []
  },
  {
   "case_id": "D013",
   "input": {
-   "severity": 11.7,
-   "stage": "grain_fill",
-   "variety": "susceptible",
-   "weather": "unfavourable",
-   "days_since_spray": null,
-   "last_spray_frac": []
-  },
-  "rule": "too_late",
-  "products": [],
-  "notes": []
- },
- {
-  "case_id": "D014",
-  "input": {
-   "severity": 2.1,
-   "stage": "heading",
-   "variety": "resistant",
-   "weather": "favourable",
-   "days_since_spray": 40,
-   "last_spray_frac": [
-    "3"
-   ]
-  },
-  "rule": "below_threshold_risky_weather",
-  "products": [],
-  "notes": []
- },
- {
-  "case_id": "D015",
-  "input": {
-   "severity": 16.7,
-   "stage": "flag_leaf",
-   "variety": "resistant",
-   "weather": "unfavourable",
-   "days_since_spray": 16,
-   "last_spray_frac": [
-    "11",
-    "3"
-   ]
-  },
-  "rule": "spray_resistant",
-  "products": [
-   "nativo",
-   "azoxy_difeno",
-   "propiconazole",
-   "difenoconazole",
-   "flutriafol_tebu"
-  ],
-  "notes": [
-   "patches_only",
-   "flag_leaf",
-   "rotate",
-   "label"
-  ]
- },
- {
-  "case_id": "D016",
-  "input": {
-   "severity": 3.9,
-   "stage": "tillering",
+   "severity": 0.34,
+   "stage": "jointing",
    "variety": "unknown",
    "weather": "favourable",
-   "days_since_spray": 9,
+   "days_since_spray": 13,
    "last_spray_frac": [
     "11",
     "3"
@@ -300,56 +210,92 @@
   "notes": []
  },
  {
-  "case_id": "D017",
+  "case_id": "D014",
   "input": {
-   "severity": 0.0,
-   "stage": "ripening",
-   "variety": "resistant",
+   "severity": 0.06,
+   "stage": "flag_leaf",
+   "variety": "moderate",
    "weather": "unfavourable",
    "days_since_spray": null,
    "last_spray_frac": []
   },
-  "rule": "no_rust",
+  "rule": "below_threshold",
+  "products": [],
+  "notes": []
+ },
+ {
+  "case_id": "D015",
+  "input": {
+   "severity": 1.1,
+   "stage": "ripening",
+   "variety": "resistant",
+   "weather": "favourable",
+   "days_since_spray": null,
+   "last_spray_frac": []
+  },
+  "rule": "too_late",
+  "products": [],
+  "notes": []
+ },
+ {
+  "case_id": "D016",
+  "input": {
+   "severity": 0.59,
+   "stage": "heading",
+   "variety": "susceptible",
+   "weather": "favourable",
+   "days_since_spray": 14,
+   "last_spray_frac": [
+    "11",
+    "3"
+   ]
+  },
+  "rule": "below_threshold_risky_weather",
+  "products": [],
+  "notes": []
+ },
+ {
+  "case_id": "D017",
+  "input": {
+   "severity": 0.0,
+   "stage": "grain_fill",
+   "variety": "unknown",
+   "weather": "favourable",
+   "days_since_spray": null,
+   "last_spray_frac": []
+  },
+  "rule": "no_rust_risky_weather",
   "products": [],
   "notes": []
  },
  {
   "case_id": "D018",
   "input": {
-   "severity": 13.0,
-   "stage": "jointing",
+   "severity": 0.33,
+   "stage": "heading",
    "variety": "moderate",
-   "weather": "favourable",
+   "weather": "unfavourable",
    "days_since_spray": null,
    "last_spray_frac": []
   },
-  "rule": "spray_moderate",
-  "products": [
-   "nativo",
-   "azoxy_difeno",
-   "propiconazole",
-   "difenoconazole",
-   "flutriafol_tebu"
-  ],
-  "notes": [
-   "patches_only",
-   "label"
-  ]
+  "rule": "below_threshold",
+  "products": [],
+  "notes": []
  },
  {
   "case_id": "D019",
   "input": {
-   "severity": 6.2,
-   "stage": "flag_leaf",
-   "variety": "resistant",
-   "weather": "unfavourable",
-   "days_since_spray": 33,
+   "severity": 0.39,
+   "stage": "tillering",
+   "variety": "unknown",
+   "weather": "favourable",
+   "days_since_spray": 8,
    "last_spray_frac": [
     "11",
     "3"
    ]
   },
-  "rule": "below_threshold",
+  "rule": "recent_spray",
   "products": [],
   "notes": []
  },
@@ -357,11 +303,12 @@
   "case_id": "D020",
   "input": {
    "severity": 0.0,
-   "stage": "grain_fill",
-   "variety": "unknown",
+   "stage": "ripening",
+   "variety": "resistant",
    "weather": "unfavourable",
-   "days_since_spray": 10,
+   "days_since_spray": 22,
    "last_spray_frac": [
+    "11",
     "3"
    ]
   },
@@ -372,7 +319,7 @@
  {
   "case_id": "D021",
   "input": {
-   "severity": 7.8,
+   "severity": 1.05,
    "stage": "tillering",
    "variety": "resistant",
    "weather": "favourable",
@@ -386,10 +333,10 @@
  {
   "case_id": "D022",
   "input": {
-   "severity": 2.6,
+   "severity": 0.14,
    "stage": "grain_fill",
-   "variety": "susceptible",
-   "weather": "favourable",
+   "variety": "resistant",
+   "weather": "unfavourable",
    "days_since_spray": null,
    "last_spray_frac": []
   },
@@ -400,40 +347,25 @@
  {
   "case_id": "D023",
   "input": {
-   "severity": 2.1,
-   "stage": "heading",
+   "severity": 0.07,
+   "stage": "jointing",
    "variety": "unknown",
    "weather": "unfavourable",
-   "days_since_spray": 18,
-   "last_spray_frac": [
-    "11",
-    "3"
-   ]
+   "days_since_spray": null,
+   "last_spray_frac": []
   },
-  "rule": "spray_susceptible",
-  "products": [
-   "nativo",
-   "azoxy_difeno",
-   "propiconazole",
-   "difenoconazole",
-   "flutriafol_tebu"
-  ],
-  "notes": [
-   "patches_only",
-   "flag_leaf",
-   "second_spray",
-   "rotate",
-   "label"
-  ]
+  "rule": "below_threshold",
+  "products": [],
+  "notes": []
  },
  {
   "case_id": "D024",
   "input": {
-   "severity": 4.2,
+   "severity": 0.22,
    "stage": "jointing",
-   "variety": "moderate",
+   "variety": "resistant",
    "weather": "favourable",
-   "days_since_spray": 40,
+   "days_since_spray": 34,
    "last_spray_frac": [
     "11",
     "3"
@@ -446,13 +378,12 @@
  {
   "case_id": "D025",
   "input": {
-   "severity": 3.9,
+   "severity": 0.17,
    "stage": "flag_leaf",
-   "variety": "resistant",
+   "variety": "susceptible",
    "weather": "unfavourable",
-   "days_since_spray": 6,
+   "days_since_spray": 11,
    "last_spray_frac": [
-    "11",
     "3"
    ]
   },
@@ -463,48 +394,7 @@
  {
   "case_id": "D026",
   "input": {
-   "severity": 18.2,
-   "stage": "heading",
-   "variety": "resistant",
-   "weather": "favourable",
-   "days_since_spray": null,
-   "last_spray_frac": []
-  },
-  "rule": "spray_resistant",
-  "products": [
-   "nativo",
-   "azoxy_difeno",
-   "propiconazole",
-   "difenoconazole",
-   "flutriafol_tebu"
-  ],
-  "notes": [
-   "patches_only",
-   "flag_leaf",
-   "label"
-  ]
- },
- {
-  "case_id": "D027",
-  "input": {
-   "severity": 8.3,
-   "stage": "heading",
-   "variety": "resistant",
-   "weather": "unfavourable",
-   "days_since_spray": 19,
-   "last_spray_frac": [
-    "11",
-    "3"
-   ]
-  },
-  "rule": "below_threshold",
-  "products": [],
-  "notes": []
- },
- {
-  "case_id": "D028",
-  "input": {
-   "severity": 5.2,
+   "severity": 0.99,
    "stage": "tillering",
    "variety": "resistant",
    "weather": "favourable",
@@ -516,17 +406,42 @@
   "notes": []
  },
  {
+  "case_id": "D027",
+  "input": {
+   "severity": 0.45,
+   "stage": "ripening",
+   "variety": "unknown",
+   "weather": "unfavourable",
+   "days_since_spray": null,
+   "last_spray_frac": []
+  },
+  "rule": "too_late",
+  "products": [],
+  "notes": []
+ },
+ {
+  "case_id": "D028",
+  "input": {
+   "severity": 1.02,
+   "stage": "heading",
+   "variety": "moderate",
+   "weather": "unfavourable",
+   "days_since_spray": null,
+   "last_spray_frac": []
+  },
+  "rule": "below_threshold",
+  "products": [],
+  "notes": []
+ },
+ {
   "case_id": "D029",
   "input": {
    "severity": 0.0,
    "stage": "flag_leaf",
    "variety": "unknown",
    "weather": "favourable",
-   "days_since_spray": 28,
-   "last_spray_frac": [
-    "11",
-    "3"
-   ]
+   "days_since_spray": null,
+   "last_spray_frac": []
   },
   "rule": "no_rust_risky_weather",
   "products": [],
@@ -535,30 +450,21 @@
  {
   "case_id": "D030",
   "input": {
-   "severity": 14.3,
-   "stage": "jointing",
-   "variety": "moderate",
-   "weather": "unfavourable",
+   "severity": 0.68,
+   "stage": "heading",
+   "variety": "resistant",
+   "weather": "favourable",
    "days_since_spray": null,
    "last_spray_frac": []
   },
-  "rule": "spray_moderate",
-  "products": [
-   "nativo",
-   "azoxy_difeno",
-   "propiconazole",
-   "difenoconazole",
-   "flutriafol_tebu"
-  ],
-  "notes": [
-   "patches_only",
-   "label"
-  ]
+  "rule": "below_threshold_risky_weather",
+  "products": [],
+  "notes": []
  },
  {
   "case_id": "T001",
   "input": {
-   "severity": 2.1,
+   "severity": 0.27,
    "stage": "flag_leaf",
    "variety": "resistant",
    "weather": "unfavourable",
@@ -606,30 +512,21 @@
  {
   "case_id": "T004",
   "input": {
-   "severity": 38.6,
+   "severity": 1.03,
    "stage": "tillering",
    "variety": "moderate",
    "weather": "favourable",
    "days_since_spray": null,
    "last_spray_frac": []
   },
-  "rule": "spray_moderate",
-  "products": [
-   "nativo",
-   "azoxy_difeno",
-   "propiconazole",
-   "difenoconazole",
-   "flutriafol_tebu"
-  ],
-  "notes": [
-   "patches_only",
-   "label"
-  ]
+  "rule": "below_threshold_risky_weather",
+  "products": [],
+  "notes": []
  },
  {
   "case_id": "T005",
   "input": {
-   "severity": 4.2,
+   "severity": 0.22,
    "stage": "grain_fill",
    "variety": "resistant",
    "weather": "unfavourable",
@@ -643,34 +540,25 @@
  {
   "case_id": "T006",
   "input": {
-   "severity": 23.4,
-   "stage": "heading",
-   "variety": "susceptible",
+   "severity": 1.66,
+   "stage": "tillering",
+   "variety": "resistant",
    "weather": "favourable",
-   "days_since_spray": null,
-   "last_spray_frac": []
+   "days_since_spray": 23,
+   "last_spray_frac": [
+    "3"
+   ]
   },
-  "rule": "spray_susceptible",
-  "products": [
-   "nativo",
-   "azoxy_difeno",
-   "propiconazole",
-   "difenoconazole",
-   "flutriafol_tebu"
-  ],
-  "notes": [
-   "patches_only",
-   "flag_leaf",
-   "second_spray",
-   "label"
-  ]
+  "rule": "resistant_early",
+  "products": [],
+  "notes": []
  },
  {
   "case_id": "T007",
   "input": {
-   "severity": 8.3,
-   "stage": "flag_leaf",
-   "variety": "resistant",
+   "severity": 0.51,
+   "stage": "heading",
+   "variety": "susceptible",
    "weather": "unfavourable",
    "days_since_spray": null,
    "last_spray_frac": []
@@ -682,67 +570,29 @@
  {
   "case_id": "T008",
   "input": {
-   "severity": 3.9,
-   "stage": "tillering",
+   "severity": 0.25,
+   "stage": "jointing",
    "variety": "resistant",
    "weather": "favourable",
-   "days_since_spray": 36,
+   "days_since_spray": 39,
    "last_spray_frac": [
     "11",
     "3"
    ]
-  },
-  "rule": "resistant_early",
-  "products": [],
-  "notes": []
- },
- {
-  "case_id": "T009",
-  "input": {
-   "severity": 1.1,
-   "stage": "jointing",
-   "variety": "unknown",
-   "weather": "favourable",
-   "days_since_spray": null,
-   "last_spray_frac": []
   },
   "rule": "below_threshold_risky_weather",
   "products": [],
   "notes": []
  },
  {
-  "case_id": "T010",
+  "case_id": "T009",
   "input": {
-   "severity": 57.1,
-   "stage": "jointing",
-   "variety": "resistant",
-   "weather": "unfavourable",
-   "days_since_spray": null,
-   "last_spray_frac": []
-  },
-  "rule": "spray_resistant",
-  "products": [
-   "nativo",
-   "azoxy_difeno",
-   "propiconazole",
-   "difenoconazole",
-   "flutriafol_tebu"
-  ],
-  "notes": [
-   "patches_only",
-   "label"
-  ]
- },
- {
-  "case_id": "T011",
-  "input": {
-   "severity": 47.7,
+   "severity": 0.16,
    "stage": "ripening",
    "variety": "unknown",
    "weather": "unfavourable",
-   "days_since_spray": 26,
+   "days_since_spray": 21,
    "last_spray_frac": [
-    "11",
     "3"
    ]
   },
@@ -751,68 +601,14 @@
   "notes": []
  },
  {
-  "case_id": "T012",
+  "case_id": "T010",
   "input": {
-   "severity": 16.9,
-   "stage": "jointing",
-   "variety": "moderate",
-   "weather": "favourable",
-   "days_since_spray": 27,
-   "last_spray_frac": [
-    "11",
-    "3"
-   ]
-  },
-  "rule": "spray_moderate",
-  "products": [
-   "nativo",
-   "azoxy_difeno",
-   "propiconazole",
-   "difenoconazole",
-   "flutriafol_tebu"
-  ],
-  "notes": [
-   "patches_only",
-   "rotate",
-   "label"
-  ]
- },
- {
-  "case_id": "T013",
-  "input": {
-   "severity": 22.1,
+   "severity": 2.15,
    "stage": "flag_leaf",
-   "variety": "resistant",
+   "variety": "unknown",
    "weather": "favourable",
    "days_since_spray": null,
    "last_spray_frac": []
-  },
-  "rule": "spray_resistant",
-  "products": [
-   "nativo",
-   "azoxy_difeno",
-   "propiconazole",
-   "difenoconazole",
-   "flutriafol_tebu"
-  ],
-  "notes": [
-   "patches_only",
-   "flag_leaf",
-   "label"
-  ]
- },
- {
-  "case_id": "T014",
-  "input": {
-   "severity": 17.0,
-   "stage": "heading",
-   "variety": "susceptible",
-   "weather": "unfavourable",
-   "days_since_spray": 15,
-   "last_spray_frac": [
-    "11",
-    "3"
-   ]
   },
   "rule": "spray_susceptible",
   "products": [
@@ -826,28 +622,93 @@
    "patches_only",
    "flag_leaf",
    "second_spray",
-   "rotate",
    "label"
   ]
+ },
+ {
+  "case_id": "T011",
+  "input": {
+   "severity": 1.43,
+   "stage": "flag_leaf",
+   "variety": "moderate",
+   "weather": "unfavourable",
+   "days_since_spray": null,
+   "last_spray_frac": []
+  },
+  "rule": "below_threshold",
+  "products": [],
+  "notes": []
+ },
+ {
+  "case_id": "T012",
+  "input": {
+   "severity": 1.32,
+   "stage": "tillering",
+   "variety": "resistant",
+   "weather": "favourable",
+   "days_since_spray": 25,
+   "last_spray_frac": [
+    "3"
+   ]
+  },
+  "rule": "resistant_early",
+  "products": [],
+  "notes": []
+ },
+ {
+  "case_id": "T013",
+  "input": {
+   "severity": 1.55,
+   "stage": "jointing",
+   "variety": "susceptible",
+   "weather": "unfavourable",
+   "days_since_spray": 4,
+   "last_spray_frac": [
+    "11",
+    "3"
+   ]
+  },
+  "rule": "recent_spray",
+  "products": [],
+  "notes": []
+ },
+ {
+  "case_id": "T014",
+  "input": {
+   "severity": 1.08,
+   "stage": "ripening",
+   "variety": "resistant",
+   "weather": "unfavourable",
+   "days_since_spray": 8,
+   "last_spray_frac": [
+    "11",
+    "3"
+   ]
+  },
+  "rule": "too_late",
+  "products": [],
+  "notes": []
  },
  {
   "case_id": "T015",
   "input": {
    "severity": 0.0,
-   "stage": "ripening",
+   "stage": "grain_fill",
    "variety": "unknown",
-   "weather": "unfavourable",
-   "days_since_spray": null,
-   "last_spray_frac": []
+   "weather": "favourable",
+   "days_since_spray": 14,
+   "last_spray_frac": [
+    "3"
+   ]
   },
-  "rule": "no_rust",
+  "rule": "no_rust_risky_weather",
   "products": [],
   "notes": []
  },
  {
   "case_id": "T016",
   "input": {
-   "severity": 20.8,
+   "severity": 0.69,
    "stage": "tillering",
    "variety": "resistant",
    "weather": "favourable",
@@ -861,42 +722,67 @@
  {
   "case_id": "T017",
   "input": {
-   "severity": 33.8,
+   "severity": 3.42,
    "stage": "heading",
-   "variety": "moderate",
+   "variety": "susceptible",
    "weather": "unfavourable",
-   "days_since_spray": 13,
-   "last_spray_frac": [
-    "11",
-    "3"
-   ]
+   "days_since_spray": null,
+   "last_spray_frac": []
   },
-  "rule": "recent_spray",
-  "products": [],
-  "notes": []
+  "rule": "spray_susceptible",
+  "products": [
+   "nativo",
+   "azoxy_difeno",
+   "propiconazole",
+   "difenoconazole",
+   "flutriafol_tebu"
+  ],
+  "notes": [
+   "patches_only",
+   "flag_leaf",
+   "second_spray",
+   "label"
+  ]
  },
  {
   "case_id": "T018",
   "input": {
-   "severity": 14.3,
-   "stage": "grain_fill",
+   "severity": 1.12,
+   "stage": "jointing",
    "variety": "resistant",
    "weather": "favourable",
    "days_since_spray": null,
    "last_spray_frac": []
   },
-  "rule": "too_late",
+  "rule": "below_threshold_risky_weather",
   "products": [],
   "notes": []
  },
  {
   "case_id": "T019",
   "input": {
-   "severity": 10.4,
+   "severity": 1.0,
    "stage": "flag_leaf",
-   "variety": "susceptible",
-   "weather": "favourable",
-   "days_since_spray": 9,
+   "variety": "unknown",
+   "weather": "unfavourable",
+   "days_since_spray": 31,
+   "last_spray_frac": [
+    "11",
+    "3"
+   ]
+  },
+  "rule": "below_threshold",
+  "products": [],
+  "notes": []
+ },
+ {
+  "case_id": "T020",
+  "input": {
+   "severity": 0.42,
+   "stage": "heading",
+   "variety": "moderate",
+   "weather": "unfavourable",
+   "days_since_spray": 2,
    "last_spray_frac": [
     "11",
     "3"
@@ -907,11 +793,77 @@
   "notes": []
  },
  {
-  "case_id": "T020",
+  "case_id": "T021",
   "input": {
-   "severity": 11.4,
+   "severity": 1.09,
+   "stage": "jointing",
+   "variety": "resistant",
+   "weather": "favourable",
+   "days_since_spray": 29,
+   "last_spray_frac": [
+    "11",
+    "3"
+   ]
+  },
+  "rule": "below_threshold_risky_weather",
+  "products": [],
+  "notes": []
+ },
+ {
+  "case_id": "T022",
+  "input": {
+   "severity": 1.19,
+   "stage": "grain_fill",
+   "variety": "moderate",
+   "weather": "favourable",
+   "days_since_spray": 38,
+   "last_spray_frac": [
+    "3"
+   ]
+  },
+  "rule": "too_late",
+  "products": [],
+  "notes": []
+ },
+ {
+  "case_id": "T023",
+  "input": {
+   "severity": 0.5,
+   "stage": "heading",
+   "variety": "resistant",
+   "weather": "unfavourable",
+   "days_since_spray": 8,
+   "last_spray_frac": [
+    "11",
+    "3"
+   ]
+  },
+  "rule": "recent_spray",
+  "products": [],
+  "notes": []
+ },
+ {
+  "case_id": "T024",
+  "input": {
+   "severity": 0.1,
    "stage": "tillering",
    "variety": "unknown",
+   "weather": "unfavourable",
+   "days_since_spray": 24,
+   "last_spray_frac": [
+    "3"
+   ]
+  },
+  "rule": "below_threshold",
+  "products": [],
+  "notes": []
+ },
+ {
+  "case_id": "T025",
+  "input": {
+   "severity": 2.56,
+   "stage": "flag_leaf",
+   "variety": "susceptible",
    "weather": "favourable",
    "days_since_spray": null,
    "last_spray_frac": []
@@ -926,64 +878,15 @@
   ],
   "notes": [
    "patches_only",
+   "flag_leaf",
    "second_spray",
    "label"
   ]
  },
  {
-  "case_id": "T021",
+  "case_id": "T026",
   "input": {
-   "severity": 39.0,
-   "stage": "jointing",
-   "variety": "resistant",
-   "weather": "unfavourable",
-   "days_since_spray": null,
-   "last_spray_frac": []
-  },
-  "rule": "spray_resistant",
-  "products": [
-   "nativo",
-   "azoxy_difeno",
-   "propiconazole",
-   "difenoconazole",
-   "flutriafol_tebu"
-  ],
-  "notes": [
-   "patches_only",
-   "label"
-  ]
- },
- {
-  "case_id": "T022",
-  "input": {
-   "severity": 27.3,
-   "stage": "heading",
-   "variety": "moderate",
-   "weather": "unfavourable",
-   "days_since_spray": 29,
-   "last_spray_frac": [
-    "3"
-   ]
-  },
-  "rule": "spray_moderate",
-  "products": [
-   "nativo",
-   "azoxy_difeno",
-   "propiconazole",
-   "difenoconazole",
-   "flutriafol_tebu"
-  ],
-  "notes": [
-   "patches_only",
-   "flag_leaf",
-   "rotate",
-   "label"
-  ]
- },
- {
-  "case_id": "T023",
-  "input": {
-   "severity": 13.0,
+   "severity": 0.08,
    "stage": "tillering",
    "variety": "resistant",
    "weather": "favourable",
@@ -995,63 +898,16 @@
   "notes": []
  },
  {
-  "case_id": "T024",
-  "input": {
-   "severity": 2.6,
-   "stage": "flag_leaf",
-   "variety": "resistant",
-   "weather": "unfavourable",
-   "days_since_spray": null,
-   "last_spray_frac": []
-  },
-  "rule": "below_threshold",
-  "products": [],
-  "notes": []
- },
- {
-  "case_id": "T025",
-  "input": {
-   "severity": 35.1,
-   "stage": "ripening",
-   "variety": "resistant",
-   "weather": "favourable",
-   "days_since_spray": 33,
-   "last_spray_frac": [
-    "3"
-   ]
-  },
-  "rule": "too_late",
-  "products": [],
-  "notes": []
- },
- {
-  "case_id": "T026",
-  "input": {
-   "severity": 5.0,
-   "stage": "jointing",
-   "variety": "resistant",
-   "weather": "favourable",
-   "days_since_spray": null,
-   "last_spray_frac": []
-  },
-  "rule": "below_threshold_risky_weather",
-  "products": [],
-  "notes": []
- },
- {
   "case_id": "T027",
   "input": {
-   "severity": 1.1,
-   "stage": "flag_leaf",
-   "variety": "unknown",
+   "severity": 0.16,
+   "stage": "ripening",
+   "variety": "resistant",
    "weather": "unfavourable",
-   "days_since_spray": 32,
-   "last_spray_frac": [
-    "11",
-    "3"
-   ]
+   "days_since_spray": null,
+   "last_spray_frac": []
   },
-  "rule": "below_threshold",
+  "rule": "too_late",
   "products": [],
   "notes": []
  },
@@ -1060,22 +916,22 @@
   "input": {
    "severity": 0.0,
    "stage": "grain_fill",
-   "variety": "resistant",
-   "weather": "favourable",
+   "variety": "unknown",
+   "weather": "unfavourable",
    "days_since_spray": null,
    "last_spray_frac": []
   },
-  "rule": "no_rust_risky_weather",
+  "rule": "no_rust",
   "products": [],
   "notes": []
  },
  {
   "case_id": "T029",
   "input": {
-   "severity": 63.6,
-   "stage": "heading",
-   "variety": "susceptible",
-   "weather": "unfavourable",
+   "severity": 4.7,
+   "stage": "flag_leaf",
+   "variety": "unknown",
+   "weather": "favourable",
    "days_since_spray": null,
    "last_spray_frac": []
   },
@@ -1097,11 +953,11 @@
  {
   "case_id": "T030",
   "input": {
-   "severity": 16.7,
-   "stage": "tillering",
+   "severity": 1.38,
+   "stage": "heading",
    "variety": "unknown",
-   "weather": "unfavourable",
-   "days_since_spray": 6,
+   "weather": "favourable",
+   "days_since_spray": 8,
    "last_spray_frac": [
     "3"
    ]
@@ -1113,88 +969,54 @@
  {
   "case_id": "T031",
   "input": {
-   "severity": 16.7,
-   "stage": "tillering",
-   "variety": "resistant",
-   "weather": "favourable",
-   "days_since_spray": null,
-   "last_spray_frac": []
-  },
-  "rule": "resistant_early",
-  "products": [],
-  "notes": []
- },
- {
-  "case_id": "T032",
-  "input": {
-   "severity": 35.1,
-   "stage": "heading",
-   "variety": "moderate",
-   "weather": "unfavourable",
-   "days_since_spray": null,
-   "last_spray_frac": []
-  },
-  "rule": "spray_moderate",
-  "products": [
-   "nativo",
-   "azoxy_difeno",
-   "propiconazole",
-   "difenoconazole",
-   "flutriafol_tebu"
-  ],
-  "notes": [
-   "patches_only",
-   "flag_leaf",
-   "label"
-  ]
- },
- {
-  "case_id": "T033",
-  "input": {
-   "severity": 12.5,
+   "severity": 1.8,
    "stage": "jointing",
    "variety": "resistant",
    "weather": "unfavourable",
    "days_since_spray": null,
    "last_spray_frac": []
   },
-  "rule": "spray_resistant",
-  "products": [
-   "nativo",
-   "azoxy_difeno",
-   "propiconazole",
-   "difenoconazole",
-   "flutriafol_tebu"
-  ],
-  "notes": [
-   "patches_only",
-   "label"
-  ]
- },
- {
-  "case_id": "T034",
-  "input": {
-   "severity": 16.7,
-   "stage": "grain_fill",
-   "variety": "unknown",
-   "weather": "favourable",
-   "days_since_spray": 36,
-   "last_spray_frac": [
-    "11",
-    "3"
-   ]
-  },
-  "rule": "too_late",
+  "rule": "below_threshold",
   "products": [],
   "notes": []
  },
  {
-  "case_id": "T035",
+  "case_id": "T032",
   "input": {
-   "severity": 22.1,
+   "severity": 2.56,
    "stage": "flag_leaf",
-   "variety": "unknown",
+   "variety": "resistant",
    "weather": "favourable",
+   "days_since_spray": null,
+   "last_spray_frac": []
+  },
+  "rule": "below_threshold_risky_weather",
+  "products": [],
+  "notes": []
+ },
+ {
+  "case_id": "T033",
+  "input": {
+   "severity": 1.62,
+   "stage": "tillering",
+   "variety": "resistant",
+   "weather": "favourable",
+   "days_since_spray": 21,
+   "last_spray_frac": [
+    "3"
+   ]
+  },
+  "rule": "resistant_early",
+  "products": [],
+  "notes": []
+ },
+ {
+  "case_id": "T034",
+  "input": {
+   "severity": 2.1,
+   "stage": "heading",
+   "variety": "susceptible",
+   "weather": "unfavourable",
    "days_since_spray": 35,
    "last_spray_frac": [
     "11",
@@ -1218,92 +1040,14 @@
   ]
  },
  {
-  "case_id": "T036",
+  "case_id": "T035",
   "input": {
-   "severity": 10.2,
-   "stage": "heading",
-   "variety": "resistant",
-   "weather": "unfavourable",
-   "days_since_spray": null,
-   "last_spray_frac": []
-  },
-  "rule": "spray_resistant",
-  "products": [
-   "nativo",
-   "azoxy_difeno",
-   "propiconazole",
-   "difenoconazole",
-   "flutriafol_tebu"
-  ],
-  "notes": [
-   "patches_only",
-   "flag_leaf",
-   "label"
-  ]
- },
- {
-  "case_id": "T037",
-  "input": {
-   "severity": 17.0,
-   "stage": "flag_leaf",
-   "variety": "susceptible",
-   "weather": "unfavourable",
-   "days_since_spray": 3,
-   "last_spray_frac": [
-    "3"
-   ]
-  },
-  "rule": "recent_spray",
-  "products": [],
-  "notes": []
- },
- {
-  "case_id": "T038",
-  "input": {
-   "severity": 11.4,
-   "stage": "tillering",
-   "variety": "resistant",
-   "weather": "favourable",
-   "days_since_spray": null,
-   "last_spray_frac": []
-  },
-  "rule": "resistant_early",
-  "products": [],
-  "notes": []
- },
- {
-  "case_id": "T039",
-  "input": {
-   "severity": 30.7,
-   "stage": "jointing",
-   "variety": "moderate",
-   "weather": "unfavourable",
-   "days_since_spray": null,
-   "last_spray_frac": []
-  },
-  "rule": "spray_moderate",
-  "products": [
-   "nativo",
-   "azoxy_difeno",
-   "propiconazole",
-   "difenoconazole",
-   "flutriafol_tebu"
-  ],
-  "notes": [
-   "patches_only",
-   "label"
-  ]
- },
- {
-  "case_id": "T040",
-  "input": {
-   "severity": 10.2,
-   "stage": "grain_fill",
+   "severity": 1.55,
+   "stage": "ripening",
    "variety": "unknown",
-   "weather": "favourable",
-   "days_since_spray": 17,
+   "weather": "unfavourable",
+   "days_since_spray": 22,
    "last_spray_frac": [
-    "11",
     "3"
    ]
   },
@@ -1312,16 +1056,65 @@
   "notes": []
  },
  {
-  "case_id": "T041",
+  "case_id": "T036",
   "input": {
-   "severity": 20.8,
-   "stage": "heading",
-   "variety": "susceptible",
-   "weather": "unfavourable",
-   "days_since_spray": 38,
+   "severity": 1.03,
+   "stage": "jointing",
+   "variety": "moderate",
+   "weather": "favourable",
+   "days_since_spray": 39,
    "last_spray_frac": [
+    "11",
     "3"
    ]
+  },
+  "rule": "below_threshold_risky_weather",
+  "products": [],
+  "notes": []
+ },
+ {
+  "case_id": "T037",
+  "input": {
+   "severity": 1.08,
+   "stage": "tillering",
+   "variety": "resistant",
+   "weather": "unfavourable",
+   "days_since_spray": 17,
+   "last_spray_frac": [
+    "11",
+    "3"
+   ]
+  },
+  "rule": "resistant_early",
+  "products": [],
+  "notes": []
+ },
+ {
+  "case_id": "T038",
+  "input": {
+   "severity": 0.77,
+   "stage": "jointing",
+   "variety": "resistant",
+   "weather": "unfavourable",
+   "days_since_spray": 8,
+   "last_spray_frac": [
+    "11",
+    "3"
+   ]
+  },
+  "rule": "recent_spray",
+  "products": [],
+  "notes": []
+ },
+ {
+  "case_id": "T039",
+  "input": {
+   "severity": 4.48,
+   "stage": "heading",
+   "variety": "susceptible",
+   "weather": "favourable",
+   "days_since_spray": null,
+   "last_spray_frac": []
   },
   "rule": "spray_susceptible",
   "products": [
@@ -1335,16 +1128,49 @@
    "patches_only",
    "flag_leaf",
    "second_spray",
-   "rotate",
    "label"
   ]
  },
  {
+  "case_id": "T040",
+  "input": {
+   "severity": 1.03,
+   "stage": "flag_leaf",
+   "variety": "resistant",
+   "weather": "unfavourable",
+   "days_since_spray": 33,
+   "last_spray_frac": [
+    "11",
+    "3"
+   ]
+  },
+  "rule": "below_threshold",
+  "products": [],
+  "notes": []
+ },
+ {
+  "case_id": "T041",
+  "input": {
+   "severity": 2.53,
+   "stage": "grain_fill",
+   "variety": "resistant",
+   "weather": "favourable",
+   "days_since_spray": 15,
+   "last_spray_frac": [
+    "11",
+    "3"
+   ]
+  },
+  "rule": "too_late",
+  "products": [],
+  "notes": []
+ },
+ {
   "case_id": "T042",
   "input": {
-   "severity": 4.5,
+   "severity": 0.11,
    "stage": "jointing",
-   "variety": "resistant",
+   "variety": "moderate",
    "weather": "favourable",
    "days_since_spray": null,
    "last_spray_frac": []
@@ -1356,10 +1182,24 @@
  {
   "case_id": "T043",
   "input": {
-   "severity": 55.8,
+   "severity": 1.0,
+   "stage": "heading",
+   "variety": "unknown",
+   "weather": "unfavourable",
+   "days_since_spray": null,
+   "last_spray_frac": []
+  },
+  "rule": "below_threshold",
+  "products": [],
+  "notes": []
+ },
+ {
+  "case_id": "T044",
+  "input": {
+   "severity": 1.8,
    "stage": "tillering",
    "variety": "resistant",
-   "weather": "unfavourable",
+   "weather": "favourable",
    "days_since_spray": null,
    "last_spray_frac": []
   },
@@ -1368,13 +1208,46 @@
   "notes": []
  },
  {
-  "case_id": "T044",
+  "case_id": "T045",
   "input": {
-   "severity": 71.4,
-   "stage": "tillering",
+   "severity": 1.67,
+   "stage": "flag_leaf",
    "variety": "unknown",
+   "weather": "unfavourable",
+   "days_since_spray": 9,
+   "last_spray_frac": [
+    "3"
+   ]
+  },
+  "rule": "recent_spray",
+  "products": [],
+  "notes": []
+ },
+ {
+  "case_id": "T046",
+  "input": {
+   "severity": 0.82,
+   "stage": "ripening",
+   "variety": "resistant",
    "weather": "favourable",
-   "days_since_spray": 6,
+   "days_since_spray": 11,
+   "last_spray_frac": [
+    "11",
+    "3"
+   ]
+  },
+  "rule": "too_late",
+  "products": [],
+  "notes": []
+ },
+ {
+  "case_id": "T047",
+  "input": {
+   "severity": 0.42,
+   "stage": "flag_leaf",
+   "variety": "unknown",
+   "weather": "unfavourable",
+   "days_since_spray": 11,
    "last_spray_frac": [
     "11",
     "3"
@@ -1385,14 +1258,104 @@
   "notes": []
  },
  {
-  "case_id": "T045",
+  "case_id": "T048",
   "input": {
-   "severity": 20.8,
-   "stage": "flag_leaf",
+   "severity": 3.4,
+   "stage": "jointing",
+   "variety": "susceptible",
+   "weather": "unfavourable",
+   "days_since_spray": 29,
+   "last_spray_frac": [
+    "11",
+    "3"
+   ]
+  },
+  "rule": "spray_susceptible",
+  "products": [
+   "nativo",
+   "azoxy_difeno",
+   "propiconazole",
+   "difenoconazole",
+   "flutriafol_tebu"
+  ],
+  "notes": [
+   "patches_only",
+   "second_spray",
+   "rotate",
+   "label"
+  ]
+ },
+ {
+  "case_id": "T049",
+  "input": {
+   "severity": 1.8,
+   "stage": "tillering",
    "variety": "moderate",
+   "weather": "favourable",
+   "days_since_spray": 14,
+   "last_spray_frac": [
+    "11",
+    "3"
+   ]
+  },
+  "rule": "below_threshold_risky_weather",
+  "products": [],
+  "notes": []
+ },
+ {
+  "case_id": "T050",
+  "input": {
+   "severity": 2.1,
+   "stage": "heading",
+   "variety": "unknown",
+   "weather": "favourable",
+   "days_since_spray": 18,
+   "last_spray_frac": [
+    "3"
+   ]
+  },
+  "rule": "spray_susceptible",
+  "products": [
+   "nativo",
+   "azoxy_difeno",
+   "propiconazole",
+   "difenoconazole",
+   "flutriafol_tebu"
+  ],
+  "notes": [
+   "patches_only",
+   "flag_leaf",
+   "second_spray",
+   "rotate",
+   "label"
+  ]
+ },
+ {
+  "case_id": "T051",
+  "input": {
+   "severity": 0.33,
+   "stage": "tillering",
+   "variety": "unknown",
    "weather": "unfavourable",
    "days_since_spray": null,
    "last_spray_frac": []
+  },
+  "rule": "below_threshold",
+  "products": [],
+  "notes": []
+ },
+ {
+  "case_id": "T052",
+  "input": {
+   "severity": 6.76,
+   "stage": "flag_leaf",
+   "variety": "moderate",
+   "weather": "unfavourable",
+   "days_since_spray": 33,
+   "last_spray_frac": [
+    "11",
+    "3"
+   ]
   },
   "rule": "spray_moderate",
   "products": [
@@ -1405,41 +1368,67 @@
   "notes": [
    "patches_only",
    "flag_leaf",
+   "rotate",
    "label"
   ]
  },
  {
-  "case_id": "T046",
+  "case_id": "T053",
   "input": {
-   "severity": 10.4,
-   "stage": "flag_leaf",
+   "severity": 1.73,
+   "stage": "tillering",
    "variety": "resistant",
    "weather": "favourable",
-   "days_since_spray": null,
-   "last_spray_frac": []
+   "days_since_spray": 19,
+   "last_spray_frac": [
+    "3"
+   ]
   },
-  "rule": "spray_resistant",
-  "products": [
-   "nativo",
-   "azoxy_difeno",
-   "propiconazole",
-   "difenoconazole",
-   "flutriafol_tebu"
-  ],
-  "notes": [
-   "patches_only",
-   "flag_leaf",
-   "label"
-  ]
+  "rule": "resistant_early",
+  "products": [],
+  "notes": []
  },
  {
-  "case_id": "T047",
+  "case_id": "T054",
   "input": {
-   "severity": 11.4,
+   "severity": 0.0,
+   "stage": "grain_fill",
+   "variety": "resistant",
+   "weather": "favourable",
+   "days_since_spray": 15,
+   "last_spray_frac": [
+    "11",
+    "3"
+   ]
+  },
+  "rule": "no_rust_risky_weather",
+  "products": [],
+  "notes": []
+ },
+ {
+  "case_id": "T055",
+  "input": {
+   "severity": 0.0,
    "stage": "ripening",
    "variety": "resistant",
    "weather": "unfavourable",
-   "days_since_spray": 17,
+   "days_since_spray": 24,
+   "last_spray_frac": [
+    "3"
+   ]
+  },
+  "rule": "no_rust",
+  "products": [],
+  "notes": []
+ },
+ {
+  "case_id": "T056",
+  "input": {
+   "severity": 0.55,
+   "stage": "grain_fill",
+   "variety": "susceptible",
+   "weather": "unfavourable",
+   "days_since_spray": 19,
    "last_spray_frac": [
     "11",
     "3"
@@ -1450,11 +1439,55 @@
   "notes": []
  },
  {
-  "case_id": "T048",
+  "case_id": "T057",
   "input": {
-   "severity": 35.4,
+   "severity": 0.56,
    "stage": "heading",
+   "variety": "moderate",
+   "weather": "favourable",
+   "days_since_spray": null,
+   "last_spray_frac": []
+  },
+  "rule": "below_threshold_risky_weather",
+  "products": [],
+  "notes": []
+ },
+ {
+  "case_id": "T058",
+  "input": {
+   "severity": 1.32,
+   "stage": "jointing",
+   "variety": "resistant",
+   "weather": "favourable",
+   "days_since_spray": 11,
+   "last_spray_frac": [
+    "3"
+   ]
+  },
+  "rule": "recent_spray",
+  "products": [],
+  "notes": []
+ },
+ {
+  "case_id": "T059",
+  "input": {
+   "severity": 1.73,
+   "stage": "jointing",
    "variety": "susceptible",
+   "weather": "unfavourable",
+   "days_since_spray": null,
+   "last_spray_frac": []
+  },
+  "rule": "below_threshold",
+  "products": [],
+  "notes": []
+ },
+ {
+  "case_id": "T060",
+  "input": {
+   "severity": 2.53,
+   "stage": "flag_leaf",
+   "variety": "unknown",
    "weather": "favourable",
    "days_since_spray": null,
    "last_spray_frac": []
@@ -1475,13 +1508,76 @@
   ]
  },
  {
-  "case_id": "T049",
+  "case_id": "T061",
   "input": {
-   "severity": 16.7,
-   "stage": "jointing",
+   "severity": 0.1,
+   "stage": "tillering",
+   "variety": "resistant",
+   "weather": "unfavourable",
+   "days_since_spray": 21,
+   "last_spray_frac": [
+    "3"
+   ]
+  },
+  "rule": "resistant_early",
+  "products": [],
+  "notes": []
+ },
+ {
+  "case_id": "T062",
+  "input": {
+   "severity": 0.0,
+   "stage": "grain_fill",
    "variety": "unknown",
    "weather": "unfavourable",
-   "days_since_spray": 2,
+   "days_since_spray": null,
+   "last_spray_frac": []
+  },
+  "rule": "no_rust",
+  "products": [],
+  "notes": []
+ },
+ {
+  "case_id": "T063",
+  "input": {
+   "severity": 2.59,
+   "stage": "ripening",
+   "variety": "resistant",
+   "weather": "unfavourable",
+   "days_since_spray": 36,
+   "last_spray_frac": [
+    "3"
+   ]
+  },
+  "rule": "too_late",
+  "products": [],
+  "notes": []
+ },
+ {
+  "case_id": "T064",
+  "input": {
+   "severity": 0.77,
+   "stage": "heading",
+   "variety": "unknown",
+   "weather": "favourable",
+   "days_since_spray": 37,
+   "last_spray_frac": [
+    "11",
+    "3"
+   ]
+  },
+  "rule": "below_threshold_risky_weather",
+  "products": [],
+  "notes": []
+ },
+ {
+  "case_id": "T065",
+  "input": {
+   "severity": 0.69,
+   "stage": "flag_leaf",
+   "variety": "unknown",
+   "weather": "favourable",
+   "days_since_spray": 11,
    "last_spray_frac": [
     "11",
     "3"
@@ -1492,16 +1588,96 @@
   "notes": []
  },
  {
-  "case_id": "T050",
+  "case_id": "T066",
   "input": {
-   "severity": 16.7,
+   "severity": 1.62,
    "stage": "jointing",
+   "variety": "resistant",
+   "weather": "unfavourable",
+   "days_since_spray": 40,
+   "last_spray_frac": [
+    "11",
+    "3"
+   ]
+  },
+  "rule": "below_threshold",
+  "products": [],
+  "notes": []
+ },
+ {
+  "case_id": "T067",
+  "input": {
+   "severity": 0.43,
+   "stage": "tillering",
    "variety": "resistant",
    "weather": "favourable",
    "days_since_spray": null,
    "last_spray_frac": []
   },
-  "rule": "spray_resistant",
+  "rule": "resistant_early",
+  "products": [],
+  "notes": []
+ },
+ {
+  "case_id": "T068",
+  "input": {
+   "severity": 1.74,
+   "stage": "ripening",
+   "variety": "moderate",
+   "weather": "unfavourable",
+   "days_since_spray": 5,
+   "last_spray_frac": [
+    "11",
+    "3"
+   ]
+  },
+  "rule": "too_late",
+  "products": [],
+  "notes": []
+ },
+ {
+  "case_id": "T069",
+  "input": {
+   "severity": 1.74,
+   "stage": "heading",
+   "variety": "resistant",
+   "weather": "favourable",
+   "days_since_spray": 6,
+   "last_spray_frac": [
+    "3"
+   ]
+  },
+  "rule": "recent_spray",
+  "products": [],
+  "notes": []
+ },
+ {
+  "case_id": "T070",
+  "input": {
+   "severity": 1.38,
+   "stage": "heading",
+   "variety": "susceptible",
+   "weather": "favourable",
+   "days_since_spray": 23,
+   "last_spray_frac": [
+    "3"
+   ]
+  },
+  "rule": "below_threshold_risky_weather",
+  "products": [],
+  "notes": []
+ },
+ {
+  "case_id": "T071",
+  "input": {
+   "severity": 2.0,
+   "stage": "flag_leaf",
+   "variety": "susceptible",
+   "weather": "unfavourable",
+   "days_since_spray": null,
+   "last_spray_frac": []
+  },
+  "rule": "spray_susceptible",
   "products": [
    "nativo",
    "azoxy_difeno",
@@ -1511,14 +1687,104 @@
   ],
   "notes": [
    "patches_only",
+   "flag_leaf",
+   "second_spray",
    "label"
   ]
  },
  {
-  "case_id": "T051",
+  "case_id": "T072",
   "input": {
-   "severity": 6.2,
+   "severity": 2.66,
    "stage": "heading",
+   "variety": "unknown",
+   "weather": "favourable",
+   "days_since_spray": 20,
+   "last_spray_frac": [
+    "11",
+    "3"
+   ]
+  },
+  "rule": "spray_susceptible",
+  "products": [
+   "nativo",
+   "azoxy_difeno",
+   "propiconazole",
+   "difenoconazole",
+   "flutriafol_tebu"
+  ],
+  "notes": [
+   "patches_only",
+   "flag_leaf",
+   "second_spray",
+   "rotate",
+   "label"
+  ]
+ },
+ {
+  "case_id": "T073",
+  "input": {
+   "severity": 0.51,
+   "stage": "jointing",
+   "variety": "moderate",
+   "weather": "unfavourable",
+   "days_since_spray": null,
+   "last_spray_frac": []
+  },
+  "rule": "below_threshold",
+  "products": [],
+  "notes": []
+ },
+ {
+  "case_id": "T074",
+  "input": {
+   "severity": 3.42,
+   "stage": "tillering",
+   "variety": "resistant",
+   "weather": "favourable",
+   "days_since_spray": null,
+   "last_spray_frac": []
+  },
+  "rule": "resistant_early",
+  "products": [],
+  "notes": []
+ },
+ {
+  "case_id": "T075",
+  "input": {
+   "severity": 2.29,
+   "stage": "grain_fill",
+   "variety": "resistant",
+   "weather": "unfavourable",
+   "days_since_spray": 11,
+   "last_spray_frac": [
+    "11",
+    "3"
+   ]
+  },
+  "rule": "too_late",
+  "products": [],
+  "notes": []
+ },
+ {
+  "case_id": "T076",
+  "input": {
+   "severity": 0.43,
+   "stage": "jointing",
+   "variety": "unknown",
+   "weather": "favourable",
+   "days_since_spray": null,
+   "last_spray_frac": []
+  },
+  "rule": "below_threshold_risky_weather",
+  "products": [],
+  "notes": []
+ },
+ {
+  "case_id": "T077",
+  "input": {
+   "severity": 1.99,
+   "stage": "flag_leaf",
    "variety": "resistant",
    "weather": "unfavourable",
    "days_since_spray": null,
@@ -1529,19 +1795,33 @@
   "notes": []
  },
  {
-  "case_id": "T052",
+  "case_id": "T078",
   "input": {
-   "severity": 43.8,
+   "severity": 1.0,
    "stage": "tillering",
-   "variety": "moderate",
+   "variety": "susceptible",
    "weather": "favourable",
-   "days_since_spray": 20,
+   "days_since_spray": 9,
    "last_spray_frac": [
     "11",
     "3"
    ]
   },
-  "rule": "spray_moderate",
+  "rule": "recent_spray",
+  "products": [],
+  "notes": []
+ },
+ {
+  "case_id": "T079",
+  "input": {
+   "severity": 2.0,
+   "stage": "flag_leaf",
+   "variety": "unknown",
+   "weather": "unfavourable",
+   "days_since_spray": null,
+   "last_spray_frac": []
+  },
+  "rule": "spray_susceptible",
   "products": [
    "nativo",
    "azoxy_difeno",
@@ -1551,14 +1831,93 @@
   ],
   "notes": [
    "patches_only",
-   "rotate",
+   "flag_leaf",
+   "second_spray",
    "label"
   ]
  },
  {
-  "case_id": "T053",
+  "case_id": "T080",
   "input": {
-   "severity": 23.9,
+   "severity": 0.22,
+   "stage": "tillering",
+   "variety": "resistant",
+   "weather": "favourable",
+   "days_since_spray": null,
+   "last_spray_frac": []
+  },
+  "rule": "resistant_early",
+  "products": [],
+  "notes": []
+ },
+ {
+  "case_id": "T081",
+  "input": {
+   "severity": 2.89,
+   "stage": "ripening",
+   "variety": "unknown",
+   "weather": "unfavourable",
+   "days_since_spray": 36,
+   "last_spray_frac": [
+    "3"
+   ]
+  },
+  "rule": "too_late",
+  "products": [],
+  "notes": []
+ },
+ {
+  "case_id": "T082",
+  "input": {
+   "severity": 1.43,
+   "stage": "heading",
+   "variety": "resistant",
+   "weather": "favourable",
+   "days_since_spray": 3,
+   "last_spray_frac": [
+    "11",
+    "3"
+   ]
+  },
+  "rule": "recent_spray",
+  "products": [],
+  "notes": []
+ },
+ {
+  "case_id": "T083",
+  "input": {
+   "severity": 4.7,
+   "stage": "jointing",
+   "variety": "resistant",
+   "weather": "favourable",
+   "days_since_spray": null,
+   "last_spray_frac": []
+  },
+  "rule": "below_threshold_risky_weather",
+  "products": [],
+  "notes": []
+ },
+ {
+  "case_id": "T084",
+  "input": {
+   "severity": 0.08,
+   "stage": "heading",
+   "variety": "moderate",
+   "weather": "unfavourable",
+   "days_since_spray": 28,
+   "last_spray_frac": [
+    "11",
+    "3"
+   ]
+  },
+  "rule": "below_threshold",
+  "products": [],
+  "notes": []
+ },
+ {
+  "case_id": "T085",
+  "input": {
+   "severity": 1.66,
    "stage": "tillering",
    "variety": "resistant",
    "weather": "unfavourable",
@@ -1570,24 +1929,35 @@
   "notes": []
  },
  {
-  "case_id": "T054",
+  "case_id": "T086",
   "input": {
-   "severity": 0.0,
+   "severity": 0.27,
    "stage": "grain_fill",
    "variety": "unknown",
    "weather": "unfavourable",
-   "days_since_spray": 33,
-   "last_spray_frac": [
-    "11",
-    "3"
-   ]
+   "days_since_spray": null,
+   "last_spray_frac": []
   },
-  "rule": "no_rust",
+  "rule": "too_late",
   "products": [],
   "notes": []
  },
  {
-  "case_id": "T055",
+  "case_id": "T087",
+  "input": {
+   "severity": 1.62,
+   "stage": "jointing",
+   "variety": "moderate",
+   "weather": "favourable",
+   "days_since_spray": null,
+   "last_spray_frac": []
+  },
+  "rule": "below_threshold_risky_weather",
+  "products": [],
+  "notes": []
+ },
+ {
+  "case_id": "T088",
   "input": {
    "severity": 0.0,
    "stage": "grain_fill",
@@ -1604,357 +1974,11 @@
   "notes": []
  },
  {
-  "case_id": "T056",
+  "case_id": "T089",
   "input": {
-   "severity": 18.2,
-   "stage": "ripening",
-   "variety": "unknown",
-   "weather": "unfavourable",
-   "days_since_spray": null,
-   "last_spray_frac": []
-  },
-  "rule": "too_late",
-  "products": [],
-  "notes": []
- },
- {
-  "case_id": "T057",
-  "input": {
-   "severity": 12.5,
-   "stage": "jointing",
-   "variety": "susceptible",
-   "weather": "favourable",
-   "days_since_spray": 21,
-   "last_spray_frac": [
-    "11",
-    "3"
-   ]
-  },
-  "rule": "spray_susceptible",
-  "products": [
-   "nativo",
-   "azoxy_difeno",
-   "propiconazole",
-   "difenoconazole",
-   "flutriafol_tebu"
-  ],
-  "notes": [
-   "patches_only",
-   "second_spray",
-   "rotate",
-   "label"
-  ]
- },
- {
-  "case_id": "T058",
-  "input": {
-   "severity": 16.9,
+   "severity": 2.59,
    "stage": "flag_leaf",
    "variety": "susceptible",
-   "weather": "favourable",
-   "days_since_spray": 13,
-   "last_spray_frac": [
-    "11",
-    "3"
-   ]
-  },
-  "rule": "recent_spray",
-  "products": [],
-  "notes": []
- },
- {
-  "case_id": "T059",
-  "input": {
-   "severity": 23.9,
-   "stage": "heading",
-   "variety": "resistant",
-   "weather": "unfavourable",
-   "days_since_spray": null,
-   "last_spray_frac": []
-  },
-  "rule": "spray_resistant",
-  "products": [
-   "nativo",
-   "azoxy_difeno",
-   "propiconazole",
-   "difenoconazole",
-   "flutriafol_tebu"
-  ],
-  "notes": [
-   "patches_only",
-   "flag_leaf",
-   "label"
-  ]
- },
- {
-  "case_id": "T060",
-  "input": {
-   "severity": 20.8,
-   "stage": "flag_leaf",
-   "variety": "moderate",
-   "weather": "unfavourable",
-   "days_since_spray": 30,
-   "last_spray_frac": [
-    "11",
-    "3"
-   ]
-  },
-  "rule": "spray_moderate",
-  "products": [
-   "nativo",
-   "azoxy_difeno",
-   "propiconazole",
-   "difenoconazole",
-   "flutriafol_tebu"
-  ],
-  "notes": [
-   "patches_only",
-   "flag_leaf",
-   "rotate",
-   "label"
-  ]
- },
- {
-  "case_id": "T061",
-  "input": {
-   "severity": 2.6,
-   "stage": "heading",
-   "variety": "resistant",
-   "weather": "favourable",
-   "days_since_spray": 37,
-   "last_spray_frac": [
-    "11",
-    "3"
-   ]
-  },
-  "rule": "below_threshold_risky_weather",
-  "products": [],
-  "notes": []
- },
- {
-  "case_id": "T062",
-  "input": {
-   "severity": 0.0,
-   "stage": "ripening",
-   "variety": "unknown",
-   "weather": "unfavourable",
-   "days_since_spray": 19,
-   "last_spray_frac": [
-    "3"
-   ]
-  },
-  "rule": "no_rust",
-  "products": [],
-  "notes": []
- },
- {
-  "case_id": "T063",
-  "input": {
-   "severity": 47.5,
-   "stage": "tillering",
-   "variety": "resistant",
-   "weather": "favourable",
-   "days_since_spray": null,
-   "last_spray_frac": []
-  },
-  "rule": "resistant_early",
-  "products": [],
-  "notes": []
- },
- {
-  "case_id": "T064",
-  "input": {
-   "severity": 11.4,
-   "stage": "grain_fill",
-   "variety": "unknown",
-   "weather": "unfavourable",
-   "days_since_spray": null,
-   "last_spray_frac": []
-  },
-  "rule": "too_late",
-  "products": [],
-  "notes": []
- },
- {
-  "case_id": "T065",
-  "input": {
-   "severity": 20.8,
-   "stage": "jointing",
-   "variety": "unknown",
-   "weather": "favourable",
-   "days_since_spray": null,
-   "last_spray_frac": []
-  },
-  "rule": "spray_susceptible",
-  "products": [
-   "nativo",
-   "azoxy_difeno",
-   "propiconazole",
-   "difenoconazole",
-   "flutriafol_tebu"
-  ],
-  "notes": [
-   "patches_only",
-   "second_spray",
-   "label"
-  ]
- },
- {
-  "case_id": "T066",
-  "input": {
-   "severity": 18.2,
-   "stage": "flag_leaf",
-   "variety": "moderate",
-   "weather": "favourable",
-   "days_since_spray": null,
-   "last_spray_frac": []
-  },
-  "rule": "spray_moderate",
-  "products": [
-   "nativo",
-   "azoxy_difeno",
-   "propiconazole",
-   "difenoconazole",
-   "flutriafol_tebu"
-  ],
-  "notes": [
-   "patches_only",
-   "flag_leaf",
-   "label"
-  ]
- },
- {
-  "case_id": "T067",
-  "input": {
-   "severity": 6.2,
-   "stage": "heading",
-   "variety": "resistant",
-   "weather": "unfavourable",
-   "days_since_spray": null,
-   "last_spray_frac": []
-  },
-  "rule": "below_threshold",
-  "products": [],
-  "notes": []
- },
- {
-  "case_id": "T068",
-  "input": {
-   "severity": 47.5,
-   "stage": "tillering",
-   "variety": "unknown",
-   "weather": "favourable",
-   "days_since_spray": 6,
-   "last_spray_frac": [
-    "11",
-    "3"
-   ]
-  },
-  "rule": "recent_spray",
-  "products": [],
-  "notes": []
- },
- {
-  "case_id": "T069",
-  "input": {
-   "severity": 47.5,
-   "stage": "flag_leaf",
-   "variety": "resistant",
-   "weather": "favourable",
-   "days_since_spray": 36,
-   "last_spray_frac": [
-    "3"
-   ]
-  },
-  "rule": "spray_resistant",
-  "products": [
-   "nativo",
-   "azoxy_difeno",
-   "propiconazole",
-   "difenoconazole",
-   "flutriafol_tebu"
-  ],
-  "notes": [
-   "patches_only",
-   "flag_leaf",
-   "rotate",
-   "label"
-  ]
- },
- {
-  "case_id": "T070",
-  "input": {
-   "severity": 16.7,
-   "stage": "tillering",
-   "variety": "resistant",
-   "weather": "unfavourable",
-   "days_since_spray": null,
-   "last_spray_frac": []
-  },
-  "rule": "resistant_early",
-  "products": [],
-  "notes": []
- },
- {
-  "case_id": "T071",
-  "input": {
-   "severity": 31.8,
-   "stage": "ripening",
-   "variety": "resistant",
-   "weather": "unfavourable",
-   "days_since_spray": null,
-   "last_spray_frac": []
-  },
-  "rule": "too_late",
-  "products": [],
-  "notes": []
- },
- {
-  "case_id": "T072",
-  "input": {
-   "severity": 22.1,
-   "stage": "jointing",
-   "variety": "moderate",
-   "weather": "favourable",
-   "days_since_spray": 21,
-   "last_spray_frac": [
-    "3"
-   ]
-  },
-  "rule": "spray_moderate",
-  "products": [
-   "nativo",
-   "azoxy_difeno",
-   "propiconazole",
-   "difenoconazole",
-   "flutriafol_tebu"
-  ],
-  "notes": [
-   "patches_only",
-   "rotate",
-   "label"
-  ]
- },
- {
-  "case_id": "T073",
-  "input": {
-   "severity": 8.3,
-   "stage": "heading",
-   "variety": "resistant",
-   "weather": "favourable",
-   "days_since_spray": null,
-   "last_spray_frac": []
-  },
-  "rule": "below_threshold_risky_weather",
-  "products": [],
-  "notes": []
- },
- {
-  "case_id": "T074",
-  "input": {
-   "severity": 33.8,
-   "stage": "jointing",
-   "variety": "unknown",
    "weather": "unfavourable",
    "days_since_spray": 16,
    "last_spray_frac": [
@@ -1972,287 +1996,24 @@
   ],
   "notes": [
    "patches_only",
+   "flag_leaf",
    "second_spray",
    "rotate",
    "label"
   ]
- },
- {
-  "case_id": "T075",
-  "input": {
-   "severity": 29.9,
-   "stage": "flag_leaf",
-   "variety": "susceptible",
-   "weather": "unfavourable",
-   "days_since_spray": 8,
-   "last_spray_frac": [
-    "11",
-    "3"
-   ]
-  },
-  "rule": "recent_spray",
-  "products": [],
-  "notes": []
- },
- {
-  "case_id": "T076",
-  "input": {
-   "severity": 6.2,
-   "stage": "flag_leaf",
-   "variety": "resistant",
-   "weather": "favourable",
-   "days_since_spray": null,
-   "last_spray_frac": []
-  },
-  "rule": "below_threshold_risky_weather",
-  "products": [],
-  "notes": []
- },
- {
-  "case_id": "T077",
-  "input": {
-   "severity": 32.5,
-   "stage": "tillering",
-   "variety": "resistant",
-   "weather": "favourable",
-   "days_since_spray": null,
-   "last_spray_frac": []
-  },
-  "rule": "resistant_early",
-  "products": [],
-  "notes": []
- },
- {
-  "case_id": "T078",
-  "input": {
-   "severity": 10.4,
-   "stage": "heading",
-   "variety": "resistant",
-   "weather": "unfavourable",
-   "days_since_spray": 30,
-   "last_spray_frac": [
-    "11",
-    "3"
-   ]
-  },
-  "rule": "spray_resistant",
-  "products": [
-   "nativo",
-   "azoxy_difeno",
-   "propiconazole",
-   "difenoconazole",
-   "flutriafol_tebu"
-  ],
-  "notes": [
-   "patches_only",
-   "flag_leaf",
-   "rotate",
-   "label"
-  ]
- },
- {
-  "case_id": "T079",
-  "input": {
-   "severity": 31.8,
-   "stage": "ripening",
-   "variety": "unknown",
-   "weather": "favourable",
-   "days_since_spray": null,
-   "last_spray_frac": []
-  },
-  "rule": "too_late",
-  "products": [],
-  "notes": []
- },
- {
-  "case_id": "T080",
-  "input": {
-   "severity": 4.2,
-   "stage": "jointing",
-   "variety": "moderate",
-   "weather": "unfavourable",
-   "days_since_spray": 38,
-   "last_spray_frac": [
-    "11",
-    "3"
-   ]
-  },
-  "rule": "below_threshold",
-  "products": [],
-  "notes": []
- },
- {
-  "case_id": "T081",
-  "input": {
-   "severity": 41.6,
-   "stage": "jointing",
-   "variety": "susceptible",
-   "weather": "unfavourable",
-   "days_since_spray": null,
-   "last_spray_frac": []
-  },
-  "rule": "spray_susceptible",
-  "products": [
-   "nativo",
-   "azoxy_difeno",
-   "propiconazole",
-   "difenoconazole",
-   "flutriafol_tebu"
-  ],
-  "notes": [
-   "patches_only",
-   "second_spray",
-   "label"
-  ]
- },
- {
-  "case_id": "T082",
-  "input": {
-   "severity": 47.7,
-   "stage": "flag_leaf",
-   "variety": "unknown",
-   "weather": "favourable",
-   "days_since_spray": 4,
-   "last_spray_frac": [
-    "11",
-    "3"
-   ]
-  },
-  "rule": "recent_spray",
-  "products": [],
-  "notes": []
- },
- {
-  "case_id": "T083",
-  "input": {
-   "severity": 63.6,
-   "stage": "heading",
-   "variety": "resistant",
-   "weather": "unfavourable",
-   "days_since_spray": null,
-   "last_spray_frac": []
-  },
-  "rule": "spray_resistant",
-  "products": [
-   "nativo",
-   "azoxy_difeno",
-   "propiconazole",
-   "difenoconazole",
-   "flutriafol_tebu"
-  ],
-  "notes": [
-   "patches_only",
-   "flag_leaf",
-   "label"
-  ]
- },
- {
-  "case_id": "T084",
-  "input": {
-   "severity": 5.0,
-   "stage": "flag_leaf",
-   "variety": "resistant",
-   "weather": "favourable",
-   "days_since_spray": 36,
-   "last_spray_frac": [
-    "3"
-   ]
-  },
-  "rule": "below_threshold_risky_weather",
-  "products": [],
-  "notes": []
- },
- {
-  "case_id": "T085",
-  "input": {
-   "severity": 23.4,
-   "stage": "tillering",
-   "variety": "moderate",
-   "weather": "unfavourable",
-   "days_since_spray": null,
-   "last_spray_frac": []
-  },
-  "rule": "spray_moderate",
-  "products": [
-   "nativo",
-   "azoxy_difeno",
-   "propiconazole",
-   "difenoconazole",
-   "flutriafol_tebu"
-  ],
-  "notes": [
-   "patches_only",
-   "label"
-  ]
- },
- {
-  "case_id": "T086",
-  "input": {
-   "severity": 2.1,
-   "stage": "heading",
-   "variety": "resistant",
-   "weather": "unfavourable",
-   "days_since_spray": 38,
-   "last_spray_frac": [
-    "11",
-    "3"
-   ]
-  },
-  "rule": "below_threshold",
-  "products": [],
-  "notes": []
- },
- {
-  "case_id": "T087",
-  "input": {
-   "severity": 12.5,
-   "stage": "tillering",
-   "variety": "resistant",
-   "weather": "favourable",
-   "days_since_spray": null,
-   "last_spray_frac": []
-  },
-  "rule": "resistant_early",
-  "products": [],
-  "notes": []
- },
- {
-  "case_id": "T088",
-  "input": {
-   "severity": 0.0,
-   "stage": "jointing",
-   "variety": "susceptible",
-   "weather": "favourable",
-   "days_since_spray": null,
-   "last_spray_frac": []
-  },
-  "rule": "no_rust_risky_weather",
-  "products": [],
-  "notes": []
- },
- {
-  "case_id": "T089",
-  "input": {
-   "severity": 47.5,
-   "stage": "grain_fill",
-   "variety": "unknown",
-   "weather": "unfavourable",
-   "days_since_spray": null,
-   "last_spray_frac": []
-  },
-  "rule": "too_late",
-  "products": [],
-  "notes": []
  },
  {
   "case_id": "T090",
   "input": {
    "severity": 0.0,
-   "stage": "grain_fill",
-   "variety": "unknown",
+   "stage": "ripening",
+   "variety": "resistant",
    "weather": "unfavourable",
-   "days_since_spray": null,
-   "last_spray_frac": []
+   "days_since_spray": 39,
+   "last_spray_frac": [
+    "11",
+    "3"
+   ]
   },
   "rule": "no_rust",
   "products": [],
@@ -2261,12 +2022,13 @@
  {
   "case_id": "T091",
   "input": {
-   "severity": 11.7,
-   "stage": "tillering",
+   "severity": 1.29,
+   "stage": "heading",
    "variety": "unknown",
    "weather": "favourable",
-   "days_since_spray": 3,
+   "days_since_spray": 6,
    "last_spray_frac": [
+    "11",
     "3"
    ]
   },
@@ -2277,30 +2039,19 @@
  {
   "case_id": "T092",
   "input": {
-   "severity": 18.2,
+   "severity": 0.55,
    "stage": "jointing",
-   "variety": "unknown",
-   "weather": "favourable",
-   "days_since_spray": 39,
+   "variety": "moderate",
+   "weather": "unfavourable",
+   "days_since_spray": 30,
    "last_spray_frac": [
     "11",
     "3"
    ]
   },
-  "rule": "spray_susceptible",
-  "products": [
-   "nativo",
-   "azoxy_difeno",
-   "propiconazole",
-   "difenoconazole",
-   "flutriafol_tebu"
-  ],
-  "notes": [
-   "patches_only",
-   "second_spray",
-   "rotate",
-   "label"
-  ]
+  "rule": "below_threshold",
+  "products": [],
+  "notes": []
  },
  {
   "case_id": "T093",
@@ -2321,123 +2072,87 @@
  {
   "case_id": "T094",
   "input": {
-   "severity": 3.9,
-   "stage": "flag_leaf",
-   "variety": "moderate",
-   "weather": "unfavourable",
-   "days_since_spray": 40,
+   "severity": 0.25,
+   "stage": "tillering",
+   "variety": "resistant",
+   "weather": "favourable",
+   "days_since_spray": 36,
    "last_spray_frac": [
     "11",
     "3"
    ]
-  },
-  "rule": "below_threshold",
-  "products": [],
-  "notes": []
- },
- {
-  "case_id": "T095",
-  "input": {
-   "severity": 26.0,
-   "stage": "heading",
-   "variety": "resistant",
-   "weather": "unfavourable",
-   "days_since_spray": null,
-   "last_spray_frac": []
-  },
-  "rule": "spray_resistant",
-  "products": [
-   "nativo",
-   "azoxy_difeno",
-   "propiconazole",
-   "difenoconazole",
-   "flutriafol_tebu"
-  ],
-  "notes": [
-   "patches_only",
-   "flag_leaf",
-   "label"
-  ]
- },
- {
-  "case_id": "T096",
-  "input": {
-   "severity": 27.3,
-   "stage": "flag_leaf",
-   "variety": "moderate",
-   "weather": "unfavourable",
-   "days_since_spray": 25,
-   "last_spray_frac": [
-    "3"
-   ]
-  },
-  "rule": "spray_moderate",
-  "products": [
-   "nativo",
-   "azoxy_difeno",
-   "propiconazole",
-   "difenoconazole",
-   "flutriafol_tebu"
-  ],
-  "notes": [
-   "patches_only",
-   "flag_leaf",
-   "rotate",
-   "label"
-  ]
- },
- {
-  "case_id": "T097",
-  "input": {
-   "severity": 6.2,
-   "stage": "jointing",
-   "variety": "resistant",
-   "weather": "favourable",
-   "days_since_spray": null,
-   "last_spray_frac": []
-  },
-  "rule": "below_threshold_risky_weather",
-  "products": [],
-  "notes": []
- },
- {
-  "case_id": "T098",
-  "input": {
-   "severity": 20.8,
-   "stage": "tillering",
-   "variety": "resistant",
-   "weather": "favourable",
-   "days_since_spray": null,
-   "last_spray_frac": []
   },
   "rule": "resistant_early",
   "products": [],
   "notes": []
  },
  {
-  "case_id": "T099",
+  "case_id": "T095",
   "input": {
-   "severity": 35.4,
+   "severity": 0.42,
    "stage": "grain_fill",
-   "variety": "susceptible",
+   "variety": "resistant",
    "weather": "unfavourable",
-   "days_since_spray": 20,
-   "last_spray_frac": [
-    "11",
-    "3"
-   ]
+   "days_since_spray": null,
+   "last_spray_frac": []
   },
   "rule": "too_late",
   "products": [],
   "notes": []
  },
  {
-  "case_id": "T100",
+  "case_id": "T096",
   "input": {
-   "severity": 62.3,
-   "stage": "tillering",
+   "severity": 1.19,
+   "stage": "flag_leaf",
    "variety": "unknown",
    "weather": "favourable",
+   "days_since_spray": 33,
+   "last_spray_frac": [
+    "3"
+   ]
+  },
+  "rule": "below_threshold_risky_weather",
+  "products": [],
+  "notes": []
+ },
+ {
+  "case_id": "T097",
+  "input": {
+   "severity": 0.33,
+   "stage": "flag_leaf",
+   "variety": "susceptible",
+   "weather": "unfavourable",
+   "days_since_spray": null,
+   "last_spray_frac": []
+  },
+  "rule": "below_threshold",
+  "products": [],
+  "notes": []
+ },
+ {
+  "case_id": "T098",
+  "input": {
+   "severity": 1.67,
+   "stage": "jointing",
+   "variety": "resistant",
+   "weather": "favourable",
+   "days_since_spray": 7,
+   "last_spray_frac": [
+    "3"
+   ]
+  },
+  "rule": "recent_spray",
+  "products": [],
+  "notes": []
+ },
+ {
+  "case_id": "T099",
+  "input": {
+   "severity": 3.4,
+   "stage": "heading",
+   "variety": "unknown",
+   "weather": "unfavourable",
    "days_since_spray": null,
    "last_spray_frac": []
   },
@@ -2451,68 +2166,64 @@
   ],
   "notes": [
    "patches_only",
+   "flag_leaf",
    "second_spray",
    "label"
   ]
  },
  {
+  "case_id": "T100",
+  "input": {
+   "severity": 2.21,
+   "stage": "tillering",
+   "variety": "resistant",
+   "weather": "favourable",
+   "days_since_spray": null,
+   "last_spray_frac": []
+  },
+  "rule": "resistant_early",
+  "products": [],
+  "notes": []
+ },
+ {
   "case_id": "T101",
   "input": {
-   "severity": 11.7,
-   "stage": "heading",
-   "variety": "susceptible",
+   "severity": 1.29,
+   "stage": "ripening",
+   "variety": "resistant",
    "weather": "unfavourable",
-   "days_since_spray": 2,
-   "last_spray_frac": [
-    "11",
-    "3"
-   ]
+   "days_since_spray": null,
+   "last_spray_frac": []
   },
-  "rule": "recent_spray",
+  "rule": "too_late",
   "products": [],
   "notes": []
  },
  {
   "case_id": "T102",
   "input": {
-   "severity": 38.6,
+   "severity": 1.03,
    "stage": "jointing",
-   "variety": "resistant",
+   "variety": "unknown",
    "weather": "favourable",
-   "days_since_spray": 28,
-   "last_spray_frac": [
-    "11",
-    "3"
-   ]
+   "days_since_spray": null,
+   "last_spray_frac": []
   },
-  "rule": "spray_resistant",
-  "products": [
-   "nativo",
-   "azoxy_difeno",
-   "propiconazole",
-   "difenoconazole",
-   "flutriafol_tebu"
-  ],
-  "notes": [
-   "patches_only",
-   "rotate",
-   "label"
-  ]
+  "rule": "below_threshold_risky_weather",
+  "products": [],
+  "notes": []
  },
  {
   "case_id": "T103",
   "input": {
-   "severity": 29.9,
-   "stage": "heading",
-   "variety": "moderate",
+   "severity": 2.29,
+   "stage": "flag_leaf",
+   "variety": "susceptible",
    "weather": "unfavourable",
-   "days_since_spray": 15,
-   "last_spray_frac": [
-    "11",
-    "3"
-   ]
+   "days_since_spray": null,
+   "last_spray_frac": []
   },
-  "rule": "spray_moderate",
+  "rule": "spray_susceptible",
   "products": [
    "nativo",
    "azoxy_difeno",
@@ -2523,14 +2234,14 @@
   "notes": [
    "patches_only",
    "flag_leaf",
-   "rotate",
+   "second_spray",
    "label"
   ]
  },
  {
   "case_id": "T104",
   "input": {
-   "severity": 71.4,
+   "severity": 1.8,
    "stage": "tillering",
    "variety": "resistant",
    "weather": "favourable",
@@ -2544,51 +2255,9 @@
  {
   "case_id": "T105",
   "input": {
-   "severity": 18.2,
-   "stage": "ripening",
-   "variety": "unknown",
-   "weather": "unfavourable",
-   "days_since_spray": 26,
-   "last_spray_frac": [
-    "11",
-    "3"
-   ]
-  },
-  "rule": "too_late",
-  "products": [],
-  "notes": []
- },
- {
-  "case_id": "T106",
-  "input": {
-   "severity": 57.1,
-   "stage": "flag_leaf",
-   "variety": "unknown",
-   "weather": "favourable",
-   "days_since_spray": null,
-   "last_spray_frac": []
-  },
-  "rule": "spray_susceptible",
-  "products": [
-   "nativo",
-   "azoxy_difeno",
-   "propiconazole",
-   "difenoconazole",
-   "flutriafol_tebu"
-  ],
-  "notes": [
-   "patches_only",
-   "flag_leaf",
-   "second_spray",
-   "label"
-  ]
- },
- {
-  "case_id": "T107",
-  "input": {
-   "severity": 14.3,
+   "severity": 1.62,
    "stage": "heading",
-   "variety": "resistant",
+   "variety": "moderate",
    "weather": "unfavourable",
    "days_since_spray": 39,
    "last_spray_frac": [
@@ -2596,53 +2265,18 @@
     "3"
    ]
   },
-  "rule": "spray_resistant",
-  "products": [
-   "nativo",
-   "azoxy_difeno",
-   "propiconazole",
-   "difenoconazole",
-   "flutriafol_tebu"
-  ],
-  "notes": [
-   "patches_only",
-   "flag_leaf",
-   "rotate",
-   "label"
-  ]
+  "rule": "below_threshold",
+  "products": [],
+  "notes": []
  },
  {
-  "case_id": "T108",
+  "case_id": "T106",
   "input": {
-   "severity": 39.0,
-   "stage": "flag_leaf",
-   "variety": "moderate",
-   "weather": "favourable",
-   "days_since_spray": null,
-   "last_spray_frac": []
-  },
-  "rule": "spray_moderate",
-  "products": [
-   "nativo",
-   "azoxy_difeno",
-   "propiconazole",
-   "difenoconazole",
-   "flutriafol_tebu"
-  ],
-  "notes": [
-   "patches_only",
-   "flag_leaf",
-   "label"
-  ]
- },
- {
-  "case_id": "T109",
-  "input": {
-   "severity": 12.5,
+   "severity": 2.15,
    "stage": "jointing",
    "variety": "resistant",
-   "weather": "unfavourable",
-   "days_since_spray": 10,
+   "weather": "favourable",
+   "days_since_spray": 6,
    "last_spray_frac": [
     "11",
     "3"
@@ -2653,9 +2287,53 @@
   "notes": []
  },
  {
+  "case_id": "T107",
+  "input": {
+   "severity": 1.12,
+   "stage": "grain_fill",
+   "variety": "moderate",
+   "weather": "unfavourable",
+   "days_since_spray": 28,
+   "last_spray_frac": [
+    "3"
+   ]
+  },
+  "rule": "too_late",
+  "products": [],
+  "notes": []
+ },
+ {
+  "case_id": "T108",
+  "input": {
+   "severity": 1.09,
+   "stage": "flag_leaf",
+   "variety": "susceptible",
+   "weather": "favourable",
+   "days_since_spray": null,
+   "last_spray_frac": []
+  },
+  "rule": "below_threshold_risky_weather",
+  "products": [],
+  "notes": []
+ },
+ {
+  "case_id": "T109",
+  "input": {
+   "severity": 0.56,
+   "stage": "heading",
+   "variety": "resistant",
+   "weather": "unfavourable",
+   "days_since_spray": null,
+   "last_spray_frac": []
+  },
+  "rule": "below_threshold",
+  "products": [],
+  "notes": []
+ },
+ {
   "case_id": "T110",
   "input": {
-   "severity": 13.0,
+   "severity": 0.5,
    "stage": "tillering",
    "variety": "resistant",
    "weather": "favourable",
@@ -2669,29 +2347,37 @@
  {
   "case_id": "T111",
   "input": {
-   "severity": 41.6,
-   "stage": "ripening",
-   "variety": "susceptible",
+   "severity": 2.89,
+   "stage": "flag_leaf",
+   "variety": "unknown",
    "weather": "unfavourable",
    "days_since_spray": null,
    "last_spray_frac": []
   },
-  "rule": "too_late",
-  "products": [],
-  "notes": []
+  "rule": "spray_susceptible",
+  "products": [
+   "nativo",
+   "azoxy_difeno",
+   "propiconazole",
+   "difenoconazole",
+   "flutriafol_tebu"
+  ],
+  "notes": [
+   "patches_only",
+   "flag_leaf",
+   "second_spray",
+   "label"
+  ]
  },
  {
   "case_id": "T112",
   "input": {
-   "severity": 30.7,
+   "severity": 4.48,
    "stage": "jointing",
-   "variety": "susceptible",
+   "variety": "unknown",
    "weather": "favourable",
-   "days_since_spray": 17,
-   "last_spray_frac": [
-    "11",
-    "3"
-   ]
+   "days_since_spray": null,
+   "last_spray_frac": []
   },
   "rule": "spray_susceptible",
   "products": [
@@ -2704,19 +2390,19 @@
   "notes": [
    "patches_only",
    "second_spray",
-   "rotate",
    "label"
   ]
  },
  {
   "case_id": "T113",
   "input": {
-   "severity": 22.1,
-   "stage": "flag_leaf",
+   "severity": 2.66,
+   "stage": "heading",
    "variety": "unknown",
    "weather": "unfavourable",
-   "days_since_spray": 6,
+   "days_since_spray": 12,
    "last_spray_frac": [
+    "11",
     "3"
    ]
   },
@@ -2727,31 +2413,38 @@
  {
   "case_id": "T114",
   "input": {
-   "severity": 32.5,
-   "stage": "heading",
+   "severity": 1.99,
+   "stage": "grain_fill",
    "variety": "resistant",
-   "weather": "favourable",
+   "weather": "unfavourable",
    "days_since_spray": null,
    "last_spray_frac": []
   },
-  "rule": "spray_resistant",
-  "products": [
-   "nativo",
-   "azoxy_difeno",
-   "propiconazole",
-   "difenoconazole",
-   "flutriafol_tebu"
-  ],
-  "notes": [
-   "patches_only",
-   "flag_leaf",
-   "label"
-  ]
+  "rule": "too_late",
+  "products": [],
+  "notes": []
  },
  {
   "case_id": "T115",
   "input": {
-   "severity": 62.3,
+   "severity": 2.21,
+   "stage": "heading",
+   "variety": "moderate",
+   "weather": "favourable",
+   "days_since_spray": 29,
+   "last_spray_frac": [
+    "11",
+    "3"
+   ]
+  },
+  "rule": "below_threshold_risky_weather",
+  "products": [],
+  "notes": []
+ },
+ {
+  "case_id": "T116",
+  "input": {
+   "severity": 0.82,
    "stage": "tillering",
    "variety": "resistant",
    "weather": "favourable",
@@ -2763,14 +2456,48 @@
   "notes": []
  },
  {
-  "case_id": "T116",
+  "case_id": "T117",
   "input": {
-   "severity": 10.4,
+   "severity": 0.42,
    "stage": "jointing",
-   "variety": "moderate",
+   "variety": "resistant",
    "weather": "unfavourable",
    "days_since_spray": null,
    "last_spray_frac": []
+  },
+  "rule": "below_threshold",
+  "products": [],
+  "notes": []
+ },
+ {
+  "case_id": "T118",
+  "input": {
+   "severity": 1.0,
+   "stage": "flag_leaf",
+   "variety": "unknown",
+   "weather": "unfavourable",
+   "days_since_spray": 5,
+   "last_spray_frac": [
+    "11",
+    "3"
+   ]
+  },
+  "rule": "recent_spray",
+  "products": [],
+  "notes": []
+ },
+ {
+  "case_id": "T119",
+  "input": {
+   "severity": 6.76,
+   "stage": "tillering",
+   "variety": "moderate",
+   "weather": "favourable",
+   "days_since_spray": 20,
+   "last_spray_frac": [
+    "11",
+    "3"
+   ]
   },
   "rule": "spray_moderate",
   "products": [
@@ -2782,75 +2509,21 @@
   ],
   "notes": [
    "patches_only",
+   "rotate",
    "label"
   ]
  },
  {
-  "case_id": "T117",
+  "case_id": "T120",
   "input": {
-   "severity": 26.0,
-   "stage": "grain_fill",
-   "variety": "unknown",
+   "severity": 0.11,
+   "stage": "ripening",
+   "variety": "susceptible",
    "weather": "unfavourable",
    "days_since_spray": null,
    "last_spray_frac": []
   },
   "rule": "too_late",
-  "products": [],
-  "notes": []
- },
- {
-  "case_id": "T118",
-  "input": {
-   "severity": 55.8,
-   "stage": "heading",
-   "variety": "unknown",
-   "weather": "favourable",
-   "days_since_spray": null,
-   "last_spray_frac": []
-  },
-  "rule": "spray_susceptible",
-  "products": [
-   "nativo",
-   "azoxy_difeno",
-   "propiconazole",
-   "difenoconazole",
-   "flutriafol_tebu"
-  ],
-  "notes": [
-   "patches_only",
-   "flag_leaf",
-   "second_spray",
-   "label"
-  ]
- },
- {
-  "case_id": "T119",
-  "input": {
-   "severity": 43.8,
-   "stage": "flag_leaf",
-   "variety": "resistant",
-   "weather": "favourable",
-   "days_since_spray": 13,
-   "last_spray_frac": [
-    "3"
-   ]
-  },
-  "rule": "recent_spray",
-  "products": [],
-  "notes": []
- },
- {
-  "case_id": "T120",
-  "input": {
-   "severity": 4.5,
-   "stage": "flag_leaf",
-   "variety": "resistant",
-   "weather": "unfavourable",
-   "days_since_spray": null,
-   "last_spray_frac": []
-  },
-  "rule": "below_threshold",
   "products": [],
   "notes": []
  },

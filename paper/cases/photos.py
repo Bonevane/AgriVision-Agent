@@ -8,8 +8,11 @@ leaves) and has a hand-drawn rust mask, so every photo gets two severities:
 
   measured   what the app reports: the farmer app's exact pipeline and mobile
              models (eval_leaf_skip.py): photo shrunk to 2000 px, 224 px
-             patches with 32 px overlap, ViT-Tiny rust if p >= 0.5,
-             severity = rust patches / all patches * 100
+             patches with 32 px overlap, ViT-Tiny rust if p >= 0.5, PIDNet-S
+             mask on the rust patches, severity = mask pixels / leaf pixels * 100
+             (leaf as for the oracle). Until December 2026 the app reported
+             rust patches / all patches * 100 instead; that is kept as
+             patch_share_pct (severity_def.py compares the two).
   oracle     from the mask: rust pixels / leaf pixels * 100 (leaf = HSV
              plant-tissue filter from eval_leaf_skip.py; rust counts as leaf)
 
@@ -123,7 +126,9 @@ def main():
             for c in chosen:
                 pid = f"nwrd{stem}_{c['name']}"
                 crop = full.crop(c["box"])
-                pct, n_rust, n, mask, shrunk = measure(models, np.asarray(crop))
+                patch_pct, n_rust, n, mask, shrunk = measure(models, np.asarray(crop))
+                leaf = leaf_mask(np.asarray(shrunk)) | mask
+                pct = 100 * mask.sum() / max(leaf.sum(), 1)
                 show = crop.copy()
                 show.thumbnail((SHOW_MAX, SHOW_MAX))
                 show.save(os.path.join(OUT, split, pid + ".jpg"), quality=88)
@@ -133,7 +138,8 @@ def main():
                 o.thumbnail((SHOW_MAX, SHOW_MAX))
                 o.save(os.path.join(OUT, split, pid + "_overlay.jpg"), quality=85)
                 photos.append({"photo_id": pid, "split": split, "nwrd_image": f"{folder}/{p}", "crop": c["name"],
-                               "box": list(c["box"]), "measured_pct": round(pct, 1), "rust_patches": n_rust,
+                               "box": list(c["box"]), "measured_pct": round(float(pct), 2),
+                               "patch_share_pct": round(patch_pct, 1), "rust_patches": n_rust,
                                "patches": n, "oracle_pct_of_leaf": round(c["oracle"], 2),
                                "oracle_rust_px_pct_of_photo": round(c["rust_px_pct"], 2),
                                "leaf_fraction": round(c["leaf_frac"], 2)})
