@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:flutter_gemma/flutter_gemma.dart' as fg;
 
+import '../llm/gemma_runtime.dart';
+
 /// The language model behind the Advisor, reduced to what the Advisor loop
 /// needs. [GemmaModel] runs Gemma 4 on the phone; tests use a scripted model,
 /// so the whole loop (tools, budget, guards) is tested without the 2.6 GB model.
@@ -73,11 +75,11 @@ class GemmaModel implements AdvisorModel {
   /// Longest answer or tool call the model may write in one step.
   final int maxOutputTokens;
 
-  const GemmaModel({this.contextTokens = 4096, this.maxOutputTokens = 512});
+  const GemmaModel({this.contextTokens = gemmaContextTokens, this.maxOutputTokens = 512});
 
   @override
   Future<AdvisorSession> open({required String system, required List<ToolSpec> tools}) async {
-    final model = await fg.FlutterGemma.getActiveModel(maxTokens: contextTokens);
+    final model = await fg.FlutterGemma.getActiveModel(maxTokens: contextTokens, preferredBackend: gemmaBackend);
     final chat = await model.createChat(
       // Greedy decoding: the same question gets the same answer, which the
       // evaluation runs depend on.

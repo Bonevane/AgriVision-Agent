@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
+import '../llm/gemma_runtime.dart';
 import '../rules/rust_rules.dart';
 import 'guards.dart';
 import 'locked.dart';
@@ -99,9 +100,9 @@ class AdvisorConfig {
   final Duration stepTimeout;
 
   const AdvisorConfig({
-    this.contextTokens = 4096,
-    this.reserveTokens = 1700,
-    this.replayShare = 0.3,
+    this.contextTokens = gemmaContextTokens,
+    this.reserveTokens = advisorReserveTokens,
+    this.replayShare = advisorReplayShare,
     this.maxSteps = 4,
     this.stepTimeout = const Duration(seconds: 120),
   });

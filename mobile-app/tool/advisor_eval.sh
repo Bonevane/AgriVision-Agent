@@ -5,6 +5,7 @@
 #
 #   tool/advisor_eval.sh              all scenarios
 #   tool/advisor_eval.sh rain         only scenarios whose id contains "rain"
+#   GEMMA_BACKEND=cpu GEMMA_CONTEXT=2048 tool/advisor_eval.sh
 #
 # The model must already be on the phone: open the Advisor in the app once.
 set -uo pipefail
@@ -16,8 +17,18 @@ command -v "$FLUTTER" >/dev/null || FLUTTER="$HOME/development/flutter/bin/flutt
 mkdir -p tool/out
 stamp=$(date +%Y-%m-%d_%H%M)
 log="tool/out/advisor_eval_$stamp.log"
+PKG=com.wheatagent.wheat_agent_mobile.farmer
+# Largest total PSS and graphics memory while the evaluation runs, every 5 s.
+poll="tool/out/advisor_eval_$stamp.meminfo"
+( while true; do
+    adb shell dumpsys meminfo "$PKG" 2>/dev/null | awk '/TOTAL PSS:/{print "pss", $3} /^ *Graphics:/{print "gfx", $2}' >> "$poll"
+    sleep 5
+  done ) &
+poller=$!
 "$FLUTTER" test integration_test/advisor_eval_test.dart --flavor farmer --no-uninstall ${GEMMA_MODEL_PATH:+--dart-define=GEMMA_MODEL_PATH=$GEMMA_MODEL_PATH} \
+  ${GEMMA_BACKEND:+--dart-define=GEMMA_BACKEND=$GEMMA_BACKEND} ${GEMMA_CONTEXT:+--dart-define=GEMMA_CONTEXT=$GEMMA_CONTEXT} \
   ${1:+--dart-define=EVAL_ONLY=$1} 2>&1 | tee "$log"
+kill "$poller" 2>/dev/null; wait "$poller" 2>/dev/null
 
 grep -o 'ADVISOREVAL-MD .*' "$log" | sed 's/^ADVISOREVAL-MD //' > "tool/out/advisor_eval_$stamp.md"
 { echo '['; grep -o 'ADVISOREVAL {.*' "$log" | sed 's/^ADVISOREVAL //' | paste -sd, -; echo ']'; } \
@@ -26,5 +37,8 @@ if grep -q 'ADVISOREVAL skipped' "$log"; then
   echo "Skipped: the model is not on the phone. Open the Advisor in the app once, then run this again."
   exit 1
 fi
-head -3 "tool/out/advisor_eval_$stamp.md"
+pss=$(awk '$1=="pss"{if($2>m)m=$2} END{printf "%.2f", m/1048576}' "$poll")
+gfx=$(awk '$1=="gfx"{if($2>m)m=$2} END{printf "%.2f", m/1048576}' "$poll")
+echo "Peak total PSS (dumpsys) $pss GB, of which graphics $gfx GB." >> "tool/out/advisor_eval_$stamp.md"
+head -3 "tool/out/advisor_eval_$stamp.md"; grep -E "^Backend|^Peak" "tool/out/advisor_eval_$stamp.md"
 echo "Report: tool/out/advisor_eval_$stamp.md"

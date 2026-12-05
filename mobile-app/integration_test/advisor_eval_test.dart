@@ -23,6 +23,7 @@ import 'package:wheat_agent_mobile/advisor/eval_scenarios.dart';
 import 'package:wheat_agent_mobile/advisor/model.dart';
 import 'package:wheat_agent_mobile/advisor/tools.dart';
 import 'package:wheat_agent_mobile/field/my_field.dart';
+import 'package:wheat_agent_mobile/llm/gemma_runtime.dart';
 import 'package:wheat_agent_mobile/llm/gemma_service.dart';
 import 'package:wheat_agent_mobile/logs/farm_log.dart';
 import 'package:wheat_agent_mobile/rag/wheat_rag_service.dart';
@@ -115,6 +116,12 @@ void main() {
       debugPrint('ADVISOREVAL ${jsonEncode(r.toJson())}');
     }
     final report = evalReport(results);
+    // Peak resident memory of the whole app process (vision models, guide,
+    // Gemma). GPU buffers are not in it; tool/advisor_eval.sh adds dumpsys's.
+    final hwm = RegExp(r'VmHWM:\s+(\d+) kB').firstMatch(File('/proc/self/status').readAsStringSync());
+    debugPrint('ADVISOREVAL-MD ');
+    debugPrint('ADVISOREVAL-MD Backend $gemmaBackendName, context $gemmaContextTokens tokens, '
+        'peak RSS ${hwm == null ? '?' : (int.parse(hwm.group(1)!) / 1048576).toStringAsFixed(2)} GB.');
     for (final line in const LineSplitter().convert(report)) {
       debugPrint('ADVISOREVAL-MD $line');
     }
