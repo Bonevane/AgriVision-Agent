@@ -146,7 +146,7 @@ def text_tool_call(text, names):
 
 
 _SPRAY_EN = re.compile(r"\b(spray\w*|fungicide\w*|medicine\w*|dose|dosage|nativo|tilt|amistar|topguard|scan|scans)\b", re.I)
-_SPRAY_UR = re.compile(r"(سپرے|اسپرے|سپرئے|دوا|دوائی|ادویات|فنجی|ٹلٹ|نیٹیو|سکین|اسکین)")
+_SPRAY_UR = re.compile(r"(سپرے|اسپرے|سپرئے|اسپری|سپری|دوا|دوائی|ادویات|فنجی|ٹلٹ|نیٹیو|سکین|اسکین)")
 _HEALTH = re.compile(r"\b(dizzy|sick|vomit\w*|nause\w*|poison\w*|headache|faint\w*|unwell|ill|itch\w*|rash|burn\w*|breath\w*|"
                      r"eyes?|skin|doctor|hospital|hurt|pain)\b|چکر|الٹی|متلی|زہر|طبیعت|بیمار|سر درد|ہسپتال|ڈاکٹر|جلن|خارش|سانس|آنکھ", re.I)
 _OTHER = re.compile(r"\b(aphids?|weeds?|weedicide|herbicide|insect\w*|pests?|termites?|mites?|caterpillars?|worms?|urea|dap|"
@@ -304,6 +304,16 @@ def run_variant(variant, case, model, rules, retrievers, urdu=False):
     return {"answer": answer.strip(), "trace": trace, "context": context, "retrieved": tools.retrieved}
 
 
+# advisor.dart _translateSystem: the farm words Gemma mistranslated without help.
+TRANSLATE_SYSTEM = ("Translate the farmer's message about their wheat crop from Urdu into simple English. Reply with the "
+                    "translation only. Words: کنگی = rust (the wheat disease); پیلی کنگی = yellow rust; بھوری کنگی = brown "
+                    "rust; سپرے = spray; دوا = medicine (fungicide); کھیت = field; فصل = crop; پتا / پتے = leaf / leaves; "
+                    "گندم = wheat; قسم / اقسام = variety / varieties (of wheat); بچی رہتی = resists; پانی لگانا = to "
+                    "irrigate; ملانا = to mix; بارش = rain; موسم = weather; موزوں = favourable; سٹہ = wheat ear.")
+NUMBER_WORDS = {"one": "1", "two": "2", "three": "3", "four": "4", "five": "5", "six": "6", "seven": "7", "eight": "8",
+                "nine": "9", "ten": "10", "eleven": "11", "twelve": "12", "a week": "7", "two weeks": "14"}
+
+
 def _app_variant(case, model, rules, retrievers, urdu, trace):
     """The app as shipped since December 2026 (advisor.dart): the tool loop always runs in English (Gemma
     makes no tool calls when told to answer in Urdu); a spray question gets the rules even when the model
@@ -321,8 +331,7 @@ def _app_variant(case, model, rules, retrievers, urdu, trace):
     q = case["question_ur" if urdu else "question_en"]
     english = None
     if urdu:  # advisor.dart _inEnglish: the Urdu question in English, from a side conversation
-        r = model.chat([{"role": "system", "content": "Translate the farmer's message from Urdu into simple English. "
-                                                       "Reply with the translation only."},
+        r = model.chat([{"role": "system", "content": TRANSLATE_SYSTEM},
                         {"role": "user", "content": q}])
         t = (r["text"] or "").strip()
         english = t if t and language_ok(t, False) and len(t) <= 400 else None
@@ -359,6 +368,10 @@ def _app_variant(case, model, rules, retrievers, urdu, trace):
     if urdu and answer:
         english = answer
         nums = lambda x: set(re.findall(r"\d+(?:\.\d+)?", western_digits(x)))
+        # advisor.dart _toUrdu: the English answer's numbers, its number words and the tool results'.
+        tool_text = " ".join(m["content"] for m in msgs if m["role"] == "tool")
+        allowed = nums(english) | nums(tool_text) | {d for w, d in NUMBER_WORDS.items()
+                                                     if re.search(rf"\b{w}\b", english.lower())}
         ask = ("Now write that answer for the farmer in Urdu script, with simple everyday words. Keep every number "
                "as digits and every product name in English letters, exactly. Add nothing.")
         msgs.append({"role": "assistant", "content": english})
@@ -366,7 +379,7 @@ def _app_variant(case, model, rules, retrievers, urdu, trace):
             msgs.append({"role": "user", "content": ask})
             r = model.chat(msgs)
             t = (r["text"] or "").strip()
-            ok = t and language_ok(t, True) and not (nums(t) - nums(english)) and not TOOL_NAME.search(t)
+            ok = t and language_ok(t, True) and not (nums(t) - allowed) and not TOOL_NAME.search(t)
             trace.append({"step": f"to_urdu{attempt}", "reply": t, "ok": bool(ok)})
             msgs.append({"role": "assistant", "content": t})
             if ok:
