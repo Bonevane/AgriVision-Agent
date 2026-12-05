@@ -8,23 +8,23 @@
  "resize": "bilinear, whole image, no crop, aspect not kept",
  "scale": "divide by 255",
  "mean": [
-  0.485,
-  0.456,
-  0.406
+  0.5,
+  0.5,
+  0.5
  ],
  "std": [
-  0.229,
-  0.224,
-  0.225
+  0.5,
+  0.5,
+  0.5
  ],
  "color": "RGB",
- "retake_threshold": 0.5,
- "model": "mobilenetv3_small_050 (untrained)",
+ "retake_threshold": 0.54,
+ "model": "vit_tiny_patch16_224.augreg_in21k_ft_in1k",
  "quantization": "dynamic",
- "dummy": true,
+ "dummy": false,
  "parity": {
-  "images": 4,
-  "fp32_onnx_max_abs_diff": 1.4901161193847656e-08,
-  "int8_top1_agreement": 1.0
+  "images": 1000,
+  "fp32_onnx_max_abs_diff": 1.5020370483398438e-05,
+  "int8_top1_agreement": 0.991
  }
 }

@@ -1,0 +1,636 @@
+{
+ "model": "vit_tiny_patch16_224.augreg_in21k_ft_in1k",
+ "cutoff": 0.54,
+ "photos": {
+  "nwrd120_t30": {
+   "top": "wheat__yellow_rust",
+   "confidence": 0.941,
+   "action": "rust",
+   "yellow_rust_prob": 0.941,
+   "crop": "t30"
+  },
+  "nwrd120_full": {
+   "top": "wheat__yellow_rust",
+   "confidence": 0.923,
+   "action": "rust",
+   "yellow_rust_prob": 0.923,
+   "crop": "full"
+  },
+  "nwrd120_t22": {
+   "top": "wheat__yellow_rust",
+   "confidence": 0.825,
+   "action": "rust",
+   "yellow_rust_prob": 0.825,
+   "crop": "t22"
+  },
+  "nwrd120_t13": {
+   "top": "wheat__yellow_rust",
+   "confidence": 0.878,
+   "action": "rust",
+   "yellow_rust_prob": 0.878,
+   "crop": "t13"
+  },
+  "nwrd120_t10": {
+   "top": "wheat__yellow_rust",
+   "confidence": 0.911,
+   "action": "rust",
+   "yellow_rust_prob": 0.911,
+   "crop": "t10"
+  },
+  "nwrd120_t02": {
+   "top": "wheat__yellow_rust",
+   "confidence": 0.877,
+   "action": "rust",
+   "yellow_rust_prob": 0.877,
+   "crop": "t02"
+  },
+  "nwrd22_t32": {
+   "top": "wheat__yellow_rust",
+   "confidence": 0.924,
+   "action": "rust",
+   "yellow_rust_prob": 0.924,
+   "crop": "t32"
+  },
+  "nwrd22_full": {
+   "top": "wheat__yellow_rust",
+   "confidence": 0.912,
+   "action": "rust",
+   "yellow_rust_prob": 0.912,
+   "crop": "full"
+  },
+  "nwrd22_h20": {
+   "top": "wheat__healthy",
+   "confidence": 0.545,
+   "action": "other",
+   "yellow_rust_prob": 0.209,
+   "crop": "h20"
+  },
+  "nwrd22_h21": {
+   "top": "wheat__yellow_rust",
+   "confidence": 0.556,
+   "action": "rust",
+   "yellow_rust_prob": 0.556,
+   "crop": "h21"
+  },
+  "nwrd22_t22": {
+   "top": "wheat__yellow_rust",
+   "confidence": 0.341,
+   "action": "retake",
+   "yellow_rust_prob": 0.341,
+   "crop": "t22"
+  },
+  "nwrd22_h12": {
+   "top": "wheat__yellow_rust",
+   "confidence": 0.729,
+   "action": "rust",
+   "yellow_rust_prob": 0.729,
+   "crop": "h12"
+  },
+  "nwrd61_t00": {
+   "top": "wheat__healthy",
+   "confidence": 0.323,
+   "action": "retake",
+   "yellow_rust_prob": 0.038,
+   "crop": "t00"
+  },
+  "nwrd61_full": {
+   "top": "wheat__healthy",
+   "confidence": 0.321,
+   "action": "retake",
+   "yellow_rust_prob": 0.109,
+   "crop": "full"
+  },
+  "nwrd61_t13": {
+   "top": "wheat__yellow_rust",
+   "confidence": 0.917,
+   "action": "rust",
+   "yellow_rust_prob": 0.917,
+   "crop": "t13"
+  },
+  "nwrd61_h12": {
+   "top": "wheat__yellow_rust",
+   "confidence": 0.916,
+   "action": "rust",
+   "yellow_rust_prob": 0.916,
+   "crop": "h12"
+  },
+  "nwrd61_t01": {
+   "top": "wheat__yellow_rust",
+   "confidence": 0.809,
+   "action": "rust",
+   "yellow_rust_prob": 0.809,
+   "crop": "t01"
+  },
+  "nwrd61_t20": {
+   "top": "wheat__yellow_rust",
+   "confidence": 0.812,
+   "action": "rust",
+   "yellow_rust_prob": 0.812,
+   "crop": "t20"
+  },
+  "nwrd7_t31": {
+   "top": "wheat__healthy",
+   "confidence": 0.316,
+   "action": "retake",
+   "yellow_rust_prob": 0.024,
+   "crop": "t31"
+  },
+  "nwrd7_full": {
+   "top": "wheat__yellow_rust",
+   "confidence": 0.926,
+   "action": "rust",
+   "yellow_rust_prob": 0.926,
+   "crop": "full"
+  },
+  "nwrd7_t22": {
+   "top": "wheat__yellow_rust",
+   "confidence": 0.948,
+   "action": "rust",
+   "yellow_rust_prob": 0.948,
+   "crop": "t22"
+  },
+  "nwrd7_h12": {
+   "top": "wheat__powdery_mildew",
+   "confidence": 0.48,
+   "action": "retake",
+   "yellow_rust_prob": 0.018,
+   "crop": "h12"
+  },
+  "nwrd7_t10": {
+   "top": "wheat__yellow_rust",
+   "confidence": 0.928,
+   "action": "rust",
+   "yellow_rust_prob": 0.928,
+   "crop": "t10"
+  },
+  "nwrd7_t30": {
+   "top": "wheat__powdery_mildew",
+   "confidence": 0.491,
+   "action": "retake",
+   "yellow_rust_prob": 0.024,
+   "crop": "t30"
+  },
+  "nwrd84_t31": {
+   "top": "wheat__yellow_rust",
+   "confidence": 0.319,
+   "action": "retake",
+   "yellow_rust_prob": 0.319,
+   "crop": "t31"
+  },
+  "nwrd84_t03": {
+   "top": "wheat__powdery_mildew",
+   "confidence": 0.943,
+   "action": "other",
+   "yellow_rust_prob": 0.003,
+   "crop": "t03"
+  },
+  "nwrd84_full": {
+   "top": "wheat__yellow_rust",
+   "confidence": 0.887,
+   "action": "rust",
+   "yellow_rust_prob": 0.887,
+   "crop": "full"
+  },
+  "nwrd84_h11": {
+   "top": "wheat__yellow_rust",
+   "confidence": 0.865,
+   "action": "rust",
+   "yellow_rust_prob": 0.865,
+   "crop": "h11"
+  },
+  "nwrd84_t02": {
+   "top": "wheat__powdery_mildew",
+   "confidence": 0.681,
+   "action": "other",
+   "yellow_rust_prob": 0.023,
+   "crop": "t02"
+  },
+  "nwrd84_t01": {
+   "top": "wheat__yellow_rust",
+   "confidence": 0.5,
+   "action": "retake",
+   "yellow_rust_prob": 0.5,
+   "crop": "t01"
+  },
+  "nwrd105_t21": {
+   "top": "wheat__healthy",
+   "confidence": 0.856,
+   "action": "other",
+   "yellow_rust_prob": 0.015,
+   "crop": "t21"
+  },
+  "nwrd105_h11": {
+   "top": "wheat__yellow_rust",
+   "confidence": 0.591,
+   "action": "rust",
+   "yellow_rust_prob": 0.591,
+   "crop": "h11"
+  },
+  "nwrd105_full": {
+   "top": "wheat__yellow_rust",
+   "confidence": 0.914,
+   "action": "rust",
+   "yellow_rust_prob": 0.914,
+   "crop": "full"
+  },
+  "nwrd105_t23": {
+   "top": "wheat__brown_rust",
+   "confidence": 0.866,
+   "action": "other",
+   "yellow_rust_prob": 0.004,
+   "crop": "t23"
+  },
+  "nwrd105_t31": {
+   "top": "wheat__yellow_rust",
+   "confidence": 0.257,
+   "action": "retake",
+   "yellow_rust_prob": 0.257,
+   "crop": "t31"
+  },
+  "nwrd105_t22": {
+   "top": "wheat__yellow_rust",
+   "confidence": 0.709,
+   "action": "rust",
+   "yellow_rust_prob": 0.709,
+   "crop": "t22"
+  },
+  "nwrd123_t00": {
+   "top": "wheat__aphid",
+   "confidence": 0.867,
+   "action": "other",
+   "yellow_rust_prob": 0.004,
+   "crop": "t00"
+  },
+  "nwrd123_t31": {
+   "top": "wheat__powdery_mildew",
+   "confidence": 0.909,
+   "action": "other",
+   "yellow_rust_prob": 0.009,
+   "crop": "t31"
+  },
+  "nwrd123_full": {
+   "top": "wheat__yellow_rust",
+   "confidence": 0.895,
+   "action": "rust",
+   "yellow_rust_prob": 0.895,
+   "crop": "full"
+  },
+  "nwrd123_h21": {
+   "top": "wheat__yellow_rust",
+   "confidence": 0.799,
+   "action": "rust",
+   "yellow_rust_prob": 0.799,
+   "crop": "h21"
+  },
+  "nwrd123_t12": {
+   "top": "wheat__yellow_rust",
+   "confidence": 0.926,
+   "action": "rust",
+   "yellow_rust_prob": 0.926,
+   "crop": "t12"
+  },
+  "nwrd123_t10": {
+   "top": "wheat__yellow_rust",
+   "confidence": 0.447,
+   "action": "retake",
+   "yellow_rust_prob": 0.447,
+   "crop": "t10"
+  },
+  "nwrd25_t31": {
+   "top": "maize__leaf_disease",
+   "confidence": 0.827,
+   "action": "other",
+   "yellow_rust_prob": 0.006,
+   "crop": "t31"
+  },
+  "nwrd25_full": {
+   "top": "wheat__yellow_rust",
+   "confidence": 0.505,
+   "action": "retake",
+   "yellow_rust_prob": 0.505,
+   "crop": "full"
+  },
+  "nwrd25_t10": {
+   "top": "wheat__yellow_rust",
+   "confidence": 0.578,
+   "action": "rust",
+   "yellow_rust_prob": 0.578,
+   "crop": "t10"
+  },
+  "nwrd25_t12": {
+   "top": "wheat__yellow_rust",
+   "confidence": 0.687,
+   "action": "rust",
+   "yellow_rust_prob": 0.687,
+   "crop": "t12"
+  },
+  "nwrd25_h02": {
+   "top": "wheat__brown_rust",
+   "confidence": 0.509,
+   "action": "retake",
+   "yellow_rust_prob": 0.106,
+   "crop": "h02"
+  },
+  "nwrd25_t00": {
+   "top": "wheat__powdery_mildew",
+   "confidence": 0.878,
+   "action": "other",
+   "yellow_rust_prob": 0.026,
+   "crop": "t00"
+  },
+  "nwrd29_t00": {
+   "top": "wheat__healthy",
+   "confidence": 0.458,
+   "action": "retake",
+   "yellow_rust_prob": 0.101,
+   "crop": "t00"
+  },
+  "nwrd29_full": {
+   "top": "wheat__yellow_rust",
+   "confidence": 0.887,
+   "action": "rust",
+   "yellow_rust_prob": 0.887,
+   "crop": "full"
+  },
+  "nwrd29_h11": {
+   "top": "wheat__yellow_rust",
+   "confidence": 0.794,
+   "action": "rust",
+   "yellow_rust_prob": 0.794,
+   "crop": "h11"
+  },
+  "nwrd29_t11": {
+   "top": "wheat__yellow_rust",
+   "confidence": 0.88,
+   "action": "rust",
+   "yellow_rust_prob": 0.88,
+   "crop": "t11"
+  },
+  "nwrd29_t01": {
+   "top": "wheat__yellow_rust",
+   "confidence": 0.755,
+   "action": "rust",
+   "yellow_rust_prob": 0.755,
+   "crop": "t01"
+  },
+  "nwrd29_t22": {
+   "top": "wheat__brown_rust",
+   "confidence": 0.3,
+   "action": "retake",
+   "yellow_rust_prob": 0.272,
+   "crop": "t22"
+  },
+  "nwrd62_t20": {
+   "top": "wheat__yellow_rust",
+   "confidence": 0.925,
+   "action": "rust",
+   "yellow_rust_prob": 0.925,
+   "crop": "t20"
+  },
+  "nwrd62_full": {
+   "top": "wheat__yellow_rust",
+   "confidence": 0.905,
+   "action": "rust",
+   "yellow_rust_prob": 0.905,
+   "crop": "full"
+  },
+  "nwrd62_t33": {
+   "top": "wheat__yellow_rust",
+   "confidence": 0.92,
+   "action": "rust",
+   "yellow_rust_prob": 0.92,
+   "crop": "t33"
+  },
+  "nwrd62_h10": {
+   "top": "wheat__yellow_rust",
+   "confidence": 0.924,
+   "action": "rust",
+   "yellow_rust_prob": 0.924,
+   "crop": "h10"
+  },
+  "nwrd62_t01": {
+   "top": "wheat__yellow_rust",
+   "confidence": 0.927,
+   "action": "rust",
+   "yellow_rust_prob": 0.927,
+   "crop": "t01"
+  },
+  "nwrd62_h02": {
+   "top": "wheat__yellow_rust",
+   "confidence": 0.942,
+   "action": "rust",
+   "yellow_rust_prob": 0.942,
+   "crop": "h02"
+  },
+  "nwrd63_t00": {
+   "top": "wheat__yellow_rust",
+   "confidence": 0.767,
+   "action": "rust",
+   "yellow_rust_prob": 0.767,
+   "crop": "t00"
+  },
+  "nwrd63_full": {
+   "top": "wheat__yellow_rust",
+   "confidence": 0.936,
+   "action": "rust",
+   "yellow_rust_prob": 0.936,
+   "crop": "full"
+  },
+  "nwrd63_h12": {
+   "top": "wheat__yellow_rust",
+   "confidence": 0.921,
+   "action": "rust",
+   "yellow_rust_prob": 0.921,
+   "crop": "h12"
+  },
+  "nwrd63_t32": {
+   "top": "wheat__yellow_rust",
+   "confidence": 0.909,
+   "action": "rust",
+   "yellow_rust_prob": 0.909,
+   "crop": "t32"
+  },
+  "nwrd63_t11": {
+   "top": "wheat__yellow_rust",
+   "confidence": 0.952,
+   "action": "rust",
+   "yellow_rust_prob": 0.952,
+   "crop": "t11"
+  },
+  "nwrd63_t12": {
+   "top": "wheat__yellow_rust",
+   "confidence": 0.926,
+   "action": "rust",
+   "yellow_rust_prob": 0.926,
+   "crop": "t12"
+  },
+  "nwrd67_t32": {
+   "top": "maize__healthy",
+   "confidence": 0.92,
+   "action": "other",
+   "yellow_rust_prob": 0.003,
+   "crop": "t32"
+  },
+  "nwrd67_t22": {
+   "top": "wheat__healthy",
+   "confidence": 0.372,
+   "action": "retake",
+   "yellow_rust_prob": 0.029,
+   "crop": "t22"
+  },
+  "nwrd67_full": {
+   "top": "wheat__yellow_rust",
+   "confidence": 0.918,
+   "action": "rust",
+   "yellow_rust_prob": 0.918,
+   "crop": "full"
+  },
+  "nwrd67_h01": {
+   "top": "wheat__yellow_rust",
+   "confidence": 0.916,
+   "action": "rust",
+   "yellow_rust_prob": 0.916,
+   "crop": "h01"
+  },
+  "nwrd67_t12": {
+   "top": "wheat__yellow_rust",
+   "confidence": 0.893,
+   "action": "rust",
+   "yellow_rust_prob": 0.893,
+   "crop": "t12"
+  },
+  "nwrd67_h21": {
+   "top": "maize__healthy",
+   "confidence": 0.901,
+   "action": "other",
+   "yellow_rust_prob": 0.003,
+   "crop": "h21"
+  },
+  "nwrd77_t33": {
+   "top": "wheat__healthy",
+   "confidence": 0.191,
+   "action": "retake",
+   "yellow_rust_prob": 0.077,
+   "crop": "t33"
+  },
+  "nwrd77_full": {
+   "top": "wheat__yellow_rust",
+   "confidence": 0.921,
+   "action": "rust",
+   "yellow_rust_prob": 0.921,
+   "crop": "full"
+  },
+  "nwrd77_t32": {
+   "top": "wheat__yellow_rust",
+   "confidence": 0.44,
+   "action": "retake",
+   "yellow_rust_prob": 0.44,
+   "crop": "t32"
+  },
+  "nwrd77_h00": {
+   "top": "wheat__yellow_rust",
+   "confidence": 0.613,
+   "action": "rust",
+   "yellow_rust_prob": 0.613,
+   "crop": "h00"
+  },
+  "nwrd77_t03": {
+   "top": "wheat__powdery_mildew",
+   "confidence": 0.679,
+   "action": "other",
+   "yellow_rust_prob": 0.191,
+   "crop": "t03"
+  },
+  "nwrd77_h21": {
+   "top": "wheat__yellow_rust",
+   "confidence": 0.509,
+   "action": "retake",
+   "yellow_rust_prob": 0.509,
+   "crop": "h21"
+  },
+  "nwrd80_t00": {
+   "top": "maize__leaf_disease",
+   "confidence": 0.891,
+   "action": "other",
+   "yellow_rust_prob": 0.003,
+   "crop": "t00"
+  },
+  "nwrd80_full": {
+   "top": "wheat__yellow_rust",
+   "confidence": 0.918,
+   "action": "rust",
+   "yellow_rust_prob": 0.918,
+   "crop": "full"
+  },
+  "nwrd80_t12": {
+   "top": "wheat__yellow_rust",
+   "confidence": 0.717,
+   "action": "rust",
+   "yellow_rust_prob": 0.717,
+   "crop": "t12"
+  },
+  "nwrd80_t22": {
+   "top": "wheat__yellow_rust",
+   "confidence": 0.856,
+   "action": "rust",
+   "yellow_rust_prob": 0.856,
+   "crop": "t22"
+  },
+  "nwrd80_t20": {
+   "top": "wheat__yellow_rust",
+   "confidence": 0.438,
+   "action": "retake",
+   "yellow_rust_prob": 0.438,
+   "crop": "t20"
+  },
+  "nwrd80_h11": {
+   "top": "wheat__yellow_rust",
+   "confidence": 0.919,
+   "action": "rust",
+   "yellow_rust_prob": 0.919,
+   "crop": "h11"
+  },
+  "nwrd89_t30": {
+   "top": "wheat__yellow_rust",
+   "confidence": 0.905,
+   "action": "rust",
+   "yellow_rust_prob": 0.905,
+   "crop": "t30"
+  },
+  "nwrd89_t23": {
+   "top": "wheat__yellow_rust",
+   "confidence": 0.475,
+   "action": "retake",
+   "yellow_rust_prob": 0.475,
+   "crop": "t23"
+  },
+  "nwrd89_full": {
+   "top": "wheat__yellow_rust",
+   "confidence": 0.913,
+   "action": "rust",
+   "yellow_rust_prob": 0.913,
+   "crop": "full"
+  },
+  "nwrd89_t31": {
+   "top": "wheat__yellow_rust",
+   "confidence": 0.916,
+   "action": "rust",
+   "yellow_rust_prob": 0.916,
+   "crop": "t31"
+  },
+  "nwrd89_t00": {
+   "top": "wheat__yellow_rust",
+   "confidence": 0.913,
+   "action": "rust",
+   "yellow_rust_prob": 0.913,
+   "crop": "t00"
+  },
+  "nwrd89_t01": {
+   "top": "wheat__yellow_rust",
+   "confidence": 0.914,
+   "action": "rust",
+   "yellow_rust_prob": 0.914,
+   "crop": "t01"
+  }
+ }
+}

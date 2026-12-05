@@ -12,7 +12,7 @@ needs a GPU or a download beyond what is in the repo, except the model servers f
 | `common/` | The app's knowledge-base loader, MiniLM embedder and spray rules, in Python | (imported) |
 | `retrieval/` | E1: BM25, dense, hybrid and RRF retrievers on the Q&A set | `rag-agent/.venv/bin/python -I paper/retrieval/bench.py` |
 | `cases/` | Photos (`photos.py`, about 3 min), then the case set (`build_cases.py`) | `... paper/cases/photos.py`, then `... paper/cases/build_cases.py` |
-| `harness/` | E3: the 8-variant ablation and scoring | see below |
+| `harness/` | E3: the 10-variant ablation and scoring | see below |
 | `annotation/` | The agronomist's workbook, and importing it back | `... paper/annotation/build_workbook.py --split dev` |
 
 ## Running the ablation

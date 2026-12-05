@@ -1,0 +1,245 @@
+{
+ "rows": [
+  {
+   "min_count": 1,
+   "kept": 61643,
+   "share": 0.23514938354492188,
+   "domain_en": {
+    "coverage": 0.993,
+    "inflation": 1.0135,
+    "unk": 0
+   },
+   "domain_ur": {
+    "coverage": 0.9965,
+    "inflation": 1.0035,
+    "unk": 0
+   },
+   "wiki_en": {
+    "coverage": 0.9457,
+    "inflation": 1.0702,
+    "unk": 0
+   },
+   "wiki_ur": {
+    "coverage": 0.9953,
+    "inflation": 1.0107,
+    "unk": 0
+   },
+   "roman_ur": {
+    "coverage": 0.9816,
+    "inflation": 1.0198,
+    "unk": 0
+   },
+   "est_file_mb_text_only": 1040.0
+  },
+  {
+   "min_count": 2,
+   "kept": 44345,
+   "share": 0.16916275024414062,
+   "domain_en": {
+    "coverage": 0.9871,
+    "inflation": 1.033,
+    "unk": 0
+   },
+   "domain_ur": {
+    "coverage": 0.9939,
+    "inflation": 1.0061,
+    "unk": 0
+   },
+   "wiki_en": {
+    "coverage": 0.9168,
+    "inflation": 1.1164,
+    "unk": 0
+   },
+   "wiki_ur": {
+    "coverage": 0.9903,
+    "inflation": 1.0176,
+    "unk": 0
+   },
+   "roman_ur": {
+    "coverage": 0.9626,
+    "inflation": 1.04,
+    "unk": 0
+   },
+   "est_file_mb_text_only": 935.0
+  },
+  {
+   "min_count": 3,
+   "kept": 36127,
+   "share": 0.13781356811523438,
+   "domain_en": {
+    "coverage": 0.983,
+    "inflation": 1.0438,
+    "unk": 0
+   },
+   "domain_ur": {
+    "coverage": 0.9895,
+    "inflation": 1.0105,
+    "unk": 0
+   },
+   "wiki_en": {
+    "coverage": 0.8958,
+    "inflation": 1.1484,
+    "unk": 0
+   },
+   "wiki_ur": {
+    "coverage": 0.984,
+    "inflation": 1.0264,
+    "unk": 0
+   },
+   "roman_ur": {
+    "coverage": 0.9484,
+    "inflation": 1.0582,
+    "unk": 0
+   },
+   "est_file_mb_text_only": 885.0
+  },
+  {
+   "min_count": 5,
+   "kept": 28013,
+   "share": 0.10686111450195312,
+   "domain_en": {
+    "coverage": 0.9752,
+    "inflation": 1.0586,
+    "unk": 0
+   },
+   "domain_ur": {
+    "coverage": 0.9756,
+    "inflation": 1.0279,
+    "unk": 0
+   },
+   "wiki_en": {
+    "coverage": 0.8662,
+    "inflation": 1.2013,
+    "unk": 0
+   },
+   "wiki_ur": {
+    "coverage": 0.9747,
+    "inflation": 1.0387,
+    "unk": 0
+   },
+   "roman_ur": {
+    "coverage": 0.9197,
+    "inflation": 1.0933,
+    "unk": 0
+   },
+   "est_file_mb_text_only": 836.0
+  },
+  {
+   "min_count": 10,
+   "kept": 19978,
+   "share": 0.07621002197265625,
+   "domain_en": {
+    "coverage": 0.9577,
+    "inflation": 1.0836,
+    "unk": 0
+   },
+   "domain_ur": {
+    "coverage": 0.9433,
+    "inflation": 1.0724,
+    "unk": 0
+   },
+   "wiki_en": {
+    "coverage": 0.8171,
+    "inflation": 1.2941,
+    "unk": 0
+   },
+   "wiki_ur": {
+    "coverage": 0.9507,
+    "inflation": 1.0692,
+    "unk": 0
+   },
+   "roman_ur": {
+    "coverage": 0.8589,
+    "inflation": 1.1636,
+    "unk": 0
+   },
+   "est_file_mb_text_only": 787.0
+  }
+ ],
+ "train_tokens": 879790,
+ "distinct_seen": 43673,
+ "corpora": {
+  "domain_en": [
+   773,
+   194,
+   528937
+  ],
+  "domain_ur": [
+   384,
+   97,
+   16468
+  ],
+  "wiki_en": [
+   480,
+   120,
+   2322453
+  ],
+  "wiki_ur": [
+   1200,
+   300,
+   805554
+  ],
+  "roman_ur": [
+   1760,
+   440,
+   231669
+  ]
+ },
+ "rank_prior": [
+  {
+   "top_ids": 8000,
+   "kept": 26575,
+   "share": 0.1014,
+   "domain_en": 1.0274,
+   "domain_ur": 1.0061,
+   "wiki_en": 1.2945,
+   "wiki_ur": 1.0192,
+   "roman_ur": 1.0661,
+   "est_mb": 827
+  },
+  {
+   "top_ids": 16000,
+   "kept": 34591,
+   "share": 0.132,
+   "domain_en": 1.0193,
+   "domain_ur": 1.0061,
+   "wiki_en": 1.2073,
+   "wiki_ur": 1.0171,
+   "roman_ur": 1.0539,
+   "est_mb": 876
+  },
+  {
+   "top_ids": 24000,
+   "kept": 43084,
+   "share": 0.1644,
+   "domain_en": 1.0155,
+   "domain_ur": 1.0061,
+   "wiki_en": 1.1589,
+   "wiki_ur": 1.0158,
+   "roman_ur": 1.0475,
+   "est_mb": 928
+  },
+  {
+   "top_ids": 32000,
+   "kept": 51552,
+   "share": 0.1967,
+   "domain_en": 1.0131,
+   "domain_ur": 1.0061,
+   "wiki_en": 1.1265,
+   "wiki_ur": 1.0151,
+   "roman_ur": 1.0432,
+   "est_mb": 979
+  },
+  {
+   "top_ids": 48000,
+   "kept": 68326,
+   "share": 0.2606,
+   "domain_en": 1.0102,
+   "domain_ur": 1.0061,
+   "wiki_en": 1.0903,
+   "wiki_ur": 1.0096,
+   "roman_ur": 1.0348,
+   "est_mb": 1081
+  }
+ ]
+}

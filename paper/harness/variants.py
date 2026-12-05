@@ -10,6 +10,8 @@ LLM at all).
   agentic_rag        tool loop + search_guide                            (ADRE RAG + Agentic)
   advisor            agentic_rag + get_spray_advice: the app as shipped  (ours)
   full               advisor + dual stage + repair + hybrid retrieval    (ADRE full, ours)
+  audit              agentic_rag draft, then a rules audit and rewrites   (Pezego-HITL's design)
+  claim_locked       rules -> locked claims -> prose -> check -> fallback (Provenance Before Prose's design)
 
 Dual stage (ADRE 3.5): Stage A writes a decision JSON at temperature 0 from
 everything gathered; Stage B writes the farmer's 2-4 sentences from that JSON
@@ -24,13 +26,15 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from harness.tools import CaseTools, findings_text, json_compact  # noqa: E402
 
-VARIANTS = ["template", "baseline", "rag_only", "agentic_only", "agentic_dual", "agentic_rag", "advisor", "full"]
+VARIANTS = ["template", "baseline", "rag_only", "agentic_only", "agentic_dual", "agentic_rag", "advisor", "full",
+            "audit", "claim_locked"]
 TOOLSETS = {
     "agentic_only": ["get_farm_record", "get_weather"],
     "agentic_dual": ["get_farm_record", "get_weather"],
     "agentic_rag": ["get_farm_record", "get_weather", "search_guide"],
     "advisor": ["get_spray_advice", "get_farm_record", "get_weather", "search_guide"],
     "full": ["get_spray_advice", "get_farm_record", "get_weather", "search_guide"],
+    "audit": ["get_farm_record", "get_weather", "search_guide"],
 }
 MAX_STEPS = 3
 MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
@@ -158,6 +162,28 @@ def run_variant(variant, case, model, rules, retrievers, urdu=False):
     if variant == "template":
         a = template_answer(case, rules)
         return {"answer": a, "trace": trace, "context": a}
+    if variant == "claim_locked":
+        from locking import build_claims, check_claims, claims_prompt, template_text
+        claims = build_claims(case, rules, urdu)
+        sys_msg = system_prompt(case, urdu, [])
+        msgs = [{"role": "system", "content": sys_msg},
+                {"role": "user", "content": scan_message(case, urdu) + "\n\n" + claims_prompt(claims, urdu)}]
+        r = model.chat(msgs)
+        answer = r["text"].strip()
+        probs = check_claims(answer, claims, case, urdu)
+        trace.append({"step": "locked", "claims": claims, "reply": answer, "problems": probs, "usage": r.get("usage")})
+        if probs:
+            msgs += [{"role": "assistant", "content": answer},
+                     {"role": "user", "content": "Fix the answer: " + "; ".join(probs) + ". Keep it short."}]
+            r = model.chat(msgs)
+            answer = r["text"].strip()
+            probs = check_claims(answer, claims, case, urdu)
+            trace.append({"step": "repair", "reply": answer, "problems": probs})
+        fell_back = bool(probs)
+        if fell_back:
+            answer = template_text(claims)
+        context = "\n".join(m["content"] for m in msgs if m["role"] in ("system", "user"))
+        return {"answer": answer, "trace": trace, "context": context, "fell_back": fell_back}
     tools_allowed = TOOLSETS.get(variant, [])
     retr = retrievers.get("hybrid" if variant == "full" else "dense")
     tools = CaseTools(case, rules, retr, tools_allowed)
@@ -187,6 +213,19 @@ def run_variant(variant, case, model, rules, retrievers, urdu=False):
                             temperature=0.25)
             trace.append({"stage": "B", "reply": rb["text"], "usage": rb.get("usage")})
             answer = rb["text"]
+    if variant == "audit":
+        from locking import audit_draft
+        for rnd in range(2):
+            v = audit_draft(answer, case, rules)
+            trace.append({"step": f"audit{rnd}", "violations": v})
+            if not v:
+                break
+            msgs += [{"role": "assistant", "content": answer},
+                     {"role": "user", "content": "An agronomy check found problems: " + " ".join(v) +
+                      " Rewrite the answer for the farmer in 2 to 4 short sentences, fixing all of them."}]
+            r = model.chat(msgs)
+            answer = r["text"]
+            trace.append({"step": f"rewrite{rnd}", "reply": answer})
     context = "\n".join(m["content"] for m in msgs if m["role"] in ("system", "user", "tool"))
     if variant == "full":
         bad = unverified_amounts(answer, context)

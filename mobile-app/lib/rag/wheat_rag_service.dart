@@ -6,6 +6,7 @@ import 'package:flutter_gemma/flutter_gemma.dart';
 import 'package:flutter_gemma_rag_qdrant/flutter_gemma_rag_qdrant.dart';
 import 'package:path_provider/path_provider.dart';
 
+import 'hybrid_search.dart';
 import 'minilm_embedder.dart';
 import 'rag_corpus_loader.dart';
 import 'selective_content_reduction.dart';
@@ -27,6 +28,13 @@ class WheatRagService {
 
   final MiniLmEmbedder _embedder = MiniLmEmbedder();
   QdrantVectorStore? _store;
+
+  /// Keyword index over the same rows, for hybrid retrieval (see hybrid_search.dart).
+  Bm25Index? _bm25;
+
+  /// Rows in the corpus; the dense search asks for all of them so BM25 and
+  /// MiniLM scores can be fused over every row that passes the region filter.
+  int _corpusSize = 0;
 
   bool _ready = false;
   bool get isReady => _ready;
@@ -61,6 +69,8 @@ class WheatRagService {
     // with no check on WHAT was indexed, so an index built from an older corpus
     // would survive a swap and keep serving deleted rows.
     final docs = await loadWheatRagCorpus();
+    _bm25 = Bm25Index({for (final d in docs) d.id: d.content});
+    _corpusSize = docs.length;
     final fingerprint = _fingerprintOf(docs);
     final fpFile = File('${appDir.path}/$_fingerprintFile');
     final storedFp = await fpFile.exists() ? await fpFile.readAsString() : '';
@@ -139,11 +149,7 @@ class WheatRagService {
     }
 
     final queryEmbedding = await _embedder.embed(query);
-    final results = await store.searchSimilar(
-      queryEmbedding: queryEmbedding,
-      topK: topK,
-      filter: region.filter,
-    );
+    final results = await _hybridSearch(store, query, queryEmbedding, topK, region);
     onLog?.call('Retrieved ${results.length} chunk(s) '
         '(region gate: ${region.name})');
     if (results.isEmpty) return '';
@@ -168,7 +174,7 @@ class WheatRagService {
       throw StateError('WheatRagService.ensureReady() must be called first');
     }
     final queryEmbedding = await _embedder.embed(query);
-    final results = await store.searchSimilar(queryEmbedding: queryEmbedding, topK: topK, filter: region.filter);
+    final results = await _hybridSearch(store, query, queryEmbedding, topK, region);
     if (results.isEmpty) return const [];
     final meta = <String, Map<String, dynamic>>{
       for (final r in results)
@@ -184,6 +190,27 @@ class WheatRagService {
           text: c.condensedContent,
         ),
     ];
+  }
+
+  /// MiniLM similarity for every row that passes [region]'s filter (the
+  /// store enforces it), fused 50/50 with BM25, best [topK] first.
+  Future<List<RetrievalResult>> _hybridSearch(
+    QdrantVectorStore store,
+    String query,
+    List<double> queryEmbedding,
+    int topK,
+    RagRegion region,
+  ) async {
+    final all = await store.searchSimilar(
+      queryEmbedding: queryEmbedding,
+      topK: _corpusSize > 0 ? _corpusSize : topK,
+      filter: region.filter,
+    );
+    final bm25 = _bm25;
+    if (bm25 == null || all.isEmpty) return all.take(topK).toList();
+    final byId = {for (final r in all) r.id: r};
+    final order = fuseScores({for (final r in all) r.id: r.similarity}, bm25.scores(query));
+    return [for (final id in order.take(topK)) byId[id]!];
   }
 
   Future<void> close() async {

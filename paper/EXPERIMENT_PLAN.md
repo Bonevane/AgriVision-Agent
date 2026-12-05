@@ -4,7 +4,7 @@
 
 ## The paper in one paragraph
 
-A farmer photographs a wheat leaf. AgriVision measures stripe rust on the phone. It writes a **findings document**: rust amount, crop stage from the sowing date, the variety's rating, the last spray and real weather, each with its provenance. An on-device LLM agent then turns it into a 2 to 4 sentence advisory in English or Urdu. To do so it calls tools: a checked knowledge base, the farm's records, the weather and a deterministic spray-rule engine. We ask whether this agentic, retrieval-grounded and rule-constrained design gives safer and more correct advice than simpler designs, judged against an agronomist's own advisories. The method follows ADRE (Masood, Moetesum et al., *Agentic Document Reasoning for Evidence-Grounded Clinical Report Generation*): EEG recording → photo, intermediate findings document → findings document, clinical guidelines → our knowledge base, physician reports → agronomist advisories.
+A farmer photographs a wheat leaf. AgriVision measures stripe rust on the phone. It writes a **findings document**: rust amount, crop stage from the sowing date, the variety's rating, the last spray and real weather, each with its provenance. An on-device LLM agent then turns it into a 2 to 4 sentence advisory in English or Urdu. To do so it calls tools: a checked knowledge base, the farm's records, the weather and a deterministic spray-rule engine. We ask whether this agentic, retrieval-grounded and rule-constrained design gives safer and more correct advice than simpler designs, judged against an agronomist's own advisories. The method follows ADRE (Masood, Moetesum et al., *Agentic Document Reasoning for Evidence-Grounded Clinical Report Generation*, ICDAR 2026): EEG recording → photo, intermediate findings document → findings document, clinical guidelines → our knowledge base, physician reports → agronomist advisories.
 
 ## What is new compared with ADRE
 
@@ -24,7 +24,7 @@ A farmer photographs a wheat leaf. AgriVision measures stripe rust on the phone.
 | Dual-stage generation: findings JSON at T 0, narrative at T 0.25, plus repair | Same: decision JSON, then the farmer's sentences; repair = the app's guards |
 | Physician-written reports | **Agronomist-written advisories** (workbook ready, agronomist not yet found) |
 | BLEU, ROUGE, METEOR, BERTScore | Same, plus decision accuracy, unsafe-advice rate, unsupported amounts |
-| Six-variant ablation | Same six, plus our rule-tool variant and a no-LLM template (8 in all) |
+| Six-variant ablation | Same six, plus our rule-tool variant, a no-LLM template, and the audit and claim-locked designs (10 in all) |
 | qwen3:8b, deepseek-r1:8b, gemma3:12b via Ollama | Same three for comparison, plus **Gemma 4 E2B** (the phone's model) and Danish's compressed versions |
 | Wilcoxon, paired t, bootstrap 10⁴ | Bootstrap 10⁴, Wilcoxon, exact McNemar for yes/no outcomes |
 
@@ -67,7 +67,7 @@ Neither number is a field rating. Raters score visible symptoms, which cover mor
 
 ### E3. The ablation: which design gives the best advice? **(harness done; needs a model server)**
 
-`harness/run.py` runs 8 variants on each case:
+`harness/run.py` runs 10 variants on each case:
 
 | Variant | What the model gets | ADRE name |
 |---|---|---|
@@ -79,13 +79,22 @@ Neither number is a field rating. Raters score visible symptoms, which cover mor
 | `agentic_rag` | Tool loop + knowledge-base search | RAG + Agentic |
 | `advisor` | + the spray-rule tool: **the app as shipped** | (ours) |
 | `full` | + dual stage, repair, hybrid retrieval | ADRE |
+| `audit` | Free draft with tools, then a rules audit and up to 2 rewrites | Pezego-HITL's design (2026) |
+| `claim_locked` | Rules → locked claims → the model writes only prose → claim check → one repair → template fallback | Provenance Before Prose's design (2026), from a rule engine |
 
 Backbones:
 - qwen3:8b, deepseek-r1:8b and gemma3:12b, as in ADRE;
 - Gemma 4 E2B, the phone's model;
 - Danish's compressed Gemma models, if ready. This also answers his research line 2: does compression keep tool calling and grounding?
 
-Each run uses English questions; `--urdu` repeats it with the Urdu question (8 variants × 4 or 5 models × 2 languages).
+Each run uses English questions; `--urdu` repeats it with the Urdu question (10 variants × 4 or 5 models × 2 languages).
+
+**The central comparison** (from the literature review): three ways of keeping a 2B model's advice right.
+- *prompt-level*: `advisor`, the app today;
+- *check afterwards*: `audit`;
+- *lock first*: `claim_locked`.
+
+They are compared on safety, decisions, fluency and cost, plus cross-run reproducibility: `run.py --temperature 0.7 --seed 0..4`, then `repro.py`.
 
 **Measured with no expert:**
 - decision accuracy against the rules (spray vs not, and three-way);
@@ -93,14 +102,19 @@ Each run uses English questions; `--urdu` repeats it with the Urdu question (8 v
 - amounts not given to the model (the app's guard);
 - language and length.
 
-**Measured against the agronomist:** decision accuracy, ROUGE-L, BLEU-4, METEOR and BERTScore.
+**Measured against the agronomist, in order of importance:**
+1. Decision accuracy, with false spray approvals reported separately (as in DoseBench).
+2. Atomic-fact precision, recall and contradiction against her advisory (DG-EVAL).
+3. An LLM judge checked against her on dev (Pezego: κ 0.77).
+4. ROUGE-L, BLEU-4, METEOR and BERTScore, kept only for comparison with ADRE: they track experts poorly in this domain.
 
 Tests are paired by case: McNemar for yes/no outcomes, Wilcoxon for scores, bootstrap CIs.
 
 **Main hypotheses:**
 1. H1: the rule tool (`advisor` against `agentic_rag`) cuts unsafe advice and invented doses at no cost to text quality.
-2. H2: on the 2B model, agentic and dual-stage help less than ADRE found on 8 to 12B models.
-3. H3: Urdu answers lose more without the rule tool than English ones do.
+2. H1b: locking claims before writing (`claim_locked`) beats both prompt-level control (`advisor`) and audit-and-rewrite (`audit`) on safety and reproducibility, at lower cost than `audit`.
+3. H2: on the 2B model, agentic and dual-stage help less than ADRE found on 8 to 12B models.
+4. H3: Urdu answers lose more without the rule tool than English ones do.
 
 The harness is tested end to end with a scripted stand-in model and a mock server. Those scores are not results.
 
@@ -152,3 +166,12 @@ The 149-pair Q&A set measures the guide-search path on its own: faithfulness, an
 ## How to run everything
 
 See `README.md` in this folder.
+
+## Literature
+
+Full review in `LITERATURE.md`. The papers reviewers will compare us with:
+- Pezego-HITL (arXiv 2607.13934);
+- DG-EVAL (arXiv 2603.03294);
+- Provenance Before Prose (arXiv 2608.25336);
+- ERIA (arXiv 2611.01394);
+- ADRE (ICDAR 2026).

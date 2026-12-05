@@ -1,152 +1,137 @@
 {
  "wheat__brown_rust": {
-  "en": "",
-  "ur": "",
+  "en": "Brown (leaf) rust: small round orange-brown spots scattered on the leaves. Walk the field and see how many plants have it. If it is spreading on the upper leaves before the ears come out, ask your agriculture officer which fungicide to use. Sow a resistant variety next season.",
+  "ur": "بھوری کنگی: پتوں پر چھوٹے گول نارنجی بھورے دانے بکھرے ہوتے ہیں۔ کھیت میں چل کر دیکھیں کہ کتنے پودوں پر ہے۔ اگر سٹے نکلنے سے پہلے اوپر کے پتوں پر پھیل رہی ہو تو زراعت آفیسر سے پوچھیں کون سی دوا لگانی ہے۔ اگلے سال قوت مدافعت والی قسم کاشت کریں۔",
   "checked_by": ""
  },
  "wheat__stem_rust": {
-  "en": "",
-  "ur": "",
+  "en": "Black (stem) rust: long dark red-brown spots on the stems and leaves. It can spread fast in warm weather and cause heavy loss, so call your agriculture officer soon to confirm it and get spray advice. Sow a resistant variety next season.",
+  "ur": "کالی کنگی: تنوں اور پتوں پر لمبے گہرے سرخ بھورے دھبے۔ گرم موسم میں یہ تیزی سے پھیلتی ہے اور بہت نقصان کر سکتی ہے، اس لیے جلد زراعت آفیسر سے رابطہ کریں اور سپرے کا مشورہ لیں۔ اگلے سال قوت مدافعت والی قسم کاشت کریں۔",
   "checked_by": ""
  },
  "wheat__aphid": {
-  "en": "",
-  "ur": "",
+  "en": "Aphids (sust tela): small green or black insects on the leaves and ears. Count them on several plants across the field. A few aphids do little harm, and ladybirds eat them, so do not spray at the first sight. If most plants have many aphids and the numbers keep rising, ask your agriculture officer before spraying.",
+  "ur": "سست تیلا: پتوں اور سٹوں پر چھوٹے سبز یا کالے کیڑے۔ کھیت میں کئی پودوں پر گنتی کریں۔ تھوڑا تیلا زیادہ نقصان نہیں کرتا اور لیڈی برڈ بیٹل اسے کھا جاتی ہے، اس لیے پہلی نظر میں سپرے نہ کریں۔ اگر زیادہ تر پودوں پر بہت تیلا ہو اور بڑھ رہا ہو تو سپرے سے پہلے زراعت آفیسر سے پوچھیں۔",
   "checked_by": ""
  },
  "wheat__mite": {
-  "en": "",
-  "ur": "",
+  "en": "Mites: tiny pests that make the leaves look speckled, pale or silvery. They are worse in dry weather. Watering on time helps. Ask your agriculture officer before spraying.",
+  "ur": "جوئیں: بہت چھوٹے کیڑے جن سے پتوں پر باریک دھبے پڑ جاتے ہیں اور پتے پیلے یا چاندی جیسے لگتے ہیں۔ خشک موسم میں زیادہ ہوتی ہیں۔ وقت پر پانی دینے سے فرق پڑتا ہے۔ سپرے سے پہلے زراعت آفیسر سے پوچھیں۔",
   "checked_by": ""
  },
  "wheat__stem_fly": {
-  "en": "",
-  "ur": "",
+  "en": "Stem fly: the young worm eats inside the stem and the centre shoot dries up. Pull out and destroy dried shoots early. Sowing at the recommended time lowers the attack. Ask your agriculture officer if many plants are affected.",
+  "ur": "تنے کی مکھی: اس کی سنڈی تنے کے اندر کھاتی ہے اور درمیانی شاخ سوکھ جاتی ہے۔ سوکھی شاخیں شروع میں ہی نکال کر تلف کریں۔ وقت پر کاشت سے حملہ کم ہوتا ہے۔ اگر بہت پودے متاثر ہوں تو زراعت آفیسر سے پوچھیں۔",
+  "checked_by": ""
+ },
+ "wheat__powdery_mildew": {
+  "en": "Powdery mildew: white powder-like patches on the leaves. It likes cool, humid weather and thick, over-fertilised crops. Do not add extra urea. If it is climbing to the upper leaves before the ears come out, ask your agriculture officer about a fungicide.",
+  "ur": "سفوفی پھپھوندی: پتوں پر سفید پاؤڈر جیسے دھبے۔ یہ ٹھنڈے مرطوب موسم اور گھنی، زیادہ کھاد والی فصل میں بڑھتی ہے۔ اضافی یوریا نہ ڈالیں۔ اگر سٹے نکلنے سے پہلے اوپر کے پتوں تک پہنچ رہی ہو تو زراعت آفیسر سے دوا کے بارے میں پوچھیں۔",
   "checked_by": ""
  },
  "wheat__septoria": {
-  "en": "",
-  "ur": "",
+  "en": "Septoria leaf blotch: brown patches on the leaves with tiny black dots inside. Rain splashes it upward. If it reaches the top two leaves, ask your agriculture officer about a fungicide. After harvest, do not leave old straw in the field, and change the crop.",
+  "ur": "سیپٹوریا: پتوں پر بھورے دھبے جن کے اندر چھوٹے کالے نقطے ہوتے ہیں۔ بارش کے چھینٹوں سے اوپر پھیلتی ہے۔ اگر اوپر کے دو پتوں تک پہنچ جائے تو زراعت آفیسر سے دوا کے بارے میں پوچھیں۔ کٹائی کے بعد پرانا بھوسا کھیت میں نہ چھوڑیں اور فصل بدلیں۔",
   "checked_by": ""
  },
  "wheat__nitrogen_deficiency": {
-  "en": "",
-  "ur": "",
+  "en": "Nitrogen shortage: the older, lower leaves turn pale yellow from the tip and the plants stay thin. Give urea in split doses with irrigation, as your agriculture officer recommends for your crop stage. A soil test helps get the amount right.",
+  "ur": "نائٹروجن کی کمی: نیچے کے پرانے پتے نوک سے پیلے ہونے لگتے ہیں اور پودے کمزور رہتے ہیں۔ زراعت آفیسر کے مشورے کے مطابق آبپاشی کے ساتھ یوریا قسطوں میں دیں۔ مٹی کا تجزیہ کروانے سے صحیح مقدار کا پتا چلتا ہے۔",
   "checked_by": ""
  },
  "wheat__smut": {
-  "en": "",
-  "ur": "",
+  "en": "Smut: the ear turns into black powder instead of grain. It cannot be cured in this crop. Carefully pull out smutted plants into a bag before the powder spreads, and destroy them. Next season sow certified seed treated with a seed-dressing fungicide.",
+  "ur": "کانگیاری: سٹے میں دانوں کی بجائے کالا پاؤڈر بن جاتا ہے۔ اس فصل میں اس کا علاج نہیں۔ پاؤڈر پھیلنے سے پہلے متاثرہ پودے احتیاط سے تھیلے میں نکال کر تلف کریں۔ اگلے سال دوا لگا تصدیق شدہ بیج کاشت کریں۔",
   "checked_by": ""
  },
  "wheat__healthy": {
-  "en": "",
-  "ur": "",
+  "en": "This wheat leaf looks healthy. Keep checking the field every week, especially from January to March when yellow rust spreads.",
+  "ur": "یہ گندم کا پتا صحت مند لگتا ہے۔ ہر ہفتے کھیت دیکھتے رہیں، خاص طور پر جنوری سے مارچ تک جب پیلی کنگی پھیلتی ہے۔",
   "checked_by": ""
  },
- "cotton__bollworm": {
-  "en": "",
-  "ur": "",
-  "checked_by": ""
- },
- "cotton__mealybug": {
-  "en": "",
-  "ur": "",
-  "checked_by": ""
- },
- "cotton__thrips": {
-  "en": "",
-  "ur": "",
-  "checked_by": ""
- },
- "cotton__fusarium_wilt": {
-  "en": "",
-  "ur": "",
-  "checked_by": ""
- },
- "cotton__leaf_curl": {
-  "en": "",
-  "ur": "",
+ "cotton__pest": {
+  "en": "Insect damage on cotton (for example whitefly or jassid). Check the underside of leaves on several plants across the field. Spray only if the pests are above the level your agriculture officer advises, because extra sprays kill the insects that help you.",
+  "ur": "کپاس پر کیڑوں کا حملہ (مثلاً سفید مکھی یا سبز تیلا)۔ کھیت میں کئی پودوں کے پتوں کا نچلا حصہ دیکھیں۔ سپرے صرف تب کریں جب کیڑے زراعت آفیسر کی بتائی حد سے زیادہ ہوں، کیونکہ فالتو سپرے فائدہ مند کیڑوں کو بھی مار دیتا ہے۔",
   "checked_by": ""
  },
  "cotton__diseased": {
-  "en": "",
-  "ur": "",
+  "en": "A disease on the cotton leaves. Remove badly affected leaves, avoid giving too much water, and ask your agriculture officer to confirm the disease before spraying.",
+  "ur": "کپاس کے پتوں پر بیماری۔ زیادہ متاثرہ پتے نکال دیں، ضرورت سے زیادہ پانی نہ دیں، اور سپرے سے پہلے زراعت آفیسر سے بیماری کی تصدیق کروائیں۔",
+  "checked_by": ""
+ },
+ "cotton__leaf_curl": {
+  "en": "Cotton leaf curl virus: the leaves curl and the veins thicken. Whitefly spreads it. Sick plants cannot be cured: keep whitefly and weeds down, pull out badly affected young plants, and grow a tolerant variety next season.",
+  "ur": "کپاس کا پتا مروڑ وائرس: پتے مڑ جاتے ہیں اور رگیں موٹی ہو جاتی ہیں۔ یہ سفید مکھی سے پھیلتا ہے۔ بیمار پودے ٹھیک نہیں ہوتے: سفید مکھی اور جڑی بوٹیوں کو قابو میں رکھیں، بہت متاثرہ چھوٹے پودے نکال دیں، اور اگلے سال برداشت والی قسم کاشت کریں۔",
   "checked_by": ""
  },
  "cotton__healthy": {
-  "en": "",
-  "ur": "",
+  "en": "This cotton leaf looks healthy. Keep checking the underside of leaves every week for whitefly and jassid.",
+  "ur": "یہ کپاس کا پتا صحت مند لگتا ہے۔ ہر ہفتے پتوں کے نچلے حصے پر سفید مکھی اور سبز تیلا دیکھتے رہیں۔",
   "checked_by": ""
  },
  "rice__blast": {
-  "en": "",
-  "ur": "",
+  "en": "Rice blast: eye-shaped spots with grey centres on the leaves; it can also break the neck of the panicle. Do not give extra urea and keep water in the field. Ask your agriculture officer about a fungicide early, before the panicles come out.",
+  "ur": "دھان کا بلاسٹ: پتوں پر آنکھ جیسے دھبے جن کا درمیان سرمئی ہوتا ہے؛ یہ مونجر کی گردن بھی توڑ سکتا ہے۔ اضافی یوریا نہ دیں اور کھیت میں پانی کھڑا رکھیں۔ مونجر نکلنے سے پہلے ہی زراعت آفیسر سے دوا کے بارے میں پوچھیں۔",
   "checked_by": ""
  },
  "rice__brown_spot": {
-  "en": "",
-  "ur": "",
+  "en": "Brown spot: small oval brown spots on the leaves. It is often a sign of weak soil. Give balanced fertiliser, including potash, and use clean, treated seed next season.",
+  "ur": "بھورے دھبے: پتوں پر چھوٹے بیضوی بھورے دھبے۔ یہ اکثر کمزور زمین کی نشانی ہے۔ پوٹاش سمیت متوازن کھاد دیں اور اگلے سال صاف، دوا لگا بیج استعمال کریں۔",
   "checked_by": ""
  },
  "rice__bacterial_blight": {
-  "en": "",
-  "ur": "",
+  "en": "Bacterial leaf blight: the leaves turn yellow from the tip and edges and then dry. Fungicides do not cure it. Do not give extra urea, do not let water run from sick plots into healthy ones, and grow a resistant variety next season.",
+  "ur": "بیکٹیریائی جھلساؤ: پتے نوک اور کناروں سے پیلے ہو کر سوکھ جاتے ہیں۔ پھپھوندی کش دوا سے یہ ٹھیک نہیں ہوتا۔ اضافی یوریا نہ دیں، بیمار کھیت کا پانی صحت مند کھیت میں نہ جانے دیں، اور اگلے سال قوت مدافعت والی قسم کاشت کریں۔",
   "checked_by": ""
  },
  "rice__healthy": {
-  "en": "",
-  "ur": "",
+  "en": "This rice leaf looks healthy. Keep checking the field every week.",
+  "ur": "یہ دھان کا پتا صحت مند لگتا ہے۔ ہر ہفتے کھیت دیکھتے رہیں۔",
   "checked_by": ""
  },
- "maize__leaf_blight": {
-  "en": "",
-  "ur": "",
+ "maize__leaf_disease": {
+  "en": "A leaf disease on maize (for example leaf blight). If it is spreading to the upper leaves before the tassels come out, ask your agriculture officer about a fungicide. After harvest, do not leave old stalks in the field, and change the crop.",
+  "ur": "مکئی کے پتوں کی بیماری (مثلاً جھلساؤ)۔ اگر چھتری نکلنے سے پہلے اوپر کے پتوں تک پھیل رہی ہو تو زراعت آفیسر سے دوا کے بارے میں پوچھیں۔ کٹائی کے بعد پرانے ٹانڈے کھیت میں نہ چھوڑیں اور فصل بدلیں۔",
   "checked_by": ""
  },
  "maize__rust": {
-  "en": "",
-  "ur": "",
-  "checked_by": ""
- },
- "maize__leaf_spot": {
-  "en": "",
-  "ur": "",
+  "en": "Maize rust: small red-brown spots on both sides of the leaves. It is usually mild. If it is heavy before the tassels come out, ask your agriculture officer. Choose a resistant hybrid next season.",
+  "ur": "مکئی کی کنگی: پتوں کے دونوں طرف چھوٹے سرخ بھورے دانے۔ یہ عام طور پر ہلکی ہوتی ہے۔ اگر چھتری نکلنے سے پہلے زیادہ ہو تو زراعت آفیسر سے پوچھیں۔ اگلے سال قوت مدافعت والا ہائبرڈ لگائیں۔",
   "checked_by": ""
  },
  "maize__healthy": {
-  "en": "",
-  "ur": "",
+  "en": "This maize leaf looks healthy. Keep checking the field every week, including inside the whorl for fall armyworm.",
+  "ur": "یہ مکئی کا پتا صحت مند لگتا ہے۔ ہر ہفتے کھیت دیکھتے رہیں، اور گوبھ کے اندر لشکری سنڈی بھی دیکھیں۔",
   "checked_by": ""
  },
  "sugarcane__red_rot": {
-  "en": "",
-  "ur": "",
+  "en": "Red rot: the leaves dry from the top, and inside the cane is red with white patches and a sour smell. Dig out and destroy affected clumps, do not take seed cane from this field, avoid standing water, and plant a resistant variety.",
+  "ur": "سرخ سڑن: پتے اوپر سے سوکھتے ہیں اور گنے کے اندر سفید دھبوں کے ساتھ سرخی ہوتی ہے اور کھٹی بو آتی ہے۔ متاثرہ جھنڈ نکال کر تلف کریں، اس کھیت سے بیج کے لیے گنا نہ لیں، پانی کھڑا نہ ہونے دیں، اور قوت مدافعت والی قسم کاشت کریں۔",
   "checked_by": ""
  },
  "sugarcane__mosaic": {
-  "en": "",
-  "ur": "",
+  "en": "Mosaic: light and dark green streaks on the leaves. A virus spread by aphids and by infected seed cane. Plant healthy seed cane, pull out affected plants, and keep weeds down.",
+  "ur": "موزیک: پتوں پر ہلکی اور گہری سبز دھاریاں۔ یہ وائرس تیلے اور بیمار بیج والے گنے سے پھیلتا ہے۔ صحت مند بیج والا گنا لگائیں، متاثرہ پودے نکال دیں، اور جڑی بوٹیاں قابو میں رکھیں۔",
   "checked_by": ""
  },
  "sugarcane__rust": {
-  "en": "",
-  "ur": "",
+  "en": "Sugarcane rust: small orange-brown spots on the leaves. Give balanced fertiliser, and plant a resistant variety next time. Ask your agriculture officer if it covers much of the leaves.",
+  "ur": "گنے کی کنگی: پتوں پر چھوٹے نارنجی بھورے دانے۔ متوازن کھاد دیں اور اگلی بار قوت مدافعت والی قسم لگائیں۔ اگر پتوں کا بڑا حصہ ڈھک جائے تو زراعت آفیسر سے پوچھیں۔",
   "checked_by": ""
  },
  "sugarcane__yellow_leaf": {
-  "en": "",
-  "ur": "",
+  "en": "Yellow leaf: the middle rib of the leaf turns yellow, starting on the underside. It is caused by a virus. Plant healthy seed cane and a resistant variety. Ask your agriculture officer to confirm.",
+  "ur": "زرد پتا: پتے کی درمیانی رگ نیچے کی طرف سے پیلی ہونے لگتی ہے۔ یہ وائرس سے ہوتا ہے۔ صحت مند بیج والا گنا اور قوت مدافعت والی قسم لگائیں۔ زراعت آفیسر سے تصدیق کروائیں۔",
   "checked_by": ""
  },
  "sugarcane__dried": {
-  "en": "",
-  "ur": "",
+  "en": "Dried cane leaves can come from lack of water, red rot, borers or termites. Check the irrigation, then split a dried cane: red colour inside points to red rot, tunnels point to borers. Ask your agriculture officer before spraying.",
+  "ur": "گنے کے سوکھے پتے پانی کی کمی، سرخ سڑن، گڑووں یا دیمک سے ہو سکتے ہیں۔ آبپاشی چیک کریں، پھر ایک سوکھا گنا چیر کر دیکھیں: اندر سرخی ہو تو سرخ سڑن، سرنگیں ہوں تو گڑوواں۔ سپرے سے پہلے زراعت آفیسر سے پوچھیں۔",
   "checked_by": ""
  },
  "sugarcane__healthy": {
-  "en": "",
-  "ur": "",
+  "en": "This sugarcane leaf looks healthy. Keep checking the field every week.",
+  "ur": "یہ گنے کا پتا صحت مند لگتا ہے۔ ہر ہفتے کھیت دیکھتے رہیں۔",
   "checked_by": ""
  }
 }

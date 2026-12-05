@@ -140,10 +140,18 @@ class ScanService {
         rustPercent: rust?.rustPercentage,
         severityLevel: cobb?.level,
         cobbLabel: cobb?.combinedLabel,
-        adviceEn: t.advice?.en ?? '',
-        adviceUr: t.advice?.ur ?? '',
+        adviceEn: _withCheckNote(t.advice?.en ?? '', t.advice, _uncheckedEn),
+        adviceUr: _withCheckNote(t.advice?.ur ?? '', t.advice, _uncheckedUr),
         lat: lat,
         lon: lon,
         dummyModel: t.fromDummyModel,
       );
 }
+
+const _uncheckedEn = 'General guidance, not yet checked by an agronomist.';
+const _uncheckedUr = 'یہ عام رہنمائی ہے، ابھی کسی زرعی ماہر نے اس کی جانچ نہیں کی۔';
+
+/// Advice cards are drafts until an agronomist signs them off (checked_by in
+/// advice.json); the farmer is told so on the card.
+String _withCheckNote(String text, TriageAdvice? a, String note) =>
+    text.isEmpty || (a?.checkedBy.isNotEmpty ?? false) ? text : '$text\n\n$note';
