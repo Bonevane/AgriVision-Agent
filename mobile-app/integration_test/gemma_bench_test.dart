@@ -15,6 +15,7 @@ import 'package:flutter_gemma_litertlm/flutter_gemma_litertlm.dart';
 import 'package:flutter_gemma_rag_qdrant/flutter_gemma_rag_qdrant.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:wheat_agent_mobile/llm/gemma_service.dart';
 
 const _backend = String.fromEnvironment('GEMMA_BACKEND', defaultValue: 'cpu');
@@ -47,10 +48,13 @@ void main() {
 
   testWidgets('Gemma benchmark', (tester) async {
     FlutterGemma.initialize(inferenceEngines: const [LiteRtLmEngine()], vectorStore: QdrantVectorStore());
+    // Creates the app's external files folder (owned by the app) on a fresh
+    // install, so models pushed there with adb afterwards are readable.
+    final ext = await getExternalStorageDirectory();
     final path = GemmaService.overridePath;
     final gemma = GemmaService();
     if (!await gemma.isModelDownloaded()) {
-      _emit({'error': 'model not on the phone', 'path': path});
+      _emit({'error': 'model not on the phone', 'path': path, 'app_folder': ext?.path});
       markTestSkipped('model not on the phone');
       return;
     }

@@ -11,7 +11,7 @@ set -uo pipefail
 cd "$(dirname "$0")/.."
 FLUTTER="${FLUTTER:-flutter}"
 command -v "$FLUTTER" >/dev/null || FLUTTER="$HOME/development/flutter/bin/flutter"
-DIR=/storage/emulated/0/Android/data/com.wheatagent.wheat_agent_mobile.farmer/files/models
+DIR=/storage/emulated/0/Android/data/com.wheatagent.wheat_agent_mobile.farmer/files
 mkdir -p tool/out
 out="tool/out/gemma_bench_$(date +%Y-%m-%d_%H%M).jsonl"
 for f in "$@"; do
