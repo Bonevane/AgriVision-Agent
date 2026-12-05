@@ -6,6 +6,10 @@ adapter), with Google's own builder, so nothing inside the kept models changes.
 
     --drop audio,vision   drops both (text-only build)
     --list                only prints the sections
+    --dedupe              let the builder move weights into their own sections and share
+                          duplicates (about 100 MB more off, outputs identical on the Mac with
+                          litert-lm 0.20.1; the phone's flutter_gemma bundles native 0.13.1,
+                          so check it loads there before shipping it)
 
 Needs litert-lm-builder (pip). The unpacked sections go to a temp folder next to the output
 and are removed afterwards.
@@ -38,6 +42,7 @@ def main():
     ap.add_argument("dst", nargs="?")
     ap.add_argument("--drop", default="audio", help="comma list of words matched against model_type")
     ap.add_argument("--list", action="store_true")
+    ap.add_argument("--dedupe", action="store_true")
     a = ap.parse_args()
     drop = [w.strip().lower() for w in a.drop.split(",") if w.strip()]
 
@@ -57,7 +62,11 @@ def main():
             return
         out_toml = os.path.join(work, "model_kept.toml")
         open(out_toml, "w", encoding="utf-8").write(head + "".join("[[section]]\n" + b for b in keep))
-        litertlm_builder.pack(out_toml, os.path.expanduser(a.dst))
+        if a.dedupe:
+            litertlm_builder.pack(out_toml, os.path.expanduser(a.dst), weights_in_model_graph=False,
+                                  dedupe_shared_weights=True)
+        else:  # same layout as Google's file: weights stay inside each model
+            litertlm_builder.pack(out_toml, os.path.expanduser(a.dst), weights_in_model_graph=True)
         print(f"\n{a.src}: {os.path.getsize(a.src) / 1e6:.1f} MB -> {a.dst}: {os.path.getsize(a.dst) / 1e6:.1f} MB")
     finally:
         shutil.rmtree(work, ignore_errors=True)

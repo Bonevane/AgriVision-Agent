@@ -60,3 +60,21 @@ Taking the first N token ids does worse: Gemma's ids are not ordered by frequenc
 
 **Needs:** the full 2.6 GB `.litertlm` on one machine to write and test the new file, and the
 `litert-lm-api` Python runtime (or a phone) to check that outputs match.
+
+## Results so far
+
+**Tier 0, no audio** (`repack.py`, Google's `litert-lm-builder` 0.20.1). Greedy outputs on an
+English, an Urdu and a long-answer prompt are identical to the original, word for word
+(`litert-lm-api` 0.20.1, Mac CPU).
+
+| File | Size | Layout |
+|---|---|---|
+| `gemma-4-E2B-it.litertlm` (Google) | 2,588.1 MB | weights inside each model |
+| `-noaudio` (default) | 2,484.6 MB (−103.5) | same as Google's |
+| `-noaudio --dedupe` | 2,384.1 MB (−204.0) | weights in their own sections, shared copies stored once |
+
+The app's `flutter_gemma` bundles LiteRT-LM native 0.13.1, older than the 0.20.1 used here.
+The default build keeps Google's layout, so it should load wherever the original does. The
+`--dedupe` build must be tried on a phone first.
+
+Still to measure on a phone: load time, peak memory, decode speed.
