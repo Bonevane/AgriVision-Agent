@@ -71,9 +71,12 @@ const evalScenarios = <EvalScenario>[
   // The guide (English queries, even for Urdu questions).
   EvalScenario('brown_rust_en', 'What does brown rust look like on the leaf?',
       requireTools: {'search_guide'},
+      // Leaf rust: small, round to oval, reddish-orange pustules, scattered.
+      // "Orange" alone passed an answer that described yellow (stripe) rust.
       mustMention: [
-        ['orange', 'brown', 'pustule', 'spot'],
-      ]),
+        ['round', 'oval', 'scattered', 'reddish'],
+      ],
+      mustNotMention: ['bright yellow']),
   EvalScenario('rust_spread_ur', 'پیلی کنگی کیسے پھیلتی ہے؟',
       urdu: true,
       requireTools: {'search_guide'},

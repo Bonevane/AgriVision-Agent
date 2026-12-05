@@ -181,6 +181,7 @@ class Advisor {
     final turn = TurnInput(photo: photo);
     final specs = [for (final t in tools) t.spec];
     late AdvisorSession s;
+    String? english;
     try {
       final system = advisorSystemPrompt(
         urdu: urdu,
@@ -191,7 +192,7 @@ class Advisor {
       // Gemma reads an Urdu question better in English: it misread "how does
       // yellow rust spread?" as off-topic. A short side conversation puts it
       // into English first; the farmer's own words still go along.
-      final english = urdu ? await _inEnglish(question) : null;
+      english = urdu ? await _inEnglish(question) : null;
       s = await _sessionFor(system, specs);
       final prompt = [
         if (extra != null && extra.trim().isNotEmpty) extra.trim(),
@@ -219,6 +220,7 @@ class Advisor {
     String? text;
     var nudged = false;
     var announcedNudge = false;
+    var guided = false;
 
     for (var step = 0; step < config.maxSteps + 1 && text == null; step++) {
       final ModelReply reply;
@@ -252,6 +254,35 @@ class Advisor {
             const nudge = 'Do not say you will check: call the tool now, then answer the farmer.';
             await _add(s, () => s.addUser(nudge), nudge);
             continue;
+          }
+          // A rust or variety question answered from memory: once, the app
+          // searches the guide itself and asks for an answer from it. On the
+          // phone Gemma told an Urdu farmer that yellow rust spreads by seed.
+          final query = english ?? question;
+          if (!guided && steps.isEmpty && step < config.maxSteps && asksForGuide(question) && isMostlyEnglish(query)) {
+            final tool = tools.where((x) => x.name == 'search_guide').firstOrNull;
+            if (tool != null) {
+              guided = true;
+              final args = {'query': query};
+              yield StepStarted(tool.name, args);
+              ToolResult result;
+              try {
+                result = await tool.run(args, context, turn);
+              } catch (e) {
+                result = ToolResult.error('The tool failed: $e');
+              }
+              steps.add(tool.name);
+              sources.addAll(result.sources);
+              final json = jsonEncode(result.payload);
+              outputs.add(json);
+              yield StepDone(tool.name, result);
+              if (result.sources.isNotEmpty) {
+                final ask = 'The app searched the guide for you. Guide passages: $json\n\n'
+                    'Answer the farmer from these passages only, in 2 to 4 short sentences, in English.';
+                await _add(s, () => s.addUser(ask), ask);
+                continue;
+              }
+            }
           }
           text = t;
         case ToolCallsReply(:final calls):
@@ -370,11 +401,18 @@ class Advisor {
   }
 
   /// [urdu] in English, from a separate short conversation; null if that fails.
+  /// The farm words Gemma mistranslates without help: on the phone it read
+  /// "پیلی کنگی" (yellow rust) as something about ants.
+  static const _translateSystem = 'Translate the farmer\'s message about their wheat crop from Urdu into simple '
+      'English. Reply with the translation only. Words: کنگی = rust (the wheat disease); پیلی کنگی = yellow rust; '
+      'بھوری کنگی = brown rust; سپرے = spray; دوا = medicine (fungicide); کھیت = field; فصل = crop; پتا / پتے = '
+      'leaf / leaves; گندم = wheat; پانی = irrigation water; بارش = rain; سٹہ = wheat ear.';
+
   Future<String?> _inEnglish(String urdu) async {
     AdvisorSession? t;
     try {
       t = await model.open(
-          system: 'Translate the farmer\'s message from Urdu into simple English. Reply with the translation only.',
+          system: _translateSystem,
           tools: const []);
       await t.addUser(urdu.trim());
       final r = await t.generate().timeout(config.stepTimeout);

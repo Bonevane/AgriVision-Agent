@@ -58,4 +58,25 @@ void main() {
   test('fusion with no keyword matches keeps the dense order', () {
     expect(fuseScores({'a': 0.9, 'b': 0.5, 'c': 0.7}, const {}), ['a', 'c', 'b']);
   });
+
+  test('farmers\' rust names get the guide\'s names', () {
+    expect(withGuideTerms('How does yellow rust spread?'),
+        'How does yellow rust spread? (stripe rust) (spore dispersal, wind)');
+    expect(withGuideTerms('What does brown rust look like on the leaf?'),
+        'What does brown rust look like on the leaf? (leaf rust)');
+    expect(withGuideTerms('stripe rust symptoms'), 'stripe rust symptoms');
+    expect(withGuideTerms('When should I irrigate?'), 'When should I irrigate?');
+  });
+
+  test('a brown rust question gets the passage about leaf rust first', () {
+    final hits = [
+      ('a', 'Field identification procedure', 'stripe rust pustules in rows'),
+      ('b', 'Scoring', 'stripe rust; leaf rust is scored the same way'),
+      ('c', 'Telling stripe rust apart from leaf rust', 'leaf rust is round and scattered'),
+    ];
+    List<String> ids(String q) => [for (final h in preferNamedRust(q, hits, (h) => h.$2, (h) => h.$3)) h.$1];
+    expect(ids('brown rust symptoms (leaf rust)'), ['c', 'b', 'a']);
+    expect(ids('yellow rust symptoms (stripe rust)'), ['a', 'b', 'c']);
+    expect(ids('leaf rust or stem rust?'), ['a', 'b', 'c']);
+  });
 }

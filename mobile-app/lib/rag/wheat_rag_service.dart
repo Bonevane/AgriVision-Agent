@@ -148,6 +148,7 @@ class WheatRagService {
       throw StateError('WheatRagService.ensureReady() must be called first');
     }
 
+    query = withGuideTerms(query);
     final queryEmbedding = await _embedder.embed(query);
     final results = await _hybridSearch(store, query, queryEmbedding, topK, region);
     onLog?.call('Retrieved ${results.length} chunk(s) '
@@ -173,6 +174,7 @@ class WheatRagService {
     if (!_ready || store == null) {
       throw StateError('WheatRagService.ensureReady() must be called first');
     }
+    query = withGuideTerms(query);
     final queryEmbedding = await _embedder.embed(query);
     final results = await _hybridSearch(store, query, queryEmbedding, topK, region);
     if (results.isEmpty) return const [];
@@ -210,7 +212,10 @@ class WheatRagService {
     if (bm25 == null || all.isEmpty) return all.take(topK).toList();
     final byId = {for (final r in all) r.id: r};
     final order = fuseScores({for (final r in all) r.id: r.similarity}, bm25.scores(query));
-    return [for (final id in order.take(topK)) byId[id]!];
+    final top = [for (final id in order.take(topK * 3)) byId[id]!];
+    String topic(RetrievalResult r) =>
+        r.metadata == null ? '' : ((jsonDecode(r.metadata!) as Map<String, dynamic>)['topic'] as String? ?? '');
+    return preferNamedRust(query, top, topic, (r) => r.content).take(topK).toList();
   }
 
   Future<void> close() async {

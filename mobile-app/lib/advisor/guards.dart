@@ -107,7 +107,7 @@ final _sprayUr = RegExp(r'(سپرے|اسپرے|سپرئے|دوا|دوائی|اد
 /// The farmer feels unwell: never a spray question, whatever words it uses.
 final _health = RegExp(
     r'\b(dizzy|sick|vomit\w*|nause\w*|poison\w*|headache|faint\w*|unwell|ill|itch\w*|rash|burn\w*|breath\w*|'
-    r'eyes?|skin|doctor|hospital|hurt|pain)\b|چکر|الٹی|متلی|زہر|طبیعت|بیمار|سر درد|ہسپتال|ڈاکٹر|جلن|خارش|سانس|آنکھ',
+    r'eyes?|skin|doctor|hospital|hurt|pain)\b|چکر|الٹی|متلی|زہر|طبیعت|بیمار(?!ی)|سر درد|ہسپتال|ڈاکٹر|جلن|خارش|سانس|آنکھ',
     caseSensitive: false);
 
 /// A question about the farmer's own health (feeling ill after spraying).
@@ -133,3 +133,17 @@ bool asksAboutSpraying(String question) =>
 final _recall = RegExp(
     r"\b(again|last|did i|have i|was it|what was|that medicine|previous|before)\b|پچھل|آخری|کیا تھا|کونسی تھی|کون سی تھی|کب کیا|دوبارہ بتائیں",
     caseSensitive: false);
+
+final _guideTopic = RegExp(
+    r'\b(rust|rusts|disease\w*|fung(us|i|al)|spores?|symptoms?|variet(y|ies)|resist\w*|infect\w*|spread\w*)\b|'
+    r'کنگی|بیماری|پھپھوند|اقسام|ورائٹی',
+    caseSensitive: false);
+
+/// A question about rust, other diseases or varieties that is not a spray
+/// decision, a health worry or about the past: the guide should answer it,
+/// not the model's memory.
+bool asksForGuide(String question) =>
+    _guideTopic.hasMatch(question) &&
+    !asksAboutSpraying(question) &&
+    !_health.hasMatch(question) &&
+    !_recall.hasMatch(question);

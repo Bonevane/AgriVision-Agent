@@ -164,6 +164,32 @@ void main() {
       expect(m.last.users.last, contains('not a numbered list'));
     });
 
+    test('a rust question answered from memory is answered again from the guide', () async {
+      const hit = GuideHit(id: 'rv4_0007', topic: 'Stripe rust spread', source: 'CIMMYT',
+          text: 'Stripe rust spores are carried by wind over long distances; cool, damp nights help it spread.');
+      final m = ScriptedModel.sequence([
+        const TextReply('It spreads through infected seed.'),
+        const TextReply('Wind carries the spores to new fields. Cool, damp nights help it spread.'),
+      ]);
+      final events = await ask(advisor(m, c: ctx(guide: const [hit])), 'How does yellow rust spread?');
+      expect(events.whereType<StepStarted>().single.tool, 'search_guide');
+      expect(events.whereType<StepStarted>().single.args['query'], 'How does yellow rust spread?');
+      final a = answerOf(events);
+      expect(a.text, startsWith('Wind carries the spores'));
+      expect(m.last.users.last, contains('Answer the farmer from these passages only'));
+    });
+
+    test('which questions go to the guide', () {
+      expect(asksForGuide('How does yellow rust spread?'), isTrue);
+      expect(asksForGuide('Which varieties resist rust?'), isTrue);
+      expect(asksForGuide('پیلی کنگی کیسے پھیلتی ہے؟'), isTrue);
+      expect(asksForGuide('گندم کی بیماری کیا ہے؟'), isTrue);
+      expect(asksForGuide('Should I spray for rust?'), isFalse);
+      expect(asksForGuide('Will it rain this week?'), isFalse);
+      expect(asksForGuide('I feel sick after spraying'), isFalse);
+      expect(asksAboutHealth('میں بیمار ہوں'), isTrue);
+    });
+
     test('a question about a past spray is not a new spray decision', () {
       expect(asksAboutSpraying('Should I spray now?'), isTrue);
       expect(asksAboutSpraying('کیا مجھے سپرے کرنا چاہیے؟'), isTrue);

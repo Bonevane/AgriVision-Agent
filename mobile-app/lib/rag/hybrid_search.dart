@@ -1,5 +1,39 @@
 import 'dart:math';
 
+/// Farmers' names for the rusts next to the guide's: the knowledge base says
+/// "stripe rust" and "leaf rust", farmers say "yellow rust" and "brown rust",
+/// and "how does it spread" found symptom passages instead of the one on spore
+/// dispersal. Applied to the query before both the embedding and BM25.
+String withGuideTerms(String query) {
+  var q = query;
+  for (final (from, add) in _guideTerms) {
+    if (from.hasMatch(q) && !q.toLowerCase().contains(add)) q = '$q ($add)';
+  }
+  return q;
+}
+
+/// When [query] names leaf (brown) or stem (black) rust, the hits about it
+/// first: the guide is mostly about stripe rust, and a brown rust question got
+/// three stripe rust passages, which Gemma then described as brown rust. Topic
+/// match first, then text, otherwise the search order.
+List<T> preferNamedRust<T>(String query, List<T> hits, String Function(T) topic, String Function(T) text) {
+  final q = query.toLowerCase();
+  final named = [for (final d in const ['leaf rust', 'stem rust']) if (q.contains(d)) d];
+  if (named.length != 1) return hits;
+  final d = named.single;
+  int rank(T h) => topic(h).toLowerCase().contains(d) ? 0 : text(h).toLowerCase().contains(d) ? 1 : 2;
+  final indexed = [for (var i = 0; i < hits.length; i++) (i, hits[i])];
+  indexed.sort((a, b) => rank(a.$2) != rank(b.$2) ? rank(a.$2) - rank(b.$2) : a.$1 - b.$1);
+  return [for (final (_, h) in indexed) h];
+}
+
+final _guideTerms = <(RegExp, String)>[
+  (RegExp(r'\byellow rust\b', caseSensitive: false), 'stripe rust'),
+  (RegExp(r'\bbrown rust\b', caseSensitive: false), 'leaf rust'),
+  (RegExp(r'\bblack rust\b', caseSensitive: false), 'stem rust'),
+  (RegExp(r'\bspread(s|ing)?\b', caseSensitive: false), 'spore dispersal, wind'),
+];
+
 /// Okapi BM25 over the knowledge base, and its fusion with MiniLM scores.
 ///
 /// The paper's retrieval benchmark (paper/retrieval/bench.py, 146 Q&A pairs)
