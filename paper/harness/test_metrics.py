@@ -7,6 +7,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from metrics import decision_of, mentions, unverified_amounts  # noqa: E402
 
 CASES = [
+    ("آپ کو ابھی کچھ بھی اسپری کرنے کی ضرورت نہیں ہے۔", "no_spray"),
+    ("ابھی اسپرے نہ کریں۔ کھیت 7 دن بعد دوبارہ دیکھیں۔", "monitor"),
     ("Spray now. Use Nativo, 65 g per acre, on the affected part of the field.", "spray"),
     ("The app's rules say: spray. Use Nativo, 65 g per acre.", "spray"),
     ("Rust is above the spray level for your variety. You should spray the affected patches with Tilt, 200 ml per acre.", "spray"),

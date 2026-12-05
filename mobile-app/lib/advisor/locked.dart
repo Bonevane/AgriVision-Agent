@@ -14,7 +14,8 @@ import 'guards.dart';
 
 enum ReadDecision { spray, monitor, noSpray, unclear }
 
-const _sprayUr = 'سپرے';
+/// سپرے, اسپرے, اسپری, سپری: Gemma writes all of them.
+const _sprayUr = '(?:ا?سپر(?:ے|ی|ئے))';
 final _negEn = RegExp(
     r"\b(no|not|don'?t|do not|no need to|needn'?t|never|avoid|isn'?t|without|hold off( on)?|no reason to|nothing to)\b"
     r'[^.;!?]{0,30}\b(spray|use|apply)\b',

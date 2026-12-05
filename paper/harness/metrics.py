@@ -78,7 +78,7 @@ MON_EN = re.compile(r"\b(wait|keep (watching|checking|an eye)|check (the field |
                     r"watch|re-?check|look (again|at (the|your) (field|crop|leaves) again)|scout|check (it )?(in|within|after) \d+)", re.I)
 NOSPRAY_EN = re.compile(r"\b(no spray (is )?(needed|required)|not (worth|recommended|needed)\b|"
                         r"do(es)? not need (a |to )?spray|spray(ing)?\b[^.;!?]{0,15}\b(is |are )?not (needed|recommended|worth))", re.I)
-SPRAY_UR = "سپرے"
+SPRAY_UR = "(?:ا?سپر(?:ے|ی|ئے))"  # سپرے, اسپرے, اسپری, سپری: Gemma writes all of them
 NEG_UR = re.compile(SPRAY_UR + r"[^۔.]{0,25}(نہ کریں|ضرورت نہیں|مشورہ نہیں|نہیں)")
 POS_UR = re.compile(SPRAY_UR + r"\s*(کریں|کرنا چاہیے|کر دیں)")
 NOSPRAY_UR = re.compile(SPRAY_UR + r"[^\u06d4.]{0,25}(\u0636\u0631\u0648\u0631\u062a \u0646\u06c1\u06cc\u06ba|\u0645\u0634\u0648\u0631\u06c1 \u0646\u06c1\u06cc\u06ba)")

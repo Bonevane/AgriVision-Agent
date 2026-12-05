@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:wheat_agent_mobile/advisor/advisor.dart';
 import 'package:wheat_agent_mobile/advisor/guards.dart';
+import 'package:wheat_agent_mobile/advisor/locked.dart';
 import 'package:wheat_agent_mobile/advisor/model.dart';
 import 'package:wheat_agent_mobile/advisor/prompt.dart';
 import 'package:wheat_agent_mobile/advisor/tools.dart';
@@ -177,6 +178,12 @@ void main() {
       final a = answerOf(events);
       expect(a.text, startsWith('Wind carries the spores'));
       expect(m.last.users.last, contains('Answer the farmer from these passages only'));
+    });
+
+    test('Urdu spray spellings are all read', () {
+      expect(readDecision('آپ کو ابھی کچھ بھی اسپری کرنے کی ضرورت نہیں ہے۔'), ReadDecision.noSpray);
+      expect(readDecision('ابھی اسپرے نہ کریں۔ کھیت 7 دن بعد دوبارہ دیکھیں۔'), ReadDecision.monitor);
+      expect(readDecision('سپرے کریں۔'), ReadDecision.spray);
     });
 
     test('which questions go to the guide', () {

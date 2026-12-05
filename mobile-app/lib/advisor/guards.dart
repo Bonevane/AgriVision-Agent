@@ -102,7 +102,7 @@ final _textCall = RegExp(r'^\s*(?:<\|tool_call>)?\s*(?:call:)?\s*([a-z_]+)\s*(?:
 
 final _sprayEn = RegExp(r'\b(spray\w*|fungicide\w*|medicine\w*|dose|dosage|nativo|tilt|amistar|topguard|scan|scans)\b',
     caseSensitive: false);
-final _sprayUr = RegExp(r'(سپرے|اسپرے|سپرئے|دوا|دوائی|ادویات|فنجی|ٹلٹ|نیٹیو|سکین|اسکین)');
+final _sprayUr = RegExp(r'(سپرے|اسپرے|سپرئے|اسپری|سپری|دوا|دوائی|ادویات|فنجی|ٹلٹ|نیٹیو|سکین|اسکین)');
 
 /// The farmer feels unwell: never a spray question, whatever words it uses.
 final _health = RegExp(
