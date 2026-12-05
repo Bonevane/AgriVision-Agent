@@ -15,7 +15,7 @@ command -v "$FLUTTER" >/dev/null || FLUTTER="$HOME/development/flutter/bin/flutt
 mkdir -p tool/out
 stamp=$(date +%Y-%m-%d_%H%M)
 log="tool/out/advisor_eval_$stamp.log"
-"$FLUTTER" test integration_test/advisor_eval_test.dart --flavor farmer \
+"$FLUTTER" test integration_test/advisor_eval_test.dart --flavor farmer --no-uninstall ${GEMMA_MODEL_PATH:+--dart-define=GEMMA_MODEL_PATH=$GEMMA_MODEL_PATH} \
   ${1:+--dart-define=EVAL_ONLY=$1} 2>&1 | tee "$log"
 
 grep -o 'ADVISOREVAL-MD .*' "$log" | sed 's/^ADVISOREVAL-MD //' > "tool/out/advisor_eval_$stamp.md"

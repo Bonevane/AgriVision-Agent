@@ -24,6 +24,12 @@ class GemmaService {
   static const modelUrl =
       'https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/resolve/main/$_modelFileName';
 
+  /// Research builds only: an absolute path to another .litertlm on the phone
+  /// (for example a trimmed one pushed with adb to the app's external files
+  /// folder), used instead of the downloaded checkpoint. Set with
+  /// `--dart-define=GEMMA_MODEL_PATH=/storage/emulated/0/Android/data/<app id>/files/x.litertlm`.
+  static const overridePath = String.fromEnvironment('GEMMA_MODEL_PATH');
+
   InferenceChat? _chat;
 
   /// Downloads the model with real HTTP Range-based resume instead of
@@ -40,6 +46,7 @@ class GemmaService {
 
   /// True when the full model file is already on the phone (no download needed).
   Future<bool> isModelDownloaded() async {
+    if (overridePath.isNotEmpty) return File(overridePath).exists();
     final appDir = await getApplicationDocumentsDirectory();
     final f = File('${appDir.path}/downloads/$_modelFileName');
     return await f.exists() && await f.length() == _expectedBytes;
@@ -48,6 +55,13 @@ class GemmaService {
   Future<void> ensureModelInstalled({
     void Function(ResumableDownloadProgress progress)? onProgress,
   }) async {
+    if (overridePath.isNotEmpty) {
+      if (!await File(overridePath).exists()) throw StateError('GEMMA_MODEL_PATH not found: $overridePath');
+      await FlutterGemma.installModel(modelType: ModelType.gemma4, fileType: ModelFileType.litertlm)
+          .fromFile(overridePath)
+          .install();
+      return;
+    }
     final appDir = await getApplicationDocumentsDirectory();
     final downloadPath = '${appDir.path}/downloads/$_modelFileName';
 
