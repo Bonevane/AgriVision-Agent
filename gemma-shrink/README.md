@@ -204,3 +204,50 @@ What the app does now: GPU on phones with 8 GB of RAM or more, CPU below that
 (`lib/llm/gemma_runtime.dart`), where 0.6 GB less is worth the slower answers. A real cut
 needs a smaller decoder: fewer layers or a smaller model (Danish's compression track); the
 same two scripts measure any `.litertlm` the same way.
+
+## Pruning layers (depth), without retraining
+
+`prune_layers.py` removes whole layers from the decoder by editing the graph. Layers 15-34
+keep no KV cache of their own (they read layers 13-14's), so dropping them leaves the
+decoder's inputs and outputs unchanged; they also run only when generating, never in prefill.
+Each one is about 18 MB of the file. `prune_score.py` scores a candidate by its average
+log-likelihood per token on the full model's own greedy answers (24 farm and general
+prompts, English and Urdu; the unpruned model scores -0.26).
+
+Dropping one layer at a time (change in nats per token):
+
+| layer | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25 | 26 | 27 | 28 | 29 | 30 | 31 | 32 | 33 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| change | -0.58 | -0.27 | -0.22 | -0.23 | -0.34 | -0.24 | -0.15 | -0.22 | -0.63 | -0.46 | -0.50 | -0.37 | -0.28 | -0.16 | -0.08 | -0.01 | -0.07 | -0.06 | -0.75 |
+
+The cheapest layers stack badly:
+
+| dropped | file saved | all | farm, Urdu |
+|---|---|---|---|
+| 30 | 18 MB | -0.01 | -0.09 |
+| 30, 32 | 36 MB | -0.12 | -0.31 |
+| 29-32 | 72 MB | -0.68 | -1.83 (Urdu breaks) |
+| 28-32 | 90 MB | -0.96 | -2.26 |
+| 21, 28-32 | 109 MB | -1.18 | -2.73 |
+
+So without retraining one or two layers can go, worth 18-36 MB of file and perhaps 40-70 MB
+of GPU memory: not worth shipping. Urdu breaks first.
+
+**Gemma 3 1B instead** (`litert-community/Gemma3-1B-IT`, 4-bit, 584 MB), same phone and bench:
+peak PSS 2.99 GB on GPU (1.76 GB graphics) against 2.90 GB for the trimmed E2B, and 1.87 GB on
+CPU against 2.1-2.3 GB; long prompts read half as fast; it answers an Urdu question by
+repeating it. Not a way to save memory.
+
+What this says about the GPU's memory: a model a third the size takes nearly the same graphics
+memory, so it is roughly 0.6 GB of fixed buffers plus the weights at about twice their size
+in the file (8-bit on the GPU against 4-bit on disk). An E2B layer pruned saves about 37 MB
+there.
+
+**With retraining** (the only route to a real cut): prune the Hugging Face checkpoint
+(`google/gemma-4-E2B-it`, open), recover quality by distillation from the full model on farm
+and general English/Urdu text, then write the new weights back into Google's graph with the
+same tools as above (Google's public converter has no Gemma 3n/4 recipe, and the shipped file
+was quantised with quantisation-aware training, which plain re-quantising will not match).
+Needs an A100-class GPU for some hours (the 16 GB Mac is too small) and one to two weeks. A
+20% shorter decoder would save about 0.15 GB on disk, 0.3 GB on the GPU and 0.15 GB on CPU:
+5-10% of the app's peak.
