@@ -125,12 +125,14 @@ void main() {
     final m = ScriptedModel.sequence([
       const ToolCallsReply([ToolCall('get_spray_advice'), ToolCall('search_guide', {'query': 'triazole'})]),
       const TextReply('Spray Nativo, 65 g per acre, only where you see rust.'),
+      // The claim-locked wording of the rules' points.
+      const TextReply('Spray Nativo, 65 g per acre, only where you see rust. Check the field again in 14 days.'),
     ]);
     await tester.pumpWidget(tab(advisorOn(m, store)));
     final state = tester.state<FarmerAdvisorTabState>(find.byType(FarmerAdvisorTab));
     await tester.runAsync(() => state.ask('Should I spray?'));
     await tester.pump();
-    expect(find.text('Spray Nativo, 65 g per acre, only where you see rust.'), findsOneWidget);
+    expect(find.text('Spray Nativo, 65 g per acre, only where you see rust. Check the field again in 14 days.'), findsOneWidget);
     expect(find.text('Spray advice'), findsOneWidget); // the step, ticked
     expect(find.text('Spray'), findsOneWidget); // verdict chip from the real rules
     expect(find.text('From the farming guide'), findsOneWidget);

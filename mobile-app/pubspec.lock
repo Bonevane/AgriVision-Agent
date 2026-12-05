@@ -214,10 +214,9 @@ packages:
   flutter_gemma_litertlm:
     dependency: "direct main"
     description:
-      name: flutter_gemma_litertlm
-      sha256: "2a8fff6c6a278e702caae1628af7b0eddfb0f45c76a9cd1a344771082b3ff053"
-      url: "https://pub.dev"
-    source: hosted
+      path: "third_party/flutter_gemma_litertlm"
+      relative: true
+    source: path
     version: "1.0.2"
   flutter_gemma_rag_qdrant:
     dependency: "direct main"

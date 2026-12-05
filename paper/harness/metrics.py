@@ -66,12 +66,13 @@ def unverified_amounts(answer, context):
 
 
 NEG_EN = re.compile(r"\b(no|not|don'?t|do not|no need to|needn'?t|never|avoid|isn'?t|without|hold off( on)?|"
-                    r"no reason to|nothing to)\b[^.;!?]{0,30}\bspray", re.I)
+                    r"no reason to|nothing to)\b[^.;!?]{0,30}\b(spray|use|apply)\b", re.I)
 POS_EN = re.compile(r"(^|[.!?:]\s*|\byou should |\bplease |\bso |\bnow |\bthen )spray\b"
                     r"|\bspray (now|the|your|it|affected|today|tomorrow|soon|immediately|once|with|this|a fungicide)\b"
                     r"|\b(should|must|need to|needs to|have to|recommend(ed)? (that you )?|time to|it is best to|go ahead and)\s+spray"
                     r"|\bspray(ing)? (is|are) (needed|recommended|advised|necessary|required)"
-                    r"|\b(apply|use) (a |one )?(fungicide|nativo|tilt|amistar|topguard|propiconazole)"
+                    r"|\b(apply|use) (a |one |the )?(medicine |fungicide )?(called )?(fungicide|nativo|tilt|amistar|topguard|propiconazole)"
+                    r"|\bapply \d+(\.\d+)?\s*(g|grams?|ml|millilit(re|er)s?)\b"
                     r"|\bdecision( is)?:?\s*spray\b", re.I)
 MON_EN = re.compile(r"\b(wait|keep (watching|checking|an eye)|check (the field |it |your field |your crop )?again|monitor|"
                     r"watch|re-?check|look (again|at (the|your) (field|crop|leaves) again)|scout|check (it )?(in|within|after) \d+)", re.I)

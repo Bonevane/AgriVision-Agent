@@ -27,7 +27,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from harness.tools import CaseTools, findings_text, json_compact  # noqa: E402
 
 VARIANTS = ["template", "baseline", "rag_only", "agentic_only", "agentic_dual", "agentic_rag", "advisor", "full",
-            "audit", "claim_locked"]
+            "audit", "claim_locked", "app"]
 TOOLSETS = {
     "agentic_only": ["get_farm_record", "get_weather"],
     "agentic_dual": ["get_farm_record", "get_weather"],
@@ -35,6 +35,7 @@ TOOLSETS = {
     "advisor": ["get_spray_advice", "get_farm_record", "get_weather", "search_guide"],
     "full": ["get_spray_advice", "get_farm_record", "get_weather", "search_guide"],
     "audit": ["get_farm_record", "get_weather", "search_guide"],
+    "app": ["get_spray_advice", "get_farm_record", "get_weather", "search_guide"],
 }
 MAX_STEPS = 3
 MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
@@ -123,7 +124,40 @@ ANNOUNCE = re.compile(r"\b(?:I need to|I will|I'll|let me|I am going to|I'm goin
 ANNOUNCE_GUARD = {"advisor", "full", "audit"}  # as in the app (guards.dart announcesToolUse); not the generic-agent baselines
 
 
-def agent_loop(model, msgs, tools: CaseTools, trace, announce_guard=False):
+TOOL_NAME = re.compile(r"\b(get_spray_advice|get_farm_record|get_weather|search_guide|check_photo|web_search)\b")
+_TEXT_CALL = re.compile(r"^\s*(?:<\|tool_call>)?\s*(?:call:)?\s*([a-z_]+)\s*(?:\{(.*)\}|\((.*)\))\s*(?:<tool_call\|>)?\s*$", re.S)
+
+
+def text_tool_call(text, names):
+    """A tool call written as plain text, as guards.dart textToolCall."""
+    m = _TEXT_CALL.match(text)
+    if not m or m.group(1) not in names:
+        return None
+    args = {}
+    for part in (m.group(2) or m.group(3) or "").replace('<|"|>', '"').split(","):
+        kv = re.split(r"[:=]", part, 1)
+        if len(kv) == 2 and kv[0].strip():
+            k, v = kv[0].strip().strip("'\""), kv[1].strip().strip("'\"")
+            try:
+                args[k] = float(v)
+            except ValueError:
+                args[k] = v
+    return {"name": m.group(1), "args": args, "id": "text_call"}
+
+
+_SPRAY_EN = re.compile(r"\b(spray\w*|fungicide\w*|medicine\w*|dose|dosage|nativo|tilt|amistar|topguard)\b", re.I)
+_SPRAY_UR = re.compile(r"(سپرے|اسپرے|سپرئے|دوا|دوائی|ادویات|فنجی|ٹلٹ|نیٹیو)")
+_OTHER = re.compile(r"\b(aphids?|weeds?|weedicide|herbicide|insect\w*|pests?|termites?|mites?|caterpillars?|worms?|urea|dap|"
+                    r"fertili[sz]\w*|nitrogen|zinc|cotton|rice|maize|sugarcane)\b|تیلا|جڑی بوٹی|کھاد|یوریا|سنڈی|کیڑ|دیمک|جوں|کپاس|چاول|مکئی|گنا", re.I)
+_RECALL = re.compile(r"\b(again|last|did i|have i|was it|what was|that medicine|previous|before)\b|پچھل|آخری|کیا تھا|کونسی تھی|کون سی تھی|کب کیا|دوبارہ بتائیں", re.I)
+
+
+def asks_about_spraying(q):
+    """As guards.dart asksAboutSpraying."""
+    return bool((_SPRAY_EN.search(q) or _SPRAY_UR.search(q)) and not _OTHER.search(q) and not _RECALL.search(q))
+
+
+def agent_loop(model, msgs, tools: CaseTools, trace, announce_guard=False, text_calls=False):
     """The Advisor loop (advisor.dart): up to MAX_STEPS rounds of up to 3
     calls; a repeated call is refused; out of rounds, a nudge to answer. With
     announce_guard, a reply that only says it will check something is answered,
@@ -134,8 +168,16 @@ def agent_loop(model, msgs, tools: CaseTools, trace, announce_guard=False):
         r = model.chat(msgs, tools=tools.specs())
         trace.append({"step": step, "reply": r["text"], "calls": r["tool_calls"], "usage": r.get("usage"),
                       "seconds": r.get("seconds")})
+        if not r["tool_calls"] and text_calls:
+            tc = text_tool_call(r["text"] or "", {t["function"]["name"] if "function" in t else t["name"]
+                                                  for t in tools.specs()})
+            if tc:
+                r["tool_calls"] = [tc]
+                trace[-1]["calls"] = [tc]
+                trace[-1]["text_call"] = True
         if not r["tool_calls"]:
-            if announce_guard and not announced and step < MAX_STEPS and ANNOUNCE.search(r["text"] or ""):
+            if announce_guard and not announced and step < MAX_STEPS and (
+                    ANNOUNCE.search(r["text"] or "") or (text_calls and TOOL_NAME.search(r["text"] or ""))):
                 announced = True
                 msgs += [{"role": "assistant", "content": r["text"]},
                          {"role": "user", "content": "Do not say you will check: call the tool now, then answer the farmer."}]
@@ -176,6 +218,8 @@ def run_variant(variant, case, model, rules, retrievers, urdu=False):
     if variant == "template":
         a = template_answer(case, rules)
         return {"answer": a, "trace": trace, "context": a}
+    if variant == "app":
+        return _app_variant(case, model, rules, retrievers, urdu, trace)
     if variant == "claim_locked":
         from locking import build_claims, check_claims, claims_prompt, template_text
         claims = build_claims(case, rules, urdu)
@@ -255,3 +299,68 @@ def run_variant(variant, case, model, rules, retrievers, urdu=False):
             if rr["text"].strip():
                 answer = rr["text"]
     return {"answer": answer.strip(), "trace": trace, "context": context, "retrieved": tools.retrieved}
+
+
+def _app_variant(case, model, rules, retrievers, urdu, trace):
+    """The app as shipped since December 2026 (advisor.dart): the tool loop always runs in English (Gemma
+    makes no tool calls when told to answer in Urdu); a spray question gets the rules even when the model
+    does not ask; a spray answer is claim-locked (checked, one repair, template); any other answer is put
+    into Urdu afterwards, checked, else left in English."""
+    from locking import build_claims, check_claims, claims_prompt, template_text
+    from metrics import language_ok, western_digits
+    tools_allowed = TOOLSETS["app"]
+    tools = CaseTools(case, rules, retrievers.get("hybrid"), tools_allowed)
+    sys_msg = system_prompt(case, False, tools_allowed)
+    if urdu:
+        sys_msg = sys_msg.replace("Always answer in simple English. Write numbers as digits.",
+                                  "The farmer reads Urdu and may write in Urdu. Reply in simple English, with numbers as "
+                                  "digits; the app puts your reply into Urdu for the farmer.")
+    q = case["question_ur" if urdu else "question_en"]
+    user = scan_message(case, urdu) + ("\n\n(The farmer asked in Urdu. Reply in English; the app puts your reply into Urdu.)"
+                                       if urdu else "\n\n(Answer in English.)")
+    msgs = [{"role": "system", "content": sys_msg}, {"role": "user", "content": user}]
+    answer, msgs = agent_loop(model, msgs, tools, trace, announce_guard=True, text_calls=True)
+    called = any(c.get("name") == "get_spray_advice" for st in trace for c in (st.get("calls") or []))
+    spray = called or asks_about_spraying(q)
+    if spray and not called:
+        trace.append({"step": "app_runs_spray_tool"})
+    if spray:
+        claims = build_claims(case, rules, urdu)
+        ask = claims_prompt(claims, urdu)
+        if answer:
+            msgs.append({"role": "assistant", "content": answer})
+        fell_back = True
+        for attempt in range(2):
+            msgs.append({"role": "user", "content": ask})
+            r = model.chat(msgs)
+            t = (r["text"] or "").strip()
+            probs = check_claims(t, claims, case, urdu) if t else ["write the answer"]
+            trace.append({"step": f"locked{attempt}", "reply": t, "problems": probs})
+            msgs.append({"role": "assistant", "content": t})
+            if not probs:
+                answer, fell_back = t, False
+                break
+            ask = "Fix these problems and write it again: " + "; ".join(probs) + "."
+        if fell_back:
+            answer = template_text(claims)
+        context = "\n".join(m["content"] for m in msgs if m["role"] in ("system", "user", "tool"))
+        return {"answer": answer, "trace": trace, "context": context, "fell_back": fell_back, "locked": True}
+    if urdu and answer:
+        english = answer
+        nums = lambda x: set(re.findall(r"\d+(?:\.\d+)?", western_digits(x)))
+        ask = ("Now write that answer for the farmer in Urdu script, with simple everyday words. Keep every number "
+               "as digits and every product name in English letters, exactly. Add nothing.")
+        msgs.append({"role": "assistant", "content": english})
+        for attempt in range(2):
+            msgs.append({"role": "user", "content": ask})
+            r = model.chat(msgs)
+            t = (r["text"] or "").strip()
+            ok = t and language_ok(t, True) and not (nums(t) - nums(english)) and not TOOL_NAME.search(t)
+            trace.append({"step": f"to_urdu{attempt}", "reply": t, "ok": bool(ok)})
+            msgs.append({"role": "assistant", "content": t})
+            if ok:
+                answer = t
+                break
+            ask = "Write it again in Urdu script only, with the same numbers and names, and nothing else."
+    context = "\n".join(m["content"] for m in msgs if m["role"] in ("system", "user", "tool"))
+    return {"answer": answer, "trace": trace, "context": context, "locked": False}

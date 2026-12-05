@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_gemma/flutter_gemma.dart';
+import 'package:flutter_gemma_litertlm/flutter_gemma_litertlm.dart' show liteRtLmConstrainedDecoding;
 import 'package:path_provider/path_provider.dart';
 
 import 'resumable_downloader.dart';
@@ -55,6 +56,9 @@ class GemmaService {
   Future<void> ensureModelInstalled({
     void Function(ResumableDownloadProgress progress)? onProgress,
   }) async {
+    // LiteRT-LM's tool-call constrained decoding only accepts Gemma's stock
+    // vocabulary; the trimmed files from gemma-shrink/ need it off.
+    liteRtLmConstrainedDecoding = overridePath.isEmpty;
     if (overridePath.isNotEmpty) {
       if (!await File(overridePath).exists()) throw StateError('GEMMA_MODEL_PATH not found: $overridePath');
       await FlutterGemma.installModel(modelType: ModelType.gemma4, fileType: ModelFileType.litertlm)

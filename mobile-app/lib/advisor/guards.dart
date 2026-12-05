@@ -44,7 +44,7 @@ bool isMostlyEnglish(String text) {
 const _urduDigits = '۰۱۲۳۴۵۶۷۸۹';
 const _arabicDigits = '٠١٢٣٤٥٦٧٨٩';
 
-String _westernDigits(String s) {
+String westernDigits(String s) {
   final b = StringBuffer();
   for (final r in s.runes) {
     final c = String.fromCharCode(r);
@@ -59,8 +59,8 @@ String _westernDigits(String s) {
 /// "2 litres") whose number appears in none of [toolOutputs]. A number the
 /// tools never gave is one the model made up.
 List<String> unverifiedAmounts(String answer, Iterable<String> toolOutputs) {
-  final text = _westernDigits(answer);
-  final known = _westernDigits(toolOutputs.join(' '));
+  final text = westernDigits(answer);
+  final known = westernDigits(toolOutputs.join(' '));
   final unit = r'(?:g|gm|gms|grams?|kg|ml|millilit(?:re|er)s?|l|lit(?:re|er)s?|گرام|کلو|ملی\s*لیٹر|ملی|لیٹر)';
   final re = RegExp('(\\d+(?:[.,]\\d+)?)\\s*$unit(?![A-Za-z])', caseSensitive: false);
   final out = <String>[];
@@ -71,3 +71,54 @@ List<String> unverifiedAmounts(String answer, Iterable<String> toolOutputs) {
   }
   return out;
 }
+
+final _toolName = RegExp(r'\b(get_spray_advice|get_farm_record|get_weather|search_guide|check_photo|web_search)\b');
+
+/// The answer names one of the app's tools ("please call get_farm_record"):
+/// Gemma does this instead of calling it, mostly when asked for Urdu.
+bool mentionsToolName(String text) => _toolName.hasMatch(text);
+
+final _textCall = RegExp(r'^\s*(?:<\|tool_call>)?\s*(?:call:)?\s*([a-z_]+)\s*(?:\{(.*)\}|\((.*)\))\s*(?:<tool_call\|>)?\s*$',
+    dotAll: true);
+
+/// A tool call written as plain text ("get_spray_advice{rust_percent:0.35}",
+/// "call:get_weather{}"), when [text] is nothing else and names one of
+/// [names]. Arguments are read as key:value pairs; numbers become numbers.
+({String name, Map<String, Object?> args})? textToolCall(String text, Set<String> names) {
+  final m = _textCall.firstMatch(text);
+  if (m == null || !names.contains(m.group(1))) return null;
+  final body = (m.group(2) ?? m.group(3) ?? '').replaceAll('<|"|>', '"');
+  final args = <String, Object?>{};
+  for (final part in body.split(',')) {
+    final kv = part.split(RegExp(r'[:=]'));
+    if (kv.length < 2) continue;
+    final k = kv.first.trim().replaceAll(RegExp(r'''^["']|["']$'''), '');
+    final raw = kv.sublist(1).join(':').trim().replaceAll(RegExp(r'''^["']|["']$'''), '');
+    if (k.isEmpty) continue;
+    args[k] = num.tryParse(raw) ?? raw;
+  }
+  return (name: m.group(1)!, args: args);
+}
+
+final _sprayEn = RegExp(r'\b(spray\w*|fungicide\w*|medicine\w*|dose|dosage|nativo|tilt|amistar|topguard)\b',
+    caseSensitive: false);
+final _sprayUr = RegExp(r'(سپرے|اسپرے|سپرئے|دوا|دوائی|ادویات|فنجی|ٹلٹ|نیٹیو)');
+final _otherTarget = RegExp(
+    r'\b(aphids?|weeds?|weedicide|herbicide|insect\w*|pests?|termites?|mites?|caterpillars?|worms?|urea|dap|'
+    r'fertili[sz]\w*|nitrogen|zinc|cotton|rice|maize|sugarcane)\b|تیلا|جڑی بوٹی|کھاد|یوریا|سنڈی|کیڑ|دیمک|جوں|کپاس|چاول|مکئی|گنا',
+    caseSensitive: false);
+
+/// The farmer is asking whether to spray their wheat for rust, or with what.
+/// Such questions always get the rust rules' answer, whether or not the model
+/// calls get_spray_advice. Questions about other pests, weeds, fertiliser or
+/// other crops are left to the model and the guide.
+bool asksAboutSpraying(String question) =>
+    (_sprayEn.hasMatch(question) || _sprayUr.hasMatch(question)) &&
+    !_otherTarget.hasMatch(question) &&
+    !_recall.hasMatch(question);
+
+/// "What was that medicine again?", "when did I last spray": about the past,
+/// for the farm record, not a new spray decision.
+final _recall = RegExp(
+    r"\b(again|last|did i|have i|was it|what was|that medicine|previous|before)\b|پچھل|آخری|کیا تھا|کونسی تھی|کون سی تھی|کب کیا|دوبارہ بتائیں",
+    caseSensitive: false);

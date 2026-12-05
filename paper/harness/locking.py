@@ -9,8 +9,8 @@ claim_locked (Provenance Before Prose, Fan et al. 2026, applied to a rule engine
 
 audit (Pezego-HITL, Li et al. 2026, without the human step):
   the model drafts freely with its tools; an auditor checks the draft against the rules
-  (decision, listed products, dose, no spray after flowering or within the last spray's
-  protection) and asks for a rewrite naming each violation, up to two rounds.
+  (a clear decision that matches, listed products, dose, no spray after flowering or within
+  the last spray's protection) and asks for a rewrite naming each violation, up to two rounds.
 """
 from metrics import AMOUNT, decision_of, language_ok, mentions, unverified_amounts, western_digits
 
@@ -93,7 +93,10 @@ def audit_draft(answer, case, rules):
     out, rin = case["rules_output"], case["rules_input"]
     v = []
     d = decision_of(answer)
-    if (d == "spray") != (out["decision"] == "spray"):
+    if d == "unclear":  # an advisory that never says whether to spray fails the audit too
+        v.append(f"Say clearly whether to spray now. The decision is: {DECISION_EN[out['decision']]}. "
+                 f"Reason: {out['reason']}")
+    elif (d == "spray") != (out["decision"] == "spray"):
         v.append(f"The decision must be: {DECISION_EN[out['decision']]}. Reason: {out['reason']}")
     if d == "spray" and rin["stage"] in ("grain_fill", "ripening"):
         v.append("Do not advise spraying after flowering.")

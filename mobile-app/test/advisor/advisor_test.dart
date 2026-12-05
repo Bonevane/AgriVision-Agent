@@ -88,6 +88,9 @@ void main() {
       final m = ScriptedModel.sequence([
         const ToolCallsReply([ToolCall('get_spray_advice')]),
         const TextReply('Spray Nativo, 65 g per acre, on the affected part of the field.'),
+        // The claim-locked wording of the rules' points.
+        const TextReply('Spray now. Use Nativo, 65 g per acre, on the affected part of the field. '
+            'Check the field again in 14 days.'),
       ]);
       // Variety not known: the stricter "susceptible" threshold applies.
       final c = ctx(f: MyField(sownOn: DateTime(2026, 10, 19), acres: 5));
@@ -105,9 +108,46 @@ void main() {
       expect(result.forModel['scan_was_days_ago'], 2);
 
       final a = answerOf(events);
+      expect(a.text, startsWith('Spray now. Use Nativo, 65 g per acre'));
       expect(a.cards.single, isA<SprayCard>());
       expect(a.unverifiedAmounts, isEmpty);
       expect(m.last.toolResults.single.$1, 'get_spray_advice');
+      expect(m.last.users.last, contains("The app's rules have already decided"));
+    });
+
+    test('a spray question the model answers without the tool still gets the rules, locked', () async {
+      await addRustScan(22);
+      final m = ScriptedModel.sequence([
+        const TextReply('Yes, spray Tilt today.'),
+        const TextReply('Do not spray yet. Your variety is resistant. Check the field again in 7 days.'),
+      ]);
+      final events = await ask(advisor(m), 'Should I spray my wheat?');
+      expect(events.whereType<StepDone>().single.tool, 'get_spray_advice');
+      final a = answerOf(events);
+      expect(a.text, startsWith('Do not spray yet.'));
+      expect(a.cards.single, isA<SprayCard>());
+    });
+
+    test('a locked answer that keeps breaking the rules is replaced by the plain points', () async {
+      await addRustScan(22);
+      final m = ScriptedModel.sequence([
+        const TextReply('Spray Tilt, 200 ml per acre.'),
+        const TextReply('Spray Tilt, 200 ml per acre.'),
+        const TextReply('Spray now with Folicur.'),
+      ]);
+      final a = answerOf(await ask(advisor(m), 'Should I spray my wheat?'));
+      expect(a.text, startsWith('Do not spray yet.'));
+      expect(a.text, isNot(contains('Tilt')));
+      expect(m.last.users.last, startsWith('Fix these problems'));
+    });
+
+    test('a question about a past spray is not a new spray decision', () {
+      expect(asksAboutSpraying('Should I spray now?'), isTrue);
+      expect(asksAboutSpraying('کیا مجھے سپرے کرنا چاہیے؟'), isTrue);
+      expect(asksAboutSpraying('What was the name of that medicine again?'), isFalse);
+      expect(asksAboutSpraying('When did I last spray?'), isFalse);
+      expect(asksAboutSpraying('Can I spray for aphids?'), isFalse);
+      expect(asksAboutSpraying('کھاد کب ڈالوں؟'), isFalse);
     });
 
     test('a resistant variety early in the season: keep watching, as the result screen says', () async {
@@ -132,8 +172,8 @@ void main() {
     });
 
     test('an amount no tool gave is flagged', () async {
-      final m = ScriptedModel.sequence([const TextReply('Mix 300 ml of Tilt in a tank.')]);
-      final a = answerOf(await ask(advisor(m), 'How much Tilt?'));
+      final m = ScriptedModel.sequence([const TextReply('Put 300 ml in each tank.')]);
+      final a = answerOf(await ask(advisor(m), 'How much water goes in each tank?'));
       expect(a.unverifiedAmounts, ['300 ml']);
     });
   });
@@ -144,14 +184,38 @@ void main() {
       expect(answerOf(await ask(advisor(m), 'q')).text, 'Spray now.\n• Only the patches\nDone');
     });
 
-    test('an English answer to an Urdu question is asked again in Urdu', () async {
+    test('an Urdu question: tools and answer in English, then the answer is put into Urdu', () async {
       final m = ScriptedModel.sequence([
-        const TextReply('No spray is needed now.'),
-        const TextReply('ابھی سپرے کی ضرورت نہیں۔'),
+        const TextReply('Harvest when the grain is hard, in about 3 weeks.'),
+        const TextReply('جب دانہ سخت ہو جائے، تقریباً 3 ہفتے بعد، کٹائی کریں۔'),
       ]);
-      final a = answerOf(await ask(advisor(m), 'کیا سپرے کروں؟', urdu: true));
-      expect(a.text, 'ابھی سپرے کی ضرورت نہیں۔');
-      expect(m.last.users.last, contains('Urdu script only'));
+      final a = answerOf(await ask(advisor(m), 'فصل کب کاٹوں؟', urdu: true));
+      expect(a.text, 'جب دانہ سخت ہو جائے، تقریباً 3 ہفتے بعد، کٹائی کریں۔');
+      expect(m.last.users.first, endsWith('Reply in English; the app puts your reply into Urdu.)'));
+      expect(m.last.users.last, contains('in Urdu script'));
+    });
+
+    test('an Urdu rendering that keeps failing leaves the English answer', () async {
+      final m = ScriptedModel.sequence([
+        const TextReply('Harvest in about 3 weeks.'),
+        const TextReply('Harvest in about 3 weeks.'),
+        const TextReply('کٹائی 5 ہفتے بعد کریں۔'), // a number the answer did not have
+      ]);
+      final a = answerOf(await ask(advisor(m), 'فصل کب کاٹوں؟', urdu: true));
+      expect(a.text, 'Harvest in about 3 weeks.');
+    });
+
+    test('a tool call written as text is run', () async {
+      await store.logs.add(FarmLog(at: now.subtract(const Duration(days: 3)), activity: FarmActivity.irrigate));
+      final m = ScriptedModel.sequence([
+        const TextReply('get_farm_record{}'),
+        const TextReply('You watered 3 days ago.'),
+      ]);
+      final events = await ask(advisor(m), 'When did I water?');
+      expect(events.whereType<StepDone>().single.tool, 'get_farm_record');
+      expect(answerOf(events).text, 'You watered 3 days ago.');
+      expect(textToolCall('get_spray_advice{rust_percent:0.35}', {'get_spray_advice'})?.args, {'rust_percent': 0.35});
+      expect(textToolCall('Please call get_farm_record.', {'get_farm_record'}), isNull);
     });
 
     test('an empty answer is asked for again', () async {
@@ -255,15 +319,15 @@ void main() {
     });
 
     test('the farm, the date and the language are in the system prompt, the question carries the context', () async {
-      final m = ScriptedModel.sequence([const TextReply('ٹھیک ہے')]);
+      final m = ScriptedModel.sequence([const TextReply('Fine.'), const TextReply('ٹھیک ہے')]);
       await ask(advisor(m), 'سوال', urdu: true, extra: 'The farmer is looking at a scan.');
       final s = m.last;
       expect(s.system, contains('28 November 2026'));
       expect(s.system, contains('sown 40 days ago, probably at the tillering stage'));
       expect(s.system, contains('variety Akbar-2019 (resistant'));
-      expect(s.system, contains('Urdu script'));
-      expect(s.users.single, startsWith('The farmer is looking at a scan.'));
-      expect(s.users.single, endsWith('(Answer in Urdu script.)'));
+      expect(s.system, contains('puts your reply into Urdu'));
+      expect(s.users.first, startsWith('The farmer is looking at a scan.'));
+      expect(s.users.first, endsWith('Reply in English; the app puts your reply into Urdu.)'));
     });
 
     test('switching language opens a new conversation that keeps the earlier exchange', () async {

@@ -2,7 +2,9 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
+import '../rules/rust_rules.dart';
 import 'guards.dart';
+import 'locked.dart';
 import 'model.dart';
 import 'prompt.dart';
 import 'tools.dart';
@@ -191,7 +193,11 @@ class Advisor {
         if (extra != null && extra.trim().isNotEmpty) extra.trim(),
         if (photo != null) 'A leaf photo is attached.',
         question.trim(),
-        urdu ? '(Answer in Urdu script.)' : '(Answer in English.)',
+        // Gemma 4 E2B makes no tool calls at all when asked to answer in Urdu
+        // (0 of 30 dev cases in the paper's harness; 6 of 8 when asked for
+        // English). So the tools run in English and the answer is put into
+        // Urdu afterwards (_toUrdu), checked.
+        urdu ? '(The farmer asked in Urdu. Reply in English; the app puts your reply into Urdu.)' : '(Answer in English.)',
       ].join('\n\n');
       await _add(s, () => s.addUser(prompt), prompt);
     } catch (e) {
@@ -226,10 +232,17 @@ class Advisor {
         return;
       }
 
-      switch (reply) {
+      // A tool call written out as text ("get_spray_advice{rust_percent:0.35}") is run as a call.
+      var next = reply;
+      if (next is TextReply) {
+        final tc = textToolCall(next.text, {for (final t in tools) t.name});
+        if (tc != null) next = ToolCallsReply([ToolCall(tc.name, tc.args)]);
+      }
+      switch (next) {
         case TextReply(text: final t):
-          // "I need to check the weather first" with no call: once, ask for the call.
-          if (!announcedNudge && step < config.maxSteps && announcesToolUse(t)) {
+          // "I need to check the weather first" or "please call get_farm_record"
+          // with no call: once, ask for the call.
+          if (!announcedNudge && step < config.maxSteps && (announcesToolUse(t) || mentionsToolName(t))) {
             announcedNudge = true;
             const nudge = 'Do not say you will check: call the tool now, then answer the farmer.';
             await _add(s, () => s.addUser(nudge), nudge);
@@ -276,19 +289,54 @@ class Advisor {
       }
     }
 
+    // A question about spraying always gets the rules' answer, even when the
+    // model did not ask for it.
+    var advice = _sprayAdvice(cards);
+    String? appNote;
+    if (advice == null && !steps.contains('get_spray_advice') && asksAboutSpraying(question)) {
+      final tool = tools.where((t) => t.name == 'get_spray_advice').firstOrNull;
+      if (tool != null) {
+        yield StepStarted(tool.name, const {});
+        ToolResult result;
+        try {
+          result = await tool.run(const {}, context, turn);
+        } catch (e) {
+          result = ToolResult.error('The tool failed: $e');
+        }
+        steps.add(tool.name);
+        sources.addAll(result.sources);
+        if (result.card != null) cards.add(result.card!);
+        outputs.add(jsonEncode(result.payload));
+        yield StepDone(tool.name, result);
+        advice = _sprayAdvice(cards);
+        final err = result.payload['error'];
+        if (advice == null && err is String) appNote = err;
+      }
+    }
+
     var answer = cleanAnswer(text ?? '');
     try {
-      // Empty, or in the wrong language: ask once more, plainly.
-      final wrongLanguage = answer.isNotEmpty && (urdu ? !isMostlyUrdu(answer) : !isMostlyEnglish(answer));
-      if (answer.isEmpty || wrongLanguage) {
-        final again = answer.isEmpty
-            ? 'Please answer the farmer\'s question now in 2 to 4 short sentences.'
-            : (urdu ? 'Write that answer again in Urdu script only.' : 'Write that answer again in English only.');
-        await _add(s, () => s.addUser(again), again);
-        final retry = await _generate(s);
-        final t = retry is TextReply ? cleanAnswer(retry.text) : '';
-        final better = t.isNotEmpty && (urdu ? isMostlyUrdu(t) : isMostlyEnglish(t));
-        if (better || answer.isEmpty) answer = t;
+      if (advice != null) {
+        // Claim-locked: the rules decide; the model only words it, checked.
+        answer = await _lockedAnswer(s, advice, urdu: urdu);
+      } else {
+        if (appNote != null && answer.isEmpty) {
+          final ask = 'The app says: $appNote Tell the farmer this in 1 or 2 short sentences, in English.';
+          await _add(s, () => s.addUser(ask), ask);
+          final r = await _generate(s);
+          if (r is TextReply && r.text.trim().isNotEmpty) answer = cleanAnswer(r.text);
+        }
+        // Empty, or not English: ask once more, plainly.
+        if (answer.isEmpty || !isMostlyEnglish(answer)) {
+          final again = answer.isEmpty
+              ? 'Please answer the farmer\'s question now in 2 to 4 short sentences, in English.'
+              : 'Write that answer again in English only.';
+          await _add(s, () => s.addUser(again), again);
+          final retry = await _generate(s);
+          final t = retry is TextReply ? cleanAnswer(retry.text) : '';
+          if ((t.isNotEmpty && isMostlyEnglish(t)) || answer.isEmpty) answer = t;
+        }
+        if (urdu && answer.isNotEmpty) answer = await _toUrdu(s, answer);
       }
     } on _Stopped {
       yield const AdvisorFailed(AdvisorFailure.stopped);
@@ -298,7 +346,7 @@ class Advisor {
       yield const AdvisorFailed(AdvisorFailure.timeout);
       return;
     } catch (_) {
-      // Keep the first answer.
+      // Keep the answer so far.
     }
     if (answer.isEmpty) {
       yield const AdvisorFailed(AdvisorFailure.model, 'empty answer');
@@ -315,6 +363,54 @@ class Advisor {
       tokensUsed: _used,
     ));
   }
+
+  /// The rules' advice from this turn's spray or photo card, if any.
+  RustAdvice? _sprayAdvice(List<AdvisorCard> cards) {
+    for (final c in cards.reversed) {
+      if (c is SprayCard) return c.advice;
+      if (c is PhotoCard && c.advice != null) return c.advice;
+    }
+    return null;
+  }
+
+  /// The model words the rules' locked points; checked, one repair, then the
+  /// plain template.
+  Future<String> _lockedAnswer(AdvisorSession s, RustAdvice a, {required bool urdu}) async {
+    final claims = sprayClaims(a, urdu: urdu);
+    final names = productNames(context.rules);
+    var ask = claimsPrompt(claims, urdu: urdu);
+    for (var attempt = 0; attempt < 2; attempt++) {
+      await _add(s, () => s.addUser(ask), ask);
+      final r = await _generate(s);
+      final t = r is TextReply ? cleanAnswer(r.text) : '';
+      final problems =
+          t.isEmpty ? const ['Write the answer.'] : checkClaims(t, claims, a, urdu: urdu, brandsAndActives: names);
+      if (problems.isEmpty) return t;
+      ask = 'Fix these problems and write it again: ${problems.join(' ')}';
+    }
+    return templateText(claims);
+  }
+
+  /// The English answer in Urdu: Urdu script, no number the English did not
+  /// have, no tool names. Two tries; otherwise the English answer, which is better than a
+  /// wrong Urdu one.
+  Future<String> _toUrdu(AdvisorSession s, String english) async {
+    var ask = 'Now write that answer for the farmer in Urdu script, with simple everyday words. Keep every number '
+        'as digits and every product name in English letters, exactly. Add nothing.';
+    for (var attempt = 0; attempt < 2; attempt++) {
+      await _add(s, () => s.addUser(ask), ask);
+      final r = await _generate(s);
+      final t = r is TextReply ? cleanAnswer(r.text) : '';
+      if (t.isNotEmpty && isMostlyUrdu(t) && _numbers(t).difference(_numbers(english)).isEmpty && !mentionsToolName(t)) {
+        return t;
+      }
+      ask = 'Write it again in Urdu script only, with the same numbers and names, and nothing else.';
+    }
+    return english;
+  }
+
+  static Set<String> _numbers(String s) =>
+      {for (final m in RegExp(r'\d+(?:\.\d+)?').allMatches(westernDigits(s))) m.group(0)!};
 
   /// The session to use: the current one if the system prompt is unchanged
   /// and there is room; otherwise a new one with recent exchanges replayed.

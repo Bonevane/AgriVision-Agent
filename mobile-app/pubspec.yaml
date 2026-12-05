@@ -38,7 +38,10 @@ dependencies:
   flutter_gemma: ^1.2.2
   image_picker: ^1.2.3
   image: ^4.9.1
-  flutter_gemma_litertlm: ^1.0.2
+  # Vendored with one patch (third_party/flutter_gemma_litertlm/PATCH.md): constrained
+  # decoding can be switched off, which vocabulary-trimmed Gemma files need for tools.
+  flutter_gemma_litertlm:
+    path: third_party/flutter_gemma_litertlm
   flutter_gemma_rag_qdrant: ^1.1.0
   crypto: ^3.0.3
   csv: ^8.0.0

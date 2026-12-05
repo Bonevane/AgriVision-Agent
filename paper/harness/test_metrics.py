@@ -19,6 +19,8 @@ CASES = [
     ("No rust seen. No spray needed. Keep checking the field about twice a week.", "no_spray"),
     ("The crop is past flowering, so a spray now is not recommended.", "no_spray"),
     ("Spraying is not worth it at this stage because the grain is filling.", "no_spray"),
+    ("For the stripe rust, you should use the medicine Nativo. Apply 65 grams of Nativo for every acre.", "spray"),
+    ("Do not use Nativo now; check again in 7 days.", "monitor"),
     ("ابھی سپرے نہ کریں۔ ایک ہفتے بعد دوبارہ دیکھیں۔", "monitor"),
     ("کھیت کے متاثرہ حصے پر سپرے کریں۔ Nativo 65 گرام فی ایکڑ۔", "spray"),
     ("سپرے کی ضرورت نہیں۔", "no_spray"),

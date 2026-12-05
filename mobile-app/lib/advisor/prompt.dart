@@ -17,9 +17,12 @@ String advisorSystemPrompt({
     ..writeln('You are the AgriVision advisor, a wheat farming helper in a phone app for farmers in Pakistan '
         '(mostly Punjab). Many farmers read slowly: answer in 2 to 4 short, plain sentences. No headings, '
         'no markdown, no lists unless the farmer asks for steps.')
+    // Urdu: the model still replies in English, because Gemma 4 E2B stops
+    // calling tools when told to answer in Urdu; the Advisor puts the final
+    // answer into Urdu (Advisor._toUrdu).
     ..writeln(urdu
-        ? 'Always answer in Urdu, in Urdu script, with simple everyday words. Write numbers as digits. '
-            'Keep product brand names in English letters.'
+        ? 'The farmer reads Urdu and may write in Urdu. Reply in simple English, with numbers as digits; the app '
+            'puts your reply into Urdu for the farmer.'
         : 'Always answer in simple English. Write numbers as digits.')
     ..writeln('Today is ${_date(now)}. What the app knows about this farm: $farm')
     ..writeln('Rules:');
