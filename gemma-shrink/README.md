@@ -104,6 +104,45 @@ by the hand-drawn masks), it describes "yellow stripes" correctly, but asked whe
 stripe rust it says no on all three. So it should not check or overrule the classifier; at most
 it can describe the photo. Without vision the app saves another 229 MB (`-trim-text`).
 
-Still to do: run the paper harness on `-trim` against the original (decisions and tool calls on
-the 30 dev cases), then on a phone: load time, peak memory, decode speed, and whether
-`flutter_gemma`'s native 0.13.1 loads the edited files.
+**Tier 2, corpus rule ("lite")** (`corpus_keep.py`, then `trim_vocab.py --keep-ids`): every
+token the app's own text uses (knowledge base rows and cells, Q&A, rules, advice cards, app
+strings, Advisor prompts and tools, cases, harness prompts), tokens seen in 80% of the general
+English, Urdu and Roman Urdu text, the 40,000 Latin/Arabic pieces with the highest
+SentencePiece score, **all 8,457 Urdu-script pieces**, every single Latin/Urdu character, the
+control block and bytes, closed under BPE merges. 78,457 tokens (29.9%).
+
+- Text-only file: **1,179 MB (−54%)**.
+- Held-out general text needs more tokens: Roman Urdu +1.2%, English Wikipedia +3.4%, Urdu
+  Wikipedia +0.4%. App text: all case questions, advice cards and app strings tokenize as
+  before; 2,345 of 2,351 knowledge-base cells (the other 6 take a token or two more).
+- Not exact: Gemma can no longer write a dropped token. An earlier version without all Urdu
+  pieces wrote broken Urdu ("یقینیSlًر"); with them the test answers are the original's except
+  for small wording changes in English.
+
+### On a phone (Pixel 9 Pro, Tensor G4, 16 GB; the app's flutter_gemma, LiteRT-LM native 0.13.1)
+
+`mobile-app/tool/gemma_bench.sh` (greedy; English and Urdu questions and a 1,519-token prompt):
+
+| Build | backend | MB | peak RAM GB | EN decode tok/s | UR decode tok/s | first token after 1,519-token prompt, s | same text as original (EN / UR / long) |
+|---|---|---|---|---|---|---|---|
+| original | CPU | 2,588 | 2.50 | 21.8 | 10.3 | 6.8 | yes yes yes |
+| original | GPU | 2,588 | 2.89 | 19.8 | 9.3 | 1.4 | yes yes yes |
+| trim (vision) | CPU | 1,940 | 2.38 | 21.4 | 8.3 | 6.7 | yes yes yes |
+| trim (vision) | GPU | 1,940 | 3.03 | 15.3 | 10.4 | 1.3 | yes yes yes |
+| trim, text-only | CPU | 1,711 | 2.32 | 22.8 | 13.9 | 6.7 | yes yes yes |
+| trim, text-only | GPU | 1,711 | 2.95 | 17.4 | 8.2 | 1.3 | yes yes yes |
+| lite, text-only | CPU | 1,179 | 2.21 | 21.6 | 15.1 | 7.2 | no yes yes |
+| lite, text-only | GPU | 1,179 | 2.85 | 21.4 | 11.3 | 1.3 | yes no yes |
+
+- **The phone's runtime loads every edited file**, and the script-rule trims give the
+  original's answers word for word on CPU and GPU.
+- Speed does not change: decoding is the decoder layers' work. Single runs; decode speed moves
+  by a few tokens/s between runs (heat). Load times depend on the file cache and are left out.
+- Peak memory falls only 0.1 to 0.3 GB: the runtime maps the per-layer tables from the file
+  rather than holding them, so the trim saves download and storage, not RAM.
+- The GPU reads a long prompt 5x faster (1.3 vs 6.8 s); the app already asks for GPU first
+  with CPU as the fallback (flutter_gemma's default).
+
+Still to do: the paper harness on `-trim` and `-lite-text` against the original (decisions,
+safety flags, Urdu on the 30 dev cases), and the on-phone Advisor eval
+(`GEMMA_MODEL_PATH=... tool/advisor_eval.sh`).
