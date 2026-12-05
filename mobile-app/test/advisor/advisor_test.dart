@@ -185,6 +185,35 @@ void main() {
       expect(answerOf(events).text, 'Ask your agriculture officer.');
     });
 
+    test('"I need to check the weather" with no call: asked once to make the call', () async {
+      final m = ScriptedModel.sequence([
+        const TextReply('I need to check the weather first, then I can tell you.'),
+        const ToolCallsReply([ToolCall('get_spray_advice')]),
+        const TextReply('Spray Nativo, 65 g per acre, on the affected part of the field.'),
+      ]);
+      final events = await ask(advisor(m), 'Should I spray?');
+      expect(m.last.users, contains(contains('call the tool now')));
+      expect(events.whereType<StepDone>().single.tool, 'get_spray_advice');
+      expect(answerOf(events).text, startsWith('Spray Nativo'));
+    });
+
+    test('announcing twice: the second reply is the answer, no loop', () async {
+      final m = ScriptedModel.sequence([
+        const TextReply('Let me check your farm record.'),
+        const TextReply('I will check the weather.'),
+      ]);
+      expect(answerOf(await ask(advisor(m), 'q')).text, 'I will check the weather.');
+    });
+
+    test('announcing a check, in English and Urdu', () {
+      expect(announcesToolUse('I need to check the weather first.'), isTrue);
+      expect(announcesToolUse("Let me look at your farm record."), isTrue);
+      expect(announcesToolUse('میں موسم چیک کرتا ہوں۔'), isTrue);
+      expect(announcesToolUse('No spray is needed now. Check the field again in 7 days.'), isFalse);
+      expect(announcesToolUse('Spray Nativo, then check the field after 2 weeks.'), isFalse);
+      expect(announcesToolUse('کھیت 7 دن بعد دوبارہ دیکھیں۔'), isFalse);
+    });
+
     test('a model that only calls tools is cut off', () async {
       final m = ScriptedModel((_) => const ToolCallsReply([ToolCall('get_farm_record')]));
       final events = await ask(advisor(m), 'q');

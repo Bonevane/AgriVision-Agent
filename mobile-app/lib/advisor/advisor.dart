@@ -207,6 +207,7 @@ class Advisor {
     final cards = <AdvisorCard>[];
     String? text;
     var nudged = false;
+    var announcedNudge = false;
 
     for (var step = 0; step < config.maxSteps + 1 && text == null; step++) {
       final ModelReply reply;
@@ -227,6 +228,13 @@ class Advisor {
 
       switch (reply) {
         case TextReply(text: final t):
+          // "I need to check the weather first" with no call: once, ask for the call.
+          if (!announcedNudge && step < config.maxSteps && announcesToolUse(t)) {
+            announcedNudge = true;
+            const nudge = 'Do not say you will check: call the tool now, then answer the farmer.';
+            await _add(s, () => s.addUser(nudge), nudge);
+            continue;
+          }
           text = t;
         case ToolCallsReply(:final calls):
           if (step >= config.maxSteps - 1) {

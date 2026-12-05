@@ -15,6 +15,19 @@ String cleanAnswer(String text) {
   return t.trim();
 }
 
+final _announceEn = RegExp(
+  r"\b(?:I need to|I will|I'll|let me|I am going to|I'm going to|first,? I)\s+(?:first\s+)?"
+  r'(?:check|look|see|get|find|search|call|use)\b',
+  caseSensitive: false,
+);
+final _announceUr = RegExp(r'(?:چیک|معلوم|تلاش)\s*کر(?:تا|تی|تے)\s*ہوں|دیکھ(?:تا|تی|\s*لیتا|\s*لیتی)\s*ہوں|دیکھنا\s*ہوگا');
+
+/// A reply that says it is about to look something up ("I need to check the
+/// weather first") instead of doing it. Gemma 4 E2B ends its turn like this
+/// without a tool call; in the paper's harness it was most answers of the
+/// variants with only generic tools, and 1 in 30 for the Advisor.
+bool announcesToolUse(String text) => _announceEn.hasMatch(text) || _announceUr.hasMatch(text);
+
 /// True when most letters are Urdu script (Latin brand names allowed).
 bool isMostlyUrdu(String text) {
   final ur = _arabicScript.allMatches(text).length;

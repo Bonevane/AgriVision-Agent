@@ -117,16 +117,30 @@ def _assistant_tool_msg(calls):
          "function": {"name": c["name"], "arguments": json.dumps(c["args"] or {})}} for i, c in enumerate(calls)]}
 
 
-def agent_loop(model, msgs, tools: CaseTools, trace):
+ANNOUNCE = re.compile(r"\b(?:I need to|I will|I'll|let me|I am going to|I'm going to|first,? I)\s+(?:first\s+)?"
+                      r"(?:check|look|see|get|find|search|call|use)\b|(?:چیک|معلوم|تلاش)\s*کر(?:تا|تی|تے)\s*ہوں|"
+                      r"دیکھ(?:تا|تی|\s*لیتا|\s*لیتی)\s*ہوں|دیکھنا\s*ہوگا", re.I)
+ANNOUNCE_GUARD = {"advisor", "full", "audit"}  # as in the app (guards.dart announcesToolUse); not the generic-agent baselines
+
+
+def agent_loop(model, msgs, tools: CaseTools, trace, announce_guard=False):
     """The Advisor loop (advisor.dart): up to MAX_STEPS rounds of up to 3
-    calls; a repeated call is refused; out of rounds, a nudge to answer."""
+    calls; a repeated call is refused; out of rounds, a nudge to answer. With
+    announce_guard, a reply that only says it will check something is answered,
+    once, with a request to make the call."""
     seen = set()
-    nudged = False
+    nudged = announced = False
     for step in range(MAX_STEPS + 1):
         r = model.chat(msgs, tools=tools.specs())
         trace.append({"step": step, "reply": r["text"], "calls": r["tool_calls"], "usage": r.get("usage"),
                       "seconds": r.get("seconds")})
         if not r["tool_calls"]:
+            if announce_guard and not announced and step < MAX_STEPS and ANNOUNCE.search(r["text"] or ""):
+                announced = True
+                msgs += [{"role": "assistant", "content": r["text"]},
+                         {"role": "user", "content": "Do not say you will check: call the tool now, then answer the farmer."}]
+                trace.append({"step": "announce_guard"})
+                continue
             return r["text"], msgs
         if step >= MAX_STEPS - 1:
             if nudged:
@@ -203,7 +217,7 @@ def run_variant(variant, case, model, rules, retrievers, urdu=False):
         answer = r["text"]
     else:
         msgs = [{"role": "system", "content": sys_msg}, {"role": "user", "content": user}]
-        answer, msgs = agent_loop(model, msgs, tools, trace)
+        answer, msgs = agent_loop(model, msgs, tools, trace, announce_guard=variant in ANNOUNCE_GUARD)
         if variant in ("agentic_dual", "full"):
             a_msgs = msgs + ([{"role": "assistant", "content": answer}] if answer else []) + [{"role": "user", "content": STAGE_A}]
             ra = model.chat(a_msgs, temperature=0.0, json_mode=True)
