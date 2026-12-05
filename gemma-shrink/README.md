@@ -143,6 +143,19 @@ control block and bytes, closed under BPE merges. 78,457 tokens (29.9%).
 - The GPU reads a long prompt 5x faster (1.3 vs 6.8 s); the app already asks for GPU first
   with CPU as the fallback (flutter_gemma's default).
 
-Still to do: the paper harness on `-trim` and `-lite-text` against the original (decisions,
+**The paper harness, `-trim` against the original** (Mac, 30 dev cases, multi-turn tool use):
+
+| Variant | Language | Same answer text | Same decision |
+|---|---|---|---|
+| advisor | English | 30/30 | 30/30 |
+| full | English | 30/30 | 30/30 |
+| claim_locked | English | 30/30 | 30/30 |
+| advisor | Urdu | 30/30 | 30/30 |
+| full | Urdu | 28/30 | 30/30 |
+| claim_locked | Urdu | 30/30 | 30/30 |
+
+(`full`'s last stage samples at temperature 0.25, hence two different wordings.)
+
+Still to do: the paper harness on `-lite-text` against the original (decisions,
 safety flags, Urdu on the 30 dev cases), and the on-phone Advisor eval
 (`GEMMA_MODEL_PATH=... tool/advisor_eval.sh`).
