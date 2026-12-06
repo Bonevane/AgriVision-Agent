@@ -39,6 +39,10 @@ for f in "$@"; do
       --dart-define=GEMMA_MODEL_PATH="$DIR/$f" --dart-define=GEMMA_BACKEND="$b" \
       --dart-define=GEMMA_MAX_TOKENS="$t" ${EXTRA_DEFINES:-} > "$log" 2>&1
     kill "$poller" 2>/dev/null; wait "$poller" 2>/dev/null
+    # flutter_gemma silently retries on the CPU when the GPU engine fails to start
+    if [ "$b" = gpu ] && grep -q 'backend=cpu' "$log"; then
+      echo "WARNING: $f fell back to the CPU (GPU engine failed to start); its numbers are not GPU numbers" | tee -a "$out"
+    fi
     grep -o 'GEMMABENCH {.*' "$log" | sed 's/^GEMMABENCH //' | tee -a "$out" | cut -c1-200
     peak=$(awk '$1=="pss"{if($2>m)m=$2} END{print m+0}' "$poll")
     gfx=$(awk '$1=="gfx"{if($2>m)m=$2} END{print m+0}' "$poll")

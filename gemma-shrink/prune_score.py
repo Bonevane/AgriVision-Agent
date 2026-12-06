@@ -39,9 +39,18 @@ PROMPTS = {
     "general_ur": [
         "لاہور شہر کے بارے میں دو جملے لکھیں۔", "صحت مند ناشتے کے لیے تین مشورے دیں۔",
         "بارش کیسے ہوتی ہے؟ مختصر بتائیں۔", "پاکستان کے دریاؤں کے بارے میں بتائیں۔",
+        "میری بھینس دودھ کم دے رہی ہے، کیا وجہ ہو سکتی ہے؟", "کپاس کی فصل پر سفید مکھی سے کیسے بچاؤں؟",
+        "بچے کو بخار ہو تو گھر پر کیا کریں؟", "ایک لاکھ روپے کا قرض دس فیصد سود پر ایک سال میں کتنا بنے گا؟",
+    ],
+    "offscope_en": [
+        "My buffalo is giving less milk than usual. What could be wrong?", "How do I protect cotton from whitefly?",
+        "When should I sow rice seedlings in Punjab?", "What should I do if my child has a fever at home?",
+        "If I borrow 100,000 rupees at 10% interest for a year, how much do I pay back?",
+        "How can I save water when irrigating my farm?",
     ],
 }
-MAX_OUT = 96
+MAX_OUT = 128
+TEMPLATE = "<|turn>user\n{}<turn|>\n<|turn>model\n"  # Gemma 4 chat format; bare questions often got empty answers
 
 
 def engine(path):
@@ -50,7 +59,7 @@ def engine(path):
 
 
 def references(path):
-    cache = os.path.splitext(os.path.expanduser(path))[0] + ".refs.json"
+    cache = os.path.splitext(os.path.expanduser(path))[0] + ".refs2.json"
     if os.path.exists(cache):
         return json.load(open(cache))
     e = engine(path)
@@ -60,7 +69,7 @@ def references(path):
         for q in qs:
             s = e.create_session(sampler_config=litert_lm.SamplerConfig(top_k=1, temperature=0.0),
                                  max_output_tokens=MAX_OUT)
-            s.run_prefill([q])
+            s.run_prefill([TEMPLATE.format(q)])
             refs[k].append({"q": q, "text": "".join(s.run_decode().texts)})
             s.close()
     json.dump(refs, open(cache, "w"), ensure_ascii=False, indent=1)
@@ -76,7 +85,7 @@ def score(path, refs):
             if not r["text"].strip():
                 continue
             s = e.create_session()
-            s.run_prefill([r["q"]])
+            s.run_prefill([TEMPLATE.format(r["q"])])
             res = s.run_text_scoring([r["text"]], store_token_lengths=True)
             tot += res.scores[0]
             n += res.token_lengths[0]

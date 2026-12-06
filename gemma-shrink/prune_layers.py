@@ -124,6 +124,14 @@ def prune_tflite(path, drop):
     # composite operations, which hold no layers
     sig = sorted({sd.subgraphIndex for sd in model.signatureDefs})
     removed = [prune_subgraph(model.subgraphs[i], drop) for i in sig]
+    # helper subgraphs of the deleted composite ops are now unreferenced; LiteRT's GPU delegate
+    # would try to compile them as standalone graphs and fail ("SLICE: src has no data"), so the
+    # runtime fell back to the CPU. Remove them (and renumber the rest).
+    import sys as _sys
+    _sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from strip_sigs import strip
+    orphans = strip(model, set(), allow_none=True)
+    print(f"{orphans} orphaned helper subgraphs removed")
     used = set()
     for g in model.subgraphs:
         for op in g.operators:

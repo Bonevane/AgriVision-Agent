@@ -28,6 +28,9 @@ poller=$!
 "$FLUTTER" test integration_test/advisor_eval_test.dart --flavor farmer --no-uninstall ${GEMMA_MODEL_PATH:+--dart-define=GEMMA_MODEL_PATH=$GEMMA_MODEL_PATH} \
   ${GEMMA_BACKEND:+--dart-define=GEMMA_BACKEND=$GEMMA_BACKEND} ${GEMMA_CONTEXT:+--dart-define=GEMMA_CONTEXT=$GEMMA_CONTEXT} \
   ${1:+--dart-define=EVAL_ONLY=$1} 2>&1 | tee "$log"
+if [ "${GEMMA_BACKEND:-gpu}" = gpu ] && grep -q 'backend=cpu' "$log"; then
+  echo "WARNING: Gemma fell back to the CPU (GPU engine failed to start); this is a CPU run"
+fi
 kill "$poller" 2>/dev/null; wait "$poller" 2>/dev/null
 
 grep -o 'ADVISOREVAL-MD .*' "$log" | sed 's/^ADVISOREVAL-MD //' > "tool/out/advisor_eval_$stamp.md"
