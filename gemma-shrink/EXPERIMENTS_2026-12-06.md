@@ -533,6 +533,8 @@ removes; the general loss is the cut's. Not tested on the phone (no point unless
 
 The held-out miss (GPU): h_leaf_rust_roman, the answer didn't describe the spots. This is not the first
 blind held-out run (Google's/tt-nov128 got 21 on earlier code), so it is not a like-for-like headline.
+Baseline, same build and set: Google's gemma-4-E2B-it (what the app downloads today), profile GPU, 24/24,
+**3.35 GB** (graphics 1.98 GB), median 8.3 s. lt-nov128 is 1.35 GB (40%) lower at the same speed.
 On the phone lt-nov128 loses nothing measurable and saves 0.36 GB against tt-nov128 (2.36 GB GPU);
 the unseen-farm harness (6i) still shows the small tool-use loss. Recommendation moves to lt-nov128,
 pending the A07.
