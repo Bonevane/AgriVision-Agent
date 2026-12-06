@@ -464,7 +464,7 @@ and checked by the app (glossary, language and number checks).
 
 What the cut buys: 76 MB on disk (1,142 → 1,067 MB) and about 0.1 GB of RAM (bench GPU 1.87 vs
 1.75 GB). **Recommendation: do not ship the layer cut; choose between tt-nov128 and lt-nov128 (see 6i)**. It needs the final-code phone runs (dev 24 + held-out 24, GPU and CPU, plus a
-profile-build memory run): `phone_queue_ltnov128.sh` in the session scratchpad, ready for when the
+profile-build memory run): `phone_queue_ltnov128.sh` (archived with the session's run logs in `~/models/gemma4/session_2026-12-06/`), ready for when the
 phone is back. Its old-code results (17–18/20) failed on questions the app fixes have since
 solved for every file.
 
