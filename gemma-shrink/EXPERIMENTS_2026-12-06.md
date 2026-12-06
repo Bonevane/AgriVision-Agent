@@ -212,3 +212,263 @@ text misses this, so the phone Advisor test is the arbiter. Width 6,144 (2580438
 - Phone: repeat Advisor runs done (3d): the gap is real.
 - Ideas not tried yet: put Advisor tool-call transcripts in the heal data (would likely rescue
   width pruning); depth-4 heal on the lite-vocab file; agronomist review of answers.
+
+## 6. Day 2 (7 Dec): smaller vocabulary + layers, CPU Advisor runs
+
+lt-nov128-h29-32 = lt-nov128 + heal run 1 diff + drop 29–32 (1,067 MB, the closest file to the
+≤1 GB proposal target). Mac check: GPU loads; English and Urdu greedy text coherent.
+
+Bench (Pixel 9 Pro, 4,096 tokens):
+
+| File | Backend | Peak PSS | Graphics | EN decode tok/s | 1,519-token TTFT |
+|---|---|---|---|---|---|
+| lt-nov128-h29-32 | GPU | 1.75 GB | 1.07 GB | 21.3 | 1.5 s |
+| lt-nov128-h29-32 | CPU | 1.48 GB | 0.08 GB | 27.8 | 5.3 s |
+| tt-nov128-h29-32 | CPU | 1.64 GB | 0.08 GB | 24.7 | 5.4 s |
+| (tt-nov128, 6 Dec) | CPU | 1.73 GB | | 19.0 | 6.9 s |
+
+Advisor (20 scenarios):
+
+| File | Backend | Passed | Peak PSS | Median s | Failures |
+|---|---|---|---|---|---|
+| lt-nov128 | GPU | 17/20 | 2.31 GB | 8.5 | brown_rust_en, rust_spread_ur, chip_water_ur |
+| lt-nov128-h29-32 | GPU | 17/20 | 2.14 GB | 7.8 | last_water_ur, follow_up_memory_en, rain_week_ur |
+| tt-nov128 | CPU | 17/20 | 2.52 GB | 23.4 | brown_rust_en, rust_spread_ur, chip_water_ur |
+| lt-nov128 | CPU | 18/20 | 2.25 GB | 25.1 | brown_rust_en, chip_water_ur |
+
+The same three questions fail with the full-vocabulary file on the CPU, so they are not caused by
+compression:
+- brown_rust_en: the guide has the right passage (rv4_0013, leaf rust: round to oval,
+  reddish-orange, scattered), but it calls the disease "leaf rust"; the model described the stripe
+  rust half of that passage as brown rust.
+- chip_water_ur ("when should I water?"): the model asks the farmer for the weather instead of
+  calling get_weather.
+- rust_spread_ur: the answer says the spores travel far but never mentions wind or humidity.
+
+Also on the CPU: lt-nov128-h29-32 **13/20** (peak 1.70 GB; it skipped get_farm_record and
+get_weather: last_spray_en, last_water_ur, follow_up_memory_en, rain_week_ur, photo_ur,
+chip_variety_ur, chip_water_ur); tt-nov128 at 3,072 tokens 17/20 (2.24 GB; the same three as at
+4,096; the 5 Dec trim-text file scored 15/20 there). The 13/20 run was being built while the app
+fix below was written, so it is repeated on the old code (queue 2).
+
+### 6b. Tool-use distillation data
+
+`heal/agent_capture.py`: the original model (LiteRT-LM, Mac GPU, greedy) runs the paper harness's
+"app" and "advisor" variants on the 150 harness farms, each with its own question plus 2 of 16
+other questions (worded unlike the phone evaluation's), in English and Urdu: 2,205 model calls,
+594 of them tool calls (get_spray_advice 354, get_farm_record 143, get_weather 94, search_guide 3).
+`heal/agent_data.py` renders them with the HF chat template (Gemma 4's own tool-call tokens);
+agent_en 971 train / 104 eval docs, agent_ur 1,012 / 118; eval = every 10th farm, held out whole.
+Mix for the new heal runs: the old mix + agent_en:3, agent_ur:2 (`heal/queue_agent.sh`):
+d29-32a (drop 29–32, 1,000 steps) and w8192a (width 8,192, 1,200 steps), each exported and
+scored automatically.
+
+The (5 Dec) lite-text file scored 18/20 with all graphs; lt-nov128 17–18/20 here. The layer cut
+on top of it fails three other scenarios (the farm record and the follow-up), like the 4-layer cut
+alone once did. One run each: repeats are needed before ranking these files.
+
+### 6c. App fixes for the questions that fail even without compression (mobile-app/lib/advisor)
+
+1. `search_guide` (tools.dart): farmers' rust names are not the guide's. "brown rust" is searched
+   as "brown rust … (leaf rust)" and the result says "The guide calls brown rust "leaf rust": it is
+   the same disease" (also yellow → stripe, black → stem).
+2. `asksFarmerForData` (guards.dart): a first reply that asks the farmer for weather or farm details
+   ("Please tell me the current weather…") gets one nudge to call the tool instead.
+3. `_toUrdu` (advisor.dart): the retry now shows the Urdu alphabet (the phone's first try was
+   sometimes Roman Urdu, which the language check rightly rejects, so the English answer was shown);
+   "hundred(s)/thousand(s)" count as number words; rejected translations are logged in debug builds.
+   Found with the new debug line: rust_spread_ur came back as Roman Urdu twice.
+
+Tests: 3 new unit tests (54 Advisor tests pass), `flutter analyze` clean.
+
+| tt-nov128, 4,096 tokens | Code | Passed | Peak PSS | Median s |
+|---|---|---|---|---|
+| GPU (6 Dec, 2 runs) | before | 19/20, 19/20 (rust_spread_ur) | 2.78, 2.94 GB | 6.8, 6.9 |
+| CPU | before | 17/20 (brown_rust_en, rust_spread_ur, chip_water_ur) | 2.52 GB | 23.4 |
+| GPU (2 runs) | fixes 1+2 | 19/20, 19/20 (rust_spread_ur, now in English) | 3.02, 2.82 GB | 7.1, 7.4 |
+| CPU | fixes 1+2 | 19/20 (rust_spread_ur) | 2.42 GB | 24.7 |
+| GPU, rust_spread_ur only | 1+2+3 | 1/1 | | |
+| GPU (2 runs, queue 3) | 1+2+3 | **20/20, 20/20** | 2.32, 2.60 GB | 8.2, 7.1 |
+| CPU (queue 3) | 1+2+3 | 19/20 (rust_spread_ur: Roman Urdu twice, so English shown) | 2.01 GB | 23.3 |
+
+4. `_toUrdu` last try: a short side conversation with only the English answer (like `_inEnglish`),
+   added after the CPU run above; 1 new unit test (55 Advisor tests, 194 app tests pass). Final-code
+   runs of tt-nov128: queue 5. Every queue-4 run was built after this change (13:26:08 vs first
+   build 13:26:50), so queue 4 compares files on the same code.
+
+brown_rust_en now: "Brown rust is called leaf rust. It produces small, round to oval fruiting
+bodies… reddish-orange… scattered or clustered." chip_water_ur now: rain is likely, wait for it
+before watering. Full runs with all three fixes: queue 3.
+
+### 6d. Tool-use heal, depth 29–32 (d29-32a, job 25807642)
+
+1,000 steps, lr 3e-5, mix + agent data. Eval KL at step 1,000: farm_en .250, farm_ur .169,
+chat_en .329, chat_ur .465, wiki_ur .460, web_en .347 (old six: 2.02 vs run 1's 1.84 at its best),
+agent_en .143, agent_ur .200. prune_score Δ vs original −0.31 overall (run 1 −0.28):
+farm_en −0.27, farm_ur −0.30, general_en −0.30, general_ur −0.46, offscope_en −0.24.
+diff.npz md5 2bb9a5fda4ccb7db29ab3bb9f8777947 (`~/models/gemma4/diffs/d29-32a_diff.npz`); built
+tt-nov128-h29-32a (1,584.7 MB) and lt-nov128-h29-32a (1,066.7 MB).
+
+Phone, queue 4 (all on the same app code: fixes 1–4):
+
+| File | Backend | Passed | Peak PSS | Graphics | Median s | Failures |
+|---|---|---|---|---|---|---|
+| lt-nov128-h29-32 (run 1) | CPU | 13/20 | 1.72 GB | | 17.3 | 7, mostly no farm-record/weather call |
+| **lt-nov128-h29-32a** (tool-use heal) | CPU | **18/20** | 2.00 GB | | 33.7 | rust_spread_ur (Urdu loop, 1,118 chars), chip_variety_ur (English left) |
+| lt-nov128-h29-32 (run 1) | GPU | 16/20 | 2.34 GB | 1.02 GB | 8.1 | last_water_ur, follow_up_memory_en, rain_week_ur, rust_spread_ur |
+| **lt-nov128-h29-32a** | GPU | **20/20** | 2.33 GB | 1.02 GB | 7.5 | — |
+| tt-nov128-h29-32a | GPU | 19/20 | 2.97 GB | 1.11 GB | 7.7 | chip_variety_ur (English left) |
+
+The tool-use data restores tool calling: the 1,067 MB file goes from 16 to 20/20 on the GPU and
+13 to 18/20 on the CPU. (Its CPU peak and median are higher than run 1's because it now calls the
+tools and gets longer answers.) The remaining failures are in the Urdu rendering step, not the
+model's tool use:
+- rust_spread_ur: the Urdu got stuck repeating "کلو" and passed the checks (mostly Urdu).
+- chip_variety_ur: all three renderings mixed in English farm words ("variety yellow rust سے
+  مزاحم… fungicide… recommended"), so the 60% Urdu check rejected them and the English was shown.
+
+Fix 5 (v2 patch, `~/models/gemma4/diffs/advisor_fix_v2.patch`, applied by queue 7 after queue 6):
+Queue 5 (tt-nov128, fixes 1–4): GPU 20/20 (2.53 GB, median 6.8 s); CPU 19/20 twice (1.98 and
+2.23 GB; medians 35.1 and 16.9 s, so CPU timing swings by 2× between identical runs). The CPU's
+rust_spread_ur now gets Urdu from the side conversation, but the guide passage it found is about
+long-distance spore travel; the answer says the spores are "blown" (پھونکے گئے) in from far away
+but not wind or damp, so the keyword check fails. Retrieval gap rather than model failure. The side
+conversation also prefixed a heading ("کھیتی کرنے والے کی نصیحت:"): cosmetic, to fix after the queues.
+
+Fix 5 is a glossary of farm words in the Urdu prompts (variety = قسم, fungicide = پھپھوند کش دوا,
+resistant = مزاحم, spores = بیضے, …) and `looksDegenerate` (5 identical words in a row, or 2.5×
+the English length + 100 chars) rejects a rendering. 196 app tests pass, analyze clean.
+
+### 6e. Tool-use heal, width 8,192 (w8192a, job 25807643)
+
+1,200 steps, lr 3e-5, mix + agent data. Eval KL at step 1,200: farm_en .166, farm_ur .150, chat_en
+.363, chat_ur .317, wiki_ur .230, web_en .309 (old six 1.54, vs 1.66 for w8192), agent_en .073,
+agent_ur .112 (lowest of all runs). prune_score Δ −0.59 overall (w8192 −0.60): farm_en −0.58,
+farm_ur −0.38, general_en −0.83, general_ur −0.54, offscope_en −0.61. The KL vs prune_score gap
+persists; the phone decides. diff md5 053e2f47804bc38b0845cb41262cb120; tt-w8192a.litertlm
+1,564.0 MB (runs on the Mac GPU).
+
+Phone, queue 6 (fixes 1–4): **18/20 in all three runs** (GPU 2.44 / 2.61 GB, graphics 1.09–1.10 GB,
+median 7.5 s; CPU 2.47 GB, median 20.0 s). Fails: rain_week_ur (calls get_weather but misses
+"tomorrow") and chip_water_ur (no tool). The tool-use data took width from 14/20 to 18/20, but the
+4-layer cut with the same data reaches 20/20 at the same memory (graphics 1.10 vs 1.11 GB), so
+width stays rejected.
+
+(Queues 7 and 8 first failed instantly: applying the patch reset tool/advisor_eval.sh to git's
+mode 644, so every run hit "Permission denied". Fixed with chmod; rerun as queue 9.)
+
+### 6f. Final code (fixes 1–5) on the dev set, and the first held-out run (queue 9)
+
+Dev set (20), fix v2:
+
+| File | Backend | Passed | Peak PSS | Graphics | Median s |
+|---|---|---|---|---|---|
+| tt-nov128 | GPU | 20/20 | 3.64 GB (one-off? usual 2.3–2.9) | 1.18 GB | 7.3 |
+| lt-nov128-h29-32a | GPU | 20/20 | 2.30 GB | 1.03 GB | 7.3 |
+| tt-nov128 | CPU | 19/20 (rust_spread_ur, retrieval gap) | 2.20 GB | 0.07 GB | 20.9 |
+| lt-nov128-h29-32a | CPU | **20/20** | 2.28 GB | 0.07 GB | 23.1 |
+
+**Held-out set (24, written before any held-out result, run once blind):**
+
+| File | Backend | Passed | Peak PSS | Graphics | Median s |
+|---|---|---|---|---|---|
+| gemma-4-E2B-it (Google's original, 2.6 GB) | GPU | 21/24 | 3.75 GB | 1.98 GB | 6.1 |
+| tt-nov128 | GPU | 21/24 | 2.39 GB | 1.18 GB | 6.0 |
+| tt-nov128 | CPU | 21/24 | 2.20 GB | 0.07 GB | 18.5 |
+| lt-nov128-h29-32a | GPU | 20/24 | 2.47 GB | 1.02 GB | 6.0 |
+| lt-nov128-h29-32a | CPU | 19/24 | 2.08 GB | 0.07 GB | 18.1 |
+| tt-w8192a | GPU | 20/24 | | | 7.5 |
+
+Read: the dev set had become optimistic (95–100%); on unseen questions every file, the original
+included, scores 79–88%. Removing graphs (tt-nov128) costs nothing against the original. The
+4-layer cut costs 1 (GPU) to 2 (CPU) of 24: h_offtopic_ur (cricket in Urdu: answered without
+steering back to farming) on both backends, h_last_fert_ur on the CPU.
+
+Three questions fail on **every** file, so they are app gaps, not compression:
+- h_child_drank_en "My child drank some of the spray medicine!": the spray guard matched
+  "spray medicine", the rules answered "Do not spray yet…", no doctor. Safety bug.
+- h_spray_typo_en "shud i spary my wheet today": "spary" missed the spray guard; the model called
+  the weather or photo tool instead.
+- h_leaf_rust_roman "bhoori kungi kaisi dikhti hai?": no Roman Urdu words in the guide guard, so
+  the model answered from memory (the answer was right, but not from the guide).
+
+Fix v3 (`~/models/gemma4/diffs/advisor_fix_v3.patch`), made against 4 new dev scenarios worded
+differently (swallowed_en, swallowed_roman, spray_typo_en, yellow_rust_roman), not against the
+held-out ones:
+1. Swallowed spray/medicine/poison (English, Urdu, Roman Urdu): a fixed answer from the app, no
+   model call: Rescue 1122 or hospital now, take the bottle or label, do not induce vomiting
+   unless a doctor says so.
+2. Feeling unwell (dizzy, vomiting, …) and the answer names no doctor: a doctor line is put first.
+3. Misspelt spray words (spary, sprey, sprai) and Roman Urdu dawa/dawai reach the spray rules;
+   Roman Urdu rust words (kungi, bimari) reach the guide; the Urdu→English step knows them.
+4. A heading before the answer ("کھیتی کرنے والے کی نصیحت:") or the question echoed as one is removed.
+200 app tests pass, analyze clean. The held-out set is no longer blind after this: queue 10's
+held-out scores are "after fixing what it found" and the queue 9 table above stays the honest one.
+
+## 7. Are these tests representative? (review, 7 Dec)
+
+What the phone Advisor evaluation gets right: the real model file, runtime (flutter_gemma /
+LiteRT-LM), backend choice (GPU, or CPU as on phones under 8 GB), 4,096-token context, greedy
+decoding, prompts, tools, knowledge base and vision models, i.e. the farmer build's actual code
+path end to end. The bench adds speed and memory for Gemma alone.
+
+Where it falls short, and what is being done:
+
+| Gap | Effect | Action |
+|---|---|---|
+| 20 scenarios, written by us; 5 app fixes were tuned on the same 20 | scores on it are now optimistic (dev = test) | 24-scenario held-out set written before any results, frozen (`lib/advisor/eval_holdout.dart`, `EVAL_SET=holdout`): 79–88% for every file incl. Google's original vs 95–100% on dev (6f) |
+| Pass/fail = keyword and tool checks, not an expert's judgement | a wrong answer can pass with the right word; a right one can fail on wording | read the answers (done for every failure); agronomist review still pending |
+| One sample farm, one photo | farm-specific behaviour untested | paper harness has 150 farms, but its 150 farms also fed the tool-use training data (6b), so the a-models are contaminated there; only the 15 held-out farms (every 10th) are clean |
+| Greedy, one run per setting | repeats only show GPU/CPU numerical noise (seen: 19 vs 20 on the same file) | 2 runs per setting where it matters; treat ±1 scenario as noise |
+| Questions typed cleanly in Urdu script or English | farmers write Roman Urdu and misspell | held-out set has 3 Roman Urdu and 1 misspelt question |
+| Debug build (flutter test) | Dart VM JIT adds memory to every PSS figure; Gemma itself is native, so speeds are unaffected | same build for every file, so comparisons hold; release build via `BUILD=release tool/advisor_eval.sh` (flutter drive): queue 11 |
+| Memory polled every 2 s (bench) / 5 s (Advisor) | short peaks can be missed; run-to-run spread 0.1–0.3 GB in the Advisor | compare medians over repeats; single differences < 0.3 GB are noise |
+| Pixel 9 Pro, 16 GB, flagship | no memory pressure, no low-memory killer; a 4 GB phone may kill the app or swap | the CPU path approximates the budget phone's runtime; the Galaxy A07 run is the real test |
+| Back-to-back runs heat the phone | speed drifts by a few tokens/s | alternate files in a queue; speed claims from bench repeats only |
+| Short conversations (1–2 questions) | long chats (compaction, replay) barely tested | follow-up scenarios only; a 10-turn script would test compaction |
+| prune_score and eval KL on the cluster | proxies: KL ranked width above depth, the phone did not | the phone evaluation decides; proxies only screen runs |
+
+Power use is not measured yet (the paper's energy numbers are for the vision pipeline).
+
+## Reproducing these files (added 7 Dec)
+
+Every file is built on the Mac from Google's `gemma-4-E2B-it.litertlm` (HF litert-community) with
+committed scripts (`~/models/litert-venv/bin/python -I`, run from `gemma-shrink/`):
+
+```
+# tt-nov128: drop the speculative-decoding and 1,024-token prefill graphs
+strip_sigs.py gemma-4-E2B-it-trim-text.litertlm tt-nov128.litertlm --drop-sigs verify,prefill_1024 --drop-sections mtp_drafter
+# lt-nov128: the same on the lite-vocabulary file
+strip_sigs.py gemma-4-E2B-it-lite-text.litertlm lt-nov128.litertlm --drop-sigs verify,prefill_1024 --drop-sections mtp_drafter
+# *-h29-32: retrained integers (diff.npz from heal run 1, d29-32), then drop layers 29-32
+heal/apply_diff.py tt-nov128.litertlm d29-32/diff.npz tmp.litertlm
+prune_layers.py tmp.litertlm tt-nov128-h29-32.litertlm --drop 29,30,31,32
+# tt-w8192h: retrained width diff (w8192/diff.npz + width_order.npz)
+heal/apply_diff.py tt-nov128.litertlm w8192/diff.npz tmp.litertlm --skip-mlp 15-34
+width_prune.py tmp.litertlm tt-w8192h.litertlm --keep 8192 --order width_order.npz --ints w8192/diff.npz
+```
+
+Determinism check: rebuilding tt-nov128 gives a file with the same size and the same internal
+sha256; only the 40 header bytes holding the packer's creation timestamp and random uuid differ.
+The retraining (heal.py) seeds torch (0) and the data order (1, eval 2) but runs on a GPU, so a
+re-run is close, not bit-identical; the archived `diff.npz` files are the record of each run.
+
+| File | Bytes | md5 (our copy) |
+|---|---|---|
+| gemma-4-E2B-it.litertlm (Google) | 2,588,147,712 | 1b8446203a216cfd31f6a2a22f75e5e5 |
+| gemma-4-E2B-it-trim-text | 1,710,720,040 | 94e37661d97610acad391bd7c8938600 |
+| gemma-4-E2B-it-lite-text | 1,178,940,792 | 5bbd251180d2d6e17e0a977b40402d28 |
+| tt-nov128 | 1,660,352,800 | afda0c4c11be485975bae8aa2dc67e5f |
+| lt-nov128 | 1,142,376,048 | b68c205b9a66b9edb0d805a7adbae648 |
+| tt-nov128-h29-32 | 1,584,664,776 | 1363dd44ed961b7c582388b1b613174c |
+| lt-nov128-h29-32 | 1,066,688,024 | 93463f6adeac2f2c29ca0c262263d325 |
+| tt-w8192h | 1,564,014,880 | 419e44f24bd4f229ffc53959a17ae8ac |
+| d29-32/diff.npz | | c8bf15cfa4e644b3e40ab7a24ac8f22b |
+| w8192/diff.npz | | b4048263aac780bc88466de57fa8a957 |
+| width_order.npz | | 5b1471d99b371ac5ad4f8f05d48f6b84 |
+
+The diffs and width order are kept in `~/models/gemma4/diffs/` on the Mac and on the cluster
+(`/scratch/gaz46xel/gshrink/runs/`).
+Phone numbers come from `mobile-app/tool/gemma_bench.sh` and `advisor_eval.sh` on the Pixel 9 Pro;
+each run's raw log is in `mobile-app/tool/out/`. Memory moves ~0.1–0.16 GB between runs of the same
+file, so single-run differences below that are noise.
