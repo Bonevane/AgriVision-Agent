@@ -31,7 +31,7 @@ class GemmaService {
 
   /// The repo commit the file was published in, so a later push to the repo
   /// can't change what an installed app downloads.
-  static const _modelRevision = 'main';
+  static const _modelRevision = '17c7a5a12adbb01b0c747798352f6d66122f053c';
 
   /// Files earlier app versions downloaded (Google's full checkpoint); deleted
   /// once the current model is in place, to give the space back.
