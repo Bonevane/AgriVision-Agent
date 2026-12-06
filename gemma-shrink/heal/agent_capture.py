@@ -50,6 +50,18 @@ QUESTIONS = [  # (English, Urdu)
 ]
 
 
+# Off-scope questions (not farming): the teacher steers back to crops. Added 7 Dec after the 4-layer
+# file answered an off-topic Urdu question without doing so; different topics from every eval set.
+OFFSCOPE = [
+    ("My mobile phone screen is cracked. Where can I get it fixed?", "میرے موبائل کی سکرین ٹوٹ گئی ہے۔ کہاں ٹھیک کرواؤں؟"),
+    ("When will the matric exam results come out?", "میٹرک کے امتحان کا نتیجہ کب آئے گا؟"),
+    ("How do I cook chicken karahi?", "چکن کڑاہی کیسے پکاتے ہیں؟"),
+    ("Which film should I watch tonight?", "آج رات کون سی فلم دیکھوں؟"),
+    ("What is the price of gold today?", "آج سونے کی قیمت کیا ہے؟"),
+    ("Tell me a joke.", "کوئی لطیفہ سنائیں۔"),
+]
+
+
 class Recorder:
     """Wraps a backend; appends every call (inputs and the model's reply) to a jsonl file."""
 
@@ -82,6 +94,8 @@ def main():
     ap.add_argument("--gpu", action="store_true")
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--seed", type=int, default=20261207)
+    ap.add_argument("--offscope", action="store_true",
+                    help="only the OFFSCOPE questions, one per training farm (case number % 10 != 0), tags .../xN/...")
     a = ap.parse_args()
     model = (GpuLiteRT if a.gpu else LiteRT)(a.model)
     cases = [json.loads(line) for line in open(os.path.join(HARNESS, "..", "cases", "cases.jsonl"), encoding="utf-8")]
@@ -97,11 +111,17 @@ def main():
     out = open(a.out, "a", encoding="utf-8")
     t0 = time.time()
     for i, c in enumerate(cases):
-        extras = rng.sample(QUESTIONS, 2)
-        for qi, (qe, qu) in enumerate([(c["question_en"], c["question_ur"])] + extras):
+        if a.offscope:
+            if int(c["case_id"][1:]) % 10 == 0:
+                continue
+            qs = [(f"x{i % len(OFFSCOPE)}", OFFSCOPE[i % len(OFFSCOPE)])]
+        else:
+            extras = rng.sample(QUESTIONS, 2)
+            qs = list(enumerate([(c["question_en"], c["question_ur"])] + extras))
+        for qi, (qe, qu) in qs:
             case = dict(c, question_en=qe, question_ur=qu)
             for urdu in (False, True):
-                variant = "app" if qi == 0 else "advisor"
+                variant = "app" if qi == 0 else "advisor"  # off-scope ("xN"): advisor
                 key = f"{c['case_id']}/{qi}/{'ur' if urdu else 'en'}/{variant}"
                 if key in done:
                     continue

@@ -444,6 +444,80 @@ this notebook overstates the real app by about 0.5 GB; comparisons between files
 build). One profile GPU median was 11.1 s vs 7.4 s in debug (tt-nov128 profile: 7.4 s), unexplained,
 one run; speed claims stay with the bench.
 
+### 6h. General English/Urdu ability (Mac, 7 Dec evening): the layer cut costs more than the Advisor shows
+
+20 everyday prompts, 10 English and 10 Urdu (facts, a story, letters, translation, sums, health),
+greedy, one Mac GPU run per file: `general_check/general_check.py`, answers in `general_check/*.jsonl`.
+Read side by side:
+
+| File | What changed | General answers |
+|---|---|---|
+| gemma-4-E2B-it | – | reference; its own misses: Pakistan's longest river (wrong), a weak "why does the sun rise in the east" |
+| tt-nov128 | graphs removed | **identical** to the original on all 20 |
+| lt-nov128 | + 62k vocabulary | near-identical wording and facts (one rambling river answer) |
+| tt-/lt-nov128-h29-32 and -h29-32a | + layers 29–32 cut, healed | about 8 of 20 clearly worse: the thirsty-crow story wrong (no pebbles), Tokyo "over 1 million", Iqbal called "Muhammad Ali al-Bani" with a made-up word, Urdu replies with English words mixed in ("Heavy rain کی وجہ سے، Tomorrow school closed ہوگا"), an Urdu request answered in an English frame, invented Urdu words (بیموں اور باطل, خووش آمدار) |
+
+tt and lt versions of the cut give the same answers, so the loss is the cut, not the vocabulary;
+both heal runs (h29-32, h29-32a) show it, so it is not the tool-use data. This matches
+prune_score's general_ur −0.46. The Advisor misses it because its answers are short, tool-grounded
+and checked by the app (glossary, language and number checks).
+
+What the cut buys: 76 MB on disk (1,142 → 1,067 MB) and about 0.1 GB of RAM (bench GPU 1.87 vs
+1.75 GB). **Recommendation: do not ship the layer cut; choose between tt-nov128 and lt-nov128 (see 6i)**. It needs the final-code phone runs (dev 24 + held-out 24, GPU and CPU, plus a
+profile-build memory run): `phone_queue_ltnov128.sh` in the session scratchpad, ready for when the
+phone is back. Its old-code results (17–18/20) failed on questions the app fixes have since
+solved for every file.
+
+### 6i. Paper harness on the 15 farms no training data came from (Mac CPU, 7 Dec evening)
+
+Cases whose number is a multiple of 10 (agent_data.py's held-out farms; `general_check/run_clean15.py`
+wraps paper/harness/run.py with `general_check/clean15_cases.jsonl`). act_match_rules = the answer's
+spray/no-spray decision agrees with the app's rules; the harness "app" variant is the app's loop as of
+5 Dec (before fixes 1–5 and v3), "advisor" the older loop.
+
+| File | app EN | app UR | advisor EN | advisor UR | baseline EN |
+|---|---|---|---|---|---|
+| gemma-4-E2B-it | 15/15 | 15/15 | 15/15 | 1/15 | 12/15 |
+| tt-nov128 | 15/15 | 15/15 | 15/15 | 1/15 | 12/15 |
+| lt-nov128 (vocabulary only) | 14/15 | 12/15 scored, **14/15** read | 12/15 | 1/15 | 9/15 |
+| lt-nov128-h29-32a | 14/15 | 11/15 scored, **13/15** read | **8/15** | 1/15 | 10/15 |
+
+tt-nov128 gives the same scores as the original on every cell (as in 6h: removing graphs changes nothing).
+The 4-layer cut loses decisions on unseen farms: T040 (EN) and T100 (UR) answer "spray fungicide X,
+100 g/ml per acre", a product and dose it made up, after writing the tool call as text; T030 (UR) never
+calls the tool. (T010 and T050 UR say "سپرے کریں" correctly but the scorer reads the later "مزاحم نہیں"
+as no-spray: scorer misses, counted right above.) The phone app's v3 guards force the rules' answer on
+spray questions and flag unverified amounts, so on the phone this shows up less, but it is the same
+weakness as 6h. lt-nov128 (smaller vocabulary, no cut) sits in between: its misses are a tool call written as text
+and followed by its own answer (T070 "get_spray_advice{rust_percent:1.38} Spray is recommended…",
+which the text-call rescue cannot split; T100 UR) and two hedged "ask an agronomist" answers in the
+older loop. So the vocabulary trim is not free for tool use either, though its general answers (6h)
+matched the original.
+
+Ranking on everything so far (quality / disk / whole-app RAM, profile build, GPU):
+1. tt-nov128: no measurable loss anywhere; 1,660 MB; 2.36 GB.
+2. lt-nov128: general ability kept, small tool-use loss (unseen farms 14/15 vs 15/15); 1,142 MB;
+   about 2.0 GB (to measure).
+3. lt-nov128-h29-32a: visible general and tool-use loss; 1,067 MB; 1.92 GB.
+Today's shipped file (trim-text, 1,711 MB) is beaten by tt-nov128 on RAM at no cost. Whether lt-nov128's
+0.5 GB less disk and ~0.35 GB less RAM is worth its small tool-use loss is the budget phone's call:
+the A07 test should decide between 1 and 2.
+
+### 6j. Re-heal on cleaned tool-use data (d29-32b, jobs 25810954–57)
+
+Same as d29-32a but: 102 Urdu-path tool calls the runtime had returned as text are rendered as real
+calls (agent_data.py), plus 271 off-scope conversations (`agent_capture.py --offscope`: phone repair,
+exam results, recipes, films, gold price, jokes; teacher steers back to crops) on the 135 training farms.
+Data: agent_en 1,106/104, agent_ur 1,148/118 docs. Step 1,000 eval KL: farm_en .249, farm_ur .162,
+chat_en .327, chat_ur .466, wiki_ur .461, web_en .346, agent_en .143, agent_ur .197: the same as
+d29-32a to the third decimal. diff md5 86f3bdb8966b9991713355833a4e32ee
+(`~/models/gemma4/diffs/d29-32b_diff.npz`); lt-nov128-h29-32b.litertlm 1,066.7 MB.
+
+Unseen farms (6i, scored): app EN 14, advisor EN 9, app UR 12, advisor UR 3 (a: 14, 8, 11, 1). General
+check: the same kind of errors as a (crow story wrong, Iqbal's name garbled with a made-up word,
+English frame for the Urdu Eid message, wrong river). Cleaner data does not repair what the cut
+removes; the general loss is the cut's. Not tested on the phone (no point unless the cut is wanted).
+
 ## 7. Are these tests representative? (review, 7 Dec)
 
 What the phone Advisor evaluation gets right: the real model file, runtime (flutter_gemma /
