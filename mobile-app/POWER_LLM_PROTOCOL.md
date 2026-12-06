@@ -153,3 +153,8 @@ and metadata stay in `tool/out/power/` and are copied to `~/models/gemma4/power/
    gives each invalid run up to 3 replacement attempts at the end (r21 onwards, same configuration,
    per the validity rules), and copies the raw data to `~/models/gemma4/power/`. Measurement,
    metrics and analysis are unchanged.
+3. **Gradle cache cleared mid-sweep (7 Dec, after r06).** The Gradle cache was cleared by hand while
+   the sweep ran; r07's build then took over 6 min and the watchdog filed it invalid (replaced at the
+   end). The sweep was paused, one profile build was run outside any measurement to refill the cache,
+   and the sweep resumed at r08 (r08's partial files, from before any question, were deleted). Builds
+   happen on the Mac before the measured windows, so this does not touch the energy figures.
