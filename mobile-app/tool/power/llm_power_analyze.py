@@ -236,6 +236,14 @@ def main():
         runs.append({"run": rid, "config": cfg, **{k: meta[k] for k in ("gate_wait_s", "big_c", "skin_c",
                      "battery_level", "battery_status", "battery_temp_c", "git")}, **run})
         qrows += [{"run": rid, "config": cfg, **q} for q in qs]
+    # Runs the sweep itself filed as invalid (watchdog, lock screen); their replacement is noted.
+    for f in sorted(glob.glob(os.path.join(a.out, "invalid", "*.reason"))):
+        rid = os.path.basename(f)[:-len(".reason")]
+        why = " ".join(open(f).read().split())
+        rep = os.path.join(a.out, "invalid", rid + ".replaced_by")
+        if os.path.exists(rep):
+            why += f" Replaced by {open(rep).read().strip()}."
+        bad.append((rid, why))
     if not runs:
         sys.exit("no valid runs: " + str(bad))
     pre = "" if a.name == "summary" else a.name + "_"

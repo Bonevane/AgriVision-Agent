@@ -19,8 +19,13 @@ status() { adb shell dumpsys thermalservice | sed -n 's/^Thermal Status: \([0-9]
 
 # Thermal gate (as in POWER_METHODOLOGY.md): live BIG-cluster ≤ 41 °C and Thermal Status 0, no timeout.
 adb shell am force-stop $PKG
+locked() { adb shell dumpsys window | grep -q "isKeyguardShowing=true"; }
 gate_start=$(date +%s)
 while :; do
+  # The test can't start behind the lock screen (flutter drive then waits forever): wake the screen
+  # and wait for someone to unlock it. Stay-on-while-plugged keeps it from locking on its own.
+  adb shell input keyevent KEYCODE_WAKEUP
+  if locked; then echo "$(date '+%F %T') $RUN: waiting, phone is on the lock screen" >> "$OUT/status.log"; sleep 60; continue; fi
   big=$(live BIG); st=$(status)
   awk -v b="$big" 'BEGIN{exit !(b<=41.0)}' && [ "$st" = 0 ] && break
   sleep 20
@@ -53,7 +58,24 @@ sleep 60
 adb shell log -t POWERMARK idle_end
 
 BUILD=profile NO_MEMPOLL=1 GEMMA_MODEL_PATH=$D/$MODEL.litertlm GEMMA_BACKEND=$BACKEND GEMMA_CONTEXT=4096 \
-  tool/advisor_eval.sh > "$OUT/$RUN.eval.log" 2>&1
+  tool/advisor_eval.sh > "$OUT/$RUN.eval.log" 2>&1 &
+eval_pid=$!
+# Watchdog: the test must start within 6 min (build + install + launch) and finish within 40 min.
+why=""
+t0=$(date +%s)
+while kill -0 $eval_pid 2>/dev/null; do
+  sleep 10
+  el=$(( $(date +%s) - t0 ))
+  if [ $el -gt 360 ] && ! grep -q ADVISOREVAL-BEGIN "$OUT/$RUN.logcat"; then why="test did not start within 6 min"; fi
+  if [ $el -gt 2400 ]; then why="run longer than 40 min"; fi
+  if [ -n "$why" ]; then
+    pkill -P $eval_pid 2>/dev/null; pkill -f "flutter_tools.snapshot drive" 2>/dev/null; kill $eval_pid 2>/dev/null
+    adb shell am force-stop $PKG
+    break
+  fi
+done
+wait $eval_pid 2>/dev/null
+[ -z "$why" ] && ! grep -q "scenarios passed" "$OUT/$RUN.eval.log" && why="evaluation did not finish (no result line)"
 
 adb shell log -t POWERMARK run_end
 sleep 2
@@ -62,4 +84,11 @@ for _ in $(seq 30); do adb shell pidof perfetto >/dev/null || break; sleep 1; do
 kill $logcat_pid 2>/dev/null
 adb pull /data/misc/perfetto-traces/llm_power.pftrace "$OUT/$RUN.pftrace" >/dev/null
 adb shell rm -f /data/misc/perfetto-traces/llm_power.pftrace
+if [ -n "$why" ]; then
+  mkdir -p "$OUT/invalid"
+  mv "$OUT/$RUN".* "$OUT/invalid/" 2>/dev/null
+  echo "$RUN: $why (watchdog, $(date '+%F %T'))" > "$OUT/invalid/$RUN.reason"
+  echo "$RUN: INVALID, $why"
+  exit 1
+fi
 echo "$RUN: $(grep -m1 -o '[0-9]* / [0-9]* scenarios passed' "$OUT/$RUN.eval.log") gate ${gate_wait}s trace $(stat -f %z "$OUT/$RUN.pftrace" 2>/dev/null) B"

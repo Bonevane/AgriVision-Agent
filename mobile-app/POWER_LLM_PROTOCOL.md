@@ -144,3 +144,12 @@ and metadata stay in `tool/out/power/` and are copied to `~/models/gemma4/power/
    2 s after each START than before in 21/21 questions, and the step is largest with the markers
    unshifted (vs ±0.5, ±1, ±2 s), so the log-to-trace clock mapping is right to within a sample;
    repeated timestamps (≈360 per run) always carry the same value.
+2. **Unattended running (7 Dec, after r03).** r03 (lt-nov128 CPU) hung: the phone was on the lock
+   screen at launch and flutter drive's driver never connected. It was stopped by hand and filed in
+   `invalid/` with its reason. To run overnight without anyone at the phone, the run script now wakes
+   the screen and waits while the lock screen shows (logged in `status.log`), and a watchdog files a
+   run as invalid if the test hasn't started 6 min after launch or the run passes 40 min. The sweep
+   resumes after an interruption (finished and filed runs are skipped), runs under `caffeinate`,
+   gives each invalid run up to 3 replacement attempts at the end (r21 onwards, same configuration,
+   per the validity rules), and copies the raw data to `~/models/gemma4/power/`. Measurement,
+   metrics and analysis are unchanged.
