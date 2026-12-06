@@ -50,9 +50,11 @@ def domain_texts():
     return out
 
 texts = domain_texts()
-texts["wiki_en"] = json.load(open(os.path.join(HERE, "corpus/wiki_en.json")))
-texts["wiki_ur"] = json.load(open(os.path.join(HERE, "corpus/wiki_ur.json")))
-texts["roman_ur"] = json.load(open(os.path.join(HERE, "corpus/roman_ur.json")))
+# General text: ~/models/gemma4/corpus (see its README; random Wikipedia, cannot be re-fetched).
+CORPUS = os.environ.get("GEMMA_CORPUS", os.path.expanduser("~/models/gemma4/corpus"))
+texts["wiki_en"] = json.load(open(os.path.join(CORPUS, "wiki_en.json")))
+texts["wiki_ur"] = json.load(open(os.path.join(CORPUS, "wiki_ur.json")))
+texts["roman_ur"] = json.load(open(os.path.join(CORPUS, "roman_ur.json")))
 rng = random.Random(0)
 train, held = {}, {}
 for k, v in texts.items():

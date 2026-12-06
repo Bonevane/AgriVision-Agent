@@ -32,7 +32,9 @@ Method: **The Vocabulary Tax** (Singkul, arXiv 2611.19913, Nov 2026), which we f
 reinvent: a script rule (exact), a corpus rule with merge closure, and a trim certificate.
 `vocab_study.py` reproduces the corpus rule on our text: the knowledge base, Q&A, rules, app
 strings, case findings and Advisor prompts. General text is 600 English and 1,500 Urdu
-Wikipedia articles plus 2,200 Roman Urdu sentences, split 80/20 train/held-out.
+Wikipedia articles plus 2,200 Roman Urdu sentences, split 80/20 train/held-out. That corpus is kept in
+`~/models/gemma4/corpus/` (md5s, sources and a check that it rebuilds the shipped keep set exactly are
+in its README); it can't be re-fetched, because the articles were random.
 
 | Keep rule | Tokens kept | Est. text-only file | Tokens added to held-out text |
 |---|---|---|---|
