@@ -46,6 +46,9 @@ void main() {
 
   testWidgets('Advisor evaluation', (tester) async {
     await FlutterGemma.initialize(inferenceEngines: const [LiteRtLmEngine()], vectorStore: QdrantVectorStore());
+    // Creates Android/data/<app>/files as the app's own folder; one made by `adb shell mkdir`
+    // after a reinstall belongs to the shell user and the app cannot read models pushed into it.
+    await getExternalStorageDirectory();
     final gemma = GemmaService();
     if (!await gemma.isModelDownloaded()) {
       debugPrint('ADVISOREVAL skipped: the model is not on this phone. Open the Advisor in the app once first.');

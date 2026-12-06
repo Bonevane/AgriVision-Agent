@@ -520,6 +520,28 @@ check: the same kind of errors as a (crow story wrong, Iqbal's name garbled with
 English frame for the Urdu Eid message, wrong river). Cleaner data does not repair what the cut
 removes; the general loss is the cut's. Not tested on the phone (no point unless the cut is wanted).
 
+### 6k. lt-nov128 on the final app code (phone, 7 Dec)
+
+| Set | Build | Backend | Passed | Peak whole-app PSS | Median answer |
+|---|---|---|---|---|---|
+| dev 24 | debug | GPU | 24/24 | 2.17 GB | 8.4 s |
+| dev 24 | debug | CPU | 24/24 | 2.08 GB | 15.9 s |
+| held-out 24 | debug | GPU | 23/24 | 2.38 GB | 5.5 s |
+| held-out 24 | debug | CPU | 24/24 | 2.08 GB | 17.1 s |
+| dev 24 | profile | GPU | 24/24 | **2.00 GB** | 8.4 s |
+| dev 24 | profile | CPU | 24/24 | **1.68 GB** | 17.2 s |
+
+The held-out miss (GPU): h_leaf_rust_roman, the answer didn't describe the spots. This is not the first
+blind held-out run (Google's/tt-nov128 got 21 on earlier code), so it is not a like-for-like headline.
+On the phone lt-nov128 loses nothing measurable and saves 0.36 GB against tt-nov128 (2.36 GB GPU);
+the unseen-farm harness (6i) still shows the small tool-use loss. Recommendation moves to lt-nov128,
+pending the A07.
+
+Eval fix: `flutter drive` uninstalled the app after the profile GPU run, which wiped its
+Android/data folder (all pushed models). `tool/advisor_eval.sh` now passes `--keep-app-running` and
+force-stops the app after each run; the eval test calls `getExternalStorageDirectory()` first so the
+app owns that folder (a folder made by `adb shell mkdir` belongs to uid 2000 and the app can't read it).
+
 ## 7. Are these tests representative? (review, 7 Dec)
 
 What the phone Advisor evaluation gets right: the real model file, runtime (flutter_gemma /

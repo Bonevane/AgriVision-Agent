@@ -28,7 +28,7 @@ poll="tool/out/advisor_eval_$stamp.meminfo"
     sleep 5
   done ) &
 poller=$!
-if [ -n "${BUILD:-}" ]; then run=(drive "--$BUILD" --driver=test_driver/integration_test.dart --target=integration_test/advisor_eval_test.dart)
+if [ -n "${BUILD:-}" ]; then run=(drive "--$BUILD" --keep-app-running --driver=test_driver/integration_test.dart --target=integration_test/advisor_eval_test.dart)
 else run=(test integration_test/advisor_eval_test.dart --no-uninstall); fi
 "$FLUTTER" "${run[@]}" --flavor farmer ${GEMMA_MODEL_PATH:+--dart-define=GEMMA_MODEL_PATH=$GEMMA_MODEL_PATH} \
   ${GEMMA_BACKEND:+--dart-define=GEMMA_BACKEND=$GEMMA_BACKEND} ${GEMMA_CONTEXT:+--dart-define=GEMMA_CONTEXT=$GEMMA_CONTEXT} ${EVAL_SET:+--dart-define=EVAL_SET=$EVAL_SET} \
@@ -37,6 +37,7 @@ if [ "${GEMMA_BACKEND:-gpu}" = gpu ] && grep -q 'backend=cpu' "$log"; then
   echo "WARNING: Gemma fell back to the CPU (GPU engine failed to start); this is a CPU run"
 fi
 kill "$poller" 2>/dev/null; wait "$poller" 2>/dev/null
+adb shell am force-stop "$PKG"  # drive keeps the app installed (an uninstall wipes the models); stop it so it cannot inflate the next run
 
 grep -o 'ADVISOREVAL-MD .*' "$log" | sed 's/^ADVISOREVAL-MD //' > "tool/out/advisor_eval_$stamp.md"
 { echo '['; grep -o 'ADVISOREVAL {.*' "$log" | sed 's/^ADVISOREVAL //' | paste -sd, -; echo ']'; } \
