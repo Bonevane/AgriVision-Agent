@@ -6,6 +6,9 @@
 #   tool/advisor_eval.sh              all scenarios
 #   tool/advisor_eval.sh rain         only scenarios whose id contains "rain"
 #   GEMMA_BACKEND=cpu GEMMA_CONTEXT=2048 tool/advisor_eval.sh
+#   EVAL_SET=holdout tool/advisor_eval.sh   the frozen held-out set (lib/advisor/eval_holdout.dart)
+#   BUILD=profile tool/advisor_eval.sh      an AOT (profile) build via flutter drive: memory without the debug VM
+#                                           (flutter drive refuses release builds on a phone)
 #
 # The model must already be on the phone: open the Advisor in the app once.
 set -uo pipefail
@@ -25,8 +28,10 @@ poll="tool/out/advisor_eval_$stamp.meminfo"
     sleep 5
   done ) &
 poller=$!
-"$FLUTTER" test integration_test/advisor_eval_test.dart --flavor farmer --no-uninstall ${GEMMA_MODEL_PATH:+--dart-define=GEMMA_MODEL_PATH=$GEMMA_MODEL_PATH} \
-  ${GEMMA_BACKEND:+--dart-define=GEMMA_BACKEND=$GEMMA_BACKEND} ${GEMMA_CONTEXT:+--dart-define=GEMMA_CONTEXT=$GEMMA_CONTEXT} \
+if [ -n "${BUILD:-}" ]; then run=(drive "--$BUILD" --driver=test_driver/integration_test.dart --target=integration_test/advisor_eval_test.dart)
+else run=(test integration_test/advisor_eval_test.dart --no-uninstall); fi
+"$FLUTTER" "${run[@]}" --flavor farmer ${GEMMA_MODEL_PATH:+--dart-define=GEMMA_MODEL_PATH=$GEMMA_MODEL_PATH} \
+  ${GEMMA_BACKEND:+--dart-define=GEMMA_BACKEND=$GEMMA_BACKEND} ${GEMMA_CONTEXT:+--dart-define=GEMMA_CONTEXT=$GEMMA_CONTEXT} ${EVAL_SET:+--dart-define=EVAL_SET=$EVAL_SET} \
   ${1:+--dart-define=EVAL_ONLY=$1} 2>&1 | tee "$log"
 if [ "${GEMMA_BACKEND:-gpu}" = gpu ] && grep -q 'backend=cpu' "$log"; then
   echo "WARNING: Gemma fell back to the CPU (GPU engine failed to start); this is a CPU run"

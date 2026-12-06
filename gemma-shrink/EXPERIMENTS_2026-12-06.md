@@ -377,7 +377,10 @@ Dev set (20), fix v2:
 | tt-nov128 | CPU | 21/24 | 2.20 GB | 0.07 GB | 18.5 |
 | lt-nov128-h29-32a | GPU | 20/24 | 2.47 GB | 1.02 GB | 6.0 |
 | lt-nov128-h29-32a | CPU | 19/24 | 2.08 GB | 0.07 GB | 18.1 |
-| tt-w8192a | GPU | 20/24 | | | 7.5 |
+| tt-w8192a | GPU | 20/24 | 2.29 GB | 1.10 GB | 7.5 |
+
+Dev repeats (GPU): tt-nov128 20/20, 2.82 GB; lt-nov128-h29-32a 20/20, 2.59 GB. So the 3.64 GB above
+was a one-off spike; the whole-app GPU peak spreads 2.3–2.9 GB per file between identical runs.
 
 Read: the dev set had become optimistic (95–100%); on unseen questions every file, the original
 included, scores 79–88%. Removing graphs (tt-nov128) costs nothing against the original. The
@@ -405,6 +408,42 @@ held-out ones:
 200 app tests pass, analyze clean. The held-out set is no longer blind after this: queue 10's
 held-out scores are "after fixing what it found" and the queue 9 table above stays the honest one.
 
+Queue 10, fix v3:
+
+| File | Backend | Dev (24) | Held-out (24, after fix; not blind) | Peak PSS dev / held-out | Median s |
+|---|---|---|---|---|---|
+| gemma-4-E2B-it | GPU | | 24/24 | – / 3.62 GB | 6.1 |
+| tt-nov128 | GPU | 24/24 | 23/24 (h_leaf_rust_roman) | 2.71 / 2.83 GB | 7.4 / 6.1 |
+| tt-nov128 | CPU | 23/24 (rust_spread_ur) | | 2.67 GB | 20.9 |
+| lt-nov128-h29-32a | GPU | 24/24 | 22/24 (h_leaf_rust_roman, h_offtopic_ur) | 2.46 / 2.34 GB | 7.5 / 5.8 |
+| lt-nov128-h29-32a | CPU | 24/24 | 22/24 (h_leaf_rust_roman, h_last_fert_ur) | 2.07 / 1.95 GB | 20.7 / 16.4 |
+
+The emergency answer and the typo guard work on every file. h_leaf_rust_roman now searches the
+guide, but the answer is where compression shows: Google's original reads the leaf-vs-stripe
+comparison passage correctly ("small, round or oval, red-orange"); tt-nov128 and the 4-layer file
+mix the two diseases up (describe brown rust with stripe rust's small yellow spores). A real
+quality loss on passages that compare two things, not a keyword miss. Remaining compression cost
+on the held-out set: original 24, tt-nov128 23, lt-nov128-h29-32a 22 (GPU and CPU).
+
+### 6g. How much of the RAM is the debug build? (queue 12, profile = AOT build, fix v3, dev set 24)
+
+`flutter drive` refuses release builds on a phone, so profile mode (AOT-compiled like release, no
+debug VM) stands in: `BUILD=profile tool/advisor_eval.sh`. Peaks below are the app's own process
+(the first run kept the app alive into the next run's first samples; fixed by dropping
+--keep-app-running).
+
+| File | Backend | Passed | Debug peak (runs) | Profile peak | Debug overhead |
+|---|---|---|---|---|---|
+| lt-nov128-h29-32a | GPU | 24/24 | 2.30–2.59 GB (5 runs) | **1.92 GB** (graphics 0.96) | ≈0.4–0.6 GB |
+| lt-nov128-h29-32a | CPU | 24/24 | 2.07–2.28 GB (3 runs) | **1.57 GB** | ≈0.5 GB |
+| tt-nov128 | GPU | 24/24 | 2.32–2.94 GB | **2.36 GB** (graphics 1.18) | ≈0.3–0.5 GB |
+
+So the shipped app with the 1,067 MB file peaks at about **1.9 GB on the GPU and 1.6 GB on the
+CPU**, everything included (Flutter, vision models, knowledge base, Gemma). Every debug figure in
+this notebook overstates the real app by about 0.5 GB; comparisons between files still hold (same
+build). One profile GPU median was 11.1 s vs 7.4 s in debug (tt-nov128 profile: 7.4 s), unexplained,
+one run; speed claims stay with the bench.
+
 ## 7. Are these tests representative? (review, 7 Dec)
 
 What the phone Advisor evaluation gets right: the real model file, runtime (flutter_gemma /
@@ -421,7 +460,7 @@ Where it falls short, and what is being done:
 | One sample farm, one photo | farm-specific behaviour untested | paper harness has 150 farms, but its 150 farms also fed the tool-use training data (6b), so the a-models are contaminated there; only the 15 held-out farms (every 10th) are clean |
 | Greedy, one run per setting | repeats only show GPU/CPU numerical noise (seen: 19 vs 20 on the same file) | 2 runs per setting where it matters; treat ±1 scenario as noise |
 | Questions typed cleanly in Urdu script or English | farmers write Roman Urdu and misspell | held-out set has 3 Roman Urdu and 1 misspelt question |
-| Debug build (flutter test) | Dart VM JIT adds memory to every PSS figure; Gemma itself is native, so speeds are unaffected | same build for every file, so comparisons hold; release build via `BUILD=release tool/advisor_eval.sh` (flutter drive): queue 11 |
+| Debug build (flutter test) | Dart VM JIT adds memory to every PSS figure; Gemma itself is native, so speeds are unaffected | same build for every file, so comparisons hold; profile (AOT) build measured: the debug build adds ≈0.5 GB; the real app peaks at 1.9 GB GPU / 1.6 GB CPU with the 1,067 MB file (6g) |
 | Memory polled every 2 s (bench) / 5 s (Advisor) | short peaks can be missed; run-to-run spread 0.1–0.3 GB in the Advisor | compare medians over repeats; single differences < 0.3 GB are noise |
 | Pixel 9 Pro, 16 GB, flagship | no memory pressure, no low-memory killer; a 4 GB phone may kill the app or swap | the CPU path approximates the budget phone's runtime; the Galaxy A07 run is the real test |
 | Back-to-back runs heat the phone | speed drifts by a few tokens/s | alternate files in a queue; speed claims from bench repeats only |

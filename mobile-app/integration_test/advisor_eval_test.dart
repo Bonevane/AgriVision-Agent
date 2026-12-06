@@ -20,6 +20,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:wheat_agent_mobile/advisor/advisor.dart';
 import 'package:wheat_agent_mobile/advisor/eval.dart';
 import 'package:wheat_agent_mobile/advisor/eval_scenarios.dart';
+import 'package:wheat_agent_mobile/advisor/eval_holdout.dart';
 import 'package:wheat_agent_mobile/advisor/model.dart';
 import 'package:wheat_agent_mobile/advisor/tools.dart';
 import 'package:wheat_agent_mobile/field/my_field.dart';
@@ -37,6 +38,8 @@ import 'package:wheat_agent_mobile/vision/segmentation_models.dart';
 import 'package:wheat_agent_mobile/app/flavor.dart';
 
 const _only = String.fromEnvironment('EVAL_ONLY');
+// EVAL_SET=holdout: the frozen held-out set (lib/advisor/eval_holdout.dart).
+const _set = String.fromEnvironment('EVAL_SET');
 
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -109,7 +112,7 @@ void main() {
     );
 
     final results = <EvalResult>[];
-    for (final s in evalScenarios) {
+    for (final s in _set == 'holdout' ? evalHoldout : evalScenarios) {
       if (_only.isNotEmpty && !s.id.contains(_only)) continue;
       final r = await runScenario(advisor, s, photo: photo);
       results.add(r);

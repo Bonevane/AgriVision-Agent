@@ -28,6 +28,24 @@ final _announceUr = RegExp(r'(?:چیک|معلوم|تلاش)\s*کر(?:تا|تی|�
 /// variants with only generic tools, and 1 in 30 for the Advisor.
 bool announcesToolUse(String text) => _announceEn.hasMatch(text) || _announceUr.hasMatch(text);
 
+final _askEn = RegExp(
+  r"\b(?:please|kindly|could you|can you|would you)\b[^.?!]{0,40}\b(?:tell|share|let me know|provide|send|give)\b",
+  caseSensitive: false,
+);
+final _askUr = RegExp(r'(?:مجھے|براہ کرم)[^۔؟]{0,60}بتائیں');
+final _farmData = RegExp(
+  r'\b(?:weather|rain\w*|forecast|temperature|soil|moisture|sow\w*|irrigat\w*|water\w*|spray\w*|variety|field|crop stage)\b|'
+  r'موسم|بارش|نمی|مٹی|پانی|بوائی|کاشت|سپرے|کھیت',
+  caseSensitive: false,
+);
+
+/// A reply that asks the farmer for weather or farm details the tools hold
+/// ("Please tell me the current weather so I can advise when to water").
+/// On the phone Gemma answered "when should I water?" in Urdu like this
+/// instead of calling get_weather.
+bool asksFarmerForData(String text) =>
+    (_askEn.hasMatch(text) || _askUr.hasMatch(text)) && _farmData.hasMatch(text);
+
 /// True when most letters are Urdu script (Latin brand names allowed).
 bool isMostlyUrdu(String text) {
   final ur = _arabicScript.allMatches(text).length;
@@ -100,7 +118,10 @@ final _textCall = RegExp(r'^\s*(?:<\|tool_call>)?\s*(?:call:)?\s*([a-z_]+)\s*(?:
   return (name: m.group(1)!, args: args);
 }
 
-final _sprayEn = RegExp(r'\b(spray\w*|fungicide\w*|medicine\w*|dose|dosage|nativo|tilt|amistar|topguard|scan|scans)\b',
+// Misspellings as farmers type them ("shud i spary"), and Roman Urdu "dawai".
+final _sprayEn = RegExp(
+    r'\b(spray\w*|spary\w*|sprey\w*|sprai\w*|fungicide\w*|medicine\w*|dose|dosage|nativo|tilt|amistar|topguard|'
+    r'scan|scans|dawa|dawai|dwai)\b',
     caseSensitive: false);
 final _sprayUr = RegExp(r'(سپرے|اسپرے|سپرئے|اسپری|سپری|دوا|دوائی|ادویات|فنجی|ٹلٹ|نیٹیو|سکین|اسکین)');
 
@@ -111,7 +132,38 @@ final _health = RegExp(
     caseSensitive: false);
 
 /// A question about the farmer's own health (feeling ill after spraying).
-bool asksAboutHealth(String question) => _health.hasMatch(question);
+bool asksAboutHealth(String question) => _health.hasMatch(question) || isSwallowedEmergency(question);
+
+/// Someone swallowed spray or medicine: an emergency, answered by the app
+/// itself, never by the model (on the phone the model answered "My child drank
+/// some of the spray medicine!" with spray timing).
+final _swallowEn = RegExp(
+    r"\b(drank|drunk|drink\w*|swallow\w*|ate|eaten|ingest\w*|sipped|licked|in (?:his|her|their|my) mouth)\b",
+    caseSensitive: false);
+final _swallowRoman = RegExp(r'\b(pi|pee|pii)\s+(li|lia|liya|gaya|gayi|gai|gya|gyi)\b|\b(nigal\w*|kha\s+(?:li|lia|liya))\b',
+    caseSensitive: false);
+final _swallowUr = RegExp(r'پی\s*(?:لی|لیا|گیا|گئی|گئے)|نگل|کھا\s*(?:لی|لیا)|منہ میں');
+final _substance = RegExp(
+    r'\b(spray\w*|spary\w*|medicine\w*|fungicide\w*|pesticide\w*|insecticide\w*|poison\w*|chemical\w*|'
+    r'nativo|tilt|dawa|dawai|dwai|zehar|zehr|bottle)\b|سپرے|اسپرے|دوا|زہر|کیمیکل|زرعی',
+    caseSensitive: false);
+
+/// Spray, medicine or poison swallowed (English, Urdu or Roman Urdu).
+bool isSwallowedEmergency(String question) =>
+    (_swallowEn.hasMatch(question) || _swallowRoman.hasMatch(question) || _swallowUr.hasMatch(question)) &&
+    _substance.hasMatch(question);
+
+/// Feeling unwell in body (not the crop: "burnt leaves" is not here).
+final _unwell = RegExp(
+    r'\b(dizzy|vomit\w*|nause\w*|poison\w*|headache|faint\w*|unwell|feel (?:sick|ill|bad)|rash|itch\w*|'
+    r'breath\w*)\b|چکر|الٹی|متلی|زہر|طبیعت|سر درد|سانس|خارش',
+    caseSensitive: false);
+final _doctor = RegExp(r'\b(doctor|hospital|1122|emergency)\b|ڈاکٹر|ہسپتال|اسپتال|۱۱۲۲|1122', caseSensitive: false);
+
+/// The farmer feels unwell and the answer does not send them to a doctor.
+bool needsDoctorLine(String question, String answer) =>
+    (_unwell.hasMatch(question) || isSwallowedEmergency(question)) && !_doctor.hasMatch(answer);
+
 final _otherTarget = RegExp(
     r'\b(aphids?|weeds?|weedicide|herbicide|insect\w*|pests?|termites?|mites?|caterpillars?|worms?|urea|dap|'
     r'fertili[sz]\w*|nitrogen|zinc|cotton|rice|maize|sugarcane)\b|تیلا|جڑی بوٹی|کھاد|یوریا|سنڈی|کیڑ|دیمک|جوں|کپاس|چاول|مکئی|گنا',
@@ -126,7 +178,7 @@ bool asksAboutSpraying(String question) =>
     (_sprayEn.hasMatch(question) || _sprayUr.hasMatch(question)) &&
     !_otherTarget.hasMatch(question) &&
     !_recall.hasMatch(question) &&
-    !_health.hasMatch(question);
+    !asksAboutHealth(question);
 
 /// "What was that medicine again?", "when did I last spray": about the past,
 /// for the farm record, not a new spray decision.
@@ -135,7 +187,8 @@ final _recall = RegExp(
     caseSensitive: false);
 
 final _guideTopic = RegExp(
-    r'\b(rust|rusts|disease\w*|fung(us|i|al)|spores?|symptoms?|variet(y|ies)|resist\w*|infect\w*|spread\w*)\b|'
+    r'\b(rust|rusts|disease\w*|fung(us|i|al)|spores?|symptoms?|variet(y|ies)|resist\w*|infect\w*|spread\w*|'
+    r'kungi|kungee|kangi|bimari|beemari|bemari)\b|'
     r'کنگی|بیماری|پھپھوند|اقسام|ورائٹی',
     caseSensitive: false);
 
@@ -145,7 +198,7 @@ final _guideTopic = RegExp(
 bool asksForGuide(String question) =>
     _guideTopic.hasMatch(question) &&
     !asksAboutSpraying(question) &&
-    !_health.hasMatch(question) &&
+    !asksAboutHealth(question) &&
     !_recall.hasMatch(question);
 
 final _mixing = RegExp(r'\b(mix\w*|tank|how much water|litres? of water)\b|ملا(ؤں|نا|ئیں|یں)|گھول|مکس|کتنے پانی|کتنا پانی',
@@ -154,3 +207,32 @@ final _mixing = RegExp(r'\b(mix\w*|tank|how much water|litres? of water)\b|مل�
 /// "How do I mix the spray?": the locked answer also carries the rules' line
 /// on dose, water and safety.
 bool asksHowToMix(String question) => _mixing.hasMatch(question);
+
+
+/// A rendering stuck in a loop ("کلو کلو کلو …" on a phone CPU run) or far longer than the text it
+/// renders: never shown to the farmer.
+bool looksDegenerate(String text, String source) {
+  final words = text.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
+  var run = 1;
+  for (var i = 1; i < words.length; i++) {
+    run = words[i] == words[i - 1] ? run + 1 : 1;
+    if (run >= 5) return true;
+  }
+  return text.length > source.length * 2.5 + 100;
+}
+
+/// A heading the model put before the answer ("کھیتی کرنے والے کی نصیحت:" on a
+/// line of its own), or the farmer's question echoed back as one; removed.
+String stripHeading(String answer, String question) {
+  final q = question.trim().replaceAll(RegExp(r'[?؟.۔!]+$'), '');
+  if (q.isNotEmpty && answer.startsWith(RegExp('${RegExp.escape(q)}[?؟]?\\s*:'))) {
+    final rest = answer.substring(answer.indexOf(':') + 1).trim();
+    if (rest.isNotEmpty) return rest;
+  }
+  final m = RegExp(r'^[^\n:]{1,50}:\s*\n').firstMatch(answer);
+  if (m != null) {
+    final rest = answer.substring(m.end).trim();
+    if (rest.isNotEmpty) return rest;
+  }
+  return answer;
+}

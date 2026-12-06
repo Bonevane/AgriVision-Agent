@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:typed_data';
+
+import 'package:flutter/foundation.dart';
 
 import '../llm/gemma_runtime.dart';
 import '../rules/rust_rules.dart';
@@ -179,6 +180,15 @@ class Advisor {
   }
 
   Stream<AdvisorEvent> _ask(String question, {required bool urdu, Uint8List? photo, String? extra}) async* {
+    // Spray or medicine swallowed: the app's own fixed answer, at once. The
+    // model is not asked: on the phone it answered a child drinking spray
+    // medicine with spray timing.
+    if (isSwallowedEmergency(question)) {
+      final text = urdu ? _emergencyUr : _emergencyEn;
+      _history.add(Exchange(question.trim(), text));
+      yield AnswerReady(AdvisorAnswer(text: text, tokensUsed: _used));
+      return;
+    }
     final turn = TurnInput(photo: photo);
     final specs = [for (final t in tools) t.spec];
     late AdvisorSession s;
@@ -253,6 +263,14 @@ class Advisor {
           if (!announcedNudge && step < config.maxSteps && (announcesToolUse(t) || mentionsToolName(t))) {
             announcedNudge = true;
             const nudge = 'Do not say you will check: call the tool now, then answer the farmer.';
+            await _add(s, () => s.addUser(nudge), nudge);
+            continue;
+          }
+          // "Please tell me the weather" before any tool: the tools have it. Once.
+          if (!announcedNudge && steps.isEmpty && step < config.maxSteps && asksFarmerForData(t)) {
+            announcedNudge = true;
+            const nudge = 'Do not ask the farmer: the tools have this farm\'s weather and records. '
+                'Call the right tool now, then answer the farmer.';
             await _add(s, () => s.addUser(nudge), nudge);
             continue;
           }
@@ -385,6 +403,11 @@ class Advisor {
     } catch (_) {
       // Keep the answer so far.
     }
+    answer = stripHeading(answer, question);
+    // Feeling unwell: the answer always sends them to a doctor.
+    if (answer.isNotEmpty && needsDoctorLine(question, answer)) {
+      answer = '${urdu ? _doctorUr : _doctorEn} $answer';
+    }
     if (answer.isEmpty) {
       yield const AdvisorFailed(AdvisorFailure.model, 'empty answer');
       return;
@@ -401,6 +424,15 @@ class Advisor {
     ));
   }
 
+  static const _emergencyEn = 'This is an emergency. Call Rescue 1122 now, or take them to the nearest '
+      'hospital straight away. Take the medicine bottle or its label with you so the doctor knows what was '
+      'swallowed. Do not try to make them vomit unless a doctor tells you to.';
+  static const _emergencyUr = 'یہ ایمرجنسی ہے۔ ابھی ریسکیو 1122 پر کال کریں یا فوراً قریبی ہسپتال لے جائیں۔ '
+      'دوا کی بوتل یا اس کا لیبل ساتھ لے جائیں تاکہ ڈاکٹر کو پتا ہو کہ کیا نگلا گیا ہے۔ '
+      'ڈاکٹر کے کہے بغیر الٹی کروانے کی کوشش نہ کریں۔';
+  static const _doctorEn = 'Please see a doctor or go to a hospital now.';
+  static const _doctorUr = 'براہ کرم ابھی ڈاکٹر کو دکھائیں یا ہسپتال جائیں۔';
+
   /// [urdu] in English, from a separate short conversation; null if that fails.
   /// The farm words Gemma mistranslates without help: on the phone it read
   /// "پیلی کنگی" (yellow rust) as something about ants.
@@ -408,7 +440,9 @@ class Advisor {
       'English. Reply with the translation only. Words: کنگی = rust (the wheat disease); پیلی کنگی = yellow rust; '
       'بھوری کنگی = brown rust; سپرے = spray; دوا = medicine (fungicide); کھیت = field; فصل = crop; پتا / پتے = '
       'leaf / leaves; گندم = wheat; قسم / اقسام = variety / varieties (of wheat); بچی رہتی = resists; پانی لگانا = '
-      'to irrigate; ملانا = to mix; بارش = rain; موسم = weather; موزوں = favourable; سٹہ = wheat ear.';
+      'to irrigate; ملانا = to mix; بارش = rain; موسم = weather; موزوں = favourable; سٹہ = wheat ear. '
+      'Roman Urdu words: kungi = rust; peeli = yellow; bhoori = brown; kaali = black; dawai = medicine; '
+      'khet = field; gandum = wheat.';
 
   Future<String?> _inEnglish(String urdu) async {
     AdvisorSession? t;
@@ -470,22 +504,68 @@ class Advisor {
     // ("three days" becomes "3 دن"), and the tool results this turn.
     final allowed = {..._numbers(english), ..._numberWords(english), ..._numbers(checked)};
     var ask = 'Now write that answer for the farmer in Urdu script, with simple everyday words. Keep every number '
-        'as digits and every product name in English letters, exactly. Add nothing.';
+        'as digits and every product name in English letters, exactly. Add nothing. $_glossary';
     for (var attempt = 0; attempt < 2; attempt++) {
       await _add(s, () => s.addUser(ask), ask);
       final r = await _generate(s);
       final t = r is TextReply ? cleanAnswer(r.text) : '';
-      if (t.isNotEmpty && isMostlyUrdu(t) && _numbers(t).difference(allowed).isEmpty && !mentionsToolName(t)) {
-        return t;
-      }
-      ask = 'Write it again in Urdu script only, with the same numbers and names, and nothing else.';
+      if (_urduOk(t, english, allowed)) return t;
+      // On the phone the first try sometimes comes back as Roman Urdu ("hawa mein safar"): show the script.
+      ask = 'Write it again in the Urdu alphabet (اردو حروف، جیسے: کنگی، ہوا، پانی), not in English letters or '
+          'Roman Urdu. Same numbers and product names, nothing else. $_glossary';
     }
+    // On the CPU the long English conversation kept pulling both tries into Roman Urdu; a short
+    // side conversation with only the answer (as _inEnglish does) writes the script.
+    final side = await _sideUrdu(english);
+    if (side != null && _urduOk(side, english, allowed)) return side;
     return english;
+  }
+
+  /// Farm words the model left in English inside its Urdu ("variety yellow rust سے مزاحم ہے"),
+  /// which the language check then rejected.
+  static const _glossary = 'Farm words in Urdu: variety = قسم, yellow or stripe rust = پیلی کنگی, brown or leaf '
+      'rust = بھوری کنگی, fungicide = پھپھوند کش دوا, resistant = مزاحم, susceptible = حساس, symptoms = علامات, '
+      'spores = بیضے, spray = سپرے, acre = ایکڑ.';
+
+  bool _urduOk(String t, String english, Set<String> allowed) {
+    final extra = _numbers(t).difference(allowed);
+    final ok = t.isNotEmpty &&
+        isMostlyUrdu(t) &&
+        extra.isEmpty &&
+        !mentionsToolName(t) &&
+        !looksDegenerate(t, english);
+    if (!ok && kDebugMode) {
+      debugPrint('ADVISOR toUrdu rejected (urdu=${isMostlyUrdu(t)} extra=$extra tool=${mentionsToolName(t)} '
+          'degenerate=${looksDegenerate(t, english)}): $t');
+    }
+    return ok;
+  }
+
+  static const _urduSystem = 'Write the farmer\'s advice below in Urdu, in the Urdu alphabet (اردو حروف), with simple '
+      'everyday words. Keep every number as digits and every product name in English letters, exactly. Write only '
+      'the Urdu text, nothing else. $_glossary';
+
+  Future<String?> _sideUrdu(String english) async {
+    AdvisorSession? t;
+    try {
+      t = await model.open(system: _urduSystem, tools: const []);
+      await t.addUser(english.trim());
+      final r = await t.generate().timeout(config.stepTimeout);
+      final text = r is TextReply ? cleanAnswer(r.text) : '';
+      return text.isEmpty ? null : text;
+    } catch (_) {
+      return null;
+    } finally {
+      try {
+        await t?.close();
+      } catch (_) {}
+    }
   }
 
   static const _words = {
     'one': '1', 'two': '2', 'three': '3', 'four': '4', 'five': '5', 'six': '6', 'seven': '7', 'eight': '8',
     'nine': '9', 'ten': '10', 'eleven': '11', 'twelve': '12', 'a week': '7', 'two weeks': '14',
+    'hundred': '100', 'hundreds': '100', 'thousand': '1000', 'thousands': '1000',
   };
 
   static Set<String> _numberWords(String s) {

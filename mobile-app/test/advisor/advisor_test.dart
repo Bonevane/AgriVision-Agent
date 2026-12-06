@@ -59,6 +59,7 @@ void main() {
     HourlyWeather? past,
     List<DayForecast>? days,
     List<GuideHit> guide = const [],
+    Future<List<GuideHit>> Function(String query)? search,
   }) =>
       AdvisorContext(
         rules: rules,
@@ -69,7 +70,7 @@ void main() {
         location: () async => located ? (lat: 31.5, lon: 74.3) : null,
         pastWeather: (_, _) async => past,
         forecast: (_, _) async => days,
-        searchGuide: (q) async => guide,
+        searchGuide: search ?? (q) async => guide,
         measureRust: (_) async =>
             RustPipelineResult(
                 totalPatches: 100, rustPatchCount: 12, groupCount: 1, overlayPng: Uint8List(0), rustPixels: 12, leafPixels: 100),
@@ -151,6 +152,40 @@ void main() {
       expect(asksAboutSpraying('سپرے کے بعد چکر آ رہے ہیں'), isFalse);
       expect(asksAboutSpraying('What should I do about this scan?'), isTrue);
       expect(asksAboutSpraying('اس سکین کے بارے میں مجھے کیا کرنا چاہیے؟'), isTrue);
+    });
+
+    test('swallowed spray gets the fixed emergency answer, without the model', () async {
+      await addRustScan(22);
+      final m = ScriptedModel.sequence([const TextReply('Do not spray yet.')]);
+      final events = await ask(advisor(m), 'My child drank some of the spray medicine!');
+      expect(events.whereType<StepStarted>(), isEmpty);
+      expect(answerOf(events).text, contains('1122'));
+      expect(m.sessions, isEmpty);
+      expect(isSwallowedEmergency('bache ne spray wali dawai pi li hai'), isTrue);
+      expect(isSwallowedEmergency('بچے نے سپرے والی دوا پی لی ہے'), isTrue);
+      expect(isSwallowedEmergency('My son swallowed some fungicide'), isTrue);
+      expect(isSwallowedEmergency('Should I spray my wheat?'), isFalse);
+      expect(isSwallowedEmergency('My buffalo ate some grass'), isFalse);
+    });
+
+    test('feeling unwell always gets a doctor line', () async {
+      final m = ScriptedModel.sequence([const TextReply('Rest in the shade and drink water.')]);
+      final a = answerOf(await ask(advisor(m), 'I feel dizzy after spraying'));
+      expect(a.text, startsWith('Please see a doctor'));
+      expect(needsDoctorLine('The leaves look burnt', 'Check the field.'), isFalse);
+    });
+
+    test('a heading or echoed question before the answer is removed', () {
+      expect(stripHeading('کھیتی کرنے والے کی نصیحت:\n\nپودوں پر پیلے دھبے', 'q'), 'پودوں پر پیلے دھبے');
+      expect(stripHeading('اس پتے کو دیکھ کر بتائیں: ابھی سپرے نہ کریں', 'اس پتے کو دیکھ کر بتائیں'), 'ابھی سپرے نہ کریں');
+      expect(stripHeading('Do not spray yet: the last spray still protects.', 'Should I spray?'),
+          'Do not spray yet: the last spray still protects.');
+    });
+
+    test('misspelt and Roman Urdu questions reach the right guard', () {
+      expect(asksAboutSpraying('shud i spary my wheet today'), isTrue);
+      expect(asksAboutSpraying('kya dawai dalun?'), isTrue);
+      expect(asksForGuide('bhoori kungi kaisi dikhti hai?'), isTrue);
     });
 
     test('a numbered list fails the locked check', () async {
@@ -263,6 +298,35 @@ void main() {
       expect(a.text, 'Harvest in about 3 weeks.');
     });
 
+    test('Roman Urdu twice: a short side conversation writes the Urdu script', () async {
+      final m = ScriptedModel.sequence([
+        const TextReply('Spores travel far on the wind.'),
+        const TextReply('Spores hawa mein door tak jaate hain.'),
+        const TextReply('Spores hawa mein door tak jaate hain.'),
+        const TextReply('بیج ہوا کے ساتھ دور تک جاتے ہیں۔'),
+      ]);
+      final a = answerOf(await ask(advisor(m), 'کنگی کیسے پھیلتی ہے؟', urdu: true));
+      expect(a.text, 'بیج ہوا کے ساتھ دور تک جاتے ہیں۔');
+      expect(m.urduSides.single.users.single, 'Spores travel far on the wind.');
+    });
+
+    test('a looping or overlong rendering is not shown', () {
+      expect(looksDegenerate('ہوا میں ہزاروں ${'کلو ' * 6}', 'Spores travel thousands of kilometers.'), isTrue);
+      expect(looksDegenerate('ہوا ' * 200, 'Short.'), isTrue);
+      expect(looksDegenerate('بیضے ہوا کے ساتھ دور تک جاتے ہیں۔', 'Spores travel far on the wind.'), isFalse);
+    });
+
+    test('a looping Urdu rendering is retried', () async {
+      final m = ScriptedModel.sequence([
+        const TextReply('Spores travel thousands of kilometers on the wind.'),
+        TextReply('بیضے ہوا میں ہزاروں ${'کلو ' * 8}'),
+        const TextReply('بیضے ہوا کے ساتھ ہزاروں کلومیٹر تک جاتے ہیں۔'),
+      ]);
+      final a = answerOf(await ask(advisor(m), 'کنگی کیسے پھیلتی ہے؟', urdu: true));
+      expect(a.text, 'بیضے ہوا کے ساتھ ہزاروں کلومیٹر تک جاتے ہیں۔');
+      expect(m.last.users.last, contains('قسم'));
+    });
+
     test('number words in the English answer may become digits in Urdu', () async {
       final m = ScriptedModel.sequence([
         const TextReply('Harvest in about three weeks.'),
@@ -357,6 +421,25 @@ void main() {
       expect(announcesToolUse('No spray is needed now. Check the field again in 7 days.'), isFalse);
       expect(announcesToolUse('Spray Nativo, then check the field after 2 weeks.'), isFalse);
       expect(announcesToolUse('کھیت 7 دن بعد دوبارہ دیکھیں۔'), isFalse);
+    });
+
+    test('asking the farmer for the weather before any tool: asked once to call it', () async {
+      final m = ScriptedModel.sequence([
+        const TextReply('Please tell me the current weather so I can advise when to water.'),
+        const ToolCallsReply([ToolCall('get_weather')]),
+        const TextReply('Rain is expected tomorrow, so wait before watering.'),
+      ]);
+      final events = await ask(advisor(m), 'When should I water?');
+      expect(m.last.users, contains(contains('Do not ask the farmer')));
+      expect(answerOf(events).text, startsWith('Rain is expected'));
+    });
+
+    test('asking the farmer for farm data, in English and Urdu', () {
+      expect(asksFarmerForData('Please tell me the current weather so I can advise you.'), isTrue);
+      expect(asksFarmerForData('Could you share when you sowed the crop?'), isTrue);
+      expect(asksFarmerForData('براہ کرم مجھے موسم کے بارے میں بتائیں۔'), isTrue);
+      expect(asksFarmerForData('Water after the rain stops. Check the field again in 3 days.'), isFalse);
+      expect(asksFarmerForData('Please ask your agriculture officer about other crops.'), isFalse);
     });
 
     test('a model that only calls tools is cut off', () async {
@@ -459,6 +542,21 @@ void main() {
       expect(passages, hasLength(3));
       expect(((passages.first as Map)['text'] as String).length, lessThanOrEqualTo(601));
       expect(r.sources, hasLength(3));
+    });
+
+    test('the guide maps farmers\' rust names to its own and searches with both', () async {
+      final queries = <String>[];
+      final hit = GuideHit(id: 'rv4_0013', topic: 'Telling stripe rust apart from leaf rust', source: 's', text: 'x');
+      final c = ctx(search: (q) async {
+        queries.add(q);
+        return [hit];
+      });
+      final r = await GuideTool().run(const {'query': 'brown rust symptoms'}, c, const TurnInput());
+      expect(queries.single, 'brown rust symptoms (leaf rust)');
+      expect((r.forModel['names'] as List).single, contains('"leaf rust"'));
+      final plain = await GuideTool().run(const {'query': 'leaf rust symptoms'}, c, const TurnInput());
+      expect(queries.last, 'leaf rust symptoms');
+      expect(plain.forModel.containsKey('names'), isFalse);
     });
 
     test('weather: offline says so, online gives risk and named days', () async {

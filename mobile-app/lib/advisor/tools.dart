@@ -326,6 +326,9 @@ class PhotoTool extends AdvisorTool {
 class GuideTool extends AdvisorTool {
   static final _nonLatin = RegExp(r'[\u0600-\u06FF]');
 
+  /// Farmers' names for the wheat rusts and the guide's (same pathogens).
+  static const _guideNames = {'brown rust': 'leaf rust', 'yellow rust': 'stripe rust', 'black rust': 'stem rust'};
+
   @override
   final spec = const ToolSpec(
     'search_guide',
@@ -350,11 +353,22 @@ class GuideTool extends AdvisorTool {
     }
     final search = c.searchGuide;
     if (search == null) return const ToolResult.error('The guide is still loading. Ask again in a moment.');
-    final hits = (await search(query)).take(3).toList();
+    // Farmers' names for the rusts are not the guide's: on the phone, "brown rust symptoms" got
+    // the passage contrasting stripe and leaf rust, and the model described stripe rust.
+    final lower = query.toLowerCase();
+    final names = [
+      for (final e in _guideNames.entries)
+        if (lower.contains(e.key) && !lower.contains(e.value)) e,
+    ];
+    final hits = (await search(names.isEmpty ? query : '$query (${names.map((e) => e.value).join(', ')})'))
+        .take(3)
+        .toList();
     if (hits.isEmpty) {
       return const ToolResult({'found': 'nothing relevant in the guide'});
     }
     return ToolResult({
+      if (names.isNotEmpty)
+        'names': [for (final e in names) 'The guide calls ${e.key} "${e.value}": it is the same disease.'],
       'passages': [
         for (final h in hits) {'id': h.id, 'topic': h.topic, 'text': _cut(h.text, 600)},
       ],

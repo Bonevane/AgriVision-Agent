@@ -23,10 +23,20 @@ class ScriptedModel implements AdvisorModel {
   final translations = <ScriptedSession>[];
   String translation = 'The question in English.';
 
+  /// Side conversations that write an English answer in Urdu script (the last
+  /// try of Advisor._toUrdu). They take their reply from the script but stay
+  /// out of [sessions].
+  final urduSides = <ScriptedSession>[];
+
   @override
   Future<AdvisorSession> open({required String system, required List<ToolSpec> tools}) async {
     final s = ScriptedSession(this, system, tools);
-    (system.startsWith('Translate') ? translations : sessions).add(s);
+    (system.startsWith('Translate')
+            ? translations
+            : system.startsWith('Write the farmer')
+                ? urduSides
+                : sessions)
+        .add(s);
     return s;
   }
 }
