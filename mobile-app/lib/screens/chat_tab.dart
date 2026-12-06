@@ -168,7 +168,7 @@ class _ChatTabState extends State<ChatTab> {
                 const SizedBox(height: 12),
               ],
               const Text(
-                'Loads Gemma 4 E2B on-device (2.6GB download, one time).',
+                'Loads Gemma 4 E2B on-device (1.1GB download, one time).',
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 12),

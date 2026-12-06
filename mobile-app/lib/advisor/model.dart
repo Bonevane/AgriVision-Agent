@@ -6,7 +6,7 @@ import '../llm/gemma_runtime.dart';
 
 /// The language model behind the Advisor, reduced to what the Advisor loop
 /// needs. [GemmaModel] runs Gemma 4 on the phone; tests use a scripted model,
-/// so the whole loop (tools, budget, guards) is tested without the 2.6 GB model.
+/// so the whole loop (tools, budget, guards) is tested without the real model.
 abstract class AdvisorModel {
   /// A fresh conversation with this system prompt and these tools.
   Future<AdvisorSession> open({required String system, required List<ToolSpec> tools});

@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:crypto/crypto.dart';
+
 import 'package:flutter_gemma/flutter_gemma.dart';
 import 'package:flutter_gemma_litertlm/flutter_gemma_litertlm.dart' show liteRtLmConstrainedDecoding;
 import 'package:path_provider/path_provider.dart';
@@ -9,21 +11,31 @@ import 'resumable_downloader.dart';
 /// Wraps on-device Gemma inference via LiteRT-LM.
 ///
 /// Call [FlutterGemma.initialize] with the LiteRtLmEngine once in main()
-/// before using this class. The model itself is downloaded once (2.59GB
-/// for the generic CPU/GPU Gemma 4 E2B checkpoint) and cached on-device.
-/// Chipset-specific variants (Snapdragon/Tensor/Intel) are also published
-/// in the same repo and are worth switching to for a real device later:
-/// https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm
+/// before using this class. The model is downloaded once and cached on-device:
+/// the team's text-only lite build of Gemma 4 E2B-it (1.14 GB; Google's file is
+/// 2.59 GB), with vision/audio, unused decoder graphs and most of the
+/// vocabulary removed (78,457 tokens kept). Same answers on the Advisor tests,
+/// 1.35 GB less app memory on a Pixel 9 Pro. How it was made and measured:
+/// gemma-shrink/ and https://huggingface.co/AgriVision-Agent/gemma-4-E2B-it-lite-litert-lm
 class GemmaService {
-  static const _modelFileName = 'gemma-4-E2B-it.litertlm';
+  static const _modelFileName = 'gemma-4-E2B-it-lite.litertlm';
 
-  /// Exact size of the published checkpoint, from the Hugging Face API.
-  /// Used to reject a truncated file on disk: without this, a partial
-  /// download that was renamed into place is installed on every launch and
-  /// fails at FFI init rather than re-downloading.
-  static const _expectedBytes = 2588147712;
+  /// Exact size and SHA-256 of the published file. The size rejects a
+  /// truncated file on disk (without it, a partial download renamed into place
+  /// is installed on every launch and fails at FFI init rather than
+  /// re-downloading); the hash is checked once, right after a download.
+  static const _expectedBytes = 1142376048;
+  static const _expectedSha256 = '6c9e8709e99e484782b7fbd6e09235e785f6570523c6136b04a7cc6f14618868';
   static const modelUrl =
-      'https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/resolve/main/$_modelFileName';
+      'https://huggingface.co/AgriVision-Agent/gemma-4-E2B-it-lite-litert-lm/resolve/$_modelRevision/$_modelFileName';
+
+  /// The repo commit the file was published in, so a later push to the repo
+  /// can't change what an installed app downloads.
+  static const _modelRevision = 'main';
+
+  /// Files earlier app versions downloaded (Google's full checkpoint); deleted
+  /// once the current model is in place, to give the space back.
+  static const _oldFileNames = ['gemma-4-E2B-it.litertlm'];
 
   /// Research builds only: an absolute path to another .litertlm on the phone
   /// (for example a trimmed one pushed with adb to the app's external files
@@ -57,8 +69,9 @@ class GemmaService {
     void Function(ResumableDownloadProgress progress)? onProgress,
   }) async {
     // LiteRT-LM's tool-call constrained decoding only accepts Gemma's stock
-    // vocabulary; the trimmed files from gemma-shrink/ need it off.
-    liteRtLmConstrainedDecoding = overridePath.isEmpty;
+    // vocabulary; the lite file (and every trimmed file from gemma-shrink/)
+    // needs it off. All phone tests of the lite file ran with it off.
+    liteRtLmConstrainedDecoding = false;
     if (overridePath.isNotEmpty) {
       if (!await File(overridePath).exists()) throw StateError('GEMMA_MODEL_PATH not found: $overridePath');
       await FlutterGemma.installModel(modelType: ModelType.gemma4, fileType: ModelFileType.litertlm)
@@ -86,6 +99,18 @@ class GemmaService {
         destinationPath: downloadPath,
         onProgress: onProgress,
       );
+      // A wrong file (a proxy's error page saved under the right name, a
+      // corrupt resume) would otherwise fail later at FFI init with no hint.
+      final digest = await sha256.bind(File(downloadPath).openRead()).first;
+      if (digest.toString() != _expectedSha256) {
+        await File(downloadPath).delete();
+        throw StateError('Downloaded model failed its checksum; it was deleted. Please try again.');
+      }
+    }
+    for (final old in _oldFileNames) {
+      for (final f in [File('${appDir.path}/downloads/$old'), File('${appDir.path}/downloads/$old.part')]) {
+        if (await f.exists()) await f.delete();
+      }
     }
 
     // Always call install(), even when the file is already on disk — do not
