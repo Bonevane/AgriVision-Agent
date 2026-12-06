@@ -513,6 +513,8 @@ chat_en .327, chat_ur .466, wiki_ur .461, web_en .346, agent_en .143, agent_ur .
 d29-32a to the third decimal. diff md5 86f3bdb8966b9991713355833a4e32ee
 (`~/models/gemma4/diffs/d29-32b_diff.npz`); lt-nov128-h29-32b.litertlm 1,066.7 MB.
 
+prune_score Δ vs original: farm_en −0.24, farm_ur −0.26, general_en −0.29, general_ur −0.43, offscope_en
+−0.23, overall −0.29 (a: −0.31, general_ur −0.46): a hair better, within noise.
 Unseen farms (6i, scored): app EN 14, advisor EN 9, app UR 12, advisor UR 3 (a: 14, 8, 11, 1). General
 check: the same kind of errors as a (crow story wrong, Iqbal's name garbled with a made-up word,
 English frame for the Urdu Eid message, wrong river). Cleaner data does not repair what the cut
