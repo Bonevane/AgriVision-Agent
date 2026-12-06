@@ -153,8 +153,18 @@ def analyse_run(tp_bin, trace, logcat):
     if len(starts) != len(results) or not starts:
         problems.append(f"{len(starts)} starts vs {len(results)} results")
     gaps = max((b - a for ts, _ in rails.values() for a, b in zip(ts, ts[1:])), default=0) / 1e9
-    if gaps > 1.0:
-        problems.append(f"rail sampling gap {gaps:.2f} s")
+    # Deviation 1 (POWER_LLM_PROTOCOL.md): the counters are cumulative, so a gap only matters where a
+    # window boundary is interpolated inside it. Check the sample interval around every boundary.
+    bounds = [marks[k] for k in ("idle_start", "idle_end", "begin", "loaded") if k in marks]
+    bounds += [t for t, _ in starts] + [t for t, _ in results]
+    bound_gap = 0.0
+    for ts, _ in rails.values():
+        for b in bounds:
+            i = bisect.bisect_left(ts, b)
+            if 0 < i < len(ts):
+                bound_gap = max(bound_gap, (ts[i] - ts[i - 1]) / 1e9)
+    if bound_gap > 1.0:
+        problems.append(f"rail sampling gap {bound_gap:.2f} s at a window boundary")
     if abs(drift_ms) > 5:
         problems.append(f"phone suspended during the trace (clock offset moved {drift_ms:.0f} ms)")
     missing = [n for n in COMPUTE if n not in rails]
@@ -190,7 +200,7 @@ def analyse_run(tp_bin, trace, logcat):
            "photo_ur_compute_J": next((q["compute_J"] for q in qs if q["id"] == "photo_ur"), float("nan")),
            "photo_ur_seconds": next((q["seconds"] for q in qs if q["id"] == "photo_ur"), float("nan")),
            "set_total_compute_J": round(sum(q["compute_J"] for q in qs), 3),
-           "max_rail_gap_s": round(gaps, 3)}
+           "max_rail_gap_s": round(gaps, 3), "max_boundary_gap_s": round(bound_gap, 3)}
     for g in GROUPS:
         run[f"mean_q_{g}_J"] = round(st.mean(q[f"{g}_J"] for q in qs if q["id"] not in APART), 4)
     return (run, qs), []
@@ -201,6 +211,9 @@ def main():
     ap.add_argument("out")
     ap.add_argument("--tp", default=os.path.expanduser("~/development/perfetto-tools/trace_processor"))
     ap.add_argument("--exclude", nargs="*", default=[])
+    ap.add_argument("--strict-gap", action="store_true",
+                    help="original pre-registered rule: drop runs with any rail gap over 1 s (sensitivity check)")
+    ap.add_argument("--name", default="summary", help="output name (summary.md, <name>_runs.csv ...)")
     a = ap.parse_args()
     runs, qrows, bad = [], [], []
     for trace in sorted(glob.glob(os.path.join(a.out, "*.pftrace"))):
@@ -211,6 +224,8 @@ def main():
         res, problems = analyse_run(a.tp, trace, os.path.join(a.out, rid + ".logcat"))
         if backends != {meta["backend"]}:
             problems.append(f"backend {sorted(backends)} != {meta['backend']}")
+        if res and a.strict_gap and res[0]["max_rail_gap_s"] > 1.0:
+            problems.append(f"strict rule: rail gap {res[0]['max_rail_gap_s']:.2f} s")
         if rid in a.exclude:
             problems.append("excluded on the command line")
         if problems:
@@ -223,7 +238,8 @@ def main():
         qrows += [{"run": rid, "config": cfg, **q} for q in qs]
     if not runs:
         sys.exit("no valid runs: " + str(bad))
-    for name, rows in (("runs.csv", runs), ("questions.csv", qrows)):
+    pre = "" if a.name == "summary" else a.name + "_"
+    for name, rows in ((pre + "runs.csv", runs), (pre + "questions.csv", qrows)):
         with open(os.path.join(a.out, name), "w", newline="") as f:
             w = csv.DictWriter(f, fieldnames=list(rows[0]))
             w.writeheader()
@@ -278,7 +294,7 @@ def main():
                  f"{r['passed']}/{r['questions']} | {r['gate_wait_s']} | {r['big_c']} | {r['battery_level']}% | {r['git']} |")
     if bad:
         L += ["", "## Invalid runs (not in any figure)", ""] + [f"- {rid}: {why}" for rid, why in bad]
-    open(os.path.join(a.out, "summary.md"), "w").write("\n".join(L) + "\n")
+    open(os.path.join(a.out, a.name + ".md"), "w").write("\n".join(L) + "\n")
     print("\n".join(L))
 
 

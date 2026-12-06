@@ -22,4 +22,5 @@ for block in "A B D C" "B C A D" "C D B A" "D A C B" "A B D C"; do
   done
 done
 python3 tool/power/llm_power_analyze.py "$OUT" | tail -40
+python3 tool/power/llm_power_analyze.py "$OUT" --strict-gap --name summary_strict_gap > /dev/null
 echo SWEEP_DONE | tee -a "$OUT/sweep.log"

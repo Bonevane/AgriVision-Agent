@@ -129,4 +129,18 @@ and metadata stay in `tool/out/power/` and are copied to `~/models/gemma4/power/
 
 ## Deviations
 
-(none yet)
+1. **Gap rule narrowed (7 Dec, after runs r01–r02, before any comparison was computed).** The rule
+   "rail samples have a gap over 1 s" was written to catch windows whose energy is interpolated
+   across a long gap. Run r01 had gaps up to 1.29 s, all in the middle of `photo_ur` (the CPU is
+   saturated by the vision pipeline, and the trace's 250 ms poll falls behind). The rail counters are
+   cumulative energy, so a gap inside a window loses no energy; only a gap around a window boundary
+   adds interpolation error. The rule now applies to the sample interval around each window
+   boundary (idle, loading and question start/end); the largest gap anywhere is still reported per run
+   (`max_rail_gap_s`). Seen before the change: r01/r02 group-average powers from
+   `llm_power_check.py` (sanity check), not the configuration comparison. Sensitivity: the results
+   section also reports the comparison with the original rule (runs with any gap over 1 s left out).
+   Checks on r01/r02 (`tool/power/llm_power_check.py`): counters never decrease; per-question
+   windows plus the gaps between them equal the whole window to 0.000001 J; GPU power is higher in the
+   2 s after each START than before in 21/21 questions, and the step is largest with the markers
+   unshifted (vs ±0.5, ±1, ±2 s), so the log-to-trace clock mapping is right to within a sample;
+   repeated timestamps (≈360 per run) always carry the same value.
