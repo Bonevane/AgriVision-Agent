@@ -9,6 +9,7 @@
 #   EVAL_SET=holdout tool/advisor_eval.sh   the frozen held-out set (lib/advisor/eval_holdout.dart)
 #   BUILD=profile tool/advisor_eval.sh      an AOT (profile) build via flutter drive: memory without the debug VM
 #                                           (flutter drive refuses release builds on a phone)
+#   NO_MEMPOLL=1 tool/advisor_eval.sh       no dumpsys memory polling (power runs: dumpsys itself costs CPU)
 #
 # The model must already be on the phone: open the Advisor in the app once.
 set -uo pipefail
@@ -23,7 +24,7 @@ log="tool/out/advisor_eval_$stamp.log"
 PKG=com.wheatagent.wheat_agent_mobile.farmer
 # Largest total PSS and graphics memory while the evaluation runs, every 5 s.
 poll="tool/out/advisor_eval_$stamp.meminfo"
-( while true; do
+( while [ -z "${NO_MEMPOLL:-}" ]; do
     adb shell dumpsys meminfo "$PKG" 2>/dev/null | awk '/TOTAL PSS:/{print "pss", $3} /^ *Graphics:/{print "gfx", $2}' >> "$poll"
     sleep 5
   done ) &

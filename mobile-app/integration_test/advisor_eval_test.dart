@@ -45,6 +45,7 @@ void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets('Advisor evaluation', (tester) async {
+    debugPrint('ADVISOREVAL-BEGIN');
     await FlutterGemma.initialize(inferenceEngines: const [LiteRtLmEngine()], vectorStore: QdrantVectorStore());
     // Creates Android/data/<app>/files as the app's own folder; one made by `adb shell mkdir`
     // after a reinstall belongs to the shell user and the app cannot read models pushed into it.
@@ -114,9 +115,16 @@ void main() {
       ),
     );
 
+    // Markers for tool/power: the energy window of each question runs from its START line to its
+    // ADVISOREVAL line; LOADED ends the model/guide/vision loading window.
+    // Start the inference engine here, not inside the first question (getActiveModel builds it once
+    // and later calls reuse it), so loading cost isn't charged to whichever question comes first.
+    await FlutterGemma.getActiveModel(maxTokens: gemmaContextTokens, preferredBackend: gemmaBackend);
+    debugPrint('ADVISOREVAL-LOADED');
     final results = <EvalResult>[];
     for (final s in _set == 'holdout' ? evalHoldout : evalScenarios) {
       if (_only.isNotEmpty && !s.id.contains(_only)) continue;
+      debugPrint('ADVISOREVAL-START ${s.id}');
       final r = await runScenario(advisor, s, photo: photo);
       results.add(r);
       debugPrint('ADVISOREVAL ${jsonEncode(r.toJson())}');

@@ -36,7 +36,7 @@ a >128-token one, md5 of all outputs equal).
 |---|---|---|---|---|---|
 | gemma-4-E2B-it (Google) | 2,588 | 3.15 GB | 2.08 GB | 21.3 | 1.34 s |
 | -trim-text (current app build) | 1,711 | 2.95 GB | 1.99 GB | 22.2 | 1.31 s |
-| -lite-text (62k vocab) | 1,179 | 2.77 GB | 1.89 GB | 22.2 | 1.26 s |
+| -lite-text (78k vocab) | 1,179 | 2.77 GB | 1.89 GB | 22.2 | 1.26 s |
 | tt-nov (trim-text − verify − drafter) | 1,665 | 2.67 GB | 1.89 GB | 21.9 | 1.30 s |
 | **tt-nov128** (also − prefill_1024) | 1,660 | **2.08 GB** | **1.25 GB** | 20.6 | 1.58 s |
 | tt-nov128, repeat run | | 2.08 GB | 1.24 GB | 21.1 | 1.54 s |
@@ -160,7 +160,7 @@ Export 25804600 → score 25804601.
 
 ## 4b. Vocabulary + stripped graphs
 
-lt-nov128 (lite-text 62k vocab + strip verify/prefill_1024/drafter), 1,142 MB: GPU peak 1.87 GB,
+lt-nov128 (lite-text 78k vocab + strip verify/prefill_1024/drafter), 1,142 MB: GPU peak 1.87 GB,
 GPU 1.15 GB (vs tt-nov128 2.06 / 1.24, current app file 2.95 / 1.99). Quality cost of the lite
 vocab measured on 5 Dec: domain EN +1.4%, UR +0.4%, Roman UR +2.0%, wiki EN +7.0% loss.
 
@@ -454,7 +454,7 @@ Read side by side:
 |---|---|---|
 | gemma-4-E2B-it | – | reference; its own misses: Pakistan's longest river (wrong), a weak "why does the sun rise in the east" |
 | tt-nov128 | graphs removed | **identical** to the original on all 20 |
-| lt-nov128 | + 62k vocabulary | near-identical wording and facts (one rambling river answer) |
+| lt-nov128 | + 78k vocabulary | near-identical wording and facts (one rambling river answer) |
 | tt-/lt-nov128-h29-32 and -h29-32a | + layers 29–32 cut, healed | about 8 of 20 clearly worse: the thirsty-crow story wrong (no pebbles), Tokyo "over 1 million", Iqbal called "Muhammad Ali al-Bani" with a made-up word, Urdu replies with English words mixed in ("Heavy rain کی وجہ سے، Tomorrow school closed ہوگا"), an Urdu request answered in an English frame, invented Urdu words (بیموں اور باطل, خووش آمدار) |
 
 tt and lt versions of the cut give the same answers, so the loss is the cut, not the vocabulary;
