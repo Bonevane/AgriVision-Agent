@@ -16,7 +16,18 @@ have yet. Its strongest result is one it treats as a side note:
 > tool-based design collapsed (`advisor` 0.07). Running the tools in English and translating only
 > the answer recovered it (0.97 / 0.93).
 
-That is a general NLP finding, not an agriculture one, and nobody has published it (below). It is
+That is a general NLP finding, not an agriculture one, and nobody has published it (below).
+
+**Update after the full literature review (7 Dec, `LITERATURE_TRACK_2027.md`) and a re-parse of the
+raw outputs (`harness/call_outcomes.py`):** the "0 of 30" is not plain abstention. On the `advisor`
+design in Urdu, 0 cases have a parsed call, **4 write the call as text** (`get_spray_advice{rust_percent:0.35}`),
+**14 name the right tool in prose without calling it** ("I will have to call get_spray_advice",
+"you should call get_spray_advice"), and 12 make no call at all; in English 25/30 make a parsed call.
+So in Urdu the model usually still knows *which* tool it needs but no longer *acts*: it narrates the
+call or hands it to the user. The paper's claim is therefore a **taxonomy of how small models fail to
+act in lower-resource languages** (no call / narrated call / text-format call / malformed call /
+wrong-language arguments), not "first to find language-induced tool failure", which closer reading of
+prior work rules out. It is
 also the one thing we can study better than almost anyone: we have an on-device Urdu agent, the
 compression pipeline, a phone energy/memory protocol and native Urdu speakers.
 
@@ -42,9 +53,14 @@ whose real cost can be measured on the phone.
 | The Vocabulary Tax (2611.19913) | Vocabulary trimming for deployment | Not tool use, not measured on a phone |
 | ADRE, Pezego-HITL, Provenance Before Prose, DG-EVAL | Grounded report/advice generation | Not about language-induced tool failure |
 
-No Urdu or Roman Urdu tool-use benchmark exists that we could find (Urdu benchmarks such as UrduMMLU
-measure knowledge, not tool use). **Before writing, redo this search** (arXiv, ACL Anthology,
-Semantic Scholar) for anything after Dec 2026.
+Closer prior work found in the full review (details and evidence levels in `LITERATURE_TRACK_2027.md`):
+Mukherjee, Bali & Sitaram (COLM 2026, 2608.11110) report a frontier model emitting no tool call on
+~21% of hard low-resource Indic tasks, in a forced-tool English scaffold (their only small model,
+Gemma-3-4B, kept calling); MASSIVE-Agents has Urdu/Hindi scores for Llama 3.2 1B/3B (Urdu 6.3 vs
+English 18.4) but counts text answers as syntax errors; Ersoy et al. (2509.20957) show lower tool
+recall in Arabic (7–9B); Nawal et al. (2610.23093) find 3–14B models *do* call tools on ~96% of
+benign Hindi requests (single tool, URL cue) — counter-evidence we must explain. Roman Urdu tool use
+has no prior work. **Before writing, redo this search** for anything after Dec 2026.
 
 ### Research questions
 
@@ -68,8 +84,10 @@ Semantic Scholar) for anything after Dec 2026.
 
 ### Contributions (if the results hold)
 
-1. The first Urdu / Roman Urdu tool-use benchmark: our farm-advisor set plus a translated,
-   natively checked general function-calling subset, released with the paper.
+1. An Urdu / Roman Urdu tool-use set scored by *outcome type* (not just accuracy): our farm-advisor
+   set plus a translated, natively checked general function-calling subset. Not "the first Urdu
+   function-calling benchmark": MASSIVE-Agents (Findings of EMNLP 2025) already has Urdu items,
+   scored only as right/wrong. Roman Urdu is new.
 2. Evidence of language-induced tool abstention across small model families, with the factor that
    drives it.
 3. The interaction between compression and this failure, including where standard compression
