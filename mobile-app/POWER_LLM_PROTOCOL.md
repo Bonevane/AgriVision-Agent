@@ -158,3 +158,57 @@ and metadata stay in `tool/out/power/` and are copied to `~/models/gemma4/power/
    end). The sweep was paused, one profile build was run outside any measurement to refill the cache,
    and the sweep resumed at r08 (r08's partial files, from before any question, were deleted). Builds
    happen on the Mac before the measured windows, so this does not touch the energy figures.
+
+## Results (sweep finished 7 Dec 2026, 05:29)
+
+20 valid runs, 5 per configuration (r03, r07, r08 invalid and replaced by r21–r23; reasons in
+`summary.md`). All runs: 23/24 questions passed (the same one question fails in every configuration).
+Full tables: `tool/out/power/summary.md` (copied with the traces to `~/models/gemma4/power/`).
+
+**Primary: compute energy per question (21 model questions), mean ± sd over 5 runs, 95% t interval**
+
+| Config | J/question | 95% CI | s/question | Avg compute W | All rails J/question |
+|---|---|---|---|---|---|
+| Google's file, GPU | 24.61 ± 0.86 | ±1.06 | 9.8 | 2.52 | 32.2 |
+| lt-nov128, GPU | 23.25 ± 1.03 | ±1.28 | 10.0 | 2.33 | 30.9 |
+| Google's file, CPU | 95.69 ± 7.96 | ±9.88 | 27.0 | 3.54 | 115.0 |
+| lt-nov128, CPU | 67.24 ± 1.21 | ±1.51 | 18.7 | 3.59 | 80.4 |
+
+| Backend | lt-nov128 / Google's | 95% bootstrap CI | Wilcoxon (21 questions) |
+|---|---|---|---|
+| GPU | 0.945 | 0.906–0.982 | W+ = 59, p = 0.05 |
+| CPU | 0.703 | 0.659–0.751 | W+ = 15, p = 0.00013 |
+
+- **CPU: lt-nov128 uses 30% less energy per question** (and answers 31% faster). The output layer is
+  78,457 rows instead of 262,144, and on the CPU it is a large share of every token's work.
+- **GPU: about 5% less**, a small but consistent difference (ratio CI excludes 1). Most of the GPU
+  run's energy is the GPU and DRAM doing the same decoder work for both files.
+- Per question the ratio varies (GPU 0.65–1.64, CPU 0.48–1.41) mainly because the two files answer
+  differently (greedy decoding: different wording, tool paths, Urdu retries); e.g. yellow_rust_roman
+  takes 28 s with lt-nov128 vs 15 s with Google's file on the GPU. This is why the Wilcoxon test over
+  questions is weaker than the run-level ratio.
+- Loading (model, guide and vision models, engine start): GPU 28.1 J / 15.7 s (Google's) vs
+  17.4 J / 10.5 s (lt-nov128); CPU 9.9 J vs 13.6 J.
+- Rough battery terms (all rails incl. display at the phone's brightness; the phone's learned capacity
+  4,090 mAh at a nominal 3.87 V ≈ 57 kJ; ignores conversion and battery losses, so an upper bound):
+  about 1,850 questions per charge on the GPU with lt-nov128 (Google's: 1,770), about 710 on the CPU
+  (Google's: 495).
+- `photo_ur` (vision pipeline + answer): 93–104 J on the GPU builds, 120–192 J on the CPU builds.
+
+**Sensitivity**
+
+- Original gap rule (Deviation 1): r01 drops out; GPU ratio 0.930 (0.893–0.952), CPU unchanged
+  (`summary_strict_gap.md`).
+- *Post hoc, not pre-registered:* r01 and r02 (one per GPU configuration, the first two runs) ran
+  with the memory controller (MIF) at ~1,310 MHz average vs 2,070–2,235 MHz in every later run, so
+  they were slower (13.7 vs 8.7–9.1 s/question) at lower power. Wi-Fi/BT and modem were busy during
+  their idle windows (0.09–0.10 W vs 0.02 W later), and at r03 the notification shade, not the app,
+  had focus; the likely cause is the phone being used or the app being covered, so it didn't get
+  top-app performance boosts. Unproven. Without r01/r02: GPU 24.99 ± 0.10 vs 23.71 ± 0.13 J, ratio
+  0.949 (0.943–0.954); same conclusion (`summary_posthoc_without_r01_r02.md`).
+- Google's file on the CPU varies more (sd 8.0 J): r04 and r09 started from a cooler phone (gate wait
+  0 s, BIG 35 °C) and used 103–105 J vs 88–92 J, the same cold-start effect `POWER_METHODOLOGY.md`
+  found for the vision models.
+
+**Caveats** as above: ODPM rails are the phone's own monitors, not an external meter; one phone,
+one workload; the comparison between files on the same phone is the robust figure.
