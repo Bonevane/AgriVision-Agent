@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
+import '../agent/weather_service.dart';
 import '../app/locale_controller.dart';
 import '../field/my_field.dart';
 import '../l10n/app_localizations.dart';
@@ -36,6 +37,10 @@ class RustAdviceCard extends StatefulWidget {
 
   /// Swappable for tests; defaults to Open-Meteo.
   final Future<HourlyWeather?> Function(double lat, double lon) fetchWeather;
+
+  /// The phone's location now, for a recent scan saved without one; [ask]
+  /// true when the farmer tapped "Allow location". Defaults to the GPS.
+  final Future<({double lat, double lon})?> Function({required bool ask})? locate;
   final DateTime Function() now;
 
   const RustAdviceCard({
@@ -47,6 +52,7 @@ class RustAdviceCard extends StatefulWidget {
     this.field,
     this.onAsk,
     this.fetchWeather = fetchHourlyWeather,
+    this.locate,
     this.now = DateTime.now,
   });
 
@@ -58,6 +64,9 @@ class _RustAdviceCardState extends State<RustAdviceCard> {
   late String _stage = widget.record.cropStage;
   late String _variety = widget.record.variety;
   RustWeatherResult _weather = RustWeatherResult.unknown;
+
+  /// Why there is no weather, shown with a fix; null while loading or when it worked.
+  _NoWeather? _noWeather;
   FarmLog? _lastSpray;
 
   @override
@@ -72,12 +81,36 @@ class _RustAdviceCardState extends State<RustAdviceCard> {
     if (mounted) setState(() => _lastSpray = spray);
   }
 
-  Future<void> _loadWeather() async {
+  /// The weather of the 3 days before the scan. A scan saved without a
+  /// location (permission missing, or no GPS fix in time) uses the phone's
+  /// location now, but only while the scan is recent: the weather API gives
+  /// the last 3 days from today, not from an old scan's date.
+  Future<void> _loadWeather({bool ask = false}) async {
     final r = widget.record;
-    if (!r.hasLocation) return;
-    final hours = await widget.fetchWeather(r.lat!, r.lon!);
-    if (!mounted || hours == null) return;
-    setState(() => _weather = assessRustWeather(hours, widget.rules.weather));
+    var loc = r.hasLocation ? (lat: r.lat!, lon: r.lon!) : null;
+    final recent = widget.now().difference(r.createdAt) < const Duration(hours: 12);
+    if (loc == null && recent) {
+      try {
+        final locate = widget.locate ??
+            ({required bool ask}) => ask
+                ? WeatherService().askForLocation()
+                : WeatherService().getDeviceLocation(requestPermission: false);
+        loc = await locate(ask: ask);
+      } catch (e) {
+        debugPrint('Weather: no location ($e)');
+      }
+    }
+    if (!mounted) return;
+    if (loc == null) {
+      setState(() => _noWeather = recent ? _NoWeather.location : _NoWeather.oldScan);
+      return;
+    }
+    final hours = await widget.fetchWeather(loc.lat, loc.lon);
+    if (!mounted) return;
+    setState(() {
+      _noWeather = hours == null ? _NoWeather.offline : null;
+      if (hours != null) _weather = assessRustWeather(hours, widget.rules.weather);
+    });
   }
 
   Future<void> _editCrop() async {
@@ -149,6 +182,13 @@ class _RustAdviceCardState extends State<RustAdviceCard> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _Verdict(advice: advice, chips: whyChips),
+        if (_noWeather != null) ...[
+          const SizedBox(height: Space.m),
+          _WeatherMissing(
+            reason: _noWeather!,
+            onFix: _noWeather == _NoWeather.oldScan ? null : () => _loadWeather(ask: _noWeather == _NoWeather.location),
+          ),
+        ],
         const SizedBox(height: Space.xl),
         _SeverityScale(percent: widget.record.rustPercent ?? 0),
         const SizedBox(height: Space.xl),
@@ -212,6 +252,41 @@ class _RustAdviceCardState extends State<RustAdviceCard> {
           sources: widget.rules.sources,
           notes: advice.notes.where((n) => !_actionNotes.contains(n.id)).toList(),
         ),
+      ],
+    );
+  }
+}
+
+enum _NoWeather { location, offline, oldScan }
+
+/// Says the advice was given without the weather, and why, with the fix.
+class _WeatherMissing extends StatelessWidget {
+  final _NoWeather reason;
+  final VoidCallback? onFix;
+  const _WeatherMissing({required this.reason, this.onFix});
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final (IconData icon, String text, String? button) = switch (reason) {
+      _NoWeather.location => (Symbols.location_off_rounded, l.weatherNoPhoneLocation, l.allowLocation),
+      _NoWeather.offline => (Symbols.cloud_off_rounded, l.weatherOffline, l.tryAgain),
+      _NoWeather.oldScan => (Symbols.location_off_rounded, l.weatherNoLocation, null),
+    };
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        IconLine(icon: icon, color: Fasal.tertiary, text: text),
+        if (button != null && onFix != null)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(start: 36),
+            child: TextButton.icon(
+              style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+              onPressed: onFix,
+              icon: Icon(reason == _NoWeather.location ? Symbols.my_location_rounded : Symbols.refresh_rounded),
+              label: Text(button),
+            ),
+          ),
       ],
     );
   }

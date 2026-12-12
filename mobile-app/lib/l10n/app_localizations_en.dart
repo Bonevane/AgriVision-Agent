@@ -244,6 +244,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Weather: not available (no location for this scan).';
 
   @override
+  String get weatherNoPhoneLocation =>
+      'Weather not used: the app can\'t read the phone\'s location. Rust spreads faster in damp weather, so allow location for better advice.';
+
+  @override
+  String get allowLocation => 'Allow location';
+
+  @override
   String get lastSprayNone =>
       'Last spray: none logged. Log sprays in the Diary tab.';
 
@@ -703,7 +710,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get locationBody =>
-      'The local weather tells whether rust will spread. Your location never leaves the phone.';
+      'The local weather tells whether rust will spread. Only a rough location goes to a free weather service; nothing else about you does.';
 
   @override
   String get allowAndStart => 'Allow and start';

@@ -244,6 +244,13 @@ class AppLocalizationsUr extends AppLocalizations {
       'موسم: دستیاب نہیں (اس سکین کا مقام معلوم نہیں)۔';
 
   @override
+  String get weatherNoPhoneLocation =>
+      'موسم شامل نہیں: ایپ فون کا مقام نہیں پڑھ سکی۔ نم موسم میں کنگی تیزی سے پھیلتی ہے، اس لیے بہتر مشورے کے لیے مقام کی اجازت دیں۔';
+
+  @override
+  String get allowLocation => 'مقام کی اجازت دیں';
+
+  @override
   String get lastSprayNone =>
       'آخری سپرے: کوئی درج نہیں۔ سپرے ڈائری ٹیب میں درج کریں۔';
 
@@ -704,7 +711,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get locationBody =>
-      'علاقے کا موسم بتاتا ہے کہ کنگی پھیلے گی یا نہیں۔ مقام فون سے باہر نہیں جاتا۔';
+      'علاقے کا موسم بتاتا ہے کہ کنگی پھیلے گی یا نہیں۔ صرف اندازاً مقام ایک مفت موسمی سروس کو جاتا ہے، آپ کے بارے میں اور کچھ نہیں۔';
 
   @override
   String get allowAndStart => 'اجازت دیں اور شروع کریں';

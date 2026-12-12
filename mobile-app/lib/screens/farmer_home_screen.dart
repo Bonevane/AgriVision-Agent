@@ -90,7 +90,18 @@ class _FarmerHomeScreenState extends State<FarmerHomeScreen> {
         field: () async => _field.value,
         diary: store.logs,
         scans: store,
-        location: () => weather.getDeviceLocation(requestPermission: false),
+        // A weather question is the farmer asking: show the system prompt if allowed.
+        location: () => weather.getDeviceLocation(),
+        locationProblem: () => switch (weather.lastFailure) {
+          LocationFailure.servicesOff =>
+            'the phone\'s location switch is off and the farmer did not turn it on when asked (they can turn it on from the quick settings at the top of the screen)',
+          LocationFailure.denied => 'the farmer did not allow location when the phone asked',
+          LocationFailure.deniedForever =>
+            'the app is not allowed to use location and the phone will no longer ask (phone settings > Apps > AgriVision > Permissions > Location)',
+          LocationFailure.timedOut || LocationFailure.unknown =>
+            'location is on and allowed, but the phone could not find where it is right now (try again outdoors or with Wi-Fi or mobile data on)',
+          null => null,
+        },
         measureRust: (photo) => pipeline.run(photo, maxDim: 2000),
         searchGuide: (q) async => [
           for (final p in await _rag.searchPassages(q))

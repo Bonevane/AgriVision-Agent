@@ -530,6 +530,18 @@ abstract class AppLocalizations {
   /// **'Weather: not available (no location for this scan).'**
   String get weatherNoLocation;
 
+  /// No description provided for @weatherNoPhoneLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Weather not used: the app can\'t read the phone\'s location. Rust spreads faster in damp weather, so allow location for better advice.'**
+  String get weatherNoPhoneLocation;
+
+  /// No description provided for @allowLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow location'**
+  String get allowLocation;
+
   /// No description provided for @lastSprayNone.
   ///
   /// In en, this message translates to:
@@ -1361,7 +1373,7 @@ abstract class AppLocalizations {
   /// No description provided for @locationBody.
   ///
   /// In en, this message translates to:
-  /// **'The local weather tells whether rust will spread. Your location never leaves the phone.'**
+  /// **'The local weather tells whether rust will spread. Only a rough location goes to a free weather service; nothing else about you does.'**
   String get locationBody;
 
   /// No description provided for @allowAndStart.

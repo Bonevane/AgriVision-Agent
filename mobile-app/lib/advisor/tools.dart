@@ -21,8 +21,11 @@ class AdvisorContext {
   final FarmLogStore? diary;
   final ScanStore? scans;
 
-  /// The phone's location without asking for permission (onboarding asks once).
+  /// The phone's location (the system prompt shows if permission was never given).
   final Future<({double lat, double lon})?> Function() location;
+
+  /// Why [location] last returned null, in words for the model; null if unknown.
+  final String? Function() locationProblem;
   final Future<HourlyWeather?> Function(double lat, double lon) pastWeather;
   final Future<List<DayForecast>?> Function(double lat, double lon) forecast;
 
@@ -41,6 +44,7 @@ class AdvisorContext {
     this.diary,
     this.scans,
     Future<({double lat, double lon})?> Function()? location,
+    String? Function()? locationProblem,
     Future<HourlyWeather?> Function(double lat, double lon)? pastWeather,
     Future<List<DayForecast>?> Function(double lat, double lon)? forecast,
     this.searchGuide,
@@ -49,6 +53,7 @@ class AdvisorContext {
     DateTime Function()? now,
   })  : now = now ?? DateTime.now,
         location = location ?? (() async => null),
+        locationProblem = locationProblem ?? (() => null),
         pastWeather = pastWeather ?? fetchHourlyWeather,
         forecast = forecast ?? fetchDailyForecast;
 }
@@ -390,9 +395,9 @@ class WeatherTool extends AdvisorTool {
   Future<ToolResult> run(Map<String, Object?> args, AdvisorContext c, TurnInput turn) async {
     final loc = await c.location();
     if (loc == null) {
-      return const ToolResult.error(
-          'The phone\'s location is not available (location off or not allowed). Weather needs it; the farmer '
-          'can allow location in the phone settings.');
+      return ToolResult.error('The phone\'s location could not be read: '
+          '${c.locationProblem() ?? 'location may be off or not allowed in the phone settings'}. Weather needs it. '
+          'Tell the farmer exactly this reason; do not say permission is missing unless it says so.');
     }
     final past = await c.pastWeather(loc.lat, loc.lon);
     final days = await c.forecast(loc.lat, loc.lon);

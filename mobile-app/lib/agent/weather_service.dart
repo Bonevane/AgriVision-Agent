@@ -1,8 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../rules/rust_rules.dart';
 import '../rules/rust_weather.dart';
@@ -85,17 +87,24 @@ class WeatherService {
   ///
   /// [requestPermission] false never shows the system prompt (scans use this:
   /// the farmer is asked once, with an explanation, during onboarding).
+  /// Why the last [getDeviceLocation] call found nothing; null after a success.
+  LocationFailure? lastFailure;
+
   Future<({double lat, double lon})?> getDeviceLocation({
     void Function(LocationFailure reason)? onFailure,
     bool requestPermission = true,
   }) async {
-    if (!await Geolocator.isLocationServiceEnabled()) {
-      // Distinct from permission: the user can have granted the app location
-      // access while the OS location toggle is off entirely.
-      onFailure?.call(LocationFailure.servicesOff);
-      return null;
-    }
+    lastFailure = null;
+    final loc = await _locate((r) {
+      lastFailure = r;
+      debugPrint('Location: none ($r)');
+      onFailure?.call(r);
+    }, requestPermission);
+    return loc;
+  }
 
+  Future<({double lat, double lon})?> _locate(void Function(LocationFailure reason)? onFailure, bool requestPermission) async {
+    // Permission first: the "turn on location" popup below needs it.
     var permission = await Geolocator.checkPermission();
     if (permission == LocationPermission.denied && requestPermission) {
       permission = await Geolocator.requestPermission();
@@ -109,32 +118,117 @@ class WeatherService {
       return null;
     }
 
-    // Try the cached fix FIRST. getCurrentPosition waits for a fresh satellite
-    // fix, which routinely exceeds any sane timeout indoors or on a cold GPS —
-    // the single most common reason a permission-granted device still fails to
-    // locate. For weather over a whole district, a fix from a few minutes ago
-    // is as good as a new one.
-    try {
-      final last = await Geolocator.getLastKnownPosition();
-      if (last != null) return (lat: last.latitude, lon: last.longitude);
-    } catch (_) {
-      // Fall through to a live fix.
+    if (!await Geolocator.isLocationServiceEnabled()) {
+      // Distinct from permission: the user can have granted the app location
+      // access while the OS location toggle is off entirely. On Android, a
+      // fused-provider request shows Google's in-app "Turn on location?"
+      // popup; if the farmer taps OK the request goes on to return a fix.
+      if (requestPermission && defaultTargetPlatform == TargetPlatform.android) {
+        try {
+          final p = await Geolocator.getCurrentPosition(
+            locationSettings: const LocationSettings(accuracy: LocationAccuracy.low),
+          ).timeout(const Duration(seconds: 60));
+          return _remember(p.latitude, p.longitude);
+        } catch (e) {
+          debugPrint('Location: turn-on popup gave no fix: $e');
+        }
+        if (await Geolocator.isLocationServiceEnabled()) {
+          // Turned on, but no fix yet: carry on to the normal paths.
+        } else {
+          onFailure?.call(LocationFailure.servicesOff);
+          return null;
+        }
+      } else {
+        onFailure?.call(LocationFailure.servicesOff);
+        return null;
+      }
     }
 
+    // 1. A recent fix the phone already has: instant, and for a district's
+    // weather a fix from a while ago is as good as a new one.
+    for (final viaLocationManager in _androidBoth) {
+      try {
+        final last = await Geolocator.getLastKnownPosition(forceAndroidLocationManager: viaLocationManager);
+        if (last != null) return _remember(last.latitude, last.longitude);
+      } catch (e) {
+        debugPrint('Location: last known (LocationManager=$viaLocationManager) failed: $e');
+      }
+    }
+
+    // 2. A live fix. Google's fused provider first; it refuses when the
+    // phone's "Google Location Accuracy" setting is off (a settings check that
+    // fails even with permission given and location on), so then Android's
+    // own network/GPS providers, which skip that check.
+    var timedOut = false;
+    for (final viaLocationManager in _androidBoth) {
+      try {
+        final settings = viaLocationManager
+            ? AndroidSettings(accuracy: LocationAccuracy.low, forceLocationManager: true)
+            : const LocationSettings(accuracy: LocationAccuracy.low);
+        final p = await Geolocator.getCurrentPosition(locationSettings: settings).timeout(const Duration(seconds: 15));
+        return _remember(p.latitude, p.longitude);
+      } on TimeoutException {
+        timedOut = true;
+        debugPrint('Location: live fix (LocationManager=$viaLocationManager) timed out');
+      } catch (e) {
+        debugPrint('Location: live fix (LocationManager=$viaLocationManager) failed: $e');
+      }
+    }
+
+    // 3. The last place this phone was found, if within a month: the farm
+    // rarely moves, and old weather is not an issue since the weather itself
+    // is fetched fresh for that spot.
+    final saved = await _saved();
+    if (saved != null) return saved;
+
+    onFailure?.call(timedOut ? LocationFailure.timedOut : LocationFailure.unknown);
+    return null;
+  }
+
+  /// Both Android paths (fused provider, then LocationManager); one elsewhere.
+  static List<bool> get _androidBoth =>
+      defaultTargetPlatform == TargetPlatform.android ? const [false, true] : const [false];
+
+  static const _savedKey = 'last_location_v1';
+
+  Future<({double lat, double lon})> _remember(double lat, double lon) async {
     try {
-      final position = await Geolocator.getCurrentPosition(
-        // `reduced`/city-block accuracy is satisfied far faster than `medium`
-        // and is ample for a weather lookup.
-        locationSettings: const LocationSettings(accuracy: LocationAccuracy.low),
-      ).timeout(const Duration(seconds: 20));
-      return (lat: position.latitude, lon: position.longitude);
-    } on TimeoutException {
-      onFailure?.call(LocationFailure.timedOut);
-      return null;
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_savedKey, '$lat,$lon,${DateTime.now().millisecondsSinceEpoch}');
+    } catch (_) {}
+    return (lat: lat, lon: lon);
+  }
+
+  Future<({double lat, double lon})?> _saved() async {
+    try {
+      final parts = (await SharedPreferences.getInstance()).getString(_savedKey)?.split(',');
+      if (parts == null || parts.length != 3) return null;
+      final at = DateTime.fromMillisecondsSinceEpoch(int.parse(parts[2]));
+      if (DateTime.now().difference(at) > const Duration(days: 30)) return null;
+      debugPrint('Location: using the last fix from $at');
+      return (lat: double.parse(parts[0]), lon: double.parse(parts[1]));
     } catch (_) {
-      onFailure?.call(LocationFailure.unknown);
       return null;
     }
+  }
+
+  /// For a farmer who tapped "Allow location": asks for permission and to turn
+  /// location on (in-app popups), or opens the settings page that can fix it
+  /// when Android will not show the popup (permission denied twice, or the
+  /// turn-on popup refused). Returns the location if it can be read now.
+  Future<({double lat, double lon})?> askForLocation() async {
+    LocationFailure? why;
+    final loc = await getDeviceLocation(onFailure: (r) => why = r);
+    if (loc != null) return loc;
+    switch (why) {
+      case LocationFailure.servicesOff:
+        await Geolocator.openLocationSettings();
+      case LocationFailure.deniedForever:
+        await Geolocator.openAppSettings();
+      default:
+        break;
+    }
+    return null;
   }
 
   Future<({Map<String, double?> summary, HourlyWeather past})> _getOpenMeteoData(double lat, double lon) async {

@@ -114,6 +114,8 @@
   "weatherNoRisk": "Weather: no rust-spreading conditions in the last 3 days.",
   "weatherOffline": "Weather: not available (offline).",
   "weatherNoLocation": "Weather: not available (no location for this scan).",
+  "weatherNoPhoneLocation": "Weather not used: the app can't read the phone's location. Rust spreads faster in damp weather, so allow location for better advice.",
+  "allowLocation": "Allow location",
   "lastSprayNone": "Last spray: none logged. Log sprays in the Diary tab.",
   "lastSpray": "Last spray: {when}.",
   "@lastSpray": {
@@ -374,7 +376,7 @@
   "welcomeStep3": "Spray or not",
   "welcomeStep3Sub": "Which medicine, how much",
   "locationTitle": "Your location, for the weather",
-  "locationBody": "The local weather tells whether rust will spread. Your location never leaves the phone.",
+  "locationBody": "The local weather tells whether rust will spread. Only a rough location goes to a free weather service; nothing else about you does.",
   "allowAndStart": "Allow and start",
   "startWithoutLocation": "Start without location",
   "advisorDownloadTitle": "Download the advisor ({size})?",
