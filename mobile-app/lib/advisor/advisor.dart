@@ -353,6 +353,9 @@ class Advisor {
       }
     }
 
+    // The model asked the spray rules, and they had no leaf photo to go on.
+    final modelSawNoScan = _sprayAdvice(cards) == null && outputs.any((o) => o.contains('"rust_measured":false'));
+
     // A question about spraying always gets the rules' answer, even when the
     // model did not ask for it.
     var advice = _sprayAdvice(cards);
@@ -373,8 +376,8 @@ class Advisor {
         outputs.add(jsonEncode(result.payload));
         yield StepDone(tool.name, result);
         advice = _sprayAdvice(cards);
-        final err = result.payload['error'];
-        if (advice == null && err is String) appNote = err;
+        final note = result.payload['error'] ?? result.payload['tell_the_farmer'];
+        if (advice == null && note is String) appNote = note;
       }
     }
 
@@ -383,6 +386,13 @@ class Advisor {
       if (advice != null) {
         // Claim-locked: the rules decide; the model only words it, checked.
         answer = await _lockedAnswer(s, advice, urdu: urdu, mixing: asksHowToMix(question));
+      } else if (advice == null &&
+          asksAboutSpraying(question) &&
+          outputs.any((o) => o.contains('"rust_measured":false')) &&
+          (modelSawNoScan || asksHowToMix(question) || answer.isEmpty || asksFarmerForData(answer))) {
+        // A spraying question without a photo: the app's own answer, not a
+        // guess (on the phone the model asked "which medicine?" instead).
+        answer = urdu ? _noScanUr : _noScanEn;
       } else {
         if (appNote != null && answer.isEmpty) {
           final ask = 'The app says: $appNote Tell the farmer this in 1 or 2 short sentences, in English.';
@@ -432,6 +442,12 @@ class Advisor {
       tokensUsed: _used,
     ));
   }
+
+  static const _noScanEn = 'The app needs a photo of your wheat leaf before it can say whether to spray, '
+      'which medicine to use and how much. Tap Scan, take a close photo of one leaf, and the app will tell you '
+      'what to do.';
+  static const _noScanUr = 'سپرے کرنا ہے یا نہیں، کون سی دوا اور کتنی، یہ بتانے سے پہلے ایپ کو آپ کی گندم کے '
+      'پتے کی تصویر چاہیے۔ سکین دبائیں، ایک پتے کی قریب سے تصویر لیں، پھر ایپ بتائے گی کہ کیا کرنا ہے۔';
 
   static const _emergencyEn = 'This is an emergency. Call Rescue 1122 now, or take them to the nearest '
       'hospital straight away. Take the medicine bottle or its label with you so the doctor knows what was '

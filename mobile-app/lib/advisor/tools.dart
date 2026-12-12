@@ -211,6 +211,9 @@ Future<(RustAdvice, Map<String, Object?>)> _advise(AdvisorContext c, double seve
 // ------------------------------------------------------------------ tools
 
 class SprayAdviceTool extends AdvisorTool {
+  static const noScanNote = 'No rust measurement yet. Tell the farmer to take a photo of a leaf with the Scan '
+      'button; the app then says whether to spray, which medicine and how much. Do not guess a medicine or amount.';
+
   @override
   final spec = const ToolSpec(
     'get_spray_advice',
@@ -234,9 +237,8 @@ class SprayAdviceTool extends AdvisorTool {
     final scan = await _lastRustScan(c);
     final severity = given ?? scan?.rustPercent;
     if (severity == null || severity < 0 || severity > 100) {
-      return const ToolResult.error(
-          'No rust measurement yet. Tell the farmer to take a photo of a leaf with the camera button on the '
-          'home screen; the app then says whether to spray.');
+      // Not a failure: the app needs a photo first, and says so.
+      return const ToolResult({'rust_measured': false, 'tell_the_farmer': noScanNote});
     }
     final (advice, facts) = await _advise(c, severity, scan: given == null ? scan : null);
     if (given == null && scan != null) {

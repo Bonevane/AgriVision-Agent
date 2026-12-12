@@ -250,8 +250,42 @@ void main() {
 
     test('without any scan the spray tool asks for a photo instead of guessing', () async {
       final r = await SprayAdviceTool().run(const {}, ctx(), const TurnInput());
-      expect(r.failed, isTrue);
-      expect(r.payload['error'], contains('take a photo of a leaf'));
+      expect(r.failed, isFalse); // a normal answer, not a red error on screen
+      expect(r.payload['rust_measured'], false);
+      expect(r.payload['tell_the_farmer'], contains('take a photo of a leaf'));
+      expect(r.card, isNull);
+    });
+
+    test('a spraying question without any scan gets the app\'s fixed answer, not a guess', () async {
+      final m = ScriptedModel.sequence([
+        const ToolCallsReply([ToolCall('get_spray_advice')]),
+        const TextReply('Please tell me which medicine you are asking about.'),
+      ]);
+      final events = await Advisor(model: m, tools: advisorTools(), context: ctx())
+          .ask('How do I mix the spray?', urdu: false)
+          .toList();
+      expect(events.whereType<StepDone>().single.result.failed, isFalse);
+      final a = events.whereType<AnswerReady>().single.answer;
+      expect(a.text, startsWith('The app needs a photo of your wheat leaf'));
+      expect(a.cards, isEmpty);
+      final ur = await Advisor(
+              model: ScriptedModel.sequence([const ToolCallsReply([ToolCall('get_spray_advice')]), const TextReply('x')]),
+              tools: advisorTools(),
+              context: ctx())
+          .ask('سپرے کیسے ملاؤں؟', urdu: true)
+          .toList();
+      expect(ur.whereType<AnswerReady>().single.answer.text, contains('سکین دبائیں'));
+    });
+
+    test('no scan, and the model answered without asking the rules: still the app\'s answer', () async {
+      // What the phone did: no tool call, "which medicine?" back to the farmer.
+      final m = ScriptedModel.sequence(
+          [const TextReply('I need more information. Please tell me which medicine you are asking about.')]);
+      final events = await Advisor(model: m, tools: advisorTools(), context: ctx())
+          .ask('How do I mix the spray?', urdu: false)
+          .toList();
+      expect(events.whereType<StepDone>().single.tool, 'get_spray_advice'); // run by the app
+      expect(events.whereType<AnswerReady>().single.answer.text, startsWith('The app needs a photo'));
     });
 
     test('a recent spray from the diary changes the decision', () async {
@@ -403,7 +437,8 @@ void main() {
       final events = await ask(advisor(m), 'Should I spray?');
       expect(m.last.users, contains(contains('call the tool now')));
       expect(events.whereType<StepDone>().single.tool, 'get_spray_advice');
-      expect(answerOf(events).text, startsWith('Spray Nativo'));
+      // No scan in this farm: the app's own answer, not the model's unchecked dose.
+      expect(answerOf(events).text, startsWith('The app needs a photo of your wheat leaf'));
     });
 
     test('announcing twice: the second reply is the answer, no loop', () async {
