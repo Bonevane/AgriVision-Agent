@@ -155,6 +155,15 @@ class Advisor {
     await _dropSession();
   }
 
+  /// Continues a saved conversation: [history] replaces what the Advisor
+  /// remembers, and the next question opens a session that replays it.
+  Future<void> restore(List<Exchange> history) async {
+    _history
+      ..clear()
+      ..addAll(history);
+    await _dropSession();
+  }
+
   Future<void> _dropSession() async {
     final s = _session;
     _session = null;

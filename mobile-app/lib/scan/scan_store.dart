@@ -5,6 +5,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
 
+import '../advisor/chat_store.dart';
 import '../logs/farm_log.dart';
 import 'scan_record.dart';
 
@@ -12,7 +13,7 @@ import 'scan_record.dart';
 /// files next to it (`<app documents>/scans/`). Everything stays on the phone.
 class ScanStore {
   static const _table = 'scans';
-  static const _version = 3;
+  static const _version = 4;
 
   final Database db;
   final Directory dir;
@@ -20,7 +21,12 @@ class ScanStore {
   /// The farm diary lives in the same database.
   final FarmLogStore logs;
 
-  ScanStore._(this.db, this.dir) : logs = FarmLogStore(db);
+  /// So do the Advisor's saved conversations (their photos in `chats/`).
+  final ChatStore chats;
+
+  ScanStore._(this.db, this.dir)
+      : logs = FarmLogStore(db),
+        chats = ChatStore(db, Directory(p.join(dir.path, 'chats')));
 
   /// [dir] and [factory] are for tests; the app uses the defaults.
   static Future<ScanStore> open({Directory? dir, DatabaseFactory? factory}) async {
@@ -32,6 +38,9 @@ class ScanStore {
         version: _version,
         onCreate: (db, _) async {
           await db.execute(FarmLogStore.createSql);
+          for (final sql in ChatStore.createSql) {
+            await db.execute(sql);
+          }
           await db.execute('''
           CREATE TABLE $_table (
             id TEXT PRIMARY KEY,
@@ -62,6 +71,11 @@ class ScanStore {
             await db.execute("ALTER TABLE $_table ADD COLUMN variety TEXT NOT NULL DEFAULT 'unknown'");
           }
           if (from < 3) await db.execute(FarmLogStore.createSql);
+          if (from < 4) {
+            for (final sql in ChatStore.createSql) {
+              await db.execute(sql);
+            }
+          }
         },
       ),
     );

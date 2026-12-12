@@ -966,4 +966,18 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get readAnswer => 'جواب سنیں';
+
+  @override
+  String get pastConversations => 'پچھلی بات چیت';
+
+  @override
+  String get noPastConversations =>
+      'ابھی کوئی بات چیت محفوظ نہیں۔ آپ کی بات چیت اسی فون پر محفوظ رہتی ہے۔';
+
+  @override
+  String get deleteConversationTitle => 'یہ بات چیت مٹا دیں؟';
+
+  @override
+  String get deleteConversationBody =>
+      'یہ بات چیت اس فون سے ہٹا دی جائے گی۔ اسے واپس نہیں لایا جا سکتا۔';
 }

@@ -502,5 +502,9 @@
   "doseNotFromApp": "This amount is not from the app's spray advice. Check it on the packet or with the agriculture officer.",
   "newConversation": "New conversation",
   "fromGuide": "From the farming guide",
-  "readAnswer": "Read the answer aloud"
+  "readAnswer": "Read the answer aloud",
+  "pastConversations": "Past conversations",
+  "noPastConversations": "No saved conversations yet. Your conversations are saved on this phone.",
+  "deleteConversationTitle": "Delete this conversation?",
+  "deleteConversationBody": "It will be removed from this phone. This cannot be undone."
 }

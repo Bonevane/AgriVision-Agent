@@ -179,6 +179,7 @@ void main() {
     final upgraded = await ScanStore.open(dir: dir, factory: databaseFactoryFfi);
     final old = (await upgraded.list()).single;
     expect((old.id, old.cropStage, old.variety), ('old', 'unknown', 'unknown'));
+    expect(await upgraded.chats.list(), isEmpty); // the chat tables were added
     await upgraded.close();
     await dir.delete(recursive: true);
   });

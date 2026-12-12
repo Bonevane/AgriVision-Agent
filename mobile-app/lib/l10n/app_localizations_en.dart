@@ -966,4 +966,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get readAnswer => 'Read the answer aloud';
+
+  @override
+  String get pastConversations => 'Past conversations';
+
+  @override
+  String get noPastConversations =>
+      'No saved conversations yet. Your conversations are saved on this phone.';
+
+  @override
+  String get deleteConversationTitle => 'Delete this conversation?';
+
+  @override
+  String get deleteConversationBody =>
+      'It will be removed from this phone. This cannot be undone.';
 }

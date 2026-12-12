@@ -53,14 +53,14 @@ void main() {
     return (store, dir);
   }
 
-  Widget tab(Advisor? advisor, {GlobalKey<FarmerAdvisorTabState>? key, bool ready = true}) {
+  Widget tab(Advisor? advisor, {GlobalKey<FarmerAdvisorTabState>? key, bool ready = true, AdvisorContext? context}) {
     final rag = WheatRagService();
     return localizedApp(Scaffold(
       body: FarmerAdvisorTab(
         key: key,
         gemma: GemmaService(),
         rag: rag,
-        context: ValueNotifier(null),
+        context: ValueNotifier(context),
         advisor: advisor,
         startReady: ready,
       ),
@@ -194,6 +194,60 @@ void main() {
     await tester.pump();
     expect(find.text('Hello.'), findsNothing);
     expect(advisor.history, isEmpty);
+  });
+
+  testWidgets('conversations are saved, reopen after a restart, and the Advisor remembers them', (tester) async {
+    final (store, dir) = (await tester.runAsync(seededStore))!;
+    addTearDown(() => tester.runAsync(() async {
+          await store.close();
+          await dir.delete(recursive: true);
+        }));
+    final first = advisorOn(ScriptedModel.sequence([const TextReply('Check again in 4 days.')]), store);
+    await tester.pumpWidget(tab(first, context: first.context));
+    var state = tester.state<FarmerAdvisorTabState>(find.byType(FarmerAdvisorTab));
+    await tester.runAsync(() => state.ask('When do I check?'));
+    await tester.pump();
+    final saved = (await tester.runAsync(store.chats.list))!;
+    expect(saved.map((c) => c.title), ['When do I check?']);
+    expect(find.text('Past conversations'), findsOneWidget);
+
+    // The app restarts: a new screen and a new Advisor.
+    final model2 = ScriptedModel.sequence([const TextReply('Yes, 4 days.')]);
+    final second = advisorOn(model2, store);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(tab(second, context: second.context));
+    state = tester.state<FarmerAdvisorTabState>(find.byType(FarmerAdvisorTab));
+    await tester.runAsync(state.openLatest);
+    await tester.pump();
+    expect(find.text('When do I check?'), findsOneWidget);
+    expect(find.text('Check again in 4 days.'), findsOneWidget);
+
+    await tester.runAsync(() => state.ask('Are you sure?'));
+    await tester.pump();
+    expect(second.history.map((e) => e.question), ['When do I check?', 'Are you sure?']);
+    expect(model2.last.log.take(2), [('user', 'When do I check?'), ('assistant', 'Check again in 4 days.')]);
+    final again = (await tester.runAsync(store.chats.list))!;
+    expect(again.single.id, saved.single.id); // the same conversation, continued
+
+    // New conversation keeps the old one in the list; deleting removes it.
+    await tester.ensureVisible(find.text('New conversation'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('New conversation'));
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+    await tester.pump();
+    await tester.tap(find.text('Past conversations'));
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+    await tester.pumpAndSettle();
+    expect(find.text('When do I check?'), findsOneWidget);
+    await tester.tap(find.byTooltip('Delete'));
+    await tester.pumpAndSettle();
+    expect(find.text('Delete this conversation?'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
+    for (var i = 0; i < 5; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+      await tester.pump();
+    }
+    expect((await tester.runAsync(store.chats.list))!, isEmpty);
   });
 
   testWidgets('a question asked before the advisor is ready waits, and is shown', (tester) async {

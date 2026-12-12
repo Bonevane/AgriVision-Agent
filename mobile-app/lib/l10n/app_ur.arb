@@ -290,5 +290,9 @@
   "doseNotFromApp": "یہ مقدار ایپ کے سپرے مشورے سے نہیں۔ پیکٹ پر یا زراعت افسر سے پکی کر لیں۔",
   "newConversation": "نئی بات چیت",
   "fromGuide": "زرعی رہنما سے",
-  "readAnswer": "جواب سنیں"
+  "readAnswer": "جواب سنیں",
+  "pastConversations": "پچھلی بات چیت",
+  "noPastConversations": "ابھی کوئی بات چیت محفوظ نہیں۔ آپ کی بات چیت اسی فون پر محفوظ رہتی ہے۔",
+  "deleteConversationTitle": "یہ بات چیت مٹا دیں؟",
+  "deleteConversationBody": "یہ بات چیت اس فون سے ہٹا دی جائے گی۔ اسے واپس نہیں لایا جا سکتا۔"
 }

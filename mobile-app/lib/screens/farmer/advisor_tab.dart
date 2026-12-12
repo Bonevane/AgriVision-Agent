@@ -6,6 +6,7 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 
 import '../../advisor/advisor.dart';
+import '../../advisor/chat_store.dart';
 import '../../advisor/model.dart';
 import '../../advisor/tools.dart';
 import '../../l10n/app_localizations.dart';
@@ -64,44 +65,13 @@ class FarmerAdvisorTab extends StatefulWidget {
 
 enum _Phase { intro, downloading, preparing, ready, failed }
 
-class _Step {
-  final String tool;
-  bool done = false;
-  bool failed = false;
-  _Step(this.tool);
-}
-
-class _Message {
-  final bool fromFarmer;
-  final String text;
-  final Uint8List? image;
-
-  // Advisor replies only.
-  final steps = <_Step>[];
-  AdvisorAnswer? answer;
-  AdvisorFailure? failure;
-
-  /// What was asked, to ask again after a failure.
-  final (String, Uint8List?, String?)? asked;
-
-  _Message.farmer(this.text, {this.image})
-      : fromFarmer = true,
-        asked = null;
-  _Message.advisor({this.asked, this.answer})
-      : fromFarmer = false,
-        text = '',
-        image = null;
-
-  bool get working => !fromFarmer && answer == null && failure == null;
-}
-
 class FarmerAdvisorTabState extends State<FarmerAdvisorTab> {
   late _Phase _phase = widget.startReady ? _Phase.ready : _Phase.intro;
   double? _downloadFraction;
-  late final _messages = <_Message>[
+  late final _messages = <ChatMessage>[
     for (final (mine, text) in widget.initialMessages)
-      mine ? _Message.farmer(text) : _Message.advisor(answer: AdvisorAnswer(text: text)),
-    if (widget.initialTool != null) _Message.advisor()..steps.add(_Step(widget.initialTool!)),
+      mine ? ChatMessage.farmer(text) : ChatMessage.advisor(answer: AdvisorAnswer(text: text)),
+    if (widget.initialTool != null) ChatMessage.advisor()..steps.add(ChatStep(widget.initialTool!)),
   ];
 
   /// A question asked before the advisor was ready: (shown text, hidden context).
@@ -114,6 +84,18 @@ class FarmerAdvisorTabState extends State<FarmerAdvisorTab> {
   bool _listening = false;
   Uint8List? _pendingImage;
   Advisor? _advisor;
+
+  /// The saved conversation on screen; null until its first question is saved.
+  String? _chatId;
+
+  /// The Advisor does not yet remember the conversation on screen (one
+  /// reopened from the saved list): restore it before the next question.
+  bool _advisorBehind = false;
+
+  /// Saved conversations, newest first, for "Past conversations".
+  List<ChatSummary> _saved = const [];
+
+  ChatStore? get _chats => widget.context.value?.scans?.chats;
 
   bool get _waiting => _messages.any((m) => m.working);
 
@@ -156,8 +138,10 @@ class FarmerAdvisorTabState extends State<FarmerAdvisorTab> {
       });
       if (mounted) setState(() => _phase = _Phase.preparing);
       await widget.rag.ensureReady();
-      if (mounted) setState(() => _phase = _Phase.ready);
       final q = _queued;
+      // Back where the farmer left off, unless a scan question starts a new one.
+      if (q == null) await openLatest();
+      if (mounted) setState(() => _phase = _Phase.ready);
       if (q != null && mounted) {
         _queued = null;
         await ask(q.$1, extra: q.$2);
@@ -189,10 +173,11 @@ class FarmerAdvisorTabState extends State<FarmerAdvisorTab> {
     if (text.trim().isEmpty && image == null) return;
     if (_phase != _Phase.ready || _waiting) return;
     final urdu = Fasal.isUrdu(context);
-    final reply = _Message.advisor(asked: (text, image, extra));
+    final before = ChatStore.exchanges(_messages);
+    final reply = ChatMessage.advisor(asked: (text, image, extra));
     setState(() {
       _messages
-        ..add(_Message.farmer(text.trim(), image: image))
+        ..add(ChatMessage.farmer(text.trim(), image: image))
         ..add(reply);
       _pendingImage = null;
       _text.clear();
@@ -204,14 +189,19 @@ class FarmerAdvisorTabState extends State<FarmerAdvisorTab> {
       setState(() => reply.failure = AdvisorFailure.model);
       return;
     }
+    if (_advisorBehind) {
+      await advisor.restore(before);
+      _advisorBehind = false;
+    }
+    await _save();
     await for (final e in advisor.ask(text, urdu: urdu, photo: image, extra: extra)) {
       if (!mounted) return;
       setState(() {
         switch (e) {
           case StepStarted(:final tool):
-            reply.steps.add(_Step(tool));
+            reply.steps.add(ChatStep(tool));
           case StepDone(:final tool, :final result):
-            final step = reply.steps.lastWhere((s) => s.tool == tool && !s.done, orElse: () => _Step(tool));
+            final step = reply.steps.lastWhere((s) => s.tool == tool && !s.done, orElse: () => ChatStep(tool));
             step
               ..done = true
               ..failed = result.failed;
@@ -225,9 +215,128 @@ class FarmerAdvisorTabState extends State<FarmerAdvisorTab> {
     }
     // A stream that ended without either (should not happen): never leave a spinner.
     if (mounted && reply.working) setState(() => reply.failure = AdvisorFailure.model);
+    await _save();
   }
 
-  Future<void> _retry(_Message failed) async {
+  /// Saves the conversation on screen (finished replies only).
+  Future<void> _save() async {
+    final chats = _chats;
+    if (chats == null || _messages.isEmpty) return;
+    try {
+      _chatId = await chats.save(_chatId, _messages);
+      final saved = await chats.list();
+      if (mounted) setState(() => _saved = saved);
+    } catch (e) {
+      debugPrint('Advisor: could not save the conversation: $e');
+    }
+  }
+
+  /// Reopens the newest saved conversation if the screen is empty.
+  Future<void> openLatest() async {
+    final chats = _chats;
+    if (chats == null) return;
+    try {
+      _saved = await chats.list();
+      if (_saved.isNotEmpty && _messages.isEmpty) await _open(_saved.first.id);
+    } catch (e) {
+      debugPrint('Advisor: could not load saved conversations: $e');
+    }
+  }
+
+  Future<void> _open(String id) async {
+    final chats = _chats, rules = widget.context.value?.rules;
+    if (chats == null || rules == null || _waiting) return;
+    final messages = await chats.load(id, rules);
+    if (!mounted) return;
+    setState(() {
+      _messages
+        ..clear()
+        ..addAll(messages);
+      _chatId = id;
+      _advisorBehind = true;
+    });
+    _toBottom();
+  }
+
+  Future<void> _showPast() async {
+    final chats = _chats;
+    if (chats == null) return;
+    _saved = await chats.list();
+    if (!mounted) return;
+    final l = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (sheet) => StatefulBuilder(
+        builder: (sheet, setSheet) {
+          final t = Theme.of(sheet).textTheme;
+          return ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: MediaQuery.of(sheet).size.height * 0.75),
+            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+                child: Text(l.pastConversations, style: t.titleLarge),
+              ),
+              if (_saved.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+                  child: Text(l.noPastConversations, style: t.bodyLarge!.copyWith(color: Fasal.onSurfaceVariant)),
+                ),
+              Flexible(
+                child: ListView(shrinkWrap: true, padding: const EdgeInsets.only(bottom: 24), children: [
+                  for (final c in _saved)
+                    ListTile(
+                      selected: c.id == _chatId,
+                      leading: const Icon(Symbols.forum_rounded),
+                      title: Text(c.title.isEmpty ? l.photoAttached : c.title,
+                          maxLines: 2, overflow: TextOverflow.ellipsis, style: t.bodyLarge),
+                      subtitle: Text(DateFormat.yMMMd(locale).add_jm().format(c.updatedAt)),
+                      onTap: () {
+                        Navigator.pop(sheet);
+                        _open(c.id);
+                      },
+                      trailing: IconButton(
+                        tooltip: l.delete,
+                        icon: const Icon(Symbols.delete_rounded),
+                        onPressed: () async {
+                          if (!await _confirmDelete()) return;
+                          await chats.delete(c.id);
+                          if (c.id == _chatId) await _newConversation();
+                          final saved = await chats.list();
+                          if (mounted) setState(() => _saved = saved);
+                          setSheet(() {});
+                        },
+                      ),
+                    ),
+                ]),
+              ),
+            ]),
+          );
+        },
+      ),
+    );
+  }
+
+  Future<bool> _confirmDelete() async {
+    final l = AppLocalizations.of(context);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        icon: const Icon(Symbols.delete_rounded),
+        title: Text(l.deleteConversationTitle),
+        content: Text(l.deleteConversationBody),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(l.cancel)),
+          FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(l.delete)),
+        ],
+      ),
+    );
+    return ok == true;
+  }
+
+  Future<void> _retry(ChatMessage failed) async {
     final asked = failed.asked;
     if (asked == null) return;
     final i = _messages.indexOf(failed);
@@ -238,8 +347,11 @@ class FarmerAdvisorTabState extends State<FarmerAdvisorTab> {
     await ask(asked.$1, image: asked.$2, extra: asked.$3);
   }
 
+  /// Starts a fresh conversation; the one on screen stays in the saved list.
   Future<void> _newConversation() async {
     await _advisor?.reset();
+    _chatId = null;
+    _advisorBehind = false;
     if (mounted) setState(_messages.clear);
   }
 
@@ -317,7 +429,7 @@ class FarmerAdvisorTabState extends State<FarmerAdvisorTab> {
           textAlign: TextAlign.center, style: t.bodyLarge!.copyWith(color: Fasal.onSurfaceVariant)),
       if (_queued != null) ...[
         const SizedBox(height: Space.xl),
-        _FarmerBubble(message: _Message.farmer(_queued!.$1)),
+        _FarmerBubble(message: ChatMessage.farmer(_queued!.$1)),
         IconLine(icon: Symbols.schedule_rounded, color: Fasal.onSurfaceVariant, text: l.questionQueued),
       ],
       const SizedBox(height: Space.xxl),
@@ -367,12 +479,20 @@ class FarmerAdvisorTabState extends State<FarmerAdvisorTab> {
                 const SizedBox(width: 6),
                 Flexible(child: Text(l.runsOnPhone, style: t.bodyMedium!.copyWith(color: Fasal.onSurfaceVariant))),
               ]),
-              if (_messages.isNotEmpty)
-                TextButton.icon(
-                  onPressed: waiting ? null : _newConversation,
-                  icon: const Icon(Symbols.add_comment_rounded, size: 20),
-                  label: Text(l.newConversation),
-                ),
+              Wrap(spacing: Space.xs, children: [
+                if (_saved.isNotEmpty)
+                  TextButton.icon(
+                    onPressed: waiting ? null : _showPast,
+                    icon: const Icon(Symbols.history_rounded, size: 20),
+                    label: Text(l.pastConversations),
+                  ),
+                if (_messages.isNotEmpty)
+                  TextButton.icon(
+                    onPressed: waiting ? null : _newConversation,
+                    icon: const Icon(Symbols.add_comment_rounded, size: 20),
+                    label: Text(l.newConversation),
+                  ),
+              ]),
             ],
           ),
           const SizedBox(height: Space.l),
@@ -508,7 +628,7 @@ class FarmerAdvisorTabState extends State<FarmerAdvisorTab> {
 const _big = Radius.circular(28), _small = Radius.circular(8);
 
 class _FarmerBubble extends StatelessWidget {
-  final _Message message;
+  final ChatMessage message;
   const _FarmerBubble({required this.message});
 
   @override
@@ -554,7 +674,7 @@ String _stepLabel(AppLocalizations l, String tool, {required bool done}) => swit
 /// The advisor's reply: live steps while working, then the answer with its
 /// cards, sources and any warning; or what went wrong, with "try again".
 class _AdvisorBubble extends StatelessWidget {
-  final _Message message;
+  final ChatMessage message;
   final VoidCallback onRetry;
   const _AdvisorBubble({required this.message, required this.onRetry});
 

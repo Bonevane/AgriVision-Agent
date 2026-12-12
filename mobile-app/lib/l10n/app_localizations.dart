@@ -1837,6 +1837,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Read the answer aloud'**
   String get readAnswer;
+
+  /// No description provided for @pastConversations.
+  ///
+  /// In en, this message translates to:
+  /// **'Past conversations'**
+  String get pastConversations;
+
+  /// No description provided for @noPastConversations.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved conversations yet. Your conversations are saved on this phone.'**
+  String get noPastConversations;
+
+  /// No description provided for @deleteConversationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this conversation?'**
+  String get deleteConversationTitle;
+
+  /// No description provided for @deleteConversationBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It will be removed from this phone. This cannot be undone.'**
+  String get deleteConversationBody;
 }
 
 class _AppLocalizationsDelegate
