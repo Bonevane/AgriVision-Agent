@@ -9,6 +9,7 @@ import '../l10n/labels.dart';
 import '../logs/farm_log.dart';
 import '../rules/rust_rules.dart';
 import '../rules/rust_weather.dart';
+import '../rules/weather_cache.dart';
 import '../scan/scan_record.dart';
 import '../ui/fasal_theme.dart';
 import '../ui/fasal_widgets.dart';
@@ -51,7 +52,7 @@ class RustAdviceCard extends StatefulWidget {
     this.logs,
     this.field,
     this.onAsk,
-    this.fetchWeather = fetchHourlyWeather,
+    this.fetchWeather = _savedOrLive,
     this.locate,
     this.now = DateTime.now,
   });
@@ -697,3 +698,6 @@ class _WhyAndSafety extends StatelessWidget {
     );
   }
 }
+
+/// Live weather when online, the phone's saved weather when not.
+Future<HourlyWeather?> _savedOrLive(double lat, double lon) => WeatherCache.shared.pastWeather(lat, lon);

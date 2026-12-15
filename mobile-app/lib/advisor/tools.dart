@@ -5,6 +5,7 @@ import '../field/my_field.dart';
 import '../logs/farm_log.dart';
 import '../rules/rust_rules.dart';
 import '../rules/rust_weather.dart';
+import '../rules/weather_cache.dart';
 import '../scan/scan_record.dart';
 import '../scan/scan_store.dart';
 import '../vision/rust_pipeline.dart';
@@ -54,8 +55,9 @@ class AdvisorContext {
   })  : now = now ?? DateTime.now,
         location = location ?? (() async => null),
         locationProblem = locationProblem ?? (() => null),
-        pastWeather = pastWeather ?? fetchHourlyWeather,
-        forecast = forecast ?? fetchDailyForecast;
+        // Saved weather: works offline, one network call per question.
+        pastWeather = pastWeather ?? WeatherCache.shared.pastWeather,
+        forecast = forecast ?? WeatherCache.shared.forecast;
 }
 
 /// One knowledge-base passage.
@@ -408,7 +410,11 @@ class WeatherTool extends AdvisorTool {
     }
     final rust = past == null ? null : assessRustWeather(past, c.rules.weather);
     final today = DateTime(c.now().year, c.now().month, c.now().day);
+    final savedAt = past?.savedAt;
     return ToolResult({
+      if (savedAt != null)
+        'offline_note': 'No internet now: this is the weather the phone saved '
+            '${c.now().difference(savedAt).inHours} hours ago. Say so in one short phrase.',
       if (rust != null)
         'rust_weather_last_3_days': switch (rust.risk) {
           WeatherRisk.favourable =>

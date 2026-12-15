@@ -11,7 +11,10 @@ class HourlyWeather {
   final List<double?> rh;
   final List<double?> rainMm;
 
-  const HourlyWeather({required this.tempC, required this.rh, required this.rainMm});
+  /// When this was fetched, if it came from the phone's saved weather; null when live.
+  final DateTime? savedAt;
+
+  const HourlyWeather({required this.tempC, required this.rh, required this.rainMm, this.savedAt});
 }
 
 class RustWeatherResult {

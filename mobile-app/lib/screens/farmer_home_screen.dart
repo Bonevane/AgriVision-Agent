@@ -12,6 +12,7 @@ import '../llm/gemma_service.dart';
 import '../agent/weather_service.dart';
 import '../rag/wheat_rag_service.dart';
 import '../rules/rust_rules.dart';
+import '../rules/weather_cache.dart';
 import '../scan/scan_service.dart';
 import '../scan/scan_store.dart';
 import '../triage/triage_classifier.dart';
@@ -41,7 +42,7 @@ class FarmerHomeScreen extends StatefulWidget {
   State<FarmerHomeScreen> createState() => _FarmerHomeScreenState();
 }
 
-class _FarmerHomeScreenState extends State<FarmerHomeScreen> {
+class _FarmerHomeScreenState extends State<FarmerHomeScreen> with WidgetsBindingObserver {
   late final RustClassifier _classifier = createClassifier(widget.config.classifier);
   late final RustMaskSegmenter _segmenter = createSegmenter(widget.config.segmenter);
   final _gemma = GemmaService();
@@ -59,7 +60,18 @@ class _FarmerHomeScreenState extends State<FarmerHomeScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _loadModels();
+    _refreshWeather();
+  }
+
+  /// Keeps the saved weather current while the app is in use, so rust risk
+  /// and the forecast still work when the farmer goes offline in the field.
+  void _refreshWeather() => WeatherCache.shared.refreshSaved();
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _refreshWeather();
   }
 
   Future<void> _loadModels() async {
@@ -116,6 +128,7 @@ class _FarmerHomeScreenState extends State<FarmerHomeScreen> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _triage.dispose();
     _classifier.dispose();
     _segmenter.dispose();

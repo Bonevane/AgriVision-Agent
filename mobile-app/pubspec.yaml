@@ -58,6 +58,7 @@ dependencies:
   material_symbols_icons: ^4.2960.0
   speech_to_text: ^7.5.0
   flutter_tts: ^4.2.5
+  workmanager: ^0.10.10
 dev_dependencies:
   flutter_test:
     sdk: flutter

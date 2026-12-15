@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_gemma/flutter_gemma.dart';
@@ -9,6 +11,7 @@ import '../screens/farmer_home_screen.dart';
 import '../screens/home_screen.dart';
 import '../l10n/app_localizations.dart';
 import '../ui/fasal_theme.dart';
+import '../rules/weather_sync.dart';
 import 'flavor.dart';
 import 'locale_controller.dart';
 
@@ -34,6 +37,9 @@ Future<void> bootstrap(FlavorConfig config) async {
     fallback: config.flavor == AppFlavor.farmer ? const Locale('ur') : const Locale('en'),
   );
   runApp(AgriVisionApp(config: config, locale: locale));
+  // After the first frame is queued: saved weather keeps rust risk and the
+  // forecast working offline (lib/rules/weather_cache.dart).
+  if (config.flavor == AppFlavor.farmer) unawaited(scheduleWeatherSync());
 }
 
 class AgriVisionApp extends StatelessWidget {
