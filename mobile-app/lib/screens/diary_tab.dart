@@ -79,6 +79,34 @@ class DiaryTabState extends State<DiaryTab> {
     ));
   }
 
+  /// Tap an entry to change its day or medicine (Zain's test, 15 Dec 2026, D-15).
+  Future<void> _edit(FarmLog entry) async {
+    final store = _store;
+    if (store == null) return;
+    final saved = await showLogActivitySheet(
+      context,
+      activity: entry.activity,
+      store: store,
+      products: widget.service.value?.rules?.products ?? const [],
+      editing: entry,
+      now: widget.now,
+    );
+    if (saved == null || !mounted) return;
+    await refresh();
+    if (!mounted) return;
+    final l = AppLocalizations.of(context);
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(l.savedActivity(l.activity(entry.activity))),
+      action: SnackBarAction(
+        label: l.undo,
+        onPressed: () async {
+          await store.update(entry);
+          await refresh();
+        },
+      ),
+    ));
+  }
+
   /// Delete straight away with Undo, rather than an "are you sure?" (audit principle 7).
   Future<void> _delete(FarmLog entry) async {
     final store = _store;
@@ -177,12 +205,12 @@ class DiaryTabState extends State<DiaryTab> {
           else ...[
             if (thisWeek.isNotEmpty) ...[
               _GroupTitle(l.thisWeek),
-              _Entries(entries: thisWeek, product: _product, now: now, onDelete: _delete),
+              _Entries(entries: thisWeek, product: _product, now: now, onDelete: _delete, onEdit: _edit),
               const SizedBox(height: Space.xl),
             ],
             if (earlier.isNotEmpty) ...[
               _GroupTitle(l.earlier),
-              _Entries(entries: earlier, product: _product, now: now, onDelete: _delete),
+              _Entries(entries: earlier, product: _product, now: now, onDelete: _delete, onEdit: _edit),
             ],
           ],
         ],
@@ -207,7 +235,8 @@ class _Entries extends StatelessWidget {
   final String Function(String?) product;
   final DateTime now;
   final void Function(FarmLog) onDelete;
-  const _Entries({required this.entries, required this.product, required this.now, required this.onDelete});
+  final void Function(FarmLog) onEdit;
+  const _Entries({required this.entries, required this.product, required this.now, required this.onDelete, required this.onEdit});
 
   @override
   Widget build(BuildContext context) {
@@ -224,6 +253,7 @@ class _Entries extends StatelessWidget {
           },
           title: [l.activity(e.activity), if (product(e.productId).isNotEmpty) product(e.productId)].join(': '),
           overline: _when(context, l, e),
+          onTap: () => onEdit(e),
           trailing: IconButton(
             tooltip: l.delete,
             onPressed: () => onDelete(e),

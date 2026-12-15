@@ -236,3 +236,13 @@ String stripHeading(String answer, String question) {
   }
   return answer;
 }
+
+final _weather = RegExp(
+    r'\b(weather|rain\w*|forecast|temperature|frost|fog|humid\w*|hot|cold|mausam|mosam|barish|baarish|baris)\b|'
+    r'موسم|بارش|درجہ حرارت|دھند|کہر|سردی|گرمی',
+    caseSensitive: false);
+
+/// "Will it rain this week?": the app fetches the weather itself when the
+/// model answers without it. On the Redmi Note 10 Gemma replied that it could
+/// not give weather, with no call (Zain's test, 15 Dec 2026, D-16).
+bool asksAboutWeather(String question) => _weather.hasMatch(question);

@@ -36,6 +36,15 @@ void main() {
       expect((await logs().list()).single.activity, FarmActivity.irrigate);
     });
 
+    test('an entry can be edited: new day and medicine, same id', () async {
+      final a = await logs().add(FarmLog(at: DateTime(2026, 11, 20), activity: FarmActivity.spray));
+      await logs().update(FarmLog(id: a.id, at: DateTime(2026, 11, 24, 12), activity: FarmActivity.spray, productId: 'nativo'));
+      final e = (await logs().list()).single;
+      expect(e.id, a.id);
+      expect(e.productId, 'nativo');
+      expect((await logs().lastSpray(now: now))!.at, DateTime(2026, 11, 24, 12));
+    });
+
     test('last spray ignores other activities and future-dated entries', () async {
       await logs().add(FarmLog(at: DateTime(2026, 11, 10), activity: FarmActivity.spray, productId: 'propiconazole'));
       await logs().add(FarmLog(at: DateTime(2026, 11, 26), activity: FarmActivity.irrigate));

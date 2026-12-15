@@ -90,5 +90,11 @@ class FarmLogStore {
     return rows.isEmpty ? null : FarmLog.fromRow(rows.single);
   }
 
+  /// Saves changes to an entry that has an id.
+  Future<FarmLog> update(FarmLog log) async {
+    await db.update(table, log.toRow(), where: 'id = ?', whereArgs: [log.id]);
+    return log;
+  }
+
   Future<void> delete(int id) => db.delete(table, where: 'id = ?', whereArgs: [id]);
 }

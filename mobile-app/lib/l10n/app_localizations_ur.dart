@@ -801,6 +801,10 @@ class AppLocalizationsUr extends AppLocalizations {
       'اس فون پر آواز سے پوچھنا دستیاب نہیں۔ لکھ کر پوچھیں۔';
 
   @override
+  String get voiceNeedsInternet =>
+      'اس فون پر بول کر لکھنے کے لیے انٹرنیٹ چاہیے۔ براہ کرم سوال لکھ کر پوچھیں۔';
+
+  @override
   String get youCanAsk => 'یہ پوچھ سکتے ہیں';
 
   @override

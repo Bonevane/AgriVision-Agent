@@ -365,8 +365,15 @@ class FarmerAdvisorTabState extends State<FarmerAdvisorTab> {
   Future<void> _listenStart() async {
     final l = AppLocalizations.of(context);
     final urdu = Fasal.isUrdu(context);
-    final ok = await _speech.initialize(onError: (_) {
-      if (mounted) setState(() => _listening = false);
+    final ok = await _speech.initialize(onError: (e) {
+      if (!mounted) return;
+      setState(() => _listening = false);
+      // Android's recogniser needs a connection unless an offline voice pack is
+      // installed; offline it failed silently (Zain's test, 15 Dec 2026).
+      if (e.errorMsg.contains('network') || e.errorMsg.contains('server')) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).voiceNeedsInternet)));
+        setState(() => _typing = true);
+      }
     });
     if (!ok) {
       if (mounted) {

@@ -19,6 +19,7 @@ String productShortLabel(FungicideOption p) => p.brands.isEmpty ? p.active : p.b
 
 
 /// Asks when (and, for a spray, with what), then saves to [store].
+/// With [editing], the sheet starts from that entry and updates it.
 /// Returns the saved entry, or null if cancelled.
 Future<FarmLog?> showLogActivitySheet(
   BuildContext context, {
@@ -26,13 +27,14 @@ Future<FarmLog?> showLogActivitySheet(
   required FarmLogStore store,
   List<FungicideOption> products = const [],
   String? scanId,
+  FarmLog? editing,
   DateTime Function() now = DateTime.now,
 }) {
   return showModalBottomSheet<FarmLog>(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    builder: (_) => _LogSheet(activity: activity, store: store, products: products, scanId: scanId, now: now),
+    builder: (_) => _LogSheet(activity: activity, store: store, products: products, scanId: scanId, editing: editing, now: now),
   );
 }
 
@@ -41,9 +43,11 @@ class _LogSheet extends StatefulWidget {
   final FarmLogStore store;
   final List<FungicideOption> products;
   final String? scanId;
+  final FarmLog? editing;
   final DateTime Function() now;
 
   const _LogSheet({
+    this.editing,
     required this.activity,
     required this.store,
     required this.products,
@@ -58,15 +62,15 @@ class _LogSheet extends StatefulWidget {
 class _LogSheetState extends State<_LogSheet> {
   static const _other = '';
   late final DateTime _today = DateUtils.dateOnly(widget.now());
-  late DateTime _day = _today;
-  String _product = _other;
+  late DateTime _day = widget.editing == null ? _today : DateUtils.dateOnly(widget.editing!.at);
+  late String _product = widget.editing?.productId ?? _other;
   bool _saving = false;
 
   Future<void> _pickDate() async {
     final d = await showDatePicker(
       context: context,
       initialDate: _day,
-      firstDate: _today.subtract(const Duration(days: 365)),
+      firstDate: (_day.isBefore(_today.subtract(const Duration(days: 365))) ? _day : _today.subtract(const Duration(days: 365))),
       lastDate: _today,
     );
     if (d != null) setState(() => _day = d);
@@ -76,13 +80,21 @@ class _LogSheetState extends State<_LogSheet> {
     setState(() => _saving = true);
     // Keep the time of day for today's entries so same-day order is right.
     final n = widget.now();
-    final at = _day == _today ? n : DateTime(_day.year, _day.month, _day.day, 12);
-    final saved = await widget.store.add(FarmLog(
+    final old = widget.editing;
+    final at = old != null && DateUtils.isSameDay(old.at, _day)
+        ? old.at
+        : _day == _today
+            ? n
+            : DateTime(_day.year, _day.month, _day.day, 12);
+    final entry = FarmLog(
+      id: old?.id,
       at: at,
       activity: widget.activity,
       productId: widget.activity == FarmActivity.spray && _product != _other ? _product : null,
-      scanId: widget.scanId,
-    ));
+      note: old?.note ?? '',
+      scanId: old?.scanId ?? widget.scanId,
+    );
+    final saved = old == null ? await widget.store.add(entry) : await widget.store.update(entry);
     if (mounted) Navigator.pop(context, saved);
   }
 

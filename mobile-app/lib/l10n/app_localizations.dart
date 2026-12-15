@@ -1526,6 +1526,12 @@ abstract class AppLocalizations {
   /// **'Voice isn\'t available on this phone. Please type instead.'**
   String get voiceUnavailable;
 
+  /// No description provided for @voiceNeedsInternet.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice typing needs internet on this phone. Please type your question instead.'**
+  String get voiceNeedsInternet;
+
   /// No description provided for @youCanAsk.
   ///
   /// In en, this message translates to:

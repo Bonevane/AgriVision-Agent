@@ -469,6 +469,24 @@ void main() {
       expect(answerOf(events).text, startsWith('Rain is expected'));
     });
 
+    test('a weather question answered without the weather: the app checks it itself, once', () async {
+      final m = ScriptedModel.sequence([
+        const TextReply("I'm sorry, I can't access real-time weather information."),
+        const TextReply('There is no internet, so I cannot see the weather. Everything else works offline.'),
+      ]);
+      final events = await ask(advisor(m), 'Will it rain this week?');
+      expect(events.whereType<StepDone>().single.tool, 'get_weather');
+      expect(m.last.users, contains(contains('The app checked the weather for you')));
+      expect(answerOf(events).text, startsWith('There is no internet'));
+    });
+
+    test('weather questions, in English, Roman Urdu and Urdu', () {
+      expect(asksAboutWeather('Will it rain this week?'), isTrue);
+      expect(asksAboutWeather('aaj mausam kaisa hai?'), isTrue);
+      expect(asksAboutWeather('کیا کل بارش ہوگی؟'), isTrue);
+      expect(asksAboutWeather('How do I mix the spray?'), isFalse);
+    });
+
     test('asking the farmer for farm data, in English and Urdu', () {
       expect(asksFarmerForData('Please tell me the current weather so I can advise you.'), isTrue);
       expect(asksFarmerForData('Could you share when you sowed the crop?'), isTrue);

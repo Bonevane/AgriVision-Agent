@@ -430,6 +430,7 @@
   "typeHint": "Type your question",
   "send": "Send",
   "voiceUnavailable": "Voice isn't available on this phone. Please type instead.",
+  "voiceNeedsInternet": "Voice typing needs internet on this phone. Please type your question instead.",
   "youCanAsk": "You can ask",
   "suggestMix": "How do I mix the spray?",
   "suggestVariety": "Which variety resists rust?",

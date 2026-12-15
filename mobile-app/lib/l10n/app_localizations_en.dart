@@ -800,6 +800,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Voice isn\'t available on this phone. Please type instead.';
 
   @override
+  String get voiceNeedsInternet =>
+      'Voice typing needs internet on this phone. Please type your question instead.';
+
+  @override
   String get youCanAsk => 'You can ask';
 
   @override

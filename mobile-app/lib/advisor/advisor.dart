@@ -241,6 +241,7 @@ class Advisor {
     var nudged = false;
     var announcedNudge = false;
     var guided = false;
+    var weathered = false;
 
     for (var step = 0; step < config.maxSteps + 1 && text == null; step++) {
       final ModelReply reply;
@@ -282,6 +283,31 @@ class Advisor {
                 'Call the right tool now, then answer the farmer.';
             await _add(s, () => s.addUser(nudge), nudge);
             continue;
+          }
+          // A weather question answered without the weather ("I can't access
+          // real-time weather"): once, the app checks it itself. Location is read
+          // afresh each time, so turning it on mid-conversation works.
+          if (!weathered && !steps.contains('get_weather') && step < config.maxSteps && asksAboutWeather(english ?? question)) {
+            final tool = tools.where((x) => x.name == 'get_weather').firstOrNull;
+            if (tool != null) {
+              weathered = true;
+              yield StepStarted(tool.name, const {});
+              ToolResult result;
+              try {
+                result = await tool.run(const {}, context, turn);
+              } catch (e) {
+                result = ToolResult.error('The tool failed: $e');
+              }
+              steps.add(tool.name);
+              if (result.card != null) cards.add(result.card!);
+              final json = jsonEncode(result.payload);
+              outputs.add(json);
+              yield StepDone(tool.name, result);
+              final ask = 'The app checked the weather for you: $json\n\n'
+                  'Answer the farmer from this only, in 2 to 4 short sentences, in English.';
+              await _add(s, () => s.addUser(ask), ask);
+              continue;
+            }
           }
           // A rust or variety question answered from memory: once, the app
           // searches the guide itself and asks for an answer from it. On the
