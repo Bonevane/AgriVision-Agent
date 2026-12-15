@@ -54,10 +54,10 @@ void main() {
       expect(rule(ctx(severity: 30, stage: CropStage.tillering, variety: VarietyResistance.resistant)),
           'resistant_early');
     });
-    test('spray_susceptible at 2%, and unknown variety is treated as susceptible', () {
+    test('spray_susceptible at 5% (Cobb trace is below 5%), and unknown variety is treated as susceptible', () {
       for (final v in [VarietyResistance.susceptible, VarietyResistance.unknown]) {
-        expect(rule(ctx(severity: 2, variety: v)), 'spray_susceptible');
-        expect(rule(ctx(severity: 1.9, variety: v)), isNot('spray_susceptible'));
+        expect(rule(ctx(severity: 5, variety: v)), 'spray_susceptible');
+        expect(rule(ctx(severity: 4.9, variety: v)), isNot('spray_susceptible'));
       }
     });
     test('spray_moderate at 5%', () {

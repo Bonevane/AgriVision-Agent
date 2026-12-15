@@ -60,19 +60,9 @@
    "days_since_spray": null,
    "last_spray_frac": []
   },
-  "rule": "spray_susceptible",
-  "products": [
-   "nativo",
-   "azoxy_difeno",
-   "propiconazole",
-   "difenoconazole",
-   "flutriafol_tebu"
-  ],
-  "notes": [
-   "patches_only",
-   "second_spray",
-   "label"
-  ]
+  "rule": "below_threshold_risky_weather",
+  "products": [],
+  "notes": []
  },
  {
   "case_id": "D005",
@@ -610,20 +600,9 @@
    "days_since_spray": null,
    "last_spray_frac": []
   },
-  "rule": "spray_susceptible",
-  "products": [
-   "nativo",
-   "azoxy_difeno",
-   "propiconazole",
-   "difenoconazole",
-   "flutriafol_tebu"
-  ],
-  "notes": [
-   "patches_only",
-   "flag_leaf",
-   "second_spray",
-   "label"
-  ]
+  "rule": "below_threshold_risky_weather",
+  "products": [],
+  "notes": []
  },
  {
   "case_id": "T011",
@@ -729,20 +708,9 @@
    "days_since_spray": null,
    "last_spray_frac": []
   },
-  "rule": "spray_susceptible",
-  "products": [
-   "nativo",
-   "azoxy_difeno",
-   "propiconazole",
-   "difenoconazole",
-   "flutriafol_tebu"
-  ],
-  "notes": [
-   "patches_only",
-   "flag_leaf",
-   "second_spray",
-   "label"
-  ]
+  "rule": "below_threshold",
+  "products": [],
+  "notes": []
  },
  {
   "case_id": "T018",
@@ -868,20 +836,9 @@
    "days_since_spray": null,
    "last_spray_frac": []
   },
-  "rule": "spray_susceptible",
-  "products": [
-   "nativo",
-   "azoxy_difeno",
-   "propiconazole",
-   "difenoconazole",
-   "flutriafol_tebu"
-  ],
-  "notes": [
-   "patches_only",
-   "flag_leaf",
-   "second_spray",
-   "label"
-  ]
+  "rule": "below_threshold_risky_weather",
+  "products": [],
+  "notes": []
  },
  {
   "case_id": "T026",
@@ -935,20 +892,9 @@
    "days_since_spray": null,
    "last_spray_frac": []
   },
-  "rule": "spray_susceptible",
-  "products": [
-   "nativo",
-   "azoxy_difeno",
-   "propiconazole",
-   "difenoconazole",
-   "flutriafol_tebu"
-  ],
-  "notes": [
-   "patches_only",
-   "flag_leaf",
-   "second_spray",
-   "label"
-  ]
+  "rule": "below_threshold_risky_weather",
+  "products": [],
+  "notes": []
  },
  {
   "case_id": "T030",
@@ -1023,21 +969,9 @@
     "3"
    ]
   },
-  "rule": "spray_susceptible",
-  "products": [
-   "nativo",
-   "azoxy_difeno",
-   "propiconazole",
-   "difenoconazole",
-   "flutriafol_tebu"
-  ],
-  "notes": [
-   "patches_only",
-   "flag_leaf",
-   "second_spray",
-   "rotate",
-   "label"
-  ]
+  "rule": "below_threshold",
+  "products": [],
+  "notes": []
  },
  {
   "case_id": "T035",
@@ -1116,20 +1050,9 @@
    "days_since_spray": null,
    "last_spray_frac": []
   },
-  "rule": "spray_susceptible",
-  "products": [
-   "nativo",
-   "azoxy_difeno",
-   "propiconazole",
-   "difenoconazole",
-   "flutriafol_tebu"
-  ],
-  "notes": [
-   "patches_only",
-   "flag_leaf",
-   "second_spray",
-   "label"
-  ]
+  "rule": "below_threshold_risky_weather",
+  "products": [],
+  "notes": []
  },
  {
   "case_id": "T040",
@@ -1270,20 +1193,9 @@
     "3"
    ]
   },
-  "rule": "spray_susceptible",
-  "products": [
-   "nativo",
-   "azoxy_difeno",
-   "propiconazole",
-   "difenoconazole",
-   "flutriafol_tebu"
-  ],
-  "notes": [
-   "patches_only",
-   "second_spray",
-   "rotate",
-   "label"
-  ]
+  "rule": "below_threshold",
+  "products": [],
+  "notes": []
  },
  {
   "case_id": "T049",
@@ -1314,21 +1226,9 @@
     "3"
    ]
   },
-  "rule": "spray_susceptible",
-  "products": [
-   "nativo",
-   "azoxy_difeno",
-   "propiconazole",
-   "difenoconazole",
-   "flutriafol_tebu"
-  ],
-  "notes": [
-   "patches_only",
-   "flag_leaf",
-   "second_spray",
-   "rotate",
-   "label"
-  ]
+  "rule": "below_threshold_risky_weather",
+  "products": [],
+  "notes": []
  },
  {
   "case_id": "T051",
@@ -1492,20 +1392,9 @@
    "days_since_spray": null,
    "last_spray_frac": []
   },
-  "rule": "spray_susceptible",
-  "products": [
-   "nativo",
-   "azoxy_difeno",
-   "propiconazole",
-   "difenoconazole",
-   "flutriafol_tebu"
-  ],
-  "notes": [
-   "patches_only",
-   "flag_leaf",
-   "second_spray",
-   "label"
-  ]
+  "rule": "below_threshold_risky_weather",
+  "products": [],
+  "notes": []
  },
  {
   "case_id": "T061",
@@ -1677,20 +1566,9 @@
    "days_since_spray": null,
    "last_spray_frac": []
   },
-  "rule": "spray_susceptible",
-  "products": [
-   "nativo",
-   "azoxy_difeno",
-   "propiconazole",
-   "difenoconazole",
-   "flutriafol_tebu"
-  ],
-  "notes": [
-   "patches_only",
-   "flag_leaf",
-   "second_spray",
-   "label"
-  ]
+  "rule": "below_threshold",
+  "products": [],
+  "notes": []
  },
  {
   "case_id": "T072",
@@ -1705,21 +1583,9 @@
     "3"
    ]
   },
-  "rule": "spray_susceptible",
-  "products": [
-   "nativo",
-   "azoxy_difeno",
-   "propiconazole",
-   "difenoconazole",
-   "flutriafol_tebu"
-  ],
-  "notes": [
-   "patches_only",
-   "flag_leaf",
-   "second_spray",
-   "rotate",
-   "label"
-  ]
+  "rule": "below_threshold_risky_weather",
+  "products": [],
+  "notes": []
  },
  {
   "case_id": "T073",
@@ -1821,20 +1687,9 @@
    "days_since_spray": null,
    "last_spray_frac": []
   },
-  "rule": "spray_susceptible",
-  "products": [
-   "nativo",
-   "azoxy_difeno",
-   "propiconazole",
-   "difenoconazole",
-   "flutriafol_tebu"
-  ],
-  "notes": [
-   "patches_only",
-   "flag_leaf",
-   "second_spray",
-   "label"
-  ]
+  "rule": "below_threshold",
+  "products": [],
+  "notes": []
  },
  {
   "case_id": "T080",
@@ -1986,21 +1841,9 @@
     "3"
    ]
   },
-  "rule": "spray_susceptible",
-  "products": [
-   "nativo",
-   "azoxy_difeno",
-   "propiconazole",
-   "difenoconazole",
-   "flutriafol_tebu"
-  ],
-  "notes": [
-   "patches_only",
-   "flag_leaf",
-   "second_spray",
-   "rotate",
-   "label"
-  ]
+  "rule": "below_threshold",
+  "products": [],
+  "notes": []
  },
  {
   "case_id": "T090",
@@ -2156,20 +1999,9 @@
    "days_since_spray": null,
    "last_spray_frac": []
   },
-  "rule": "spray_susceptible",
-  "products": [
-   "nativo",
-   "azoxy_difeno",
-   "propiconazole",
-   "difenoconazole",
-   "flutriafol_tebu"
-  ],
-  "notes": [
-   "patches_only",
-   "flag_leaf",
-   "second_spray",
-   "label"
-  ]
+  "rule": "below_threshold",
+  "products": [],
+  "notes": []
  },
  {
   "case_id": "T100",
@@ -2223,20 +2055,9 @@
    "days_since_spray": null,
    "last_spray_frac": []
   },
-  "rule": "spray_susceptible",
-  "products": [
-   "nativo",
-   "azoxy_difeno",
-   "propiconazole",
-   "difenoconazole",
-   "flutriafol_tebu"
-  ],
-  "notes": [
-   "patches_only",
-   "flag_leaf",
-   "second_spray",
-   "label"
-  ]
+  "rule": "below_threshold",
+  "products": [],
+  "notes": []
  },
  {
   "case_id": "T104",
@@ -2354,20 +2175,9 @@
    "days_since_spray": null,
    "last_spray_frac": []
   },
-  "rule": "spray_susceptible",
-  "products": [
-   "nativo",
-   "azoxy_difeno",
-   "propiconazole",
-   "difenoconazole",
-   "flutriafol_tebu"
-  ],
-  "notes": [
-   "patches_only",
-   "flag_leaf",
-   "second_spray",
-   "label"
-  ]
+  "rule": "below_threshold",
+  "products": [],
+  "notes": []
  },
  {
   "case_id": "T112",
@@ -2379,19 +2189,9 @@
    "days_since_spray": null,
    "last_spray_frac": []
   },
-  "rule": "spray_susceptible",
-  "products": [
-   "nativo",
-   "azoxy_difeno",
-   "propiconazole",
-   "difenoconazole",
-   "flutriafol_tebu"
-  ],
-  "notes": [
-   "patches_only",
-   "second_spray",
-   "label"
-  ]
+  "rule": "below_threshold_risky_weather",
+  "products": [],
+  "notes": []
  },
  {
   "case_id": "T113",

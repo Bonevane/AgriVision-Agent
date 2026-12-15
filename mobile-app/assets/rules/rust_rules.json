@@ -103,12 +103,12 @@
           "susceptible",
           "unknown"
         ],
-        "severity_min": 2
+        "severity_min": 5
       },
       "decision": "spray",
       "rescout_days": 14,
-      "en": "Rust is above the spray level (about 2% of the leaf) for a variety that is not known to be resistant. Spray the affected part of the field.",
-      "ur": "کنگی سپرے کی حد (پتے کا تقریباً 2%) سے زیادہ ہے اور آپ کی قسم مزاحم نہیں سمجھی جاتی۔ کھیت کے متاثرہ حصے پر سپرے کریں۔",
+      "en": "Rust is above the spray level (about 5% of the leaf) for a variety that is not known to be resistant. Spray the affected part of the field.",
+      "ur": "کنگی سپرے کی حد (پتے کا تقریباً 5%) سے زیادہ ہے اور آپ کی قسم مزاحم نہیں سمجھی جاتی۔ کھیت کے متاثرہ حصے پر سپرے کریں۔",
       "short_en": "Rust is above the spray level for your variety.",
       "short_ur": "آپ کی قسم کے لیے کنگی سپرے کی حد سے زیادہ ہے۔",
       "sources": [
