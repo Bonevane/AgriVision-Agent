@@ -781,6 +781,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get holdToSpeak => 'Hold and speak';
 
   @override
+  String get tapToSpeak => 'Tap and speak';
+
+  @override
+  String get tapToStop => 'Listening. Tap when you are done';
+
+  @override
+  String get voiceCheck => 'Check your question, then send';
+
+  @override
+  String get voiceDiscard => 'Discard';
+
+  @override
+  String get voiceEdit => 'Edit';
+
+  @override
+  String get voiceNothingHeard =>
+      'Didn\'t hear anything. Tap the microphone and try again.';
+
+  @override
   String get listening => 'Listening...';
 
   @override

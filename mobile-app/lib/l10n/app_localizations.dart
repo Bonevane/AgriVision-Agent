@@ -1490,6 +1490,42 @@ abstract class AppLocalizations {
   /// **'Hold and speak'**
   String get holdToSpeak;
 
+  /// No description provided for @tapToSpeak.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap and speak'**
+  String get tapToSpeak;
+
+  /// No description provided for @tapToStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening. Tap when you are done'**
+  String get tapToStop;
+
+  /// No description provided for @voiceCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your question, then send'**
+  String get voiceCheck;
+
+  /// No description provided for @voiceDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get voiceDiscard;
+
+  /// No description provided for @voiceEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get voiceEdit;
+
+  /// No description provided for @voiceNothingHeard.
+  ///
+  /// In en, this message translates to:
+  /// **'Didn\'t hear anything. Tap the microphone and try again.'**
+  String get voiceNothingHeard;
+
   /// No description provided for @listening.
   ///
   /// In en, this message translates to:

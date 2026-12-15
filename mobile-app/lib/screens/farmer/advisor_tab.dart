@@ -9,6 +9,7 @@ import '../../advisor/advisor.dart';
 import '../../advisor/chat_store.dart';
 import '../../advisor/model.dart';
 import '../../advisor/tools.dart';
+import '../../agent/weather_service.dart';
 import '../../l10n/app_localizations.dart';
 import '../../llm/gemma_service.dart';
 import '../../rag/wheat_rag_service.dart';
@@ -81,7 +82,14 @@ class FarmerAdvisorTabState extends State<FarmerAdvisorTab> {
   final _speech = SpeechToText();
   final _picker = ImagePicker();
   bool _typing = false;
-  bool _listening = false;
+
+  /// Voice: tap the mic to start, tap again (or pause) to stop, then send,
+  /// edit or discard what was heard. Replaces hold-to-talk, which cut off the
+  /// first words and sent half-heard questions (Zain's test, 15 Dec 2026).
+  _Voice _voice = _Voice.idle;
+  bool _speechReady = false;
+  double _level = 0;
+  bool get _listening => _voice == _Voice.listening;
   Uint8List? _pendingImage;
   Advisor? _advisor;
 
@@ -204,7 +212,8 @@ class FarmerAdvisorTabState extends State<FarmerAdvisorTab> {
             final step = reply.steps.lastWhere((s) => s.tool == tool && !s.done, orElse: () => ChatStep(tool));
             step
               ..done = true
-              ..failed = result.failed;
+              ..failed = result.failed
+              ..needsLocation = tool == 'get_weather' && '${result.payload['error'] ?? ''}'.contains('location');
           case AnswerReady(:final answer):
             reply.answer = answer;
           case AdvisorFailed(:final reason):
@@ -362,20 +371,52 @@ class FarmerAdvisorTabState extends State<FarmerAdvisorTab> {
         }
       });
 
+  String _voiceLabel(AppLocalizations l) => switch (_voice) {
+        _Voice.idle => l.tapToSpeak,
+        _Voice.listening => l.tapToStop,
+        _Voice.review => l.voiceCheck,
+      };
+
+  Future<void> _voiceTap() async {
+    switch (_voice) {
+      case _Voice.idle:
+        await _listenStart();
+      case _Voice.listening:
+        await _listenStop();
+      case _Voice.review:
+        await _voiceSend();
+    }
+  }
+
   Future<void> _listenStart() async {
     final l = AppLocalizations.of(context);
     final urdu = Fasal.isUrdu(context);
-    final ok = await _speech.initialize(onError: (e) {
-      if (!mounted) return;
-      setState(() => _listening = false);
-      // Android's recogniser needs a connection unless an offline voice pack is
-      // installed; offline it failed silently (Zain's test, 15 Dec 2026).
-      if (e.errorMsg.contains('network') || e.errorMsg.contains('server')) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).voiceNeedsInternet)));
-        setState(() => _typing = true);
-      }
-    });
-    if (!ok) {
+    if (!_speechReady) {
+      _speechReady = await _speech.initialize(
+        onError: (e) {
+          if (!mounted) return;
+          // Android's recogniser needs a connection unless an offline voice
+          // pack is installed; offline it failed silently (Zain's test).
+          final net = e.errorMsg.contains('network') || e.errorMsg.contains('server');
+          final heard = _text.text.trim().isNotEmpty;
+          setState(() => _voice = heard ? _Voice.review : _Voice.idle);
+          if (net) {
+            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).voiceNeedsInternet)));
+            setState(() => _typing = true);
+          } else if (!heard) {
+            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).voiceNothingHeard)));
+          }
+        },
+        onStatus: (status) {
+          // The recogniser stops by itself after a pause: keep what was heard for review.
+          if (!mounted || _voice != _Voice.listening) return;
+          if (status == SpeechToText.doneStatus || status == SpeechToText.notListeningStatus) {
+            setState(() => _voice = _text.text.trim().isEmpty ? _Voice.idle : _Voice.review);
+          }
+        },
+      );
+    }
+    if (!_speechReady) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l.voiceUnavailable)));
         setState(() => _typing = true);
@@ -383,24 +424,71 @@ class FarmerAdvisorTabState extends State<FarmerAdvisorTab> {
       return;
     }
     setState(() {
-      _listening = true;
+      _voice = _Voice.listening;
+      _level = 0;
       _text.clear();
     });
     await _speech.listen(
-      listenOptions: SpeechListenOptions(localeId: urdu ? 'ur_PK' : 'en_US', partialResults: true, cancelOnError: true),
+      listenOptions: SpeechListenOptions(
+        localeId: urdu ? 'ur_PK' : 'en_US',
+        partialResults: true,
+        cancelOnError: true,
+        listenMode: ListenMode.dictation,
+        listenFor: const Duration(seconds: 60),
+        pauseFor: const Duration(seconds: 4),
+      ),
+      onSoundLevelChange: (v) {
+        if (mounted && _listening) setState(() => _level = ((v + 2) / 12).clamp(0.0, 1.0));
+      },
       onResult: (r) {
         if (mounted) setState(() => _text.text = r.recognizedWords);
       },
     );
   }
 
+  /// Stop listening and let the farmer check what was heard.
   Future<void> _listenStop() async {
     await _speech.stop();
-    if (!mounted) return;
-    setState(() => _listening = false);
     // Give the recogniser a moment to deliver its final words.
     await Future<void>.delayed(const Duration(milliseconds: 300));
-    if (mounted && _text.text.trim().isNotEmpty) await ask(_text.text, image: _pendingImage);
+    if (!mounted) return;
+    setState(() => _voice = _text.text.trim().isEmpty ? _Voice.idle : _Voice.review);
+  }
+
+  Future<void> _voiceSend() async {
+    if (_listening) await _listenStop();
+    if (!mounted) return;
+    final q = _text.text;
+    setState(() => _voice = _Voice.idle);
+    if (q.trim().isNotEmpty) await ask(q, image: _pendingImage);
+  }
+
+  Future<void> _voiceDiscard() async {
+    await _speech.cancel();
+    if (!mounted) return;
+    setState(() {
+      _voice = _Voice.idle;
+      _text.clear();
+    });
+  }
+
+  /// Put what was heard in the text box to fix a word before sending.
+  Future<void> _voiceEdit() async {
+    if (_listening) await _listenStop();
+    if (!mounted) return;
+    setState(() {
+      _voice = _Voice.idle;
+      _typing = true;
+    });
+  }
+
+  /// Weather failed for want of location: ask for it (or open the setting
+  /// Android needs), then ask the same question again. Zain's test found the
+  /// app asked for location only once, at the start.
+  Future<void> _allowLocation(ChatMessage m) async {
+    final loc = await WeatherService().askForLocation();
+    final q = m.asked;
+    if (loc != null && q != null && mounted) await ask(q.$1, image: q.$2, extra: q.$3);
   }
 
   Future<void> _pickPhoto() async {
@@ -504,7 +592,9 @@ class FarmerAdvisorTabState extends State<FarmerAdvisorTab> {
           ),
           const SizedBox(height: Space.l),
           for (final m in _messages)
-            m.fromFarmer ? _FarmerBubble(message: m) : _AdvisorBubble(message: m, onRetry: () => _retry(m)),
+            m.fromFarmer
+                ? _FarmerBubble(message: m)
+                : _AdvisorBubble(message: m, onRetry: () => _retry(m), onAllowLocation: () => _allowLocation(m)),
           if (_messages.isEmpty) ...[
             SectionTitle(icon: Symbols.lightbulb_rounded, text: l.youCanAsk),
             Wrap(spacing: 8, runSpacing: 8, children: [
@@ -561,6 +651,14 @@ class FarmerAdvisorTabState extends State<FarmerAdvisorTab> {
             ),
           ]),
         ),
+      if (_voice != _Voice.idle)
+        _VoicePanel(
+          text: _text.text,
+          listening: _listening,
+          onDiscard: _voiceDiscard,
+          onEdit: _voiceEdit,
+          onSend: _voiceSend,
+        ),
       Padding(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
         child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -588,22 +686,31 @@ class FarmerAdvisorTabState extends State<FarmerAdvisorTab> {
                   ),
                 )
               : GestureDetector(
-                  onLongPressStart: (_) => _listenStart(),
-                  onLongPressEnd: (_) => _listenStop(),
+                  onTap: _voiceTap,
                   child: Semantics(
                     button: true,
-                    label: l.holdToSpeak,
+                    label: _voiceLabel(l),
                     child: AnimatedScale(
-                      scale: _listening ? 1.12 : 1,
-                      duration: const Duration(milliseconds: 150),
+                      // Breathes with the voice while listening.
+                      scale: _listening ? 1.04 + 0.12 * _level : 1,
+                      duration: const Duration(milliseconds: 120),
                       child: DecoratedBox(
                         decoration: ShapeDecoration(
                           color: _listening ? Fasal.error : Fasal.primary,
                           shape: const CookieBorder(lobes: 12, depth: 0.06),
                         ),
-                        child: const SizedBox.square(
+                        child: SizedBox.square(
                           dimension: 104,
-                          child: Icon(Symbols.mic_rounded, size: 46, fill: 1, opticalSize: 48, color: Colors.white),
+                          child: Icon(
+                              switch (_voice) {
+                                _Voice.idle => Symbols.mic_rounded,
+                                _Voice.listening => Symbols.stop_rounded,
+                                _Voice.review => Symbols.send_rounded,
+                              },
+                              size: 46,
+                              fill: 1,
+                              opticalSize: 48,
+                              color: Colors.white),
                         ),
                       ),
                     ),
@@ -623,7 +730,7 @@ class FarmerAdvisorTabState extends State<FarmerAdvisorTab> {
         // The button above already says this to a screen reader.
         child: ExcludeSemantics(
           child: Text(
-            waiting ? l.stopListening : (_listening ? l.listening : l.holdToSpeak),
+            waiting ? l.stopListening : _voiceLabel(l),
             style: t.bodyLarge!.copyWith(color: _listening || waiting ? Fasal.error : Fasal.onSurfaceVariant),
           ),
         ),
@@ -633,6 +740,48 @@ class FarmerAdvisorTabState extends State<FarmerAdvisorTab> {
 }
 
 const _big = Radius.circular(28), _small = Radius.circular(8);
+
+enum _Voice { idle, listening, review }
+
+/// What the microphone heard, with discard, edit and send.
+class _VoicePanel extends StatelessWidget {
+  final String text;
+  final bool listening;
+  final VoidCallback onDiscard, onEdit, onSend;
+  const _VoicePanel({required this.text, required this.listening, required this.onDiscard, required this.onEdit, required this.onSend});
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final t = Theme.of(context).textTheme;
+    final empty = text.trim().isEmpty;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+      child: DecoratedBox(
+        decoration: BoxDecoration(color: Fasal.surfaceContainer, borderRadius: BorderRadius.circular(28)),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 14, 8, 8),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+            Text(
+              empty ? l.listening : text,
+              style: t.bodyLarge!.copyWith(color: empty ? Fasal.onSurfaceVariant : Fasal.onSurface),
+              maxLines: 4,
+              overflow: TextOverflow.ellipsis,
+            ),
+            const SizedBox(height: Space.s),
+            Row(children: [
+              TextButton.icon(onPressed: onDiscard, icon: const Icon(Symbols.close_rounded), label: Text(l.voiceDiscard)),
+              const Spacer(),
+              TextButton.icon(onPressed: empty ? null : onEdit, icon: const Icon(Symbols.edit_rounded), label: Text(l.voiceEdit)),
+              const SizedBox(width: Space.xs),
+              FilledButton.icon(onPressed: empty ? null : onSend, icon: const Icon(Symbols.send_rounded), label: Text(l.send)),
+            ]),
+          ]),
+        ),
+      ),
+    );
+  }
+}
 
 class _FarmerBubble extends StatelessWidget {
   final ChatMessage message;
@@ -683,7 +832,8 @@ String _stepLabel(AppLocalizations l, String tool, {required bool done}) => swit
 class _AdvisorBubble extends StatelessWidget {
   final ChatMessage message;
   final VoidCallback onRetry;
-  const _AdvisorBubble({required this.message, required this.onRetry});
+  final VoidCallback onAllowLocation;
+  const _AdvisorBubble({required this.message, required this.onRetry, required this.onAllowLocation});
 
   @override
   Widget build(BuildContext context) {
@@ -738,6 +888,18 @@ class _AdvisorBubble extends StatelessWidget {
       ]));
       children.add(const SizedBox(height: Space.xs));
       children.add(Text(a.text, style: t.bodyLarge));
+      if (message.steps.any((s) => s.needsLocation)) {
+        children
+          ..add(const SizedBox(height: Space.m))
+          ..add(Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: FilledButton.tonalIcon(
+              onPressed: onAllowLocation,
+              icon: const Icon(Symbols.location_on_rounded),
+              label: Text(l.allowLocation),
+            ),
+          ));
+      }
       for (final c in a.cards) {
         children
           ..add(const SizedBox(height: Space.m))

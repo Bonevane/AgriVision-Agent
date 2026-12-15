@@ -782,6 +782,25 @@ class AppLocalizationsUr extends AppLocalizations {
   String get holdToSpeak => 'دبا کر رکھیں اور بولیں';
 
   @override
+  String get tapToSpeak => 'دبائیں اور بولیں';
+
+  @override
+  String get tapToStop => 'سن رہا ہے۔ بات ختم ہو تو دبائیں';
+
+  @override
+  String get voiceCheck => 'اپنا سوال دیکھیں، پھر بھیجیں';
+
+  @override
+  String get voiceDiscard => 'مٹا دیں';
+
+  @override
+  String get voiceEdit => 'درست کریں';
+
+  @override
+  String get voiceNothingHeard =>
+      'آواز سنائی نہیں دی۔ مائیک دبا کر دوبارہ بولیں۔';
+
+  @override
   String get listening => 'سن رہا ہے...';
 
   @override

@@ -142,6 +142,34 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('weather without the phone\'s location offers "Allow location"', (tester) async {
+    final (store, dir) = (await tester.runAsync(seededStore))!;
+    addTearDown(() => tester.runAsync(() async {
+          await store.close();
+          await dir.delete(recursive: true);
+        }));
+    final m = ScriptedModel.sequence([
+      const ToolCallsReply([ToolCall('get_weather')]),
+      const TextReply('Location is off, so I cannot see the weather. Turn it on and ask again.'),
+    ]);
+    await tester.pumpWidget(tab(advisorOn(m, store)));
+    final state = tester.state<FarmerAdvisorTabState>(find.byType(FarmerAdvisorTab));
+    await tester.runAsync(() => state.ask('Will it rain this week?'));
+    await tester.pump();
+    expect(find.text('Allow location'), findsOneWidget);
+  });
+
+  testWidgets('voice: the microphone says "tap", not "hold"', (tester) async {
+    final (store, dir) = (await tester.runAsync(seededStore))!;
+    addTearDown(() => tester.runAsync(() async {
+          await store.close();
+          await dir.delete(recursive: true);
+        }));
+    await tester.pumpWidget(tab(advisorOn(ScriptedModel.sequence(const []), store)));
+    expect(find.text('Tap and speak'), findsOneWidget);
+    expect(find.text('Hold and speak'), findsNothing);
+  });
+
   testWidgets('a made-up amount is shown with a warning', (tester) async {
     final (store, dir) = (await tester.runAsync(seededStore))!;
     addTearDown(() => tester.runAsync(() async {

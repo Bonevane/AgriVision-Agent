@@ -15,6 +15,9 @@ class ChatStep {
   final String tool;
   bool done = false;
   bool failed = false;
+
+  /// get_weather could not read the phone's location (not saved; this session only).
+  bool needsLocation = false;
   ChatStep(this.tool, {this.done = false, this.failed = false});
 }
 
