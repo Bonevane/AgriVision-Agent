@@ -114,6 +114,8 @@ class _FarmerHomeScreenState extends State<FarmerHomeScreen> with WidgetsBinding
             'location is on and allowed, but the phone could not find where it is right now (try again outdoors or with Wi-Fi or mobile data on)',
           null => null,
         },
+        // Advisor photos go through the same triage as a scan first.
+        classifyPhoto: _triage.classify,
         measureRust: (photo) => pipeline.run(photo, maxDim: 2000),
         searchGuide: (q) async => [
           for (final p in await _rag.searchPassages(q))

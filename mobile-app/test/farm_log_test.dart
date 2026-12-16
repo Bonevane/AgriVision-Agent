@@ -158,7 +158,7 @@ void main() {
       await tester.scrollUntilVisible(find.text('Why, and safety'), 300);
       await tester.tap(find.text('Why, and safety'));
       await tester.pumpAndSettle();
-      expect(find.textContaining('different kind (FRAC group)'), findsOneWidget);
+      expect(find.textContaining('add a kind of fungicide (FRAC group)'), findsOneWidget);
     });
   });
 }

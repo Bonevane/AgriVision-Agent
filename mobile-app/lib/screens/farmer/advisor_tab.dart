@@ -491,8 +491,30 @@ class FarmerAdvisorTabState extends State<FarmerAdvisorTab> {
     if (loc != null && q != null && mounted) await ask(q.$1, image: q.$2, extra: q.$3);
   }
 
+  /// Camera or gallery, as on the home screen.
   Future<void> _pickPhoto() async {
-    final picked = await _picker.pickImage(source: ImageSource.gallery, maxWidth: 2000, maxHeight: 2000);
+    final l = AppLocalizations.of(context);
+    final source = await showModalBottomSheet<ImageSource>(
+      context: context,
+      showDragHandle: true,
+      builder: (c) => SafeArea(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          ListTile(
+            leading: const Icon(Symbols.photo_camera_rounded),
+            title: Text(l.takePhoto),
+            onTap: () => Navigator.pop(c, ImageSource.camera),
+          ),
+          ListTile(
+            leading: const Icon(Symbols.photo_library_rounded),
+            title: Text(l.fromGallery),
+            onTap: () => Navigator.pop(c, ImageSource.gallery),
+          ),
+          const SizedBox(height: 8),
+        ]),
+      ),
+    );
+    if (source == null || !mounted) return;
+    final picked = await _picker.pickImage(source: source, maxWidth: 2000, maxHeight: 2000);
     if (picked == null) return;
     final bytes = await picked.readAsBytes();
     if (mounted) setState(() => _pendingImage = bytes);

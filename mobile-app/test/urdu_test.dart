@@ -101,7 +101,7 @@ void main() {
     await tester.scrollUntilVisible(find.text('سپرے کریں'), 300);
     expect(find.textContaining('سپرے کی حد سے زیادہ'), findsOneWidget); // short reason
     expect(find.text('درمیانی', skipOffstage: false), findsOneWidget); // severity scale step
-    expect(find.text('65 گرام', skipOffstage: false), findsOneWidget); // per acre
+    expect(find.text('200 ملی لیٹر', skipOffstage: false), findsOneWidget); // per acre
     expect(find.text('معلوم نہیں', skipOffstage: false), findsWidgets); // stage / variety not set
     expect(find.textContaining('Spray', skipOffstage: false), findsNothing);
     expect(tester.takeException(), isNull);

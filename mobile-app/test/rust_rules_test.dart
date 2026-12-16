@@ -48,25 +48,14 @@ void main() {
     test('recent_spray: within 13 days monitors, day 14 can spray again', () {
       expect(rule(ctx(severity: 30, daysSinceSpray: 0)), 'recent_spray');
       expect(rule(ctx(severity: 30, daysSinceSpray: 13)), 'recent_spray');
-      expect(rule(ctx(severity: 30, daysSinceSpray: 14)), 'spray_susceptible');
+      expect(rule(ctx(severity: 30, daysSinceSpray: 14)), 'spray');
     });
-    test('resistant_early', () {
-      expect(rule(ctx(severity: 30, stage: CropStage.tillering, variety: VarietyResistance.resistant)),
-          'resistant_early');
-    });
-    test('spray_susceptible at 5% (Cobb trace is below 5%), and unknown variety is treated as susceptible', () {
-      for (final v in [VarietyResistance.susceptible, VarietyResistance.unknown]) {
-        expect(rule(ctx(severity: 5, variety: v)), 'spray_susceptible');
-        expect(rule(ctx(severity: 4.9, variety: v)), isNot('spray_susceptible'));
+    test('spray at 5% for every variety: the official sheets give no separate line for resistant ones', () {
+      for (final v in VarietyResistance.values) {
+        expect(rule(ctx(severity: 5, variety: v)), 'spray');
+        expect(rule(ctx(severity: 4.9, variety: v)), 'below_threshold');
       }
-    });
-    test('spray_moderate at 5%', () {
-      expect(rule(ctx(severity: 5, variety: VarietyResistance.moderate)), 'spray_moderate');
-      expect(rule(ctx(severity: 4.9, variety: VarietyResistance.moderate)), 'below_threshold');
-    });
-    test('spray_resistant at 10%', () {
-      expect(rule(ctx(severity: 10, variety: VarietyResistance.resistant)), 'spray_resistant');
-      expect(rule(ctx(severity: 9.9, variety: VarietyResistance.resistant)), 'below_threshold');
+      expect(rule(ctx(severity: 30, stage: CropStage.tillering, variety: VarietyResistance.resistant)), 'spray');
     });
     test('below_threshold_risky_weather', () {
       expect(rule(ctx(severity: 1, weather: WeatherRisk.favourable)), 'below_threshold_risky_weather');
@@ -78,8 +67,7 @@ void main() {
     });
     test('every rule in the file is reachable by some test above', () {
       expect(rules.rules.map((r) => r.id).toSet(), {
-        'no_rust_risky_weather', 'no_rust', 'too_late', 'recent_spray', 'resistant_early',
-        'spray_susceptible', 'spray_moderate', 'spray_resistant',
+        'no_rust_risky_weather', 'no_rust', 'too_late', 'recent_spray', 'spray',
         'below_threshold_risky_weather', 'below_threshold',
       });
     });
@@ -90,7 +78,7 @@ void main() {
       final a = rules.advise(ctx(severity: 20, variety: VarietyResistance.susceptible));
       expect(a.products, isNotEmpty);
       final ids = a.notes.map((n) => n.id);
-      expect(ids, containsAll(['patches_only', 'label', 'second_spray']));
+      expect(ids, containsAll(['patches_only', 'ask_officer', 'label', 'second_spray', 'nitrogen_potash']));
       expect(ids, isNot(contains('flag_leaf')));
     });
     test('flag leaf note at flag leaf and heading', () {
@@ -106,19 +94,39 @@ void main() {
       expect(rules.advise(ctx(severity: 1)).products, isEmpty);
       expect(rules.advise(ctx(severity: 30, daysSinceSpray: 3)).products, isEmpty);
     });
-    test('after a triazole-only spray, products with another group come first', () {
+    test('after a triazole-only spray, products that add group 11 come first', () {
       final a = rules.advise(ctx(severity: 20, lastFrac: {'3'}, daysSinceSpray: 20));
-      expect(a.products.first.frac, contains('11'));
+      expect(a.products.take(2).every((p) => p.frac.contains('11')), isTrue);
       expect(a.products.last.frac, {'3'});
       expect(a.notes.map((n) => n.id), contains('rotate'));
+    });
+    test('no rotate note when no product adds a group the last spray lacked', () {
+      final a = rules.advise(ctx(severity: 20, lastFrac: {'3', '11'}, daysSinceSpray: 20));
+      expect(a.products.map((p) => p.id), rules.products.map((p) => p.id));
+      expect(a.notes.map((n) => n.id), isNot(contains('rotate')));
+    });
+    test('any rust gets the nitrogen and potash advice; no rust does not', () {
+      expect(rules.advise(ctx(severity: 1)).notes.map((n) => n.id), contains('nitrogen_potash'));
+      expect(rules.advise(ctx()).notes.map((n) => n.id), isNot(contains('nitrogen_potash')));
     });
     test('unknown stage asks for it when there is rust', () {
       expect(rules.advise(ctx(severity: 3, stage: CropStage.unknown)).notes.map((n) => n.id),
           contains('stage_unknown'));
       expect(rules.advise(ctx(stage: CropStage.unknown)).notes, isEmpty);
     });
-    test('no pre-harvest interval is claimed for any product (none verified for Pakistan)', () {
-      expect(rules.products.every((p) => p.phiDays == null), isTrue);
+    test('products, doses and waiting days are the Punjab Agriculture Department\'s', () {
+      expect({for (final p in rules.products) p.id: (p.dose, p.phiDays)}, {
+        'propiconazole': ('200 ml per acre', 30),
+        'triadimefon': ('100 g per acre', 20),
+        'azoxy_difeno': ('200 ml per acre', 28),
+        'nativo': ('65 g per acre', 40),
+      });
+      for (final p in rules.products) {
+        expect(p.sources, contains('rv4_0142'), reason: p.id);
+      }
+    });
+    test('no rule rests on team judgement', () {
+      expect(rules.rules.where((r) => r.basis != null), isEmpty);
     });
     test('not reviewed until reviewed_by is filled in', () {
       expect(rules.advise(ctx()).reviewed, rules.reviewedBy.isNotEmpty);

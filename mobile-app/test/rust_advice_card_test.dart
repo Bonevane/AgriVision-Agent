@@ -56,18 +56,20 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Time to spray'), findsOneWidget);
-    expect(find.text('Nativo'), findsOneWidget);
-    expect(find.text('65 g'), findsOneWidget); // per acre
+    // The Punjab sheets' first product.
+    expect(find.text('Tilt'), findsOneWidget);
+    expect(find.text('200 ml'), findsOneWidget); // per acre
     expect(find.text('Not yet checked by an agronomist', skipOffstage: false), findsOneWidget);
 
     await choose(tester, stage: 'Grain filling');
     expect(find.text('No spray needed'), findsOneWidget);
-    expect(find.text('Nativo'), findsNothing);
+    expect(find.text('Tilt'), findsNothing);
     expect(saved.last, ('grain_fill', 'unknown'));
 
-    // Akbar-2019 is resistant in the variety table: early spots on it are watched, not sprayed.
+    // The official sheets give no separate line for resistant varieties: 20% on
+    // Akbar-2019 (resistant in the variety table) is sprayed like any other.
     await choose(tester, stage: 'Tillering', variety: 'Akbar-2019');
-    expect(find.text('Keep watching'), findsOneWidget);
+    expect(find.text('Time to spray'), findsOneWidget);
     expect(find.text('Akbar-2019'), findsOneWidget);
     expect(saved.last, ('tillering', 'akbar_2019'));
   });
@@ -82,14 +84,14 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Show to the dealer'));
     await tester.pumpAndSettle();
-    expect(find.text('Nativo'), findsOneWidget);
-    expect(find.text('65 g'), findsWidgets);
+    expect(find.text('Tilt'), findsOneWidget);
+    expect(find.text('200 ml'), findsWidgets);
     await tester.tap(find.byTooltip('More'));
     await tester.pump();
     await tester.tap(find.byTooltip('More'));
     await tester.pumpAndSettle();
     expect(find.text('3'), findsOneWidget);
-    expect(find.text('195 g'), findsOneWidget);
+    expect(find.text('600 ml'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

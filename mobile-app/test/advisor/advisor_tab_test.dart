@@ -43,7 +43,7 @@ void main() {
     final s = describeScan(scan, advice);
     expect(s, contains('22% of the leaf'));
     expect(s, contains('spray advice (fixed rules, do not contradict it): spray.'));
-    expect(s, contains('Nativo'));
+    expect(s, contains('Tilt'));
   });
 
   Future<(ScanStore, Directory)> seededStore() async {
@@ -124,15 +124,15 @@ void main() {
         }));
     final m = ScriptedModel.sequence([
       const ToolCallsReply([ToolCall('get_spray_advice'), ToolCall('search_guide', {'query': 'triazole'})]),
-      const TextReply('Spray Nativo, 65 g per acre, only where you see rust.'),
+      const TextReply('Spray Tilt, 200 ml per acre, only where you see rust.'),
       // The claim-locked wording of the rules' points.
-      const TextReply('Spray Nativo, 65 g per acre, only where you see rust. Check the field again in 14 days.'),
+      const TextReply('Spray Tilt, 200 ml per acre, only where you see rust. Check the field again in 14 days.'),
     ]);
     await tester.pumpWidget(tab(advisorOn(m, store)));
     final state = tester.state<FarmerAdvisorTabState>(find.byType(FarmerAdvisorTab));
     await tester.runAsync(() => state.ask('Should I spray?'));
     await tester.pump();
-    expect(find.text('Spray Nativo, 65 g per acre, only where you see rust. Check the field again in 14 days.'), findsOneWidget);
+    expect(find.text('Spray Tilt, 200 ml per acre, only where you see rust. Check the field again in 14 days.'), findsOneWidget);
     expect(find.text('Spray advice'), findsOneWidget); // the step, ticked
     expect(find.text('Spray'), findsOneWidget); // verdict chip from the real rules
     expect(find.text('From the farming guide'), findsOneWidget);

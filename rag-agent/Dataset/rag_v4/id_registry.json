@@ -1,5 +1,5 @@
 {
-  "next_serial": 141,
+  "next_serial": 143,
   "ids": {
     "128|causal organism": "rv4_0001",
     "129|life cycle and alternate host": "rv4_0002",
@@ -89,7 +89,7 @@
     "212|local brand names and doses -- pakistan": "rv4_0086",
     "213|seed treatment options": "rv4_0087",
     "214|spray only the affected patches, and do not spray too early or too late": "rv4_0088",
-    "215|pre-harvest interval for south asian labels is not established in this corpus": "rv4_0089",
+    "215|pre-harvest interval: pakistan's official figures, and other countries' labels": "rv4_0089",
     "216|a verified pre-harvest interval for propiconazole on wheat": "rv4_0090",
     "217|how often to scout -- twice a week from tillering": "rv4_0091",
     "218|an incidence-based spray threshold": "rv4_0092",
@@ -140,6 +140,8 @@
     "57|how much of the world's wheat is exposed": "rv4_0137",
     "161|how bad a local epidemic can get": "rv4_0138",
     "162|regional loss examples": "rv4_0139",
-    "168|the cost of responding with chemicals alone": "rv4_0140"
+    "168|the cost of responding with chemicals alone": "rv4_0140",
+    "280|pakistan, official: punjab pest alert for wheat rust (february 2026)": "rv4_0141",
+    "281|pakistan, official: punjab agriculture extension advice for wheat rust (16-28 february 2026)": "rv4_0142"
   }
 }

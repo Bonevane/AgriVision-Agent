@@ -16,6 +16,7 @@ import 'package:wheat_agent_mobile/rules/rust_rules.dart';
 import 'package:wheat_agent_mobile/rules/rust_weather.dart';
 import 'package:wheat_agent_mobile/scan/scan_record.dart';
 import 'package:wheat_agent_mobile/scan/scan_store.dart';
+import 'package:wheat_agent_mobile/triage/triage_contract.dart';
 import 'package:wheat_agent_mobile/vision/rust_pipeline.dart';
 
 import 'scripted_model.dart';
@@ -27,6 +28,14 @@ void main() {
   final field = MyField(sownOn: DateTime(2026, 10, 19), variety: 'akbar_2019', acres: 5);
   late ScanStore store;
   late Directory dir;
+  final triage = TriageContract.parse(
+    labelsJson: File('assets/triage/labels.json').readAsStringSync(),
+    preprocessJson: File('assets/triage/triage_preprocess.json').readAsStringSync(),
+    adviceJson: File('assets/triage/advice.json').readAsStringSync(),
+  );
+  /// The triage model's verdict on a photo of [id]; 'unsure' gives flat logits.
+  TriageResult photoOf(String id) =>
+      triage.decide([for (final l in triage.labels) id != 'unsure' && l.id == id ? 10.0 : 0.0]);
 
   setUp(() async {
     dir = await Directory.systemTemp.createTemp('advisor');
@@ -60,6 +69,7 @@ void main() {
     List<DayForecast>? days,
     List<GuideHit> guide = const [],
     Future<List<GuideHit>> Function(String query)? search,
+    String photoShows = 'wheat__yellow_rust',
   }) =>
       AdvisorContext(
         rules: rules,
@@ -71,6 +81,7 @@ void main() {
         pastWeather: (_, _) async => past,
         forecast: (_, _) async => days,
         searchGuide: search ?? (q) async => guide,
+        classifyPhoto: (_) async => photoOf(photoShows),
         measureRust: (_) async =>
             RustPipelineResult(
                 totalPatches: 100, rustPatchCount: 12, groupCount: 1, overlayPng: Uint8List(0), rustPixels: 12, leafPixels: 100),
@@ -89,12 +100,12 @@ void main() {
       await addRustScan(22);
       final m = ScriptedModel.sequence([
         const ToolCallsReply([ToolCall('get_spray_advice')]),
-        const TextReply('Spray Nativo, 65 g per acre, on the affected part of the field.'),
+        const TextReply('Spray Tilt, 200 ml per acre, on the affected part of the field.'),
         // The claim-locked wording of the rules' points.
-        const TextReply('Spray now. Use Nativo, 65 g per acre, on the affected part of the field. '
+        const TextReply('Spray now. Use Tilt, 200 ml per acre, on the affected part of the field. '
             'Check the field again in 14 days.'),
       ]);
-      // Variety not known: the stricter "susceptible" threshold applies.
+      // Variety not known.
       final c = ctx(f: MyField(sownOn: DateTime(2026, 10, 19), acres: 5));
       final events = await ask(advisor(m, c: c), 'Should I spray?');
 
@@ -102,7 +113,7 @@ void main() {
       final result = events.whereType<StepDone>().single.result;
       expect(result.failed, isFalse);
       expect(result.forModel['decision'], 'spray');
-      expect((result.forModel['medicine'] as Map)['dose_per_acre'], '65 g');
+      expect((result.forModel['medicine'] as Map)['dose_per_acre'], '200 ml');
       final basedOn = result.forModel['based_on'] as Map;
       expect(basedOn['rust_percent_of_leaf'], 22.0);
       expect(basedOn['crop_stage'], 'tillering');
@@ -110,7 +121,7 @@ void main() {
       expect(result.forModel['scan_was_days_ago'], 2);
 
       final a = answerOf(events);
-      expect(a.text, startsWith('Spray now. Use Nativo, 65 g per acre'));
+      expect(a.text, startsWith('Spray now. Use Tilt, 200 ml per acre'));
       expect(a.cards.single, isA<SprayCard>());
       expect(a.unverifiedAmounts, isEmpty);
       expect(m.last.toolResults.single.$1, 'get_spray_advice');
@@ -118,10 +129,10 @@ void main() {
     });
 
     test('a spray question the model answers without the tool still gets the rules, locked', () async {
-      await addRustScan(22);
+      await addRustScan(3);
       final m = ScriptedModel.sequence([
         const TextReply('Yes, spray Tilt today.'),
-        const TextReply('Do not spray yet. Your variety is resistant. Check the field again in 7 days.'),
+        const TextReply('Do not spray yet. A little rust, below the spray level. Check the field again in 7 days.'),
       ]);
       final events = await ask(advisor(m), 'Should I spray my wheat?');
       expect(events.whereType<StepDone>().single.tool, 'get_spray_advice');
@@ -131,7 +142,7 @@ void main() {
     });
 
     test('a locked answer that keeps breaking the rules is replaced by the plain points', () async {
-      await addRustScan(22);
+      await addRustScan(3);
       final m = ScriptedModel.sequence([
         const TextReply('Spray Tilt, 200 ml per acre.'),
         const TextReply('Spray Tilt, 200 ml per acre.'),
@@ -141,6 +152,40 @@ void main() {
       expect(a.text, startsWith('Do not spray yet.'));
       expect(a.text, isNot(contains('Tilt')));
       expect(m.last.users.last, startsWith('Fix these problems'));
+    });
+
+    test('a photo of another crop gets the photo check\'s answer, not the last scan\'s spray verdict', () async {
+      await addRustScan(22);
+      final m = ScriptedModel.sequence([
+        const ToolCallsReply([ToolCall('check_photo')]),
+        const TextReply('Spray Tilt now.'),
+      ]);
+      final events = await ask(advisor(m, c: ctx(photoShows: 'rice__blast')), 'Should I spray this?', photo: Uint8List(4));
+      expect(events.whereType<StepStarted>().map((e) => e.tool), ['check_photo']);
+      final a = answerOf(events);
+      expect(a.text, startsWith('The photo check found: Rice blast.'));
+      expect(a.text, isNot(contains('Tilt')));
+      expect(a.cards, isEmpty);
+    });
+
+    test('an attached photo is checked even when the model does not call check_photo', () async {
+      final m = ScriptedModel.sequence([
+        const TextReply('Yes, spray.'),
+        const TextReply('Spray now. Use Tilt, 200 ml per acre, on the affected part of the field. '
+            'Check the field again in 14 days.'),
+      ]);
+      final events = await ask(advisor(m), 'Should I spray?', photo: Uint8List(4));
+      expect(events.whereType<StepStarted>().first.tool, 'check_photo');
+      final a = answerOf(events);
+      expect(a.cards.first, isA<PhotoCard>());
+      expect(a.text, startsWith('Spray now. Use Tilt'));
+    });
+
+    test('a photo that is not a leaf asks for another, in Urdu too', () async {
+      final m = ScriptedModel.sequence([const TextReply('ok')]);
+      final a = answerOf(await ask(advisor(m, c: ctx(photoShows: 'other__not_a_leaf')), 'کیا سپرے کروں؟',
+          urdu: true, photo: Uint8List(4)));
+      expect(a.text, startsWith('یہ تصویر فصل کے پتے کی نہیں لگتی۔'));
     });
 
     test('feeling ill after spraying is never answered with the spray rules', () async {
@@ -189,14 +234,14 @@ void main() {
     });
 
     test('a numbered list fails the locked check', () async {
-      await addRustScan(22);
+      await addRustScan(3);
       final m = ScriptedModel.sequence([
         const TextReply('ok'),
         const TextReply('1. Do not spray yet.\n2. Check the field again in 7 days.'),
-        const TextReply('Do not spray yet. Your variety is resistant. Check the field again in 7 days.'),
+        const TextReply('Do not spray yet. A little rust, below the spray level. Check the field again in 7 days.'),
       ]);
       final a = answerOf(await ask(advisor(m), 'Should I spray my wheat?'));
-      expect(a.text, startsWith('Do not spray yet. Your variety'));
+      expect(a.text, startsWith('Do not spray yet. A little rust'));
       expect(m.last.users.last, contains('not a numbered list'));
     });
 
@@ -241,11 +286,14 @@ void main() {
       expect(asksAboutSpraying('کھاد کب ڈالوں؟'), isFalse);
     });
 
-    test('a resistant variety early in the season: keep watching, as the result screen says', () async {
+    test('a resistant variety gets the same official spray line as any other, as the result screen says', () async {
       await addRustScan(22);
       final r = await SprayAdviceTool().run(const {}, ctx(), const TurnInput());
-      expect(r.forModel['decision'], 'do not spray yet; keep watching');
+      expect(r.forModel['decision'], 'spray');
       expect((r.forModel['based_on'] as Map)['variety'], contains('Akbar-2019 (resistant'));
+      await addRustScan(3, daysAgo: 1);
+      final low = await SprayAdviceTool().run(const {}, ctx(), const TurnInput());
+      expect(low.forModel['decision'], 'do not spray yet; keep watching');
     });
 
     test('without any scan the spray tool asks for a photo instead of guessing', () async {
@@ -371,14 +419,14 @@ void main() {
     });
 
     test('a mixing question gets the rules\' line on dose, water and the label', () async {
-      await addRustScan(22);
+      await addRustScan(3);
       final m = ScriptedModel.sequence([
         const TextReply('ok'),
-        const TextReply('Do not spray yet. Your variety is resistant. Check the field again in 7 days. '
-            'Always follow the product label for dose, water and the waiting days before harvest.'),
+        const TextReply('Do not spray yet. A little rust, below the spray level. Check the field again in 7 days. '
+            'Follow the product label for the dose and water, and wait the days shown before harvest.'),
       ]);
       await ask(advisor(m), 'How do I mix the spray?');
-      expect(m.last.users.last, contains('Always follow the product label for dose, water'));
+      expect(m.last.users.last, contains('Follow the product label for the dose and water'));
       expect(asksHowToMix('سپرے میں دوا کیسے ملاؤں؟'), isTrue);
       expect(asksHowToMix('Should I spray now?'), isFalse);
     });
@@ -645,13 +693,34 @@ void main() {
       expect((r.forModel['scans'] as List).single, {'days_ago': 3, 'finding': 'stripe rust', 'rust_percent_of_leaf': 22.0});
     });
 
-    test('photo: measured with the scan pipeline and judged by the rules', () async {
+    test('photo: checked like a scan, then measured with the scan pipeline and judged by the rules', () async {
       final none = await PhotoTool().run(const {}, ctx(), const TurnInput());
       expect(none.failed, isTrue);
       final r = await PhotoTool().run(const {}, ctx(), TurnInput(photo: Uint8List(4)));
+      expect(r.forModel['photo_check'], 'wheat stripe rust');
       expect(r.forModel['rust_percent_of_leaf'], 12.0);
       expect(r.forModel['decision'], isNotNull);
       expect(r.card, isA<PhotoCard>());
+      expect(r.appAnswer, isNull);
+    });
+
+    test('photo: another crop or disease gets the photo check, never a spray decision', () async {
+      final r = await PhotoTool().run(const {}, ctx(photoShows: 'rice__blast'), TurnInput(photo: Uint8List(4)));
+      expect(r.forModel['photo_check'], 'Rice blast');
+      expect(r.forModel.containsKey('decision'), isFalse);
+      expect(r.forModel.containsKey('rust_percent_of_leaf'), isFalse);
+      expect(r.card, isNull);
+      expect(r.appAnswer!.en, startsWith('The photo check found: Rice blast.'));
+      expect(r.appAnswer!.en, contains('no spray verdict'));
+    });
+
+    test('photo: not a leaf, or not clear, asks for another photo', () async {
+      final leaf = await PhotoTool().run(const {}, ctx(photoShows: 'other__not_a_leaf'), TurnInput(photo: Uint8List(4)));
+      expect(leaf.forModel['photo_check'], 'not a crop leaf');
+      expect(leaf.appAnswer!.en, startsWith('This photo does not look like a crop leaf.'));
+      final unsure = await PhotoTool().run(const {}, ctx(photoShows: 'unsure'), TurnInput(photo: Uint8List(4)));
+      expect(unsure.forModel['photo_check'], 'unclear photo');
+      expect(unsure.appAnswer!.ur, contains('دوبارہ بھیجیں'));
     });
 
     test('the farmer build has no web search', () {

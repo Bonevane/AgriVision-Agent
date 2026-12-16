@@ -116,6 +116,7 @@ class Rules:
         products = []
         if rule["decision"] == "spray":
             notes.append("patches_only")
+            notes.append("ask_officer")
             if c["stage"] in ("flag_leaf", "heading"):
                 notes.append("flag_leaf")
             if c["variety"] in ("susceptible", "unknown"):
@@ -123,12 +124,14 @@ class Rules:
             products = list(self.products)
             last = set(c.get("last_spray_frac") or [])
             if last:
-                diff = [p for p in products if not set(p["frac"]) & last]
-                same = [p for p in products if set(p["frac"]) & last]
-                products = diff + same
-                if same:
+                first = [p for p in products if set(p["frac"]) - last]
+                rest = [p for p in products if not set(p["frac"]) - last]
+                products = first + rest
+                if first and rest:
                     notes.append("rotate")
             notes.append("label")
+        if c["severity"] > 0:
+            notes.append("nitrogen_potash")
         if c["stage"] == "unknown" and c["severity"] > 0:
             notes.append("stage_unknown")
         sources = list(dict.fromkeys(rule["sources"] + [s for n in notes for s in self.notes[n]["sources"]]

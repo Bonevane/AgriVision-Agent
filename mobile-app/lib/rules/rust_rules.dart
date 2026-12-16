@@ -343,19 +343,24 @@ class RustRules {
     var products = <FungicideOption>[];
     if (rule.decision == SprayDecision.spray) {
       add('patches_only');
+      add('ask_officer');
       if (c.stage == CropStage.flagLeaf || c.stage == CropStage.heading) add('flag_leaf');
       if (c.variety == VarietyResistance.susceptible || c.variety == VarietyResistance.unknown) add('second_spray');
       products = List.of(this.products);
       if (c.lastSprayFrac.isNotEmpty) {
-        bool overlaps(FungicideOption p) => p.frac.intersection(c.lastSprayFrac).isNotEmpty;
-        // Stable sort: different groups first, otherwise keep the file's order.
-        final different = products.where((p) => !overlaps(p)).toList();
-        final same = products.where(overlaps).toList();
-        products = [...different, ...same];
-        if (same.isNotEmpty) add('rotate');
+        // All the official products contain a group 3 triazole, so rotating
+        // means adding a group the last spray lacked (e.g. a group 11 mix).
+        bool adds(FungicideOption p) => p.frac.difference(c.lastSprayFrac).isNotEmpty;
+        // Stable sort: products that add a group first, otherwise the file's order.
+        final first = products.where(adds).toList();
+        final rest = products.where((p) => !adds(p)).toList();
+        products = [...first, ...rest];
+        if (first.isNotEmpty && rest.isNotEmpty) add('rotate');
       }
       add('label');
     }
+    // The Punjab sheets' advice for any rust: no extra nitrogen, use potash.
+    if (c.severity > 0) add('nitrogen_potash');
     if (c.stage == CropStage.unknown && c.severity > 0) add('stage_unknown');
 
     return RustAdvice(rule: rule, notes: out, products: products, reviewed: reviewedBy.isNotEmpty);

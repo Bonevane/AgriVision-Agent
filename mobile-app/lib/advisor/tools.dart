@@ -8,6 +8,7 @@ import '../rules/rust_weather.dart';
 import '../rules/weather_cache.dart';
 import '../scan/scan_record.dart';
 import '../scan/scan_store.dart';
+import '../triage/triage_contract.dart';
 import '../vision/rust_pipeline.dart';
 import 'model.dart';
 
@@ -33,6 +34,10 @@ class AdvisorContext {
   /// Knowledge-base search; English queries only (the embedder is English).
   final Future<List<GuideHit>> Function(String englishQuery)? searchGuide;
 
+  /// What a photo shows (the scan's triage model). Runs before [measureRust],
+  /// as in a scan, so only a stripe rust photo gets a spray decision.
+  final Future<TriageResult> Function(Uint8List photo)? classifyPhoto;
+
   /// Stripe rust measurement of a photo (the scan pipeline).
   final Future<RustPipelineResult> Function(Uint8List photo)? measureRust;
 
@@ -49,6 +54,7 @@ class AdvisorContext {
     Future<HourlyWeather?> Function(double lat, double lon)? pastWeather,
     Future<List<DayForecast>?> Function(double lat, double lon)? forecast,
     this.searchGuide,
+    this.classifyPhoto,
     this.measureRust,
     this.webSearch,
     DateTime Function()? now,
@@ -83,12 +89,18 @@ class ToolResult {
   final List<GuideHit> sources;
   final bool failed;
 
-  const ToolResult(this.forModel, {this.card, this.sources = const [], this.failed = false}) : _error = null;
+  /// The app's own answer, used instead of the model's (a photo that is not
+  /// stripe rust gets the photo check's result, never a spray verdict).
+  final ({String en, String ur})? appAnswer;
+
+  const ToolResult(this.forModel, {this.card, this.sources = const [], this.failed = false, this.appAnswer})
+      : _error = null;
   const ToolResult.error(String message)
       : forModel = const {},
         card = null,
         sources = const [],
         failed = true,
+        appAnswer = null,
         _error = message;
 
   final String? _error;
@@ -304,8 +316,9 @@ class PhotoTool extends AdvisorTool {
   @override
   final spec = const ToolSpec(
     'check_photo',
-    'Measures stripe (yellow) rust on the leaf photo attached to this message, and gives the app\'s spray '
-        'decision for it. Call first whenever a photo is attached.',
+    'Checks what the photo attached to this message shows (crop and problem, or asks for a better photo). '
+        'For wheat stripe (yellow) rust it measures the rust and gives the app\'s spray decision. '
+        'Call first whenever a photo is attached.',
   );
 
   @override
@@ -314,13 +327,22 @@ class PhotoTool extends AdvisorTool {
     if (photo == null) {
       return const ToolResult.error('No photo is attached. Ask the farmer to add a leaf photo, or to scan from home.');
     }
+    final classify = c.classifyPhoto;
     final measure = c.measureRust;
-    if (measure == null) return const ToolResult.error('The photo checker is still loading. Ask again in a moment.');
+    if (classify == null || measure == null) {
+      return const ToolResult.error('The photo checker is still loading. Ask again in a moment.');
+    }
     try {
+      // The same order as a scan: what is it, then (stripe rust only) how much.
+      final t = await classify(photo);
+      // The bundled placeholder model's answers are noise; a scan then checks
+      // every photo for stripe rust, and so does this.
+      if (!t.fromDummyModel && t.action != TriageAction.runRustPipeline) return photoCheckResult(t);
       final r = await measure(photo);
       final cobb = CobbScaleSeverity.fromRustPercentage(r.rustPercentage);
       final (advice, facts) = await _advise(c, r.rustPercentage);
       return ToolResult({
+        'photo_check': 'wheat stripe rust',
         'rust_found': r.rustFound,
         'rust_percent_of_leaf': double.parse(r.rustPercentage.toStringAsFixed(1)),
         'severity': cobb.level.toLowerCase(),
@@ -331,6 +353,43 @@ class PhotoTool extends AdvisorTool {
     }
   }
 }
+
+/// A photo that is not stripe rust: what the photo check found, and the app's
+/// fixed answer. No spray decision, medicine or dose: the rules are for wheat
+/// stripe rust only.
+ToolResult photoCheckResult(TriageResult t) {
+  final retake = t.action == TriageAction.retake;
+  final notALeaf = retake && !t.isUnsure;
+  final a = t.advice;
+  final checked = a != null && a.checkedBy.isNotEmpty;
+  String withNote(String text, String note) => text.isEmpty || checked ? text : '$text $note';
+  final en = retake
+      ? (notALeaf
+          ? 'This photo does not look like a crop leaf. Take a close photo of one leaf in daylight and send it again.'
+          : 'The app could not tell what this photo shows. Take a close, sharp photo of one leaf in daylight and send it again.')
+      : [
+          'The photo check found: ${t.top.en}.',
+          if (a != null) withNote(a.en, _uncheckedEn),
+          'The app\'s spray decision is for wheat stripe (yellow) rust only, so it gives no spray verdict for this photo.',
+        ].join(' ');
+  final ur = retake
+      ? (notALeaf
+          ? 'یہ تصویر فصل کے پتے کی نہیں لگتی۔ دن کی روشنی میں ایک پتے کی قریب سے تصویر لیں اور دوبارہ بھیجیں۔'
+          : 'ایپ یہ نہیں بتا سکی کہ اس تصویر میں کیا ہے۔ دن کی روشنی میں ایک پتے کی قریب سے صاف تصویر لیں اور دوبارہ بھیجیں۔')
+      : [
+          'تصویر کی جانچ کا نتیجہ: ${t.top.ur}۔',
+          if (a != null && a.ur.isNotEmpty) withNote(a.ur, _uncheckedUr),
+          'ایپ کا سپرے کا فیصلہ صرف گندم کی پیلی کنگی کے لیے ہے، اس لیے اس تصویر پر سپرے کا فیصلہ نہیں دیا جاتا۔',
+        ].join(' ');
+  return ToolResult({
+    'photo_check': retake ? (notALeaf ? 'not a crop leaf' : 'unclear photo') : t.top.en,
+    'spray_decision': 'none: the app\'s spray rules are for wheat stripe rust only',
+    'tell_the_farmer': en,
+  }, appAnswer: (en: en, ur: ur));
+}
+
+const _uncheckedEn = 'General guidance, not yet checked by an agronomist.';
+const _uncheckedUr = 'یہ عام رہنمائی ہے، ابھی کسی زرعی ماہر نے اس کی جانچ نہیں کی۔';
 
 class GuideTool extends AdvisorTool {
   static final _nonLatin = RegExp(r'[\u0600-\u06FF]');

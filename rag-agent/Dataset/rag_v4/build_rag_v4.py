@@ -871,17 +871,19 @@ CORPUS["spray_operations"] = [
       "https://fasalbachao.com/wheat-rust-control/"),
      "Medium (fetched first-hand; commercial advisory source). Consistent with the threshold and growth-stage "
      "timing rules independently verified elsewhere in this corpus.", "Pakistan"),
-    (215, "Pre-harvest interval for South Asian labels is NOT established in this corpus",
-     "For INDIA, registered pre-harvest intervals are now recorded in this corpus from the official CIB&RC list -- "
-     "see the registered-PHI row. For PAKISTAN, no verified PHI has been established here. The only verified PHI values here are from Kansas State EP130 and apply to US labels: 30 days "
-     "for tebuconazole (Folicur) and prothioconazole+tebuconazole (Prosaro), 45 days for cyproconazole+picoxystrobin "
-     "(Aproach Prima), and growth-stage cutoffs such as Feekes 10.5 rather than day counts for several others. Do "
-     "not transfer a US PHI to a South Asian product. The original wheat_rust_treatment.csv listed 35 days for every "
-     "product, which is not a real figure. Read the PHI off the label of the product actually being used.",
-     ("Kansas State University Extension EP130 (for the US values) plus the absence of any verified South Asian PHI "
-      "source", "https://www.plantpath.k-state.edu/extension/wheat-and-forages/documents/Fungicide-Efficacy-Ratings-for-Wheat-EP130.pdf"),
-     "High as a statement of what is and is not known. Written deliberately as a guardrail row so that a PHI query "
-     "retrieves an honest 'check the label' rather than an invented number.", "Cross-regional guardrail"),
+    (215, "Pre-harvest interval: Pakistan's official figures, and other countries' labels",
+     "For PAKISTAN, the Punjab Agriculture Department's official sheets of February 2026 give the waiting periods "
+     "for the rust fungicides it recommends: propiconazole 25% EC 30 days, triadimefon 25% WP 15-20 days, "
+     "azoxystrobin + difenoconazole 325 SC 28 days, tebuconazole + trifloxystrobin 75% WG 30-40 days (see the two "
+     "Punjab official rows). For INDIA, registered pre-harvest intervals are recorded from the official CIB&RC list "
+     "-- see the registered-PHI row. US label values (Kansas State EP130: 30 days for tebuconazole and "
+     "prothioconazole+tebuconazole, 45 days for cyproconazole+picoxystrobin) must not be transferred to a South Asian "
+     "product. The original wheat_rust_treatment.csv listed 35 days for every product, which is not a real figure. "
+     "The label of the product actually used is final.",
+     ("Punjab Agriculture Department official sheets (Feb 2026) for Pakistan; Kansas State University Extension "
+      "EP130 for the US values", "https://www.plantpath.k-state.edu/extension/wheat-and-forages/documents/Fungicide-Efficacy-Ratings-for-Wheat-EP130.pdf"),
+     "High. Pakistani values read first-hand from the two official Punjab sheets; US values from EP130.",
+     "Cross-regional guardrail"),
     (216, "A verified pre-harvest interval for propiconazole on wheat",
      "The FAO/WHO Joint Meeting on Pesticide Residues records a registered use pattern for propiconazole on WHEAT in "
      "Spain: EC 100 formulation, 1 application, 3-5 g ai/hl, 0.125 kg ai/ha, with a PHI of 15 days. This is a real, "
@@ -1280,6 +1282,31 @@ CORPUS["pakistan_agronomy"] = [
      "Ghazi-19 and Pak-13 are confirmed first-hand from the fetched paper. Per-variety rust ratings and agronomy for "
      "Akbar-19, Dilkash-20, Subhani-21 and Arooj-2022 are NOT yet established -- see the sourcing note.",
      "Punjab, Pakistan"),
+    (280, "Pakistan, official: Punjab pest alert for wheat rust (February 2026)",
+     "The Punjab Agriculture Department's Directorate General of Pest Warning and Quality Control of Pesticides "
+     "issued a pest alert for wheat rust on 11 February 2026 (No. 915-26). Yellow (stripe) rust thrives at 10-20 C "
+     "and brown (leaf) rust at 20-25 C, with high humidity; both were found in D.G. Khan, Bahawalpur and Sahiwal "
+     "divisions in the first week of February 2026. Infected spots and patches must be treated immediately with the "
+     "recommended fungicides, keeping the pre-harvest interval in view: propiconazole 25% EC 200 ml per acre (PHI 30 "
+     "days); triadimefon 25% WP 100 g per acre (PHI 15-20 days); azoxystrobin + difenoconazole 325 SC 200 ml per "
+     "acre (PHI 28 days).",
+     ("Punjab Agriculture Department, DG Pest Warning & Quality Control of Pesticides: Pest alert for wheat rust, "
+      "No. 915-26, 11 Feb 2026",
+      "docs/sources/punjab/Punjab_PWQCP_Pest_Alert_Wheat_Rust_2026-02-11.jpeg"),
+     "High (official Punjab government letter, read first-hand from the signed copy).", "Punjab, Pakistan"),
+    (281, "Pakistan, official: Punjab Agriculture Extension advice for wheat rust (16-28 February 2026)",
+     "The Punjab Agriculture Department's fortnightly recommendations (Zarai Sifarishat, 16-28 February 2026, DG "
+     "Agriculture Extension) say two rusts attack wheat in Punjab: yellow rust, with small yellow spots in straight "
+     "lines (stripes), and brown leaf rust, with brown spots scattered without order. Their spores spread by air and "
+     "attack varieties without resistance; winter rain helps them spread. Yellowing of leaves alone is not a sign of "
+     "rust. Control: do not use more nitrogen fertiliser than recommended; use potash fertiliser to strengthen the "
+     "crop; in a severe attack, on the Agriculture Department's advice, spray one of these fungicides: propiconazole "
+     "25% EC 200 ml per acre (PHI 30 days); triadimefon 25% WP 100 g (PHI 15-20 days); azoxystrobin + "
+     "difenoconazole 325 SC 200 ml (PHI 28 days); tebuconazole + trifloxystrobin 75% WG 65 g (PHI 30-40 days).",
+     ("Punjab Agriculture Department, DG Agriculture (Extension): Zarai Sifarishat 16-28 Feb 2026, wheat, p. 20 (Urdu)",
+      "docs/sources/punjab/Punjab_Agri_Recomm_2026-02-16_to_28_wheat_page.jpg"),
+     "High (official Punjab government recommendations, read first-hand and translated from Urdu by the team).",
+     "Punjab, Pakistan"),
 ]
 
 CORPUS["monitoring_forecasting"] = [
@@ -1527,7 +1554,7 @@ VERIFIED_SOURCES = {
 
 
 # Candidates verified from the PDFs supplied in Content/ and extracted locally.
-PDF_VERIFIED = {270, 271, 272, 273, 274, 275, 276, 277, 129, 63, 75, 102, 73, 97, 79, 62, 100, 95, 81, 200, 201, 202, 203, 204, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 250, 251, 252, 253, 230, 231, 232, 233, 234, 235, 240, 241, 242, 243, 244, 245, 246, 260, 261, 262, 263, 264, 265, 266}
+PDF_VERIFIED = {280, 281, 270, 271, 272, 273, 274, 275, 276, 277, 129, 63, 75, 102, 73, 97, 79, 62, 100, 95, 81, 200, 201, 202, 203, 204, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 250, 251, 252, 253, 230, 231, 232, 233, 234, 235, 240, 241, 242, 243, 244, 245, 246, 260, 261, 262, 263, 264, 265, 266}
 
 
 def _is_verified(url):

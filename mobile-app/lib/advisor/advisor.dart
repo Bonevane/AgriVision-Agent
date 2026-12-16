@@ -237,6 +237,7 @@ class Advisor {
     final outputs = <String>[];
     final sources = <GuideHit>[];
     final cards = <AdvisorCard>[];
+    ({String en, String ur})? appAnswer;
     String? text;
     var nudged = false;
     var announcedNudge = false;
@@ -370,12 +371,33 @@ class Advisor {
             steps.add(call.name);
             sources.addAll(result.sources);
             if (result.card != null) cards.add(result.card!);
+            appAnswer ??= result.appAnswer;
             final payload = result.payload;
             final json = jsonEncode(payload);
             outputs.add(json);
             yield StepDone(call.name, result);
             await _add(s, () => s.addToolResult(call.name, payload), json);
           }
+      }
+    }
+
+    // An attached photo is always checked, as a scan is, even when the model
+    // did not call check_photo: a spray verdict must come from this photo.
+    if (photo != null && !steps.contains('check_photo')) {
+      final tool = tools.where((t) => t.name == 'check_photo').firstOrNull;
+      if (tool != null) {
+        yield StepStarted(tool.name, const {});
+        ToolResult result;
+        try {
+          result = await tool.run(const {}, context, turn);
+        } catch (e) {
+          result = ToolResult.error('The tool failed: $e');
+        }
+        steps.add(tool.name);
+        if (result.card != null) cards.add(result.card!);
+        appAnswer ??= result.appAnswer;
+        outputs.add(jsonEncode(result.payload));
+        yield StepDone(tool.name, result);
       }
     }
 
@@ -386,7 +408,9 @@ class Advisor {
     // model did not ask for it.
     var advice = _sprayAdvice(cards);
     String? appNote;
-    if (advice == null && !steps.contains('get_spray_advice') && asksAboutSpraying(question)) {
+    // (Not when the attached photo is something else: the last scan's verdict
+    // would answer a question about a different photo.)
+    if (advice == null && appAnswer == null && !steps.contains('get_spray_advice') && asksAboutSpraying(question)) {
       final tool = tools.where((t) => t.name == 'get_spray_advice').firstOrNull;
       if (tool != null) {
         yield StepStarted(tool.name, const {});
@@ -409,7 +433,11 @@ class Advisor {
 
     var answer = cleanAnswer(text ?? '');
     try {
-      if (advice != null) {
+      if (appAnswer != null) {
+        // The photo is not stripe rust (or not clear): the photo check's own
+        // answer, the same as a scan would show.
+        answer = urdu ? appAnswer.ur : appAnswer.en;
+      } else if (advice != null) {
         // Claim-locked: the rules decide; the model only words it, checked.
         answer = await _lockedAnswer(s, advice, urdu: urdu, mixing: asksHowToMix(question));
       } else if (advice == null &&

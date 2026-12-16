@@ -139,7 +139,7 @@ candidate_id,decision,v4_ids,topic,reason
 212,KEPT,spray_operations_03,Local brand names and doses -- Pakistan,Retained; see the confidence column in the corpus file for what was corrected or stripped.
 213,KEPT,spray_operations_04,Seed treatment options,Retained; see the confidence column in the corpus file for what was corrected or stripped.
 214,KEPT,spray_operations_05,"Spray only the affected patches, and do not spray too early or too late",Retained; see the confidence column in the corpus file for what was corrected or stripped.
-215,KEPT,spray_operations_06,Pre-harvest interval for South Asian labels is NOT established in this corpus,Retained; see the confidence column in the corpus file for what was corrected or stripped.
+215,KEPT,spray_operations_06,"Pre-harvest interval: Pakistan's official figures, and other countries' labels",Retained; see the confidence column in the corpus file for what was corrected or stripped.
 216,KEPT,spray_operations_07,A verified pre-harvest interval for propiconazole on wheat,Retained; see the confidence column in the corpus file for what was corrected or stripped.
 217,KEPT,spray_operations_08,How often to scout -- twice a week from tillering,Retained; see the confidence column in the corpus file for what was corrected or stripped.
 218,KEPT,spray_operations_09,An incidence-based spray threshold,Retained; see the confidence column in the corpus file for what was corrected or stripped.
@@ -178,3 +178,5 @@ candidate_id,decision,v4_ids,topic,reason
 275,KEPT,pakistan_agronomy_05,Pakistan: Akbar-2019 -- the dominant irrigated Punjab variety,Retained; see the confidence column in the corpus file for what was corrected or stripped.
 276,KEPT,pakistan_agronomy_06,Pakistan: Dilkash-20 -- durable adult-plant rust resistance,Retained; see the confidence column in the corpus file for what was corrected or stripped.
 277,KEPT,pakistan_agronomy_07,"Pakistan: the check varieties, and what they signal",Retained; see the confidence column in the corpus file for what was corrected or stripped.
+280,KEPT,pakistan_agronomy_09,"Pakistan, official: Punjab pest alert for wheat rust (February 2026)",Retained; see the confidence column in the corpus file for what was corrected or stripped.
+281,KEPT,pakistan_agronomy_10,"Pakistan, official: Punjab Agriculture Extension advice for wheat rust (16-28 February 2026)",Retained; see the confidence column in the corpus file for what was corrected or stripped.

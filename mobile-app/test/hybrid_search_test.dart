@@ -24,7 +24,7 @@ void main() {
 
   test('BM25 matches the Python benchmark on 20 Q&A questions', () async {
     final docs = await loadWheatRagCorpus();
-    expect(docs.length, 202);
+    expect(docs.length, 204);
     final bm25 = Bm25Index({for (final d in docs) d.id: d.content});
     for (final f in fixture) {
       final s = bm25.scores(f['query'] as String);
