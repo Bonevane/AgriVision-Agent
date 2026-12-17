@@ -1,4 +1,4 @@
-Copyright 2021 The Gulzar Project Authors (https://github.com/simoncozens/Gulzar)
+Copyright 2014 Google Inc. All Rights Reserved. (Noto Naskh Arabic, https://notofonts.github.io)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

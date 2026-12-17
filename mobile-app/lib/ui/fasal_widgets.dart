@@ -27,7 +27,7 @@ class Num extends StatelessWidget {
 TextStyle numStyle(BuildContext context, {double? size, FontWeight weight = FontWeight.w600, Color? color}) =>
     TextStyle(
       fontFamily: Fasal.latinFont,
-      // Urdu units next to a number ("65 گرام") fall back to Gulzar.
+      // Urdu units next to a number ("65 گرام") fall back to Noto Naskh Arabic.
       fontFamilyFallback: const [Fasal.urduFont],
       fontSize: size ?? DefaultTextStyle.of(context).style.fontSize,
       fontWeight: weight,

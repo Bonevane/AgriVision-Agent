@@ -146,7 +146,7 @@ const _page = r'''<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>AgriVision Screens</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gulzar&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic&display=swap">
 <style>
 /* Layout: a review board of phone screens grouped by the farmer's path; Urdu beside English; findings on each card. */
 @font-face { font-family: "Google Sans Flex"; src: url("fonts/GoogleSansFlex.ttf") format("truetype"); font-weight: 100 1000; font-display: swap; }
@@ -154,7 +154,7 @@ const _page = r'''<!doctype html>
   --bg: #F8FAF0; --surface: #ECEFE4; --ink: #191D16; --muted: #43493F; --line: #C3C8BB;
   --primary: #2E6B36; --on-primary: #FFFFFF; --frame: #191D16;
   --err-bg: #FFDAD6; --err: #93000A; --warn-bg: #FFDF9C; --warn: #5C4300; --chg-bg: #D3E4FF; --chg: #0B3A66; --ok-bg: #CDEBC9; --ok: #1D4D22;
-  --sans: "Google Sans Flex", "Segoe UI", system-ui, sans-serif; --urdu: "Gulzar", "Noto Nastaliq Urdu", serif;
+  --sans: "Google Sans Flex", "Segoe UI", system-ui, sans-serif; --urdu: "Noto Naskh Arabic", serif;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
   --bg: #11140F; --surface: #1D211A; --ink: #E1E4D9; --muted: #C3C8BB; --line: #43493F; --primary: #98D89A; --on-primary: #00390F; --frame: #2E322A;

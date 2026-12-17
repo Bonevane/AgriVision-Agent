@@ -105,7 +105,7 @@ class LanguageScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final t = Theme.of(context).textTheme;
-    final urduStyle = t.displaySmall!.copyWith(fontFamily: Fasal.urduFont, height: 1.9);
+    final urduStyle = t.displaySmall!.copyWith(fontFamily: Fasal.urduFont, height: 1.6);
     return Scaffold(
       body: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Container(

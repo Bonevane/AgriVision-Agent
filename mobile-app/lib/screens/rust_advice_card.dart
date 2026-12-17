@@ -317,7 +317,7 @@ class _Verdict extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final t = Theme.of(context).textTheme;
     final (Color bg, Color fg, IconData icon) = switch (advice.decision) {
-      SprayDecision.spray => (Fasal.error, Colors.white, Symbols.sprinkler_rounded),
+      SprayDecision.spray => (Fasal.errorContainer, Fasal.onErrorContainer, Symbols.sprinkler_rounded),
       SprayDecision.monitor => (Fasal.tertiaryContainer, Fasal.onTertiaryContainer, Symbols.visibility_rounded),
       SprayDecision.noSpray => (Fasal.primaryContainer, Fasal.onPrimaryContainer, Symbols.check_circle_rounded),
     };
@@ -340,7 +340,7 @@ class _Verdict extends StatelessWidget {
                 ListenButton(
                   text: '${l.decision(advice.decision)}. ${pick(context, advice.rule.en, advice.rule.ur)}',
                   background: Colors.white,
-                  foreground: bg == Fasal.error ? Fasal.error : fg,
+                  foreground: fg,
                   size: 52,
                 ),
               ],

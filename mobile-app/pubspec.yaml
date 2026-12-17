@@ -129,18 +129,18 @@ flutter:
   # For details regarding adding assets from package dependencies, see
   # https://flutter.dev/to/asset-from-package
 
-  # Farmer UI fonts (OFL, licences beside them): Gulzar for Urdu (Nastaliq),
+  # Farmer UI fonts (OFL, licences beside them): Noto Naskh Arabic for Urdu,
   # Google Sans Flex for Latin text and numbers (subset to Latin; variable
   # wght/opsz/ROND axes). See lib/ui/fasal_theme.dart.
   fonts:
-    - family: Gulzar
+    - family: NotoNaskhArabic
       fonts:
-        - asset: assets/fonts/Gulzar-Regular.ttf
+        - asset: assets/fonts/NotoNaskhArabic-Regular.ttf
     - family: GoogleSansFlex
       fonts:
         - asset: assets/fonts/GoogleSansFlex.ttf
     # Same font without the space character: used first in Urdu text so
-    # digits and Latin names use Google Sans Flex but spaces come from Gulzar.
+    # digits and Latin names use Google Sans Flex but spaces come from Noto Naskh Arabic.
     - family: GoogleSansFlexUrdu
       fonts:
         - asset: assets/fonts/GoogleSansFlexUrdu.ttf

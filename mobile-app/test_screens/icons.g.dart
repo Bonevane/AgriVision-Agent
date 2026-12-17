@@ -24,6 +24,7 @@ const farmerIcons = <(String, IconData)>[
   ('eco', Symbols.eco_rounded),
   ('edit_calendar', Symbols.edit_calendar_rounded),
   ('edit_note', Symbols.edit_note_rounded),
+  ('edit', Symbols.edit_rounded),
   ('error', Symbols.error_rounded),
   ('event_busy', Symbols.event_busy_rounded),
   ('event_note', Symbols.event_note_rounded),

@@ -246,7 +246,7 @@ Future<void> _loadFont(String family, String path) async {
 
 Future<void> _setUp() async {
   sqfliteFfiInit();
-  await _loadFont('Gulzar', 'assets/fonts/Gulzar-Regular.ttf');
+  await _loadFont('NotoNaskhArabic', 'assets/fonts/NotoNaskhArabic-Regular.ttf');
   await _loadFont('GoogleSansFlex', 'assets/fonts/GoogleSansFlex.ttf');
   await _loadFont('GoogleSansFlexUrdu', 'assets/fonts/GoogleSansFlexUrdu.ttf');
   final cfg = jsonDecode(File('.dart_tool/package_config.json').readAsStringSync()) as Map<String, dynamic>;
