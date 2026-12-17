@@ -772,6 +772,10 @@ class AppLocalizationsUr extends AppLocalizations {
   String get advisorPreparing => 'مشیر تیار ہو رہا ہے';
 
   @override
+  String get advisorPreparingLines =>
+      'مشیر تیار ہو رہا ہے|بشیر کو جگا رہے ہیں...|بشیر پگڑی باندھ رہا ہے...|پہلے بھینسوں کو چارہ ڈال رہا ہے...|چائے کا تھرماس بھر رہا ہے...|ٹریکٹر اسٹارٹ کر رہا ہے...|درانتی تیز کر رہا ہے...|بس تھوڑی دیر اور...';
+
+  @override
   String get advisorFailed =>
       'مشیر شروع نہیں ہو سکا۔ انٹرنیٹ چیک کر کے دوبارہ کوشش کریں۔';
 
@@ -852,6 +856,10 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get thinking => 'سوچ رہا ہے...';
+
+  @override
+  String get thinkingLines =>
+      'سوچ رہا ہے...|بشیر سوچ رہا ہے...|بھینس کی طرح جگالی کر رہا ہے...|دماغ کی چکی چل رہی ہے...|بھوسے سے دانے الگ کر رہا ہے...|دانہ دانہ جوڑ رہا ہے...|سوچ کی دیگ پک رہی ہے...|دماغ میں ہل چلا رہا ہے...|سر کھجا رہا ہے...|مٹی سونگھ رہا ہے...|جواب پک رہا ہے، ذرا صبر...|کھیت کا ایک چکر لگا رہا ہے...|جواب کی فصل کاٹ رہا ہے...';
 
   @override
   String get runsOnPhone => 'فون پر چلتا ہے';

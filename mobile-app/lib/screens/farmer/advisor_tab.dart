@@ -137,9 +137,19 @@ class FarmerAdvisorTabState extends State<FarmerAdvisorTab> {
     return ok == true;
   }
 
+  /// Opening the tab starts the advisor when it is already on the phone; a
+  /// first download still waits for the farmer to agree to it.
+  Future<void> startIfReady() async {
+    if (_phase != _Phase.intro) return;
+    if (!await widget.gemma.isModelDownloaded()) return;
+    if (mounted && _phase == _Phase.intro) await _start();
+  }
+
   Future<void> _start() async {
-    if (!await _confirmDownload()) return;
-    setState(() => _phase = _Phase.downloading);
+    final have = await widget.gemma.isModelDownloaded();
+    if (!have && !await _confirmDownload()) return;
+    if (!mounted) return;
+    setState(() => _phase = have ? _Phase.preparing : _Phase.downloading);
     try {
       await widget.gemma.ensureModelInstalled(onProgress: (p) {
         if (mounted) setState(() => _downloadFraction = p.totalBytes > 0 ? p.fraction : null);
@@ -526,10 +536,50 @@ class FarmerAdvisorTabState extends State<FarmerAdvisorTab> {
         _ => _setup(context),
       };
 
+  /// Loading: everything centred on the screen, with light-hearted lines
+  /// taking turns while the model gets ready.
+  Widget _loading(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final t = Theme.of(context).textTheme;
+    final downloading = _phase == _Phase.downloading;
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 24),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          const LoadingCookie(size: 72, color: Fasal.secondaryContainer),
+          const SizedBox(height: Space.xl),
+          SizedBox(
+            height: 64,
+            child: Center(
+              child: downloading
+                  ? Text(l.advisorDownloading, textAlign: TextAlign.center, style: t.titleLarge)
+                  : RotatingText(l.advisorPreparingLines, textAlign: TextAlign.center, style: t.titleLarge),
+            ),
+          ),
+          const SizedBox(height: Space.m),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 280),
+            child: WavyProgress(value: downloading ? _downloadFraction : null),
+          ),
+          if (downloading && _downloadFraction != null) ...[
+            const SizedBox(height: Space.s),
+            Num('${(_downloadFraction! * 100).round()}%', size: 16),
+          ],
+          if (_queued != null) ...[
+            const SizedBox(height: Space.xl),
+            _FarmerBubble(message: ChatMessage.farmer(_queued!.$1)),
+            IconLine(icon: Symbols.schedule_rounded, color: Fasal.onSurfaceVariant, text: l.questionQueued),
+          ],
+        ]),
+      ),
+    );
+  }
+
   Widget _setup(BuildContext context) {
     final l = AppLocalizations.of(context);
     final t = Theme.of(context).textTheme;
     final busy = _phase == _Phase.downloading || _phase == _Phase.preparing;
+    if (busy) return _loading(context);
     return ListView(padding: const EdgeInsets.fromLTRB(20, 24, 20, 24), children: [
       const Center(
         child: DecoratedBox(
@@ -550,14 +600,7 @@ class FarmerAdvisorTabState extends State<FarmerAdvisorTab> {
         IconLine(icon: Symbols.schedule_rounded, color: Fasal.onSurfaceVariant, text: l.questionQueued),
       ],
       const SizedBox(height: Space.xxl),
-      if (busy) ...[
-        Text(_phase == _Phase.downloading ? l.advisorDownloading : l.advisorPreparing,
-            textAlign: TextAlign.center, style: t.titleMedium),
-        const SizedBox(height: Space.s),
-        WavyProgress(value: _phase == _Phase.downloading ? _downloadFraction : null),
-        if (_phase == _Phase.downloading && _downloadFraction != null)
-          Center(child: Num('${(_downloadFraction! * 100).round()}%', size: 16)),
-      ] else ...[
+      ...[
         if (_phase == _Phase.failed)
           Padding(
             padding: const EdgeInsets.only(bottom: Space.m),
@@ -877,7 +920,7 @@ class _AdvisorBubble extends StatelessWidget {
         children.add(Row(children: [
           const LoadingCookie(size: 22, color: Fasal.primary),
           const SizedBox(width: Space.m),
-          Flexible(child: Text(l.thinking, style: t.bodyLarge!.copyWith(color: Fasal.onSurfaceVariant))),
+          Flexible(child: RotatingText(l.thinkingLines, style: t.bodyLarge!.copyWith(color: Fasal.onSurfaceVariant))),
         ]));
       } else {
         for (final s in steps) {

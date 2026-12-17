@@ -1472,6 +1472,12 @@ abstract class AppLocalizations {
   /// **'Getting the advisor ready'**
   String get advisorPreparing;
 
+  /// No description provided for @advisorPreparingLines.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting the advisor ready|Waking Bashir up...|Bashir is tying his turban...|Feeding the buffaloes first...|Filling the tea flask...|Starting the tractor...|Sharpening the sickle...|Nearly there...'**
+  String get advisorPreparingLines;
+
   /// No description provided for @advisorFailed.
   ///
   /// In en, this message translates to:
@@ -1627,6 +1633,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Thinking...'**
   String get thinking;
+
+  /// No description provided for @thinkingLines.
+  ///
+  /// In en, this message translates to:
+  /// **'Thinking...|Bashir is thinking...|Ruminating...|Chewing on it like a buffalo...|Combobulating...|Percolating...|Mulling it over...|Ploughing through it...|Germinating...|Winnowing...|Threshing it out...|Marinating...|Letting the answer ripen...|Taking a walk round the field...|Harvesting an answer...'**
+  String get thinkingLines;
 
   /// No description provided for @runsOnPhone.
   ///

@@ -147,6 +147,7 @@ class _FarmerHomeScreenState extends State<FarmerHomeScreen> with WidgetsBinding
     // Scans and sprays can be added from other tabs, so reload when shown.
     if (i == 0) _scanKey.currentState?.refresh();
     if (i == 1) _diaryKey.currentState?.refresh();
+    if (i == 2) _advisorKey.currentState?.startIfReady();
   }
 
   @override

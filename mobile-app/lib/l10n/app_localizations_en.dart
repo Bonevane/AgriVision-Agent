@@ -771,6 +771,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get advisorPreparing => 'Getting the advisor ready';
 
   @override
+  String get advisorPreparingLines =>
+      'Getting the advisor ready|Waking Bashir up...|Bashir is tying his turban...|Feeding the buffaloes first...|Filling the tea flask...|Starting the tractor...|Sharpening the sickle...|Nearly there...';
+
+  @override
   String get advisorFailed =>
       'The advisor couldn\'t start. Check the internet and try again.';
 
@@ -851,6 +855,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get thinking => 'Thinking...';
+
+  @override
+  String get thinkingLines =>
+      'Thinking...|Bashir is thinking...|Ruminating...|Chewing on it like a buffalo...|Combobulating...|Percolating...|Mulling it over...|Ploughing through it...|Germinating...|Winnowing...|Threshing it out...|Marinating...|Letting the answer ripen...|Taking a walk round the field...|Harvesting an answer...';
 
   @override
   String get runsOnPhone => 'Runs on your phone';

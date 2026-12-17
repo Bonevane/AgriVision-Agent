@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -184,6 +185,103 @@ class _LoadingCookieState extends State<LoadingCookie> with SingleTickerProvider
     );
     if (still) return shape;
     return RotationTransition(turns: _c, child: shape);
+  }
+}
+
+/// Light-hearted status lines that take turns while the app waits, each one
+/// fading and sliding up into place. [lines] is one string with the lines
+/// separated by "|"; the first is the plain status. Screen readers hear only
+/// the first line, once.
+class RotatingText extends StatefulWidget {
+  final String lines;
+  final TextStyle? style;
+  final TextAlign? textAlign;
+  final Duration period;
+  const RotatingText(this.lines, {super.key, this.style, this.textAlign, this.period = const Duration(milliseconds: 2600)});
+
+  @override
+  State<RotatingText> createState() => _RotatingTextState();
+}
+
+class _RotatingTextState extends State<RotatingText> {
+  int _i = 0;
+  Timer? _t;
+  final _random = math.Random();
+
+  /// The plain first line, then the rest in a new random order on each pass.
+  late List<String> _order = _shuffled();
+
+  List<String> get _lines => widget.lines.split('|').where((l) => l.trim().isNotEmpty).toList();
+
+  List<String> _shuffled({bool keepFirst = true}) {
+    final lines = _lines;
+    if (lines.length < 2) return lines;
+    final rest = lines.sublist(1)..shuffle(_random);
+    return keepFirst ? [lines.first, ...rest] : rest;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _t = Timer.periodic(widget.period, (_) {
+      if (!mounted) return;
+      setState(() {
+        _i++;
+        if (_i >= _order.length) {
+          _order = _shuffled(keepFirst: false);
+          _i = 0;
+        }
+      });
+    });
+  }
+
+  @override
+  void didUpdateWidget(RotatingText old) {
+    super.didUpdateWidget(old);
+    if (old.lines != widget.lines) {
+      _order = _shuffled();
+      _i = 0;
+    }
+  }
+
+  @override
+  void dispose() {
+    _t?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final lines = _lines;
+    if (lines.isEmpty || _order.isEmpty) return const SizedBox.shrink();
+    final line = _order[_i % _order.length];
+    final text = Text(line, key: ValueKey(line), style: widget.style, textAlign: widget.textAlign);
+    final still = MediaQuery.of(context).disableAnimations;
+    return Semantics(
+      label: lines.first,
+      liveRegion: false,
+      child: ExcludeSemantics(
+        child: still
+            ? text
+            : AnimatedSwitcher(
+                duration: const Duration(milliseconds: 420),
+                switchInCurve: Curves.easeOutCubic,
+                switchOutCurve: Curves.easeInCubic,
+                layoutBuilder: (current, previous) => Stack(
+                  alignment: widget.textAlign == TextAlign.center ? Alignment.center : AlignmentDirectional.centerStart,
+                  children: [...previous, ?current],
+                ),
+                transitionBuilder: (child, anim) => FadeTransition(
+                  opacity: anim,
+                  child: SlideTransition(
+                    position: Tween(begin: const Offset(0, 0.45), end: Offset.zero).animate(anim),
+                    child: child,
+                  ),
+                ),
+                child: text,
+              ),
+      ),
+    );
   }
 }
 
